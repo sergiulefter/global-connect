@@ -1,0 +1,89 @@
+# AGENTS.md
+
+Rules for any AI coding agent working in this repository. Read fully before
+doing anything.
+
+## 1. The project in five lines
+
+Global Connect is a web app for the marketing team of an entertainment group.
+A user asks a question or sets filters; both become one Query, which may
+start from a Talent, a Project, a Brand, a Genre or an Audience Segment.
+A deterministic Engine ranks Talents, alone or in groups, into Opportunities.
+Data changes only through Proposals that a human approves.
+The AI does exactly three jobs: Interpret, Extract, Pitch.
+
+## 2. Read before you write
+
+Always read, in this order:
+1. `docs/00-product/glossary.md`
+2. `docs/00-product/product.md`
+3. `docs/01-architecture/overview.md` and `stack.md`
+4. The docs for the part you were asked to build (reading map in
+   `docs/04-build/plan.md`)
+5. `docs/04-build/agent-rules.md` for the working procedure
+
+The docs are the source of truth. If code and docs disagree, the docs win.
+If two docs disagree, stop and tell the human. Do not pick one.
+
+## 3. Hard rules
+
+1. Never guess. If something you need is not in the docs, stop and ask the
+   human one precise question.
+2. Use glossary names exactly, in code identifiers and in comments. Do not
+   invent synonyms (no "match", "recommendation", "suggestion", "user
+   query", "person" in code: the code name is Talent).
+3. Do not add a dependency that is not listed in `stack.md`.
+4. Do not create files or folders outside the layout in `stack.md`.
+5. Do not edit anything under `docs/`, this file, or `PROJECT-BRIEF.md`
+   unless the human explicitly asks. A change of behaviour is made in the
+   docs first, then in code.
+6. No interface text inside components. Every visible string comes from
+   `messages/ro.json` and `messages/en.json`, with identical keys in both.
+7. The Engine contains no AI call, no network call, no database call and no
+   use of the current time. It receives everything as arguments.
+8. The AI never writes to Active Data, never chooses a Talent and never
+   changes an Opportunity Score. The model is given no tools to call.
+9. All model calls go through the single model client described in
+   `docs/01-architecture/ai.md`. No other file contains a model URL or key.
+10. Validate with Zod at every boundary: API input, API output from the
+    model, seed files.
+11. No graph, node, network or 3D visuals. No gradients, glows, sparkle
+    icons, emoji or chat bubbles. The answer to a question is cards, not
+    text. See `docs/02-ui/design-system.md`.
+12. Fictional data only. Never add a real artist, brand, song or person.
+13. Never commit `.env.local` or any key.
+14. Do not build anything listed under "Out of scope" in `product.md`.
+15. Never store a value that can be calculated from Active Data (see
+    "Derived, never stored" in `docs/01-architecture/data-model.md`).
+16. There are no user roles and no login. "Role" means a position on a
+    Project.
+
+## 4. Your knowledge may be older than the installed libraries
+
+Check `package.json` for the installed versions. If an API you remember
+fails or is flagged as deprecated, read the documentation of the installed
+version before trying again. Do not downgrade a package to make old code work.
+
+## 5. Commands
+
+These scripts are created with the project scaffold and must exist with
+these names.
+
+| Command             | Does                                           |
+|---------------------|------------------------------------------------|
+| `npm run dev`       | Starts the app on http://localhost:3000        |
+| `npm run db:up`     | Starts PostgreSQL with Docker Compose          |
+| `npm run db:push`   | Applies the schema                             |
+| `npm run db:seed`   | Loads `data/seed/*.json` into empty tables     |
+| `npm run db:reset`  | Empties all tables, then seeds                 |
+| `npm run typecheck` | TypeScript, no emit                            |
+| `npm run lint`      | ESLint                                         |
+| `npm test`          | Vitest                                         |
+| `npm run build`     | Production build                               |
+
+## 6. A change is finished only when
+
+1. `npm run typecheck`, `npm run lint` and `npm test` pass.
+2. Every "Done means" line of the feature or screen you touched is true.
+3. Both languages show text for everything you added.
+4. You report: files changed, checks run with results, anything not done.

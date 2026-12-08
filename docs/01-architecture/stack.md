@@ -1,0 +1,71 @@
+# Stack
+
+## Tools
+
+Install the latest stable version of each at the start of the event and
+write the installed version in the last column. The lockfile is the pin.
+
+| Purpose        | Tool                                   | Installed version |
+|----------------|----------------------------------------|-------------------|
+| Runtime        | Node.js (current LTS)                  |                   |
+| Package manager| npm                                    |                   |
+| Framework      | Next.js, App Router, `src/` directory  |                   |
+| Language       | TypeScript, `strict: true`             |                   |
+| Styling        | Tailwind CSS                           |                   |
+| Database       | PostgreSQL, run with Docker Compose    |                   |
+| Data access    | Drizzle ORM and drizzle-kit            |                   |
+| Validation     | Zod                                    |                   |
+| Tests          | Vitest                                 |                   |
+| Icons          | lucide-react                           |                   |
+| Fonts          | `next/font/google`: Inter, Newsreader  |                   |
+
+Nothing else is installed without the team lead's agreement. In particular:
+no component library, no state library, no i18n library, no AI SDK, no
+chart or graph library, no animation library.
+
+## Fixed choices
+
+- Pages are client components. They load data from the API with `fetch`.
+- All server logic is in route handlers under `src/app/api/`.
+- The model is called with plain `fetch` (see `ai.md`).
+- Language, AI Switch, the current Query and the last three questions are
+  kept in `localStorage` and in one React context.
+- Translation is a small own module (see `02-ui/i18n.md`).
+
+## Folder layout
+
+    AGENTS.md
+    docs/
+    data/seed/                 the Dataset as JSON files
+    messages/ro.json
+    messages/en.json
+    docker-compose.yml
+    .env.example               every variable from ai.md, without secrets
+    src/
+      app/
+        layout.tsx
+        page.tsx                Ask screen     route /
+        edit/page.tsx           Edit screen    route /edit
+        talents/[id]/page.tsx   Talent page    route /talents/{id}
+        projects/[id]/page.tsx  Project page   route /projects/{id}
+        brands/[id]/page.tsx    Brand page     route /brands/{id}
+        api/                   one folder per endpoint in api.md
+      components/              one file per component in design-system.md
+      engine/                  pure functions only, with *.test.ts beside
+      server/
+        db/                    schema, client, seed, reset
+        proposals/             create, apply, decide
+        ai/                    model client, prompts, the three jobs
+      shared/                  Zod schemas and types used by both sides
+      i18n/                    the translation module
+
+## Environment variables
+
+Listed in `ai.md`, plus `DATABASE_URL`. They live in `.env.local`.
+
+## Done means
+
+- A new machine goes from clone to running app with: `npm install`,
+  `npm run db:up`, `npm run db:push`, `npm run db:seed`, `npm run dev`.
+- Every script named in `AGENTS.md` section 5 exists and works.
+- The version column above is filled in.

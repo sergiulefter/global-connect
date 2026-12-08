@@ -1,0 +1,71 @@
+# Architecture overview
+
+## Parts
+
+| Part         | What it is                                   | Spec |
+|--------------|----------------------------------------------|------|
+| Interface    | Pages in the browser. Only talks to the API. | `02-ui/` |
+| API          | Route handlers in the same Next.js app.      | `api.md` |
+| Engine       | Pure functions. Query + data + date in, Opportunities out. | `engine.md` |
+| Store        | PostgreSQL. Holds Active Data and Proposals. | `data-model.md` |
+| Model client | One module that calls the Model Provider.    | `ai.md` |
+| Model Provider | A model server outside the app (`local` or `hosted`). | `05-ops/models.md` |
+
+The app runs on a laptop. The database runs on the same laptop in Docker.
+Only the Model Provider is on another machine.
+
+## Who may call whom
+
+    Interface  ->  API
+    API        ->  Engine, Store, Model client
+    Model client -> Model Provider
+    Engine     ->  nothing
+
+Nothing else. The Interface never calls the Model Provider or the Store.
+
+## Flow 1: question (AI Switch on)
+
+1. Interface sends the text to `POST /api/ai/interpret`.
+2. API builds the prompt, Model client returns JSON, API validates it and
+   returns a Query.
+3. Interface puts the Query into the filters (Filter Chips).
+4. Continue with Flow 2. The answer on screen is cards, never model text.
+
+## Flow 2: any Query (also Manual Mode)
+
+1. Interface sends the Query to `POST /api/opportunities`.
+2. API reads Active Data from the Store, calls the Engine with the Query,
+   the data and today's date.
+3. API returns ranked Opportunities, the `hidden` counts and the Data
+   Version.
+
+## Flow 3: change the data (Edit screen)
+
+1. AI Switch on: Interface sends the Edit Box text to
+   `POST /api/ai/extract`; API validates the model output and stores
+   Proposals as pending.
+   AI Switch off: Interface sends a form to `POST /api/proposals`.
+2. A person decides with `POST /api/proposals/{id}/decision`.
+3. On approval the API, in one transaction, applies the change to Active
+   Data, marks the Proposal approved and adds 1 to the Data Version.
+4. Interface runs Flow 2 again with the current Query.
+
+## Flow 4: pages
+
+The Interface loads a Talent, Project or Brand page with one `GET`. The API
+calculates the derived lists (collaborators, shared audience, history) from
+Active Data at that moment. Nothing derived is stored.
+
+## Flow 5: Pitch
+
+1. When a card detail opens with the AI Switch on, Interface sends the
+   Opportunity to `POST /api/ai/pitch`.
+2. API returns a cached Pitch or asks the model, validates and caches it.
+
+## Done means
+
+- The Engine can be run from a unit test with no database and no network.
+- Stopping the Model Provider breaks only Flows 1, 3 (AI path) and 5, each
+  with a visible message.
+- The model is never given tools and never reads the Store. It receives
+  lists in the prompt and returns JSON.

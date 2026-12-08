@@ -1,0 +1,43 @@
+# Submission
+
+Hand-in is Sunday 13 December, 10:00–11:00. Late projects are not judged.
+
+## Saturday, before 22:00
+
+- [ ] Demo script passes twice in a row on the local model.
+- [ ] Demo script passes once on the hosted model.
+- [ ] Everything is pushed. A second laptop has cloned, seeded and run it.
+
+## Sunday, 09:00–10:00
+
+- [ ] Record the backup video: the full demo script, about 4 minutes,
+      screen and voice.
+- [ ] Do the "Before going on stage" list in `risks.md`.
+
+## What is handed in
+
+- [ ] Link to the repository. If private, read access given to the accounts
+      the organiser names.
+- [ ] Link to the backup video.
+- [ ] Link to the presentation.
+- [ ] Project description, containing:
+  - [ ] what it does and for whom, in three sentences;
+  - [ ] libraries and open-source components used (from `stack.md`);
+  - [ ] datasets used: "fictional dataset written by the team with AI
+        assistance before the event";
+  - [ ] AI tools used to build it, by name;
+  - [ ] which parts were generated or assisted by AI;
+  - [ ] models used by the product, and where they run.
+
+## Rules to re-check before handing in
+
+- [ ] No real artist, brand, song, image or person anywhere in the repo.
+- [ ] The Pitch is labelled as AI-generated in both languages.
+- [ ] No key or `.env.local` in the repository history.
+- [ ] No code in the repository was written before the event.
+- [ ] The repository stays available to the organiser for 12 months.
+
+## The 4 minutes
+
+Follow `00-product/demo-script.md` exactly. Questions (3 minutes): the team
+lead answers technical ones, the producer answers how a label would use it.

@@ -1,0 +1,107 @@
+# The Query
+
+The single object that describes a search. Interpret produces it, the
+filters edit it, the Engine consumes it. There is no other way to search.
+
+## Fields
+
+| Field               | Type                | Default    | Meaning |
+|---------------------|---------------------|------------|---------|
+| anchorType          | `talent`, `project`, `brand`, `genre`, `segment` or null | null | The kind of Anchor. |
+| anchorId            | id or null          | null       | The Anchor. An id of the kind named by `anchorType`. |
+| resultType          | `people`, `groups`  | see below  | What one Opportunity is. |
+| groupSize           | 2 or 3              | 2          | Number of Talents in a group. Used only by `groups`. |
+| periodStart         | date or null        | null       | Start of the period of the collaboration. |
+| periodEnd           | date or null        | null       | End of the period. |
+| goal                | `new_audience`, `similar_audience`, `balanced` | see below | What the audience part of the score rewards. |
+| collaboration       | `never_worked`, `worked_before`, `any` | `any` | Past collaboration. |
+| differentDivisions  | boolean             | false      | All Talents of a group must be in different Divisions. Used only by `groups`. |
+| includeExternal     | boolean             | true       | False removes External Talents. |
+| talentTypes         | list of TalentType  | empty      | Empty means all. |
+| divisionIds         | list of division ids| empty      | Empty means all. |
+| genreIds            | list of genre ids   | empty      | Talent must have at least one. Empty means no rule. |
+| audienceSegmentIds  | list of segment ids | empty      | Talent must have at least one. Empty means no rule. |
+| skillIds            | list of skill ids   | empty      | Talent must have every one. Empty means no rule. |
+| roles               | list of Role        | empty      | Talent must be able to play at least one. Empty means no rule. |
+| platforms           | list of Platform    | empty      | Talent must have at least one. Empty means no rule. |
+| energyLevels        | list of EnergyLevel | empty      | Empty means all. |
+| communicationStyles | list of CommunicationStyle | empty | Empty means all. |
+| projectType         | ProjectType or null | null       | The kind of project planned. |
+| budget              | integer or null     | null       | Money available. Replaces the Anchor Project's Budget when set. |
+| excludeTalentIds    | list of talent ids  | empty      | Never included. |
+| limit               | 1 to 10             | 10         | Maximum number of results. |
+
+## Defaults that depend on the Anchor
+
+| Field        | Default |
+|--------------|---------|
+| `resultType` | `people` when an Anchor is set; `groups` when not |
+| `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`; `balanced` otherwise |
+
+## Rules
+
+1. `anchorType` and `anchorId` are both null or both set.
+2. `resultType: people` needs an Anchor.
+3. `resultType: groups` is allowed only when `anchorType` is null or
+   `talent`. With a Talent Anchor, every group includes it.
+4. `periodStart` and `periodEnd` are both null or both set, and start is not
+   after end.
+5. The list filters apply to every Talent except a Talent Anchor.
+6. A Talent Anchor may not be in `excludeTalentIds`.
+7. Every id must exist in Active Data.
+8. A Query that breaks a rule is rejected with error `invalid_request`.
+9. Missing fields are filled with the defaults before validation. When the
+   Anchor changes, `resultType` and `goal` are set again to their defaults.
+
+## In the interface
+
+Always visible: the Anchor (one searchable select over all five kinds),
+`resultType`, period, `goal`, `collaboration`, and, for `groups` only,
+`groupSize` and `differentDivisions`.
+Behind "More filters": every other field except `limit`, which has no
+control.
+
+A field whose value differs from its default is shown as a Filter Chip,
+wherever its control lives. The Anchor and the Result Type always show as
+chips when an Anchor is set.
+
+## Examples
+
+"Cine ar fi potrivit ca invitat în SERIES_S luna viitoare?" asked on
+13 December 2026:
+
+    anchorType: project
+    anchorId: prj_series_s
+    resultType: people
+    periodStart: 2027-01-01
+    periodEnd: 2027-01-31
+    goal: similar_audience
+    roles: [guest]
+    (all other fields default)
+
+"Cu cine ar trebui să colaboreze TALENT_A ca să ajungă la un public nou?":
+
+    anchorType: talent
+    anchorId: tal_a
+    resultType: people
+    goal: new_audience
+    (all other fields default)
+
+"Find three people from different divisions for a video series, who have
+never worked together":
+
+    resultType: groups
+    groupSize: 3
+    differentDivisions: true
+    collaboration: never_worked
+    projectType: video_series
+    goal: balanced
+    (all other fields default)
+
+## Done means
+
+- One Zod schema for the Query exists in `src/shared/` and is the only
+  definition used by the Interface, the API and the Engine.
+- One function fills the defaults, including the two that depend on the
+  Anchor. The three examples above are unit tests of it.
+- Each of rules 1 to 7 has a unit test.

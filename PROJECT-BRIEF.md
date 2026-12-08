@@ -1,0 +1,182 @@
+# Project brief (context for changing the docs)
+
+Give this file, `AGENTS.md` and the whole `docs/` folder to an AI model when
+you want the documentation changed. It records what was decided, why, and
+how to change it safely.
+
+Written: 7 December 2026.
+
+## 1. Background
+
+- Event: HACKSTAGE 2026, Bucharest, 12–13 December 2026, organised by
+  Selly Media Network with Global Records Group partners.
+- Challenge chosen: Tools for Artists & Talents.
+- Team: Sergiu Lefter (team lead, software engineer: Next.js, TypeScript,
+  React Native, Supabase/PostgreSQL, Python); a second developer with less
+  experience and no access to frontier AI agents; a music producer who
+  knows the label world, is non-technical and has no contract with the
+  organiser or its affiliates.
+- Idea accepted at registration: "Global Connect – AI Strategic Copilot",
+  product brief v2.0 (knowledge graph, copilot, opportunity engine, human
+  approval).
+
+## 2. Rules of the event that shaped the design
+
+1. All project code is written during the event. Idea, sketches and
+   research may be prepared before. Hence: docs contain specifications,
+   never files meant to be copied into the repository.
+2. Names, images, music and brands of artists or third parties may not be
+   used without permission; personal data of real people may not be put
+   into AI tools; tests use fictional data. Hence: no scraping, fictional
+   Dataset.
+3. Build time on site is Saturday 10:00–22:00; the venue is closed
+   overnight; hand-in is Sunday 10:00–11:00. The plan assumes 12 build hours
+   and does not depend on overnight work.
+4. Jurors watch projects during the build and pick at most 11 teams for a
+   live demo of 4 minutes plus 3 minutes of questions.
+5. Scoring: Impact 30%, Functionality 25%, Originality 20%, Applicability
+   15%, Presentation 10%.
+6. Using AI is required. AI-generated content must be marked as such.
+7. The project description must list libraries, datasets, AI tools and what
+   was AI-generated or AI-assisted.
+8. Hardware other than laptops must be declared and needs approval to join
+   the venue network. The two model machines stay at home.
+
+## 3. Decisions, with reasons
+
+| # | Decision | Reason |
+|---|----------|--------|
+| 1 | One view for everyone, no user roles, no login. A separate artist view (with Fees and Exclusivity hidden) is mentioned in the pitch only. | Team decision, 7 Dec: one interface to build. |
+| 2 | Fictional Dataset, built by the team with AI help, supervised by the producer. | Event rules; data source left open for after the event. |
+| 3 | No graph, node or 3D visuals; cards, lists and a Connection Path in words. | Built for non-technical people. |
+| 4 | The Ask screen is part chat, part search page: a Composer that opens when typed in; the answer is cards, with as little text as possible. Filter Chips and the full filter row stay. AI Switch off = Manual Mode through the filters. | Team decision, 7 Dec; the user sees and corrects what the AI understood; product works without AI. |
+| 5 | AI and filters produce the same Query object. AI-set filters show as editable Filter Chips. | One contract; the user sees and corrects what the AI understood. |
+| 6 | The Engine is deterministic and contains no AI. | Explainable, testable, works with weak models. |
+| 7 | Exactly three AI jobs: Interpret, Extract, Pitch. Others go to the roadmap. | Each AI feature can fail live. |
+| 8 | Local models first, behind one endpoint; hosted model as tested fallback by settings change. | "Data stays in-house" pitch; home internet is a single point of failure. |
+| 9 | No translation step; Romanian goes straight to the model. | Translation mangles names and adds a failure point. |
+| 10 | Web only, responsive. No mobile app. | 12 build hours. |
+| 11 | Interface in Romanian and English from the first hour, via translation files. | Cheap if done from the start. |
+| 12 | Backtest is a stretch item, labelled as a method demo on fictional data. Feedback loop is roadmap only. | A backtest on invented data proves nothing; feedback is invisible in 4 minutes. |
+| 13 | A pre-recorded video is made, as last resort only. | Functionality is confirmed in the live demo. |
+| 14 | The producer drives the live demo. | Shows a non-technical person can use it. |
+| 15 | No written tasks. Work is agreed by voice and given to agents in conversation; both developers can work on any part. | The team's way of working. |
+| 16 | Visual style: calm, clean, simple; nothing that looks "AI". | Team lead's requirement. |
+| 17 | A search can start from anything: a Talent, a Project, a Brand, a Genre or an Audience Segment (the Anchor). | Team decision, 7 Dec; also covers "guests for a series" from the second product paper. |
+| 18 | A result card is one Talent or a group of 2–3, depending on the question (Result Type). | Team decision, 7 Dec. |
+| 19 | Data is three main kinds of record (Talents, Projects, Brands) with a `type` for sub-categories, plus the fields approved by the team: Persona, Skills, Roles, Platforms, Fee, Exclusivity, Trend, External; Project description, status, dates, Platforms, needed Skills, Open Roles, Audience Segments, Budget, Parent Project. | Team decision, 7 Dec. |
+| 20 | Relationship lists (collaborated with, shares audience with, Brands worked with...) are calculated, never stored. Budget is on the Project, not the Brand. Trend is one value, not a history. | Stored copies go stale after each approval; a Brand's budget differs per campaign. |
+| 21 | Everything in the data is linked to something (no orphans, one whole). Only shared Projects are strong links; Genre, Audience, Division and the rest are weak links and never steps of a Connection Path. | Otherwise everyone is two steps from everyone and "unexpected connection" means nothing. |
+| 22 | How new data affects results. Ranking: Skills, Roles, Platform (slightly), External or not (slightly). Blocks: Exclusivity with a competing Brand. Warns: Fees over Budget. Shown and filterable only: Persona. Shown only: Trend, description. | Team decision, 7 Dec; each ranked field costs build time. |
+| 23 | Changes are typed in plain language on a separate Edit screen, not in the Composer. | Team decision, 7 Dec: asking never changes data. |
+| 24 | The model is not given tools to call. Interpret fills a fixed Query; the Engine picks. | Local models are less reliable at tool calling; every extra round trip costs seconds; the lists fit in the prompt. Agent with tools is a roadmap item. |
+
+## 4. Decisions made by the assistant, not explicitly confirmed
+
+Check these; change them through section 6 if you disagree.
+
+1. On the Edit screen a typed change still becomes a pending Proposal that
+   someone approves on the same screen (Pending and History tabs). Anyone
+   can approve. The team chose "a separate edit view" but not whether the
+   approval step stays; it was kept because "AI proposes, humans approve"
+   is a principle.
+2. Each question is a fresh search. The model does not see the previous
+   question, so follow-ups such as "now without X" are done with the
+   chips, not by typing.
+3. Engine score: eight components with max points 25/20/15/15/10/5/5/5
+   (audience, connection, skills, roles, genre, experience, platform,
+   home). Reach is no longer scored; it stays on cards and in the
+   `reach_gap` Risk. A component the question does not use counts as half
+   and is shown as "Not part of this question".
+4. Result Type defaults: `people` when there is an Anchor, `groups` when
+   there is none. `groups` is allowed only with no Anchor or a Talent
+   Anchor. The audience goal defaults to "similar" for a Project, Brand or
+   Segment Anchor and to "balanced" otherwise.
+5. With a Project Anchor, people already on that Project are not proposed;
+   the Connection Path is measured to them (for a series: to its host).
+6. An Exclusivity names the Brand that holds it (not only the category),
+   so the Engine can tell the holder from its competitors.
+7. `over_budget` is a Risk, not a block. The Query also has a `budget`
+   field, so "under 10,000" can be typed.
+8. The Engine returns how many people it removed as unavailable, under
+   Exclusivity or restricted, and the screen shows that count.
+9. Fixed value lists: TalentType (singer, youtuber, tiktoker, producer,
+   actor, director, host); Role (lead, featured, host, co_host, guest,
+   comedian, mentor, challenge_maker, producer, director); Platform
+   (youtube, tiktok, instagram, tv, live); Energy Type (calm, playful,
+   intense, warm); age bands and geography of Audience Segments.
+10. Proposals still touch only: unavailability, talent, project,
+    restriction. Exclusivity, Skills and other links change only through
+    the Dataset.
+11. Pages exist for Talents, Projects and Brands. A Genre or Audience
+    Segment has no page; its name starts a search.
+12. An Opportunity group is 2 or 3 Talents. Results show at most 10 cards.
+13. Card detail is a side panel on the Ask screen, not a separate page.
+14. Stack: Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL in
+    Docker, Drizzle ORM, Zod, Vitest; no component library; versions are the
+    latest stable at install time and are recorded then.
+15. Pages are client components that call the API routes.
+16. Lookup names (genres, audience segments, skills, brand categories)
+    exist in both languages; free text in the Dataset is Romanian only.
+17. Light theme only. Fonts: Newsreader for headings, Inter for the rest.
+    One accent colour, deep green.
+18. Model output is requested as JSON, validated, retried once, then fails
+    with a visible message.
+19. `plan.md` holds phases, build order and a reading map, not tasks. Its
+    cut order now starts with whole Anchor kinds and pages.
+20. The model list and version numbers are filled in by the team after
+    testing (`05-ops/models.md`, `01-architecture/stack.md`).
+21. The code and docs keep the name Talent; the interface says "People".
+
+## 5. What exists
+
+| Path | Content |
+|------|---------|
+| `AGENTS.md` | Always-on rules for coding agents |
+| `docs/README.md` | Reading order, dependency map, change procedure |
+| `docs/00-product/` | product, glossary, demo script |
+| `docs/01-architecture/` | overview, stack, data model, query spec, engine, api, ai |
+| `docs/02-ui/` | design system, i18n, four screen specs (ask, card detail, edit, pages) |
+| `docs/03-data/` | dataset template |
+| `docs/04-build/` | agent working procedure, build plan |
+| `docs/05-ops/` | models, risks, submission |
+
+## 6. How to change something (instructions for the AI model)
+
+1. Restate the requested change in one sentence and list every file it
+   affects, using the dependency map in `docs/README.md`.
+2. If the change conflicts with a rule in section 2 or with `product.md`
+   sections 5, 6 or 8, say so and wait for confirmation.
+3. Edit the source-of-truth file first, then every dependent file, so that
+   no two files disagree. Never leave an old name or value behind: search
+   all files for it.
+4. Keep the style: short sentences, tables for fields, "Done means" lines
+   that can be checked, no open decisions, glossary terms in Capitals.
+5. If a term is added or renamed, update `glossary.md` first.
+6. Add a row to the change log below.
+7. Report: files changed, what changed in each, and anything you were
+   unsure about.
+
+## 7. Open items
+
+- Organisers not yet asked: whether overnight work counts, whether they
+  provide data, whether the Dataset may be prepared before the event,
+  whether real names may be used with permission (the second product
+  paper proposes asking by Wednesday 9 December).
+- The scope now exceeds a comfortable 12 hours. The cut order in
+  `plan.md` must be agreed by the team before the event.
+- Differences with the second product paper still open: its 24-hour
+  assumption (the plan uses 12), promoting under-used Talents, a minimum
+  audience threshold, a "safer / more unexpected" control.
+- Model choice for local and hosted providers.
+- Dataset not yet written; demo cast names are placeholders. It is about
+  twice the work of the first version (more fields per Talent and
+  Project).
+
+## 8. Change log
+
+| Date | Change | Files |
+|------|--------|-------|
+| 2026-12-07 | First version | all |
+| 2026-12-07 | Removed written tasks; plan.md now has build order and reading map | plan, agent-rules, AGENTS, risks, brief |
+| 2026-12-07 | Team decisions of 7 Dec: one view, no roles; Composer with cards as the answer; Anchor of any kind; Result Type people or groups; new data schema (Persona, Skills, Roles, Platforms, Fee, Budget, Exclusivity, Parent Project, External); Graph rules; eight-part score; separate Edit screen; pages for Talent, Project, Brand; Artist view and Approvals screen removed | all except submission |

@@ -1,0 +1,113 @@
+# API
+
+All endpoints are under `/api`, take and return JSON, and validate input
+with Zod. Field shapes not spelled out here are in `data-model.md`,
+`query-spec.md` and `engine.md`.
+
+## Errors
+
+Every error response has this body and nothing else:
+
+    error:
+      code: one of the codes below
+      message: English text for developers (never shown to users)
+
+| Code | HTTP | When |
+|------|------|------|
+| `invalid_request`   | 400 | Body or Query breaks a rule |
+| `not_found`         | 404 | Unknown id |
+| `already_decided`   | 409 | Proposal is not pending |
+| `proposal_stale`    | 409 | Target record no longer exists |
+| `ai_unreachable`    | 502 | Model Provider did not answer |
+| `ai_invalid_output` | 502 | Model output failed validation twice |
+| `ai_timeout`        | 504 | No answer within the time limit |
+| `internal`          | 500 | Anything else |
+
+The Interface shows the translated text for `errors.{code}`.
+
+## Endpoints
+
+**GET /api/meta**
+Returns what the filters and the Anchor select need: `dataVersion`;
+`talents` (id, name, type, divisionId, isExternal); `projects` (id, title,
+type, parentId); `brands` (id, name, categoryId); `divisions` (id, name);
+`genres`, `skills` and `brandCategories` (id, nameRo, nameEn);
+`audienceSegments` (id, nameRo, nameEn, ageBand, geography, interestRo,
+interestEn); `pendingProposalCount`.
+
+**POST /api/opportunities**
+Body: `query` (may omit fields that have defaults).
+Returns: `query` (complete, after defaults), `dataVersion`, `warnings`
+(list of codes; only `anchor_unavailable` exists), `hidden` (`unavailable`,
+`exclusivity`, `restriction`: three counts), `anchor` (null, or `type`,
+`id`, `name`), `opportunities`.
+Each Opportunity: `id`, `score`, `members`, `fitsRoles`, `reasons`,
+`connectionPaths`, `audienceExpansion`, `risks`, `unknowns`, as defined in
+`engine.md` step 5. With Result Type `people`, `members` has one item.
+Each member: id, name, type, divisionId, divisionName, isExternal, reach,
+reachTrend, energyLevel, energyType, communicationStyle, fee.
+
+**GET /api/talents/{id}**
+Returns the Talent with all its fields and: division, genres, audience
+segments, skills, roles, platforms, `projects` (id, title, type, parentId,
+startDate, endDate, status, role, brand, `otherTalents`: id and name,
+source, updatedAt), `brandsWorkedWith` (id, name, categoryId, project
+count), `collaborators` (id, name, shared project count),
+`exclusivities`, `restrictions`, `unavailability`, and `pendingProposals`
+that target this Talent. Every (S) record includes `source` and
+`updatedAt`.
+
+**GET /api/projects/{id}**
+Returns the Project with all its fields and: `parent` (id, title),
+`children` (id, title, type, startDate, status), brand, genres, audience
+segments, platforms, required skills, `openRoles` (role, count), `talents`
+(id, name, role, isExternal), `source`, `updatedAt`.
+
+**GET /api/brands/{id}**
+Returns the Brand with: category, audience segments, `projects` (id,
+title, type, startDate, status), `talents` (id, name, project count:
+everyone on those Projects), `exclusivities` held by this Brand (talent id
+and name, dates), `source`, `updatedAt`.
+
+**GET /api/proposals?status=pending|decided**
+Returns `proposals`, newest first. `decided` means approved or rejected.
+
+**POST /api/proposals**
+Body: `action`, `entity`, `recordId`, `after`, `source`, `reason`.
+The server fills `before` from Active Data, writes `summary`, sets
+`origin: form`, `status: pending`. Returns the Proposal.
+
+**POST /api/proposals/{id}/decision**
+Body: `decision` (`approve` or `reject`), optional `after` (the edited
+values, only with `approve`).
+Returns the Proposal and the new `dataVersion`.
+
+**POST /api/ai/interpret**
+Body: `text` (1 to 500 characters), `language` (`ro` or `en`).
+Returns: `query` (complete), `warnings`: list of `code: unknown_name` with
+`params.name` for names the model could not match to a Talent, Project or
+Brand.
+
+**POST /api/ai/extract**
+Body: `text` (1 to 4000 characters), `language`.
+Returns: `proposals`, already stored as pending with `origin: ai`. An empty
+list is a valid answer.
+
+**POST /api/ai/pitch**
+Body: `opportunity` (as returned by `/api/opportunities`), `query`,
+`dataVersion`, `language`.
+Returns: `pitch` with `title`, `text`, `nextSteps`; and `cached` (boolean).
+
+**GET /api/ai/status**
+Returns `provider` (`local` or `hosted`), `model`, `reachable` (boolean),
+`latencyMs`. Makes one minimal model call.
+
+## Done means
+
+1. Every endpoint rejects a wrong body with `invalid_request`.
+2. `POST /api/opportunities` never calls the model.
+3. After an approval, the next `POST /api/opportunities` reflects it.
+4. No endpoint other than the three under `/api/ai/` (and `status`) can
+   cause a model call.
+5. The three page endpoints return only values calculated from Active Data
+   at the time of the request.
