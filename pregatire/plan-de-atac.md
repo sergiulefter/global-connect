@@ -18,7 +18,7 @@ Prototipul nu trebuie să fie frumos sau complet. Trebuie să ne răspundă la �
 - cum arată interfața, ca s-o știm dinainte?
 - unde ne împiedicăm la integrare (frontend ↔ backend ↔ model)?
 
-Tot ce învățăm se întoarce în **docs** (Sergiu le actualizează) și într-o **listă de lecții** pentru sâmbătă.
+Tot ce învățăm se întoarce în **docs** și într-o **listă de lecții** pentru sâmbătă.
 
 **Scopul prototipului:** drumul din `demo-script.md` (întrebare → carduri → detaliu → schimbare
 aprobată → rezultate noi → grupuri → AI oprit), plus pornirea de la un talent.
@@ -43,7 +43,7 @@ Două lucruri de ținut minte:
 
 ---
 
-## 3. Backend: Sergiu construiește, Alex Opriș verifică
+## 3. Backend
 
 ### Baza de date
 - PostgreSQL în Docker, cu Drizzle ca strat de acces. Exact ca în docs, ca să repetăm și setup-ul.
@@ -66,7 +66,7 @@ Fiecare validează intrarea cu Zod. Schemele comune (Query, Opportunity, Proposa
 
 ---
 
-## 4. Motorul (algoritmul): Sergiu construiește, Alex Opriș verifică
+## 4. Motorul (algoritmul)
 
 Algoritmul e deja specificat complet în `engine.md`. Nu e machine learning, e un **scor explicabil**:
 
@@ -125,14 +125,14 @@ Algoritmul e deja specificat complet în `engine.md`. Nu e machine learning, e u
    - Ar fi al 4-lea job AI, deci încalcă „exact 3 joburi” din docs. E decizie de echipă, după test.
 
 ### Despre „rezultate mai bune”
-Pe date inventate, un algoritm mai deștept nu aduce rezultate mai bune. **Calitatea vine din date**:
-dacă datele au structură realistă (producători comuni, oameni din divizii diferite care nu s-au
-întâlnit), motorul scoate lucruri interesante. Testul real: Alex Puiu se uită la primele 5
+Un algoritm mai deștept nu salvează date slabe. **Calitatea vine din date**: dacă setul de date
+public are destule legături reale (producători comuni, oameni din divizii diferite care nu au
+lucrat împreună), motorul scoate lucruri interesante. Testul real: Alex Puiu se uită la primele 5
 rezultate și spune dacă un om din industrie le-ar considera rezonabile.
 
 ---
 
-## 5. AI-ul: Sergiu construiește, Alex Opriș ajută la testare
+## 5. AI-ul
 
 Trei joburi, toate cu același tipar: prompt cu listele din bază → modelul răspunde JSON → validare cu
 Zod → la greșeală, încă o încercare cu erorile atașate → altfel, mesaj de eroare și aplicația merge mai departe.
@@ -159,12 +159,12 @@ Zod → la greșeală, încă o încercare cu erorile atașate → altfel, mesaj
 - Tunel spre laptop, **testat de pe hotspot de telefon**, nu din rețeaua de acasă.
 - Model hosted de rezervă, cu cheia testată.
 - Cine e acasă dacă trebuie repornit ceva.
-- Setul de test din `models.md` (întrebări cu răspunsul așteptat), cu **nume inventate**, plus
+- Setul de test din `models.md` (întrebări cu răspunsul așteptat), cu **oamenii și proiectele din setul nostru de date**, plus
   întrebări de rafinare. Testarea se face de mână, în fereastra serverului de model.
 
 ---
 
-## 6. Frontend: Alex Opriș
+## 6. Frontend
 
 Ecranele din prototip: **Ask** (Composer, chips, filtre, carduri), **panoul de card**, **Edit**
 (propui, aprobi, istoric), **pagina Talent** (cu „Find people for this”) și **AI Switch**.
@@ -199,7 +199,7 @@ Organizatorii au confirmat în scris (8 dec.) că putem folosi informații publi
   schimbă scenariul.
 
 Rolul lui Alex Puiu: strânge datele cu AI (căutare web, nu script de scraping), verifică fiecare
-fapt după sursă și completează valorile demonstrative. Validatorul de seed al lui Sergiu îi spune
+fapt după sursă și completează valorile demonstrative. Validatorul de seed îi spune
 ce e greșit tehnic. Pentru prototip se poate porni cu un set mai mic, apoi se completează.
 
 Detaliile sunt în docs, pe branch-ul `date-reale-publice` (`dataset-template.md`).
@@ -217,8 +217,8 @@ Fără ore, doar dependențe:
    - întrebările către organizatori;
    - serverul de model pornit.
 2. **În paralel:**
-   - Sergiu: scheme comune → bază + seed → motor (cu testele) → API → clientul AI;
-   - Alex Opriș: temă și componente → ecranul Ask pe JSON fix → panoul de card → Edit;
+   - backend: scheme comune → bază + seed → motor (cu testele) → API → clientul AI;
+   - frontend: temă și componente → ecranul Ask pe JSON fix → panoul de card → Edit;
    - Alex Puiu: regulile din industrie, datele, apoi întrebările de test.
 3. **Integrare,** cât mai devreme, chiar și cu backend incomplet. Rulați drumul demo-ului împreună.
    Acolo apar problemele reale: câmpuri care nu se potrivesc, viteze, erori de model.
@@ -235,8 +235,7 @@ Fără ore, doar dependențe:
 
 | | Ce face | De ce |
 |---|---|---|
-| **Sergiu** | Backend, motor, AI, model și tunel, actualizează docs | Are experiența și Claude Max: duce partea grea de logică |
-| **Alex Opriș** | Frontend, apoi verificarea backend-ului (motorul față de `engine.md`, API-ul față de `api.md`) | La concurs începe cu frontend-ul; verificarea e unde un model puternic aduce cel mai mult |
+| **Sergiu și Alex Opriș** | Tot codul: backend, motor, AI, frontend, modelul și tunelul, corecturile în docs. Vă împărțiți bucățile între voi | Partea tehnică |
 | **Alex Puiu** (producătorul) | Regulile din industrie pentru scor (ce face o combinație bună, ce trebuie să returneze motorul), setul de date real (cu AI, verificat după surse), întrebările de test pentru model, judecă Pitch-urile în română și rezultatele („are sens?”), pitch-ul și slide-urile, conduce demo-ul | Nu cere cod; folosește ce știe despre industrie |
 
 ---
@@ -245,14 +244,14 @@ Fără ore, doar dependențe:
 
 - **Întrebări către organizatori:** datele publice sunt permise (răspuns în scris, 8 dec.). Încă fără
   răspuns: se pot pregăti datele dinainte? ne dau ei un set de date?
-- **Corecturile în docs** (Sergiu):
+- **Corecturile în docs:**
   - motivul de la brief §2.3 (locația e deschisă non-stop);
   - componența echipei;
   - iterarea, foștii invitați, experiența;
   - pornirea de la un talent ca pas în demo;
   - lecțiile din proto.
 - **Unelte:** Antigravity păstrat pentru sâmbătă, o unealtă de rezervă testată, consumul de cotă urmărit zilnic.
-- **Pitch-ul și slide-urile:** Alex Puiu cu Sergiu. Unghiul: serviciu pentru artiști, talente și
+- **Pitch-ul și slide-urile:** Alex Puiu, ajutat de voi doi. Unghiul: serviciu pentru artiști, talente și
   clienți (Impactul, 30%), echipa care îl poate implementa pe datele lor.
 - **Video de rezervă:** doar planul acum, se înregistrează duminică dimineață.
 - **Înainte de plecare:** checklist-ul din `models.md` (server, sleep, tunel, cheie, cineva acasă).
@@ -274,7 +273,7 @@ Fără ore, doar dependențe:
 ## 12. Unde vă ajut eu (Claude)
 
 - Explic orice bucată tehnică necunoscută, înainte să fie construită.
-- Verific motorul față de `engine.md` (rolul lui Alex Opriș sâmbătă, îl exersăm acum).
+- Verific motorul față de `engine.md` și API-ul față de `api.md`.
 - Proiectăm prompturile pentru cele trei joburi AI.
 - Debugging când ceva nu merge după două încercări.
 - La final: lista de lecții și corecturile pentru docs.
