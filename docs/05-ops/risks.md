@@ -12,11 +12,13 @@
 | 8 | Behind schedule at hour 7 | Loop not working | Apply the cut order in `plan.md`; protect the demo script |
 | 9 | Two developers change the same file | Merge conflicts | Shared schemas done first and then frozen; small commits; pull before starting each part |
 | 10 | Weak agent invents structure or names | Unknown terms in code | `AGENTS.md` rules; review against the glossary before merging |
-| 11 | A fictional name matches a real person | Juror recognises a name | Name check in `dataset-template.md` rule 1 |
+| 11 | A public fact in the Dataset is wrong | Juror corrects a collaboration or a Project | The producer checks every fact against its source before the event (`dataset-template.md` rule 7) |
 | 12 | Juror asks "how do you know the score is right?" | – | Answer: the score is explainable, each point is shown; on real data it is validated by the backtest method (roadmap slide) |
 | 13 | Scope is larger than 12 hours | Checkpoints of `plan.md` missed at hour 4 or 7 | Cut in the order of `plan.md`; the demo uses one Project Anchor and one `groups` question only |
 | 14 | Juror asks "can artists see each other's fees?" | – | Answer: this build has one view for the marketing team; an artist view that hides Fees and Exclusivity is on the roadmap slide |
 | 15 | The Dataset is too thin for a new field | The same value on every card | Producer reviews Skills, Roles and Persona for all 40 Talents before the event (`dataset-template.md`) |
+| 16 | Juror takes a Demonstration Value as real | Question about a real person's Fee or availability | The presentation names the Demonstration Values; the speaker repeats it |
+| 17 | Pitch adds what the model knows about a real person | A fact in the Pitch that is not in the data | Forbidden by the prompt (`ai.md`); checked in the model tests (`models.md`) |
 
 ## Before going on stage
 

@@ -25,10 +25,13 @@ Written: 7 December 2026.
 1. All project code is written during the event. Idea, sketches and
    research may be prepared before. Hence: docs contain specifications,
    never files meant to be copied into the repository.
-2. Names, images, music and brands of artists or third parties may not be
-   used without permission; personal data of real people may not be put
-   into AI tools; tests use fictional data. Hence: no scraping, fictional
-   Dataset.
+2. Names, images, voices, music and brands of artists or third parties
+   may not be used without permission (rule 9.1). The organiser answered in
+   writing on 8 December 2026: public information may be used to develop
+   and demonstrate the app. Hence: real Talents and Projects from public
+   information; fictional Brands; no images, voices or music; fields that
+   are not public are empty or Demonstration Values, named in the
+   presentation.
 3. Build time on site is Saturday 10:00–22:00; the venue is closed
    overnight; hand-in is Sunday 10:00–11:00. The plan assumes 12 build hours
    and does not depend on overnight work.
@@ -47,7 +50,7 @@ Written: 7 December 2026.
 | # | Decision | Reason |
 |---|----------|--------|
 | 1 | One view for everyone, no user roles, no login. A separate artist view (with Fees and Exclusivity hidden) is mentioned in the pitch only. | Team decision, 7 Dec: one interface to build. |
-| 2 | Fictional Dataset, built by the team with AI help, supervised by the producer. | Event rules; data source left open for after the event. |
+| 2 | Real Talents and Projects from public information, fictional Brands, Demonstration Values for fields that are not public; built by the team with AI help, checked by the producer. | Organiser's written answer of 8 Dec allows public information; real names make the demo concrete for the group's jurors; rule 9.1 names third-party brands, so Brands stay fictional. |
 | 3 | No graph, node or 3D visuals; cards, lists and a Connection Path in words. | Built for non-technical people. |
 | 4 | The Ask screen is part chat, part search page: a Composer that opens when typed in; the answer is cards, with as little text as possible. Filter Chips and the full filter row stay. AI Switch off = Manual Mode through the filters. | Team decision, 7 Dec; the user sees and corrects what the AI understood; product works without AI. |
 | 5 | AI and filters produce the same Query object. AI-set filters show as editable Filter Chips. | One contract; the user sees and corrects what the AI understood. |
@@ -57,7 +60,7 @@ Written: 7 December 2026.
 | 9 | No translation step; Romanian goes straight to the model. | Translation mangles names and adds a failure point. |
 | 10 | Web only, responsive. No mobile app. | 12 build hours. |
 | 11 | Interface in Romanian and English from the first hour, via translation files. | Cheap if done from the start. |
-| 12 | Backtest is a stretch item, labelled as a method demo on fictional data. Feedback loop is roadmap only. | A backtest on invented data proves nothing; feedback is invisible in 4 minutes. |
+| 12 | Backtest is a stretch item, labelled as a method demo. Feedback loop is roadmap only. | A backtest on invented data proves nothing; feedback is invisible in 4 minutes. |
 | 13 | A pre-recorded video is made, as last resort only. | Functionality is confirmed in the live demo. |
 | 14 | The producer drives the live demo. | Shows a non-technical person can use it. |
 | 15 | No written tasks. Work is agreed by voice and given to agents in conversation; both developers can work on any part. | The team's way of working. |
@@ -159,10 +162,14 @@ Check these; change them through section 6 if you disagree.
 
 ## 7. Open items
 
-- Organisers not yet asked: whether overnight work counts, whether they
-  provide data, whether the Dataset may be prepared before the event,
-  whether real names may be used with permission (the second product
-  paper proposes asking by Wednesday 9 December).
+- Organisers answered on 8 December that public information may be used.
+  Not yet answered: whether they provide data, whether the Dataset may be
+  prepared before the event, whether overnight work counts.
+- Which fields that are not public get Demonstration Values (Fee, Budget,
+  unavailability, Exclusivity) and which stay empty: decided by the team
+  with the producer.
+- Whether the Dataset has Restrictions: an invented Restriction between
+  real people suggests a real conflict between them.
 - The scope now exceeds a comfortable 12 hours. The cut order in
   `plan.md` must be agreed by the team before the event.
 - Differences with the second product paper still open: its 24-hour
@@ -171,7 +178,8 @@ Check these; change them through section 6 if you disagree.
 - Model choice for local and hosted providers.
 - Dataset not yet written; demo cast names are placeholders. It is about
   twice the work of the first version (more fields per Talent and
-  Project).
+  Project). With real data, the demo cast must be found in the real facts
+  (`demo-script.md`).
 
 ## 8. Change log
 
@@ -180,3 +188,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-07 | First version | all |
 | 2026-12-07 | Removed written tasks; plan.md now has build order and reading map | plan, agent-rules, AGENTS, risks, brief |
 | 2026-12-07 | Team decisions of 7 Dec: one view, no roles; Composer with cards as the answer; Anchor of any kind; Result Type people or groups; new data schema (Persona, Skills, Roles, Platforms, Fee, Budget, Exclusivity, Parent Project, External); Graph rules; eight-part score; separate Edit screen; pages for Talent, Project, Brand; Artist view and Approvals screen removed | all except submission |
+| 2026-12-08 | Real Talents and Projects from public information (organiser's answer of 8 Dec), fictional Brands, Demonstration Values; open items for non-public fields and Restrictions | brief, AGENTS, product, glossary, demo-script, ai, models, risks, submission, dataset-template |

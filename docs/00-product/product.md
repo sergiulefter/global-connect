@@ -114,7 +114,10 @@ call.
 5. No graph, node or network visuals. Connections are shown as lists and as
    a Connection Path in words.
 6. The interface is calm, clean and simple. See `02-ui/design-system.md`.
-7. All data is fictional. No real names, images, music or brands.
+7. Talents and Projects are real and come only from public information.
+   Brands are fictional. No images, voices or music. A value that is not
+   public (for example a Fee) is empty or a Demonstration Value; the
+   presentation says so.
 8. The answer to a question is cards. The only AI-written text on screen is
    the Pitch.
 9. Everything in the data is linked to something, and only Projects make a
@@ -124,13 +127,14 @@ call.
 ## 7. Stretch (only after section 9 passes)
 
 **S1 Method demo.** Hide some past Projects, run the Engine, show whether it
-would have recommended them. Labelled on screen as a method demo on
-fictional data.
+would have recommended them. Labelled on screen as a method demo; the
+data mixes public facts and Demonstration Values.
 
 ## 8. Out of scope
 
 Mobile app, login and accounts, user roles and a separate artist view,
-graph or 3D views, scraping, real data, feedback and rating of
+graph or 3D views, scraping inside the app, the group's private data,
+feedback and rating of
 Opportunities, translation step before the model, dark theme, any AI job
 not listed in section 5, tool calling by the model, follow-up questions
 that depend on the previous one, Proposals about Exclusivity, Skills,

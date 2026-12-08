@@ -50,7 +50,10 @@ If two docs disagree, stop and tell the human. Do not pick one.
 11. No graph, node, network or 3D visuals. No gradients, glows, sparkle
     icons, emoji or chat bubbles. The answer to a question is cards, not
     text. See `docs/02-ui/design-system.md`.
-12. Fictional data only. Never add a real artist, brand, song or person.
+12. Data rules (`docs/03-data/dataset-template.md`): Talents and Projects are
+    real and come only from public information; Brands are fictional; no
+    images, voices or music of anyone; a value that is not public is empty or
+    a Demonstration Value, never presented as fact.
 13. Never commit `.env.local` or any key.
 14. Do not build anything listed under "Out of scope" in `product.md`.
 15. Never store a value that can be calculated from Active Data (see

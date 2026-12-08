@@ -23,15 +23,19 @@ Hand-in is Sunday 13 December, 10:00–11:00. Late projects are not judged.
 - [ ] Project description, containing:
   - [ ] what it does and for whom, in three sentences;
   - [ ] libraries and open-source components used (from `stack.md`);
-  - [ ] datasets used: "fictional dataset written by the team with AI
-        assistance before the event";
+  - [ ] datasets used: "Talents and Projects from public information,
+        collected by the team with AI assistance (allowed in writing by the
+        organiser on 8 December 2026); fictional Brands; Demonstration
+        Values for fields that are not public", naming those fields;
   - [ ] AI tools used to build it, by name;
   - [ ] which parts were generated or assisted by AI;
   - [ ] models used by the product, and where they run.
 
 ## Rules to re-check before handing in
 
-- [ ] No real artist, brand, song, image or person anywhere in the repo.
+- [ ] No image, voice or music of anyone, and no real brand, anywhere in
+      the repo.
+- [ ] Every Talent and Project fact comes from public information.
 - [ ] The Pitch is labelled as AI-generated in both languages.
 - [ ] No key or `.env.local` in the repository history.
 - [ ] No code in the repository was written before the event.

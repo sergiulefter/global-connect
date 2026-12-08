@@ -35,7 +35,7 @@ A model passes when:
 | Extract: expected changes exactly right | at least 9 of 10 |
 | Output is valid JSON on first answer | at least 28 of 30 |
 | Pitch reads as natural Romanian, judged by the producer | at least 4 of 5 |
-| Pitch contains no fact that was not in the input | 5 of 5 |
+| Pitch contains no fact that was not in the input, including what the model knows about the real person | 5 of 5 |
 | Speed on the Mac Studio | targets in `demo-script.md` |
 
 Record the results:

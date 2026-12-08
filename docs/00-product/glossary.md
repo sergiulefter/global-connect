@@ -42,7 +42,11 @@ synonyms. Allowed values for typed fields are in
 | Restriction      | A confirmed rule that two Talents must not be combined.    |
 | Availability     | The periods in which a Talent cannot work.                 |
 | Source           | Where a piece of information came from.                    |
-| Dataset          | The fictional starting data.                               |
+| Dataset          | The starting data: public facts about real Talents and     |
+|                  | Projects, fictional Brands, and Demonstration Values.      |
+| Demonstration Value | An invented value for a field that is not public (a  |
+|                  | Fee, an unavailability...). Used only for the demo and     |
+|                  | named as such in the presentation.                         |
 | Active Data      | The approved data. The only data the Engine reads.         |
 | Data Version     | A counter that grows by 1 at every approval.               |
 

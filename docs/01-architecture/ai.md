@@ -133,8 +133,10 @@ language to write in.
 Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
 400 characters), `nextSteps` (1 to 3 items, each at most 100 characters).
 
-The prompt must forbid: facts not in the input, numbers not in the input,
-Fees and Budgets, promises of success, names of real people or brands.
+The prompt must forbid: facts not in the input (the members are real
+people: nothing the model knows about them from elsewhere), numbers not in
+the input, Fees and Budgets, promises of success, names of people or brands
+that are not in the input.
 
 Cache: in memory, keyed by Opportunity id + the Query as text + Data
 Version + language.

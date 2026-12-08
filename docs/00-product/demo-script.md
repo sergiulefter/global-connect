@@ -8,7 +8,8 @@ lead. Demo date: 13 December 2026, so "next month" is January 2027.
 
 ## Cast
 
-Names are placeholders until the Dataset exists. Replace them here once.
+Names are placeholders until the Dataset exists. The cast is chosen from
+the real Dataset. Replace them here once.
 
 | Placeholder | Is                                                            |
 |-------------|---------------------------------------------------------------|
@@ -24,6 +25,11 @@ Names are placeholders until the Dataset exists. Replace them here once.
 |             | competitor's Exclusivity (used only if a juror asks).         |
 
 ## What the Dataset must contain for this script
+
+Never invent a public fact (who worked with whom, on which Project, in
+which Division) to meet this list. Fields that are not public (Fees,
+Budgets, unavailability) may be set with Demonstration Values. If no cast
+meets the list with true public facts, the team changes this script.
 
 1. H and B share no Project, and each has a Project with P.
 2. B has at least one Audience Segment that S does not have.
@@ -49,7 +55,7 @@ Names are placeholders until the Dataset exists. Replace them here once.
 | 4 | 0:50 | Opens the Edit screen. Types in the Edit Box: "TALENT_B nu este disponibil în următoarele două luni." Approves the Proposal. Returns to the Ask screen. | First: a pending Proposal with before, after, Source, reason. After approval and return: B is gone, C is first, and the line "1 person not shown: unavailable". |
 | 5 | 0:35 | Types: "Găsește trei oameni din divizii diferite, care n-au mai lucrat împreună, pentru un serial video." | Chips: groups, size 3, different Divisions, never worked together, video series. Cards now show groups of three. |
 | 6 | 0:20 | Turns the AI Switch off. | Composer and Pitch hidden. Filters and results still work. |
-| 7 | 0:25 | Nothing. Speaker closes: local models, data stays in-house, roadmap (artist view with private Fees, real data, backtest). | Results screen. |
+| 7 | 0:25 | Nothing. Speaker closes: local models, data stays in-house, roadmap (artist view with private Fees, the group's own private data, backtest); says which values in the demo are Demonstration Values. | Results screen. |
 
 ## Speed targets
 
