@@ -32,9 +32,9 @@ Written: 7 December 2026.
    information; fictional Brands; no images, voices or music; fields that
    are not public are empty or Demonstration Values, named in the
    presentation.
-3. Build time on site is Saturday 10:00–22:00; the venue is closed
-   overnight; hand-in is Sunday 10:00–11:00. The plan assumes 12 build hours
-   and does not depend on overnight work.
+3. The venue is open non-stop; the team leaves for the night. Build time
+   on site is Saturday 10:00–22:00; hand-in is Sunday 10:00–11:00. The plan
+   assumes 12 build hours and does not depend on overnight work.
 4. Jurors watch projects during the build and pick at most 11 teams for a
    live demo of 4 minutes plus 3 minutes of questions.
 5. Scoring: Impact 30%, Functionality 25%, Originality 20%, Applicability
@@ -190,3 +190,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-07 | Team decisions of 7 Dec: one view, no roles; Composer with cards as the answer; Anchor of any kind; Result Type people or groups; new data schema (Persona, Skills, Roles, Platforms, Fee, Budget, Exclusivity, Parent Project, External); Graph rules; eight-part score; separate Edit screen; pages for Talent, Project, Brand; Artist view and Approvals screen removed | all except submission |
 | 2026-12-08 | Real Talents and Projects from public information (organiser's answer of 8 Dec), fictional Brands, Demonstration Values; open items for non-public fields and Restrictions | brief, AGENTS, product, glossary, demo-script, ai, models, risks, submission, dataset-template |
 | 2026-12-09 | Gaps found by the prototype: stack entries for the database driver, lint, build tooling and `tsx`; root configuration files that are allowed; `next.config.ts` settings that stop `next dev` writing into `AGENTS.md`; PostgreSQL settings in Docker; the `DATABASE_URL` value and `.env.example`; environment variables in the Scaffold reading map; each Risk at most once per compared pair; venue internet risk; the host is listed on every episode | stack, engine, plan, risks, data-model |
+| 2026-12-09 | The venue is open non-stop; the team leaves for the night (section 2, rule 3). The 12 build hours do not change | brief |
