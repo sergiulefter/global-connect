@@ -32,9 +32,11 @@ Written: 7 December 2026.
    information; fictional Brands; no images, voices or music; fields that
    are not public are empty or Demonstration Values, named in the
    presentation.
-3. The venue is open non-stop; the team leaves for the night. Build time
-   on site is Saturday 10:00–22:00; hand-in is Sunday 10:00–11:00. The plan
-   assumes 12 build hours and does not depend on overnight work.
+3. The venue is open non-stop; the team leaves for the night. Work done
+   overnight counts as work during the event, at the venue or from home.
+   Build time on site is Saturday 10:00–22:00; hand-in is Sunday
+   10:00–11:00. The plan assumes 12 build hours and does not depend on
+   overnight work.
 4. Jurors watch projects during the build and pick at most 11 teams for a
    live demo of 4 minutes plus 3 minutes of questions.
 5. Scoring: Impact 30%, Functionality 25%, Originality 20%, Applicability
@@ -164,7 +166,7 @@ Check these; change them through section 6 if you disagree.
 
 - Organisers answered on 8 December that public information may be used.
   Not yet answered: whether they provide data, whether the Dataset may be
-  prepared before the event, whether overnight work counts.
+  prepared before the event.
 - Which fields that are not public get Demonstration Values (Fee, Budget,
   unavailability, Exclusivity) and which stay empty: decided by the team
   with the producer.
@@ -192,3 +194,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-09 | Gaps found by the prototype: stack entries for the database driver, lint, build tooling and `tsx`; root configuration files that are allowed; `next.config.ts` settings that stop `next dev` writing into `AGENTS.md`; PostgreSQL settings in Docker; the `DATABASE_URL` value and `.env.example`; environment variables in the Scaffold reading map; each Risk at most once per compared pair; venue internet risk; the host is listed on every episode | stack, engine, plan, risks, data-model |
 | 2026-12-09 | The venue is open non-stop; the team leaves for the night (section 2, rule 3). The 12 build hours do not change | brief |
 | 2026-12-09 | Folder layout lists `CLAUDE.md` (imports `AGENTS.md` for Claude Code) and `.claude/` (Claude Code settings shared by the team) | stack |
+| 2026-12-09 | Overnight work counts as work during the event, at the venue or from home (section 2, rule 3); open item closed; "written at the event" now reads "written during the event" | brief, product, ai |

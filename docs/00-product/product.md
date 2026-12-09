@@ -151,5 +151,5 @@ Genres or Audience Segments.
 
 ## 10. Constraints
 
-- 12 build hours, two developers, all code written at the event.
+- 12 build hours, two developers, all code written during the event.
 - A non-technical person must complete the demo without help.

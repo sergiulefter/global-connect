@@ -38,7 +38,7 @@ Temperature: 0 for Interpret and Extract, 0.7 for Pitch.
 
 ## What every prompt must contain
 
-Prompts are written at the event. Each one must contain:
+Prompts are written during the event. Each one must contain:
 1. the job in one sentence and "answer with one JSON object only";
 2. the exact output fields and allowed values;
 3. the instruction to use only ids from the lists provided;
