@@ -34,6 +34,9 @@ chart or graph library, no animation library.
 - Language, AI Switch, the current Query and the last three questions are
   kept in `localStorage` and in one React context.
 - Translation is a small own module (see `02-ui/i18n.md`).
+- `next.config.ts` sets `agentRules: false` and
+  `experimental: { agentUpgrade: false }`. Without them `next dev` writes its
+  own blocks into `AGENTS.md`, which only the human edits.
 
 ## Folder layout
 
