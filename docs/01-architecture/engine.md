@@ -205,9 +205,16 @@ are not set.
 | Code | When | params |
 |------|------|--------|
 | `over_budget` | The Target has a budget and the sum of the Fees of the Opportunity's Talents, without a Talent Anchor, is larger. A missing Fee counts as 0. | talentIds, totalFee, budget |
-| `brand_category_conflict` | The two Talents of a compared pair each have a `brand_campaign` Project with different Brands of the same Brand Category; or the Target has a `brandId` and the Candidate has a `brand_campaign` Project with a different Brand of the same Brand Category | talentIds, brandIds, categoryId |
+| `brand_category_conflict` | The two Talents of a compared pair each have a `brand_campaign` Project with different Brands of the same Brand Category; or the Target has a `brandId` and the Candidate has a `brand_campaign` Project with a different Brand of the same Brand Category | talentIds, brandIds, categoryId. For a pair: both Talents and the Brands in conflict. For the Target case: the Candidate only, then the Target's Brand followed by the Candidate's conflicting Brands |
 | `reach_gap` | For a compared pair: both Reach known and smaller / larger < 0.1 | talentIds |
 | `recent_collaboration` | A compared pair shares a Project dated within 365 days before `today` | talentIds, projectId |
+
+Each Risk code appears at most once per compared pair (for `over_budget`,
+once per Opportunity; for the Target case of `brand_category_conflict`,
+once per Candidate and Brand Category). When several Projects or Brands
+qualify, `recent_collaboration` takes the most recent shared Project, ties
+to the smallest id, and `brandIds` lists every Brand in conflict, sorted by
+id.
 
 **Unknowns.** `audience_missing` (params: talentId), at most once per
 Talent; `fee_missing` (params: talentId) when the Target has a budget and

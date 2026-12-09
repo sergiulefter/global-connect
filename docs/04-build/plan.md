@@ -63,7 +63,7 @@ every "Done means" line in those docs is true.
 
 | Part | Read |
 |------|------|
-| Scaffold | `01-architecture/stack.md` |
+| Scaffold | `01-architecture/stack.md`, `01-architecture/ai.md` (environment variables only) |
 | Shared schemas | `query-spec.md`, `engine.md` (step 5), `api.md`, `data-model.md` |
 | Database, seed, reset | `data-model.md`, `03-data/dataset-template.md` |
 | Theme, components, Header | `02-ui/design-system.md` |

@@ -14,10 +14,13 @@ write the installed version in the last column. The lockfile is the pin.
 | Styling        | Tailwind CSS                           |                   |
 | Database       | PostgreSQL, run with Docker Compose    |                   |
 | Data access    | Drizzle ORM and drizzle-kit            |                   |
+| Database driver| `pg` (node-postgres), `@types/pg`      |                   |
 | Validation     | Zod                                    |                   |
 | Tests          | Vitest                                 |                   |
 | Icons          | lucide-react                           |                   |
 | Fonts          | `next/font/google`: Inter, Newsreader  |                   |
+| Lint           | ESLint, `eslint-config-next`           |                   |
+| Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4) | |
 
 Nothing else is installed without the team lead's agreement. In particular:
 no component library, no state library, no i18n library, no AI SDK, no
@@ -59,9 +62,26 @@ chart or graph library, no animation library.
       shared/                  Zod schemas and types used by both sides
       i18n/                    the translation module
 
+Configuration files that a Next.js project needs are allowed at the root
+even though the layout below does not list them: `package.json`,
+`package-lock.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`,
+`eslint.config.mjs`, `vitest.config.ts`, `.gitignore`, and
+`src/app/globals.css`. An empty folder of the layout keeps a `.gitkeep`.
+
+## Database in Docker
+
+`docker-compose.yml` runs one PostgreSQL service:
+- image `postgres:<major>`, with the major version fixed in the file (the
+  latest stable one at the start of the event), never `latest`;
+- user, password and database `globalconnect` (development only);
+- port 5432, a named volume, and a health check;
+- `npm run db:up` runs `docker compose up -d --wait`.
+
 ## Environment variables
 
-Listed in `ai.md`, plus `DATABASE_URL`. They live in `.env.local`.
+Listed in `ai.md`, plus `DATABASE_URL`
+(`postgres://globalconnect:globalconnect@localhost:5432/globalconnect`).
+They live in `.env.local`; `.env.example` lists them all without secrets.
 
 ## Done means
 

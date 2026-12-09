@@ -19,6 +19,7 @@
 | 15 | The Dataset is too thin for a new field | The same value on every card | Producer reviews Skills, Roles and Persona for all 40 Talents before the event (`dataset-template.md`) |
 | 16 | Juror takes a Demonstration Value as real | Question about a real person's Fee or availability | The presentation names the Demonstration Values; the speaker repeats it |
 | 17 | Pitch adds what the model knows about a real person | A fact in the Pitch that is not in the data | Forbidden by the prompt (`ai.md`); checked in the model tests (`models.md`) |
+| 18 | Venue internet is down at setup or build | `npm install` or the fonts from `next/font/google` fail to download | Phone hotspot; run `npm install`, `npm run dev` and `npm run build` once early on Saturday morning while the network works |
 
 ## Before going on stage
 
