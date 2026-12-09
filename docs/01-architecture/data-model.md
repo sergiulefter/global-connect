@@ -128,7 +128,8 @@ Link tables, each pair unique:
 
 In the Dataset, a Project that is not `proposed` has at least one Talent.
 A series lists its permanent people (for example the host) on the series
-itself, and the guests on its episodes.
+itself. Each episode lists the host again together with its guests, so that
+the host and every guest share a Project.
 
 ## Brands
 

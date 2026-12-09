@@ -20,7 +20,7 @@ write the installed version in the last column. The lockfile is the pin.
 | Icons          | lucide-react                           |                   |
 | Fonts          | `next/font/google`: Inter, Newsreader  |                   |
 | Lint           | ESLint, `eslint-config-next`           |                   |
-| Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4) | |
+| Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4), `tsx` (runs the seed and reset scripts) | |
 
 Nothing else is installed without the team lead's agreement. In particular:
 no component library, no state library, no i18n library, no AI SDK, no
@@ -68,7 +68,7 @@ chart or graph library, no animation library.
 Configuration files that a Next.js project needs are allowed at the root
 even though the layout below does not list them: `package.json`,
 `package-lock.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`,
-`eslint.config.mjs`, `vitest.config.ts`, `.gitignore`, and
+`eslint.config.mjs`, `vitest.config.ts`, `drizzle.config.ts`, `.gitignore`, and
 `src/app/globals.css`. An empty folder of the layout keeps a `.gitkeep`.
 
 ## Database in Docker
