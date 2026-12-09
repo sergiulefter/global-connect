@@ -41,6 +41,8 @@ chart or graph library, no animation library.
 ## Folder layout
 
     AGENTS.md
+    CLAUDE.md                  one line, @AGENTS.md: Claude Code loads AGENTS.md
+    .claude/                   settings.json: Claude Code settings shared by the team
     docs/
     data/seed/                 the Dataset as JSON files
     messages/ro.json
