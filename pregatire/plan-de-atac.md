@@ -7,7 +7,7 @@ ci ce e de făcut, în ce ordine și de ce. Accentul e pe partea de cod (Alex Op
 
 ## 1. Ce urmărim săptămâna asta
 
-> **Actualizare 9 dec.:** scopul prototipului s-a restrâns la ce e riscant (setup, motor, model, date). Planul după care lucrăm e `pregatire/plan-prototip.md`; secțiunile 1 și 8 de aici nu mai sunt la zi.
+> **Actualizare 9 dec.:** scopul prototipului s-a restrâns la ce e riscant (setup, motor, model, date). Planul după care lucrăm e `pregatire/plan-prototip.md`, pe branch-ul `prototip`; secțiunile 1 și 8 de aici nu mai sunt la zi.
 
 Sâmbătă avem 12 ore. Nu vrem să gândim acolo, vrem doar să executăm. Pentru asta construim acasă
 un **prototip** al aplicației, pe același stack ca în docs, într-un repo separat, pe care apoi îl
@@ -210,7 +210,7 @@ Detaliile sunt în docs, pe branch-ul `date-reale-publice` (`dataset-template.md
 
 ## 8. În ce ordine
 
-> **Actualizare 9 dec.:** scopul prototipului s-a restrâns la ce e riscant (setup, motor, model, date). Planul după care lucrăm e `pregatire/plan-prototip.md`; secțiunile 1 și 8 de aici nu mai sunt la zi.
+> **Actualizare 9 dec.:** scopul prototipului s-a restrâns la ce e riscant (setup, motor, model, date). Planul după care lucrăm e `pregatire/plan-prototip.md`, pe branch-ul `prototip`; secțiunile 1 și 8 de aici nu mai sunt la zi.
 
 Fără ore, doar dependențe:
 
