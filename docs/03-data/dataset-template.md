@@ -43,7 +43,7 @@ Set `updatedAt` to "2026-12-01T00:00:00Z".
 
 | What | Count | Notes |
 |------|-------|-------|
-| video_series | 3 | Each `active`, with a host on the series itself, Open Roles, needed Skills, Genres, Audience Segments, Platforms and a Budget. One of them is SERIES_S of the demo |
+| video_series | 3 | Each `active`, with a host on the series itself, Open Roles, needed Skills, Genres, Audience Segments, Platforms and a Budget. `returningGuests` set by the producer from the public format: true only when the same guest has appeared on more than one episode. One of them is SERIES_S of the demo |
 | episode | 15 | About 5 per series, `finished`, each with the host and 1 to 3 guests |
 | festival | 1 | With 2 `live_show` editions as its children (counted here: 3 Projects) |
 | brand_campaign | 10 | One per Brand, with Audience Segments; Demonstration Values, since Brands are fictional |

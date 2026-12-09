@@ -99,7 +99,7 @@ and the fields of that kind:
 | `edit_talent`           | talentId, field (name, type, divisionId, isExternal, reach, reachTrend, bio, energyLevel, energyType, communicationStyle, fee), value |
 | `add_talent`            | name, type, divisionId, isExternal |
 | `remove_talent`         | talentId |
-| `add_project`           | title, type, parentId, description, status, startDate, endDate, brandId, budget, talents: list of {talentId, role} |
+| `add_project`           | title, type, parentId, description, status, startDate, endDate, brandId, budget, returningGuests, talents: list of {talentId, role} |
 | `add_restriction`       | talentAId, talentBId, note |
 | `remove_restriction`    | talentAId, talentBId |
 

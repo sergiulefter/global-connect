@@ -195,3 +195,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-09 | The venue is open non-stop; the team leaves for the night (section 2, rule 3). The 12 build hours do not change | brief |
 | 2026-12-09 | Folder layout lists `CLAUDE.md` (imports `AGENTS.md` for Claude Code) and `.claude/` (Claude Code settings shared by the team) | stack |
 | 2026-12-09 | Overnight work counts as work during the event, at the venue or from home (section 2, rule 3); open item closed; "written at the event" now reads "written during the event" | brief, product, ai |
+| 2026-12-09 | Returning Guests: `returning_guests` on a `video_series`; with a series Anchor that does not have them, its past guests are not Candidates (not counted in `hidden`, not in the Team) | glossary, data-model, engine, ai, dataset-template, demo-script, pages |

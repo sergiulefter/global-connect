@@ -36,7 +36,8 @@ opens the Ask screen at `/?anchorType={kind}&anchorId={id}`.
 ## Project page
 
 1. **Title.** Title in `xl`; type badge; status badge; dates; Brand;
-   Budget ("not known" when empty); description.
+   Budget ("not known" when empty); for a `video_series`, whether it has
+   Returning Guests; description.
 2. **Part of.** The Parent Project, when there is one. **Contains.** Its
    episodes or editions, newest first, when it has any.
 3. **Open Roles.** "{role} x {count}". **Needs.** Skills as a comma list.

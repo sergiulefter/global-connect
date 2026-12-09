@@ -35,7 +35,8 @@ meets the list with true public facts, the team changes this script.
 2. B has at least one Audience Segment that S does not have.
 3. With the step 1 Query, B is ranked first, C second, and E is in the
    top 5.
-4. B, C and E can all play the Role guest.
+4. B, C and E can all play the Role guest. When S does not have Returning
+   Guests, none of them was on an episode of S.
 5. At the start, no Talent who can play guest is unavailable in January
    2027, so step 4 shows exactly "1 person not shown".
 6. B's Fee is larger than S's Budget (this produces a Risk).

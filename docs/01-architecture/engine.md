@@ -47,7 +47,10 @@ with the other one, as if the other were a Talent Anchor.
 Start with all Talents. Remove, in this order:
 
 1. a Talent Anchor (with `groups` it is added back in step 3), and the
-   Talents on an Anchor Project;
+   Talents on an Anchor Project; when the Anchor Project is a
+   `video_series` whose `returning_guests` is false, also its past guests
+   (`data-model.md`). They are not counted in `hidden` and do not join the
+   Team;
 2. Talents in `excludeTalentIds`;
 3. External Talents when `includeExternal` is false;
 4. Talents that fail `talentTypes`, `divisionIds`, `genreIds`,

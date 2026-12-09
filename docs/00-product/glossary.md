@@ -17,6 +17,9 @@ synonyms. Allowed values for typed fields are in
 |                  | a series, an episode, a festival, a campaign.              |
 | Parent Project   | The Project another Project belongs to: the series of an   |
 |                  | episode, the festival of an edition.                       |
+| Returning Guests | Whether a series may invite a Talent who was already on    |
+|                  | one of its episodes. When it may not, its past guests are  |
+|                  | never suggested for it.                                    |
 | Brand            | A commercial partner.                                      |
 | Brand Category   | The market a Brand is in. Brands in one category compete.  |
 | Genre            | A style label attached to a Talent or a Project.           |

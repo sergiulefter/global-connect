@@ -112,6 +112,7 @@ It blocks Brands of the same Brand Category other than `brand_id`.
 | end_date    | date          | optional, not before start |
 | brand_id    | brands        | optional; required when type is `brand_campaign` |
 | budget      | integer       | optional, 0 or more; empty means not known |
+| returning_guests | boolean  | required, default false; Returning Guests. Used only when type is `video_series` |
 
 Wherever these docs say "the date of a Project", it is `start_date`.
 
@@ -129,7 +130,8 @@ Link tables, each pair unique:
 In the Dataset, a Project that is not `proposed` has at least one Talent.
 A series lists its permanent people (for example the host) on the series
 itself. Each episode lists the host again together with its guests, so that
-the host and every guest share a Project.
+the host and every guest share a Project. The past guests of a series are
+the Talents on its episodes who are not on the series itself.
 
 ## Brands
 
@@ -205,7 +207,7 @@ Allowed combinations and the shape of `after`:
 |----------------|--------------------|-------------------|
 | unavailability | add, remove        | talentId, startDate, endDate, reason |
 | talent         | add, edit, remove  | name, type, divisionId, isExternal, reach, reachTrend, bio, energyLevel, energyType, communicationStyle, fee |
-| project        | add, remove        | title, type, parentId, description, status, startDate, endDate, brandId, budget, talents: list of {talentId, role} |
+| project        | add, remove        | title, type, parentId, description, status, startDate, endDate, brandId, budget, returningGuests, talents: list of {talentId, role} |
 | restriction    | add, remove        | talentAId, talentBId, reason |
 
 For `edit`, `before` and `after` contain only the fields that change. All
