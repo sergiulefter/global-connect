@@ -63,6 +63,22 @@ question may start from a Talent, a Project, a Brand, a Genre or an
 Audience Segment, or from nothing. The model never chooses or ranks
 Talents as an answer; that is the Engine's work.
 
+The model writes a field only when the question asks for it in words, and
+leaves every other field to its default. In particular:
+- `resultType: groups` only when the question asks for groups (a group, a
+  team, a duo, a trio, pairs). With a Talent Anchor, "who should A work
+  with" is `people`.
+- The Anchor is not repeated in a filter: a Genre Anchor is not also in
+  `genreIds`, a Segment Anchor is not also in `audienceSegmentIds`.
+- A named time ("luna viitoare", "next month") always gives a period.
+- `talentTypes` only when the question names the kind of person. A
+  Skill, a Platform, a Role or a Project Type is not a Talent Type: "can
+  sing live" is a Skill, "on TikTok" is a Platform, "comedians" is a Role,
+  "for a song" is a Project Type.
+- `limit` only when the question asks for a number of results. "Three
+  people who ..." with no Anchor is one group of 3 (`groupSize`).
+- A name in `unknownNames` is never the Anchor.
+
 After validation the server fills defaults, checks the rules of
 `query-spec.md`, and returns the Query. If the rules fail, that counts as a
 validation failure (step 5 of the client).
