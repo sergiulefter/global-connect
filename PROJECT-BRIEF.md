@@ -144,7 +144,7 @@ Check these; change them through section 6 if you disagree.
 | `docs/02-ui/` | design system, i18n, four screen specs (ask, card detail, edit, pages) |
 | `docs/03-data/` | dataset template |
 | `docs/04-build/` | agent working procedure, build plan |
-| `docs/05-ops/` | models, risks, submission |
+| `docs/05-ops/` | models, test set, risks, submission |
 
 ## 6. How to change something (instructions for the AI model)
 
@@ -196,3 +196,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-09 | Folder layout lists `CLAUDE.md` (imports `AGENTS.md` for Claude Code) and `.claude/` (Claude Code settings shared by the team) | stack |
 | 2026-12-09 | Overnight work counts as work during the event, at the venue or from home (section 2, rule 3); open item closed; "written at the event" now reads "written during the event" | brief, product, ai |
 | 2026-12-09 | Returning Guests: `returning_guests` on a `video_series`; with a series Anchor that does not have them, its past guests are not Candidates (not counted in `hidden`, not in the Team) | glossary, data-model, engine, ai, dataset-template, demo-script, pages |
+| 2026-12-10 | Test set: the 20 Interpret questions (10 Romanian, 10 English) with expected Query fields; Extract and Pitch to follow | test-set, brief |
