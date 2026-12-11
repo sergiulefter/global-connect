@@ -1,0 +1,686 @@
+[
+  {
+    "projectId": "prj_testul_poligraf",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_testul_poligraf",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_testul_poligraf",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_morenito",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_morenito",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_i_did",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_i_did",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_levitate",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_levitate",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "genreId": "gen_folk_indie"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "genreId": "gen_folk_indie"
+  },
+  {
+    "projectId": "prj_ratat",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_ratat",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_cazane",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_cazane",
+    "genreId": "gen_folk_indie"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_tu_plus_eu",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_ramon",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_ramon",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "genreId": "gen_comedy"
+  }
+]

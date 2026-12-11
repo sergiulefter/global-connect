@@ -90,11 +90,11 @@ Examples the prompt must handle (asked on 2026-12-13):
 
 | Question | Expected fields |
 |----------|-----------------|
-| "Cine ar fi potrivit ca invitat în SERIES_S luna viitoare?" | anchor project S, people, period 2027-01-01 to 2027-01-31, roles [guest] |
-| "Cu cine ar trebui să colaboreze TALENT_A ca să ajungă la un public nou?" | anchor talent A, people, goal new_audience |
+| "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?" | anchor project `prj_a_fost_o_gluma`, people, period 2027-01-01 to 2027-01-31, roles [guest] |
+| "Cu cine ar trebui să colaboreze Antonia ca să ajungă la un public nou?" | anchor talent `tal_antonia`, people, goal new_audience |
 | "Find three people from different divisions for a video series who have never worked together" | groups, groupSize 3, differentDivisions true, projectType video_series, collaboration never_worked |
-| "Pe cine putem propune pentru o campanie BRAND_X, fără externi?" | anchor brand X, people, includeExternal false |
-| "Who reaches SEGMENT_G and is active on TikTok?" | anchor segment G, people, platforms [tiktok] |
+| "Pe cine putem propune pentru o campanie Brizzo Fizz, fără externi?" | anchor brand `brd_brizzo_fizz`, people, includeExternal false |
+| "Who reaches the Romanian diaspora and is active on TikTok?" | anchor segment `seg_diaspora_romanian`, people, platforms [tiktok] |
 | "Arată-mi producători care au mai lucrat cu TALENT_A" | anchor talent A, people, talentTypes [producer], collaboration worked_before |
 | "Cine se potrivește cu TALENT_A pentru un videoclip, dar nu TALENT_D, cu buget 10000?" | anchor talent A, people, projectType music_video, excludeTalentIds [D], budget 10000 |
 | "Who should Xyz Unknown work with?" | unknownNames ["Xyz Unknown"], no anchor |
@@ -130,8 +130,8 @@ Examples (entered on 2026-12-13):
 
 | Text | Expected |
 |------|----------|
-| "TALENT_B nu este disponibil în următoarele două luni." | add_unavailability B, 2026-12-13 to 2027-02-13 |
-| "TALENT_B e din nou disponibil." | remove_unavailability B |
+| "George Tănase nu este disponibil în următoarele două luni." | add_unavailability `tal_george_tanase`, 2026-12-13 to 2027-02-13 |
+| "George Tănase e din nou disponibil." | remove_unavailability `tal_george_tanase` |
 | "TALENT_C s-a mutat la divizia DIVISION_X." | edit_talent C, divisionId |
 | "TALENT_C cere acum 8000 pe proiect." | edit_talent C, fee, 8000 |
 | "A and D must not appear together, their managers are in dispute." | add_restriction A, D |

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "brd_brizzo_fizz",
+    "name": "Brizzo Fizz",
+    "categoryId": "cat_soft_drinks",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_kolvano",
+    "name": "Kolvano",
+    "categoryId": "cat_soft_drinks",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_tavira_mobil",
+    "name": "Tavira Mobil",
+    "categoryId": "cat_telecom",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_nordavo",
+    "name": "Nordavo",
+    "categoryId": "cat_telecom",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_strada_ottavia",
+    "name": "Strada Ottavia",
+    "categoryId": "cat_fashion",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_ornavi",
+    "name": "Ornavi",
+    "categoryId": "cat_fashion",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_tolvia_bank",
+    "name": "Tolvia Bank",
+    "categoryId": "cat_banking",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_credenza_pay",
+    "name": "Credenza Pay",
+    "categoryId": "cat_banking",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_pufito",
+    "name": "Pufito",
+    "categoryId": "cat_snacks",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "brd_brumbo_crunch",
+    "name": "Brumbo Crunch",
+    "categoryId": "cat_snacks",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  }
+]

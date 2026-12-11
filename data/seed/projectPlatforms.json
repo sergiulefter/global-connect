@@ -1,0 +1,950 @@
+[
+  {
+    "projectId": "prj_testul_poligraf",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_testul_poligraf",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_testul_poligraf",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_morenito",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_morenito",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_morenito",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_i_did",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_i_did",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_i_did",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_levitate",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_levitate",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_levitate",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_ratat",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_ratat",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_ratat",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_cazane",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_cazane",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_tu_plus_eu",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_tu_plus_eu",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_tu_plus_eu",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_ramon",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_ramon",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_ramon",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_brizzo_fizz",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_brizzo_fizz",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_kolvano",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_kolvano",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_tavira_mobil",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_tavira_mobil",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_nordavo",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_nordavo",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_strada_ottavia",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_strada_ottavia",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_ornavi",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_ornavi",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_tolvia_bank",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_tolvia_bank",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_credenza_pay",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_credenza_pay",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_pufito",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_pufito",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_camp_brumbo_crunch",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_camp_brumbo_crunch",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "platform": "tv"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "gen_pop",
+    "nameRo": "Pop",
+    "nameEn": "Pop"
+  },
+  {
+    "id": "gen_trap",
+    "nameRo": "Trap",
+    "nameEn": "Trap"
+  },
+  {
+    "id": "gen_hip_hop",
+    "nameRo": "Hip-Hop",
+    "nameEn": "Hip-Hop"
+  },
+  {
+    "id": "gen_dance_electronic",
+    "nameRo": "Dance / Electronic",
+    "nameEn": "Dance / Electronic"
+  },
+  {
+    "id": "gen_pop_oriental",
+    "nameRo": "Pop-oriental",
+    "nameEn": "Oriental Pop"
+  },
+  {
+    "id": "gen_folk_indie",
+    "nameRo": "Folk / Indie",
+    "nameEn": "Folk / Indie"
+  },
+  {
+    "id": "gen_comedy",
+    "nameRo": "Comedie",
+    "nameEn": "Comedy"
+  },
+  {
+    "id": "gen_vlog_lifestyle",
+    "nameRo": "Vlog / Lifestyle",
+    "nameEn": "Vlog / Lifestyle"
+  },
+  {
+    "id": "gen_podcast_interview",
+    "nameRo": "Podcast / Interviu",
+    "nameEn": "Podcast / Interview"
+  },
+  {
+    "id": "gen_gaming_challenge",
+    "nameRo": "Gaming / Challenge",
+    "nameEn": "Gaming / Challenge"
+  },
+  {
+    "id": "gen_film_fiction",
+    "nameRo": "Film / Ficțiune",
+    "nameEn": "Film / Fiction"
+  },
+  {
+    "id": "gen_entertainment_reality",
+    "nameRo": "Divertisment / Reality",
+    "nameEn": "Entertainment / Reality"
+  }
+]

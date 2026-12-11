@@ -1,0 +1,110 @@
+[
+  {
+    "id": "seg_teens_tiktok_gaming",
+    "nameRo": "Adolescenți TikTok și gaming",
+    "nameEn": "TikTok & Gaming Teens",
+    "ageBand": "under_18",
+    "geography": "national",
+    "interestRo": "Trenduri TikTok, gaming, challenge-uri YouTube, muzică trap",
+    "interestEn": "TikTok trends, gaming, YouTube challenges, trap music"
+  },
+  {
+    "id": "seg_teens_urban_culture",
+    "nameRo": "Adolescenți urbani muzică și lifestyle",
+    "nameEn": "Urban Music & Lifestyle Teens",
+    "ageBand": "under_18",
+    "geography": "urban",
+    "interestRo": "Pop și trap, vloguri de lifestyle, fashion stradal, festivaluri",
+    "interestEn": "Pop and trap, lifestyle vlogs, streetwear, festivals"
+  },
+  {
+    "id": "seg_genz_urban_festivals",
+    "nameRo": "Gen Z urban festivaluri și pop-culture",
+    "nameEn": "Urban Gen Z Festivals & Pop Culture",
+    "ageBand": "18_24",
+    "geography": "urban",
+    "interestRo": "Festivaluri mari, muzică electronică, pop și trap, campanii de brand trendy",
+    "interestEn": "Major festivals, electronic, pop and trap music, trendy brand campaigns"
+  },
+  {
+    "id": "seg_genz_urban_alt",
+    "nameRo": "Gen Z urban alternativ și indie",
+    "nameEn": "Urban Alternative & Indie Gen Z",
+    "ageBand": "18_24",
+    "geography": "urban",
+    "interestRo": "Muzică indie, folk și hip-hop, film de autor, stand-up, podcasturi culturale",
+    "interestEn": "Indie, folk and hip-hop music, indie film, stand-up, cultural podcasts"
+  },
+  {
+    "id": "seg_young_adults_urban_lifestyle",
+    "nameRo": "Tineri adulți urbani podcast și lifestyle",
+    "nameEn": "Urban Young Adults Podcasts & Lifestyle",
+    "ageBand": "25_34",
+    "geography": "urban",
+    "interestRo": "Podcasturi, comedie, concerte, lansări de film, tech și lifestyle urban",
+    "interestEn": "Podcasts, comedy, concerts, film releases, urban tech and lifestyle"
+  },
+  {
+    "id": "seg_young_adults_party_events",
+    "nameRo": "Tineri adulți petreceri și clubbing",
+    "nameEn": "Party & Clubbing Young Adults",
+    "ageBand": "25_34",
+    "geography": "national",
+    "interestRo": "Muzică dance, electronic și pop-oriental de petrecere, evenimente live, nightlife",
+    "interestEn": "Dance, electronic and party oriental pop, live events, nightlife"
+  },
+  {
+    "id": "seg_mainstream_national_family",
+    "nameRo": "Public mainstream național și familie",
+    "nameEn": "National Mainstream & Family Audience",
+    "ageBand": "35_44",
+    "geography": "national",
+    "interestRo": "Show-uri TV și reality, muzică pop de radio, comedie de masă, filme comerciale",
+    "interestEn": "TV and reality shows, radio pop music, mainstream comedy, commercial films"
+  },
+  {
+    "id": "seg_adults_urban_talk_film",
+    "nameRo": "Adulți urbani interviuri și cinema",
+    "nameEn": "Urban Adults Interviews & Cinema",
+    "ageBand": "35_44",
+    "geography": "urban",
+    "interestRo": "Interviuri lungi, cinema românesc, documentare, concerte live și teatru",
+    "interestEn": "Long-form interviews, Romanian cinema, documentaries, live concerts and theater"
+  },
+  {
+    "id": "seg_mature_national_tv_music",
+    "nameRo": "Public matur TV, radio și muzică clasică pop",
+    "nameEn": "Mature TV, Radio & Classic Pop Audience",
+    "ageBand": "45_plus",
+    "geography": "national",
+    "interestRo": "Divertisment TV, muzică pop și folk consacrată, comedie clasică, spectacole live",
+    "interestEn": "TV entertainment, classic pop and folk music, classic comedy, live shows"
+  },
+  {
+    "id": "seg_rural_traditional",
+    "nameRo": "Public rural și divertisment tradițional",
+    "nameEn": "Rural & Traditional Entertainment Audience",
+    "ageBand": "35_44",
+    "geography": "rural",
+    "interestRo": "Muzică pop-oriental și de petrecere, folclor modern, reality TV, umor popular",
+    "interestEn": "Oriental pop and party music, modern folklore, reality TV, popular humor"
+  },
+  {
+    "id": "seg_diaspora_romanian",
+    "nameRo": "Diaspora românească",
+    "nameEn": "Romanian Diaspora",
+    "ageBand": "25_34",
+    "geography": "diaspora",
+    "interestRo": "Muzică românească pop și pop-oriental, vloguri și podcasturi din țară, comedie",
+    "interestEn": "Romanian pop and oriental pop music, homeland vlogs and podcasts, comedy"
+  },
+  {
+    "id": "seg_international_music_festivals",
+    "nameRo": "Public internațional muzică și festivaluri",
+    "nameEn": "International Music & Festival Audience",
+    "ageBand": "18_24",
+    "geography": "international",
+    "interestRo": "Muzică dance, electronic și pop în engleză, festivaluri din România, conținut vizual global",
+    "interestEn": "English-language dance, electronic and pop music, Romanian festivals, global visual content"
+  }
+]

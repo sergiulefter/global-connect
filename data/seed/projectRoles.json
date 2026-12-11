@@ -1,0 +1,57 @@
+[
+  {
+    "projectId": "prj_testul_poligraf",
+    "role": "guest",
+    "count": 2
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "role": "guest",
+    "count": 1
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "role": "guest",
+    "count": 2
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "role": "guest",
+    "count": 3
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "role": "lead",
+    "count": 1
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "role": "featured",
+    "count": 1
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "role": "comedian",
+    "count": 2
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "role": "guest",
+    "count": 2
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "role": "lead",
+    "count": 2
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "role": "lead",
+    "count": 1
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "role": "featured",
+    "count": 2
+  }
+]

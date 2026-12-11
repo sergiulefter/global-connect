@@ -1,0 +1,430 @@
+[
+  {
+    "talentId": "tal_selly",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_selly",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_selly",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_bromania",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_bromania",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_bromania",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "platform": "tv"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_antonia",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_antonia",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_antonia",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_antonia",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "platform": "tv"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_erika_isac",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_erika_isac",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_erika_isac",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_erika_isac",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_andrei_banuta",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_andrei_banuta",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_andrei_banuta",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_andrei_banuta",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_gheboasa",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_gheboasa",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_gheboasa",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_gheboasa",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_costi_max",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_costi_max",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_dracea",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_dracea",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_dracea",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_ionut_rusu",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_ionut_rusu",
+    "platform": "tv"
+  },
+  {
+    "talentId": "tal_george_tanase",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_george_tanase",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_iuliana_beregoi",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_iuliana_beregoi",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_iuliana_beregoi",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_iuliana_beregoi",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_daviiidenko",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_daviiidenko",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_cezara_cristescu",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_cezara_cristescu",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_sickotoy",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_sickotoy",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_sickotoy",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_marcel_botezan",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_marcel_botezan",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_sebastian_barac",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_sebastian_barac",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_domino",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_domino",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_domino",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_david_ciente",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_inna",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_inna",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_inna",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_inna",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_irina_rimes",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_irina_rimes",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_irina_rimes",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_minelli",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_minelli",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_minelli",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_alina_eremia",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_alina_eremia",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_alina_eremia",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_alina_eremia",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_denis_matros",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_denis_matros",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_liviu_boca",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_liviu_boca",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_delia_degan",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_delia_degan",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_delia_degan",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_delia_degan",
+    "platform": "tv"
+  },
+  {
+    "talentId": "tal_alex_bogdan",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_bogdan_paun",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_khaled_mokhtar",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_smiley",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_smiley",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_smiley",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_smiley",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_connect_r",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_connect_r",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_connect_r",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_connect_r",
+    "platform": "live"
+  },
+  {
+    "talentId": "tal_codin_maticiuc",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_andra_gogan",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_andra_gogan",
+    "platform": "tiktok"
+  },
+  {
+    "talentId": "tal_andra_gogan",
+    "platform": "instagram"
+  }
+]

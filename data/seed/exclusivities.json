@@ -1,0 +1,38 @@
+[
+  {
+    "id": "exc_killa_fonic_kolvano",
+    "talentId": "tal_killa_fonic",
+    "brandId": "brd_kolvano",
+    "startDate": "2026-09-01",
+    "endDate": "2027-08-31",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "exc_selly_brizzo_fizz",
+    "talentId": "tal_selly",
+    "brandId": "brd_brizzo_fizz",
+    "startDate": "2026-10-01",
+    "endDate": "2027-09-30",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "exc_antonia_tavira_mobil",
+    "talentId": "tal_antonia",
+    "brandId": "brd_tavira_mobil",
+    "startDate": "2026-08-01",
+    "endDate": "2027-07-31",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "exc_smiley_tolvia_bank",
+    "talentId": "tal_smiley",
+    "brandId": "brd_tolvia_bank",
+    "startDate": "2026-11-15",
+    "endDate": "2027-11-14",
+    "source": "Demonstration value",
+    "updatedAt": "2026-12-01T00:00:00Z"
+  }
+]

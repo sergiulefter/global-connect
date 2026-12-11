@@ -67,11 +67,11 @@ chips when an Anchor is set.
 
 ## Examples
 
-"Cine ar fi potrivit ca invitat în SERIES_S luna viitoare?" asked on
+"Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?" asked on
 13 December 2026:
 
     anchorType: project
-    anchorId: prj_series_s
+    anchorId: prj_a_fost_o_gluma
     resultType: people
     periodStart: 2027-01-01
     periodEnd: 2027-01-31

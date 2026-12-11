@@ -1,0 +1,77 @@
+[
+  {
+    "id": "skl_interviewing",
+    "nameRo": "Interviu",
+    "nameEn": "Interviewing"
+  },
+  {
+    "id": "skl_improvisation",
+    "nameRo": "Improvizație",
+    "nameEn": "Improvisation"
+  },
+  {
+    "id": "skl_live_singing",
+    "nameRo": "Cântat live",
+    "nameEn": "Live Singing"
+  },
+  {
+    "id": "skl_dancing",
+    "nameRo": "Dans",
+    "nameEn": "Dancing"
+  },
+  {
+    "id": "skl_acting",
+    "nameRo": "Actorie",
+    "nameEn": "Acting"
+  },
+  {
+    "id": "skl_comedy_writing",
+    "nameRo": "Scriere de comedie",
+    "nameEn": "Comedy Writing"
+  },
+  {
+    "id": "skl_hosting",
+    "nameRo": "Prezentare",
+    "nameEn": "Hosting"
+  },
+  {
+    "id": "skl_challenges",
+    "nameRo": "Challenge-uri",
+    "nameEn": "Challenges"
+  },
+  {
+    "id": "skl_songwriting",
+    "nameRo": "Compoziție",
+    "nameEn": "Songwriting"
+  },
+  {
+    "id": "skl_music_production",
+    "nameRo": "Producție muzicală",
+    "nameEn": "Music Production"
+  },
+  {
+    "id": "skl_directing",
+    "nameRo": "Regie",
+    "nameEn": "Directing"
+  },
+  {
+    "id": "skl_video_editing",
+    "nameRo": "Montaj video",
+    "nameEn": "Video Editing"
+  },
+  {
+    "id": "skl_stage_presence",
+    "nameRo": "Prezență scenică",
+    "nameEn": "Stage Presence"
+  },
+  {
+    "id": "skl_storytelling",
+    "nameRo": "Storytelling",
+    "nameEn": "Storytelling"
+  },
+  {
+    "id": "skl_freestyle_rap",
+    "nameRo": "Freestyle / Rap",
+    "nameEn": "Freestyle / Rap"
+  }
+]

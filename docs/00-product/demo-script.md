@@ -8,21 +8,23 @@ lead. Demo date: 13 December 2026, so "next month" is January 2027.
 
 ## Cast
 
-Names are placeholders until the Dataset exists. The cast is chosen from
-the real Dataset. Replace them here once.
+The cast comes from the real Dataset in `data/seed/`: it is the Engine's
+own ranking for the step 1 Query, not a choice. The letters are used in
+the rest of this file.
 
-| Placeholder | Is                                                            |
-|-------------|---------------------------------------------------------------|
-| SERIES_S    | The Anchor of steps 1 to 4. An active video series with a     |
-|             | host, Open Role guest, needed Skills, Audience Segments,      |
-|             | Platform youtube and a Budget.                                |
-| TALENT_H    | The host of SERIES_S. Listed on the series itself.            |
-| TALENT_B    | Best guest for S. Not External. Never on a Project with H.    |
-| TALENT_C    | Next best guest for S. Not External.                          |
-| TALENT_E    | A good guest for S who is External.                           |
-| PERSON_P    | A producer who worked with H and with B, on separate Projects.|
-| BRAND_X     | A Brand with which one otherwise fitting Talent has a         |
-|             | competitor's Exclusivity (used only if a juror asks).         |
+| Letter | Is | In the Dataset |
+|--------|----|----------------|
+| S | The Anchor of steps 1 to 4. An active video series with a host, Open Role guest, needed Skills, Audience Segments, Platform youtube and a Budget | A fost o Glumă cu Bordea și Micutzu (`prj_a_fost_o_gluma`) |
+| H | A host of S, listed on the series itself. S has two hosts | Micutzu (`tal_micutzu`); the other host is Cătălin Bordea (`tal_catalin_bordea`) |
+| B | Best guest for S. Not External. Never on a Project with either host | George Tănase (`tal_george_tanase`) |
+| C | Next best guest for S. Not External | Costi Max (`tal_costi_max`) |
+| E | A good guest for S who is External | Codin Maticiuc (`tal_codin_maticiuc`) |
+| P | A Talent who worked with H and with B, on separate Projects | Selly (`tal_selly`): with B on "IONUT RUSU vs. GEORGE TANASE", with H on "MICUTZU vs. ADRIAN NICOLAE" (both episodes of Testul Poligraf) |
+| X | A Brand for which one otherwise fitting Talent holds a competitor's Exclusivity (used only if a juror asks) | Brizzo Fizz (`brd_brizzo_fizz`); Killa Fonic holds the Exclusivity of its competitor Kolvano |
+
+If the producer changes a public fact, a Genre, an Audience Segment or a
+Skill of a Talent in the top 10, run the step 1 Query again: B is only 1
+point above C.
 
 ## What the Dataset must contain for this script
 
@@ -31,7 +33,8 @@ which Division) to meet this list. Fields that are not public (Fees,
 Budgets, unavailability) may be set with Demonstration Values. If no cast
 meets the list with true public facts, the team changes this script.
 
-1. H and B share no Project, and each has a Project with P.
+1. B shares no Project with either host of S, and B and H each have a
+   Project with P.
 2. B has at least one Audience Segment that S does not have.
 3. With the step 1 Query, B is ranked first, C second, and E is in the
    top 5.
@@ -50,10 +53,10 @@ meets the list with true public facts, the team changes this script.
 | # | Time | Driver does | Screen must show |
 |---|------|-------------|------------------|
 | 0 | 0:15 | Nothing. Speaker states the problem. | The Composer focused, no results yet; the Disc shows only the catalogue. AI Switch on, Romanian. |
-| 1 | 0:35 | Clicks the Composer (it opens) and types: "Cine ar fi potrivit ca invitat în SERIES_S luna viitoare?" | Filter Chips: Anchor = SERIES_S, people, period = 1–31 January 2027, role = guest. Ranked cards, one person each, B first, each with "Fits: guest"; E carries the External mark. No paragraph of text. |
+| 1 | 0:35 | Clicks the Composer (it opens) and types: "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?" | Filter Chips: Anchor = S, people, period = 1–31 January 2027, role = guest. Ranked cards, one person each, B first, each with "Fits: guest"; E carries the External mark. No paragraph of text. |
 | 2 | 0:40 | Opens the B card. | Score, eight Reasons, Connection Path "B → P → H", new audience, Persona, the Risk "over budget", Pitch labelled AI-generated. |
 | 3 | 0:20 | Closes the panel. Turns off "include external" by hand. | E disappears at once. No AI call. |
-| 4 | 0:50 | Opens the Edit screen. Types in the Edit Box: "TALENT_B nu este disponibil în următoarele două luni." Approves the Proposal. Returns to the Ask screen. | First: a pending Proposal with before, after, Source, reason. After approval and return: B is gone, C is first, and the line "1 person not shown: unavailable". |
+| 4 | 0:50 | Opens the Edit screen. Types in the Edit Box: "George Tănase nu este disponibil în următoarele două luni." Approves the Proposal. Returns to the Ask screen. | First: a pending Proposal with before, after, Source, reason. After approval and return: B is gone, C is first, and the line "1 person not shown: unavailable". |
 | 5 | 0:35 | Types: "Găsește trei oameni din divizii diferite, care n-au mai lucrat împreună, pentru un serial video." | Chips: groups, size 3, different Divisions, never worked together, video series. Cards now show groups of three. |
 | 6 | 0:20 | Turns the AI Switch off. | Composer and Pitch hidden. Filters and results still work. |
 | 7 | 0:25 | Nothing. Speaker closes: local models, data stays in-house, roadmap (artist view with private Fees, the group's own private data, backtest); says which values in the demo are Demonstration Values. | Results screen. |
@@ -80,6 +83,6 @@ Confirmed by the tests in `05-ops/models.md`.
 ## If a juror asks
 
 - "Can it start from a brand?" Type: "Pe cine putem propune pentru o
-  campanie BRAND_X?" The line "1 person not shown: exclusivity" appears.
+  campanie Brizzo Fizz?" The line "1 person not shown: exclusivity" appears.
 - "Can it start from a person?" Open B's page and press "Find people for
   this".

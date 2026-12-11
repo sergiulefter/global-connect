@@ -1,0 +1,82 @@
+[
+  {
+    "brandId": "brd_brizzo_fizz",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "brandId": "brd_brizzo_fizz",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "brandId": "brd_kolvano",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "brandId": "brd_kolvano",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "brandId": "brd_tavira_mobil",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "brandId": "brd_tavira_mobil",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "brandId": "brd_nordavo",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "brandId": "brd_nordavo",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "brandId": "brd_strada_ottavia",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "brandId": "brd_strada_ottavia",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "brandId": "brd_ornavi",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "brandId": "brd_ornavi",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "brandId": "brd_tolvia_bank",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "brandId": "brd_tolvia_bank",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "brandId": "brd_credenza_pay",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "brandId": "brd_credenza_pay",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "brandId": "brd_pufito",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "brandId": "brd_pufito",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "brandId": "brd_brumbo_crunch",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "brandId": "brd_brumbo_crunch",
+    "segmentId": "seg_rural_traditional"
+  }
+]

@@ -169,21 +169,17 @@ Check these; change them through section 6 if you disagree.
 - Organisers answered on 8 December that public information may be used.
   Not yet answered: whether they provide data, whether the Dataset may be
   prepared before the event.
-- Which fields that are not public get Demonstration Values (Fee, Budget,
-  unavailability, Exclusivity) and which stay empty: decided by the team
-  with the producer.
-- Whether the Dataset has Restrictions: an invented Restriction between
-  real people suggests a real conflict between them.
 - The scope now exceeds a comfortable 12 hours. The cut order in
   `plan.md` must be agreed by the team before the event.
 - Differences with the second product paper still open: its 24-hour
   assumption (the plan uses 12), promoting under-used Talents, a minimum
   audience threshold, a "safer / more unexpected" control.
 - Model choice for local and hosted providers.
-- Dataset not yet written; demo cast names are placeholders. It is about
-  twice the work of the first version (more fields per Talent and
-  Project). With real data, the demo cast must be found in the real facts
-  (`demo-script.md`).
+- The producer still checks, against their sources: the three facts of
+  the demo chain (George Tănase and Selly, Selly and Micutzu, George
+  Tănase never with Micutzu or Cătălin Bordea), the start date of Testul
+  Poligraf, six music credits whose label differs on the source page, and
+  Killa Fonic at Beach, Please! 2026.
 
 ## 8. Change log
 
@@ -201,3 +197,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-10 | Test set: the 20 Interpret questions (10 Romanian, 10 English) with expected Query fields; Extract and Pitch to follow | test-set, brief |
 | 2026-12-10 | Interpret writes only the fields the question asks for: `groups` only when groups are asked for (a Talent Anchor alone gives `people`), the Anchor is not repeated in a filter, a named time gives a period, `talentTypes` only when the kind of person is named, `limit` only when a number of results is asked for, an unknown name is never the Anchor | ai, brief |
 | 2026-12-11 | New design, proven in a prototype and agreed by the team: dark studio console, glass, light that follows the selection, colour = Division only, one font (starting choice Switzer); the Disc beside the result list; cards that answer who / why this one / what to check, with "Edge" (the Reason furthest above the list) and "Why first" (first card against the second); Fee estimate on the card; `motion` and `@paper-design/shaders-react` added to the stack; projector and frame-rate risks; the Disc in the build order and the cut order | brief, AGENTS, product, glossary, stack, design-system, disc, ask, card-detail, edit, plan, README, risks |
+| 2026-12-12 | The real Dataset is written (`data/seed/`): 40 Talents, 83 Projects, 3 Divisions with `div_externi` for External Talents, no Restrictions; Demonstration Values for Fee, Budget, unavailability, Exclusivity, proposed Projects and Brands. Demo cast from the Engine's real ranking (S = A fost o Glumă, B = George Tănase, P = Selly, who is not a producer). Test set rewritten on real ids | brief, glossary, demo-script, dataset-template, test-set |

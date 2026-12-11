@@ -1,0 +1,906 @@
+[
+  {
+    "projectId": "prj_testul_poligraf",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_testul_poligraf",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_testul_poligraf",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_bigbro_podcast",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_a_fost_o_gluma",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_poligraf_smiley_velea_connectr",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_tony_one_antonia",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_2",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_andra_razvan_gogan",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_iuliana_ana_beregoi",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_alex_velea_antonia",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_selly_davidenko",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_costi_max_dracea",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_poligraf_andrei_banuta_matteo",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_selly_costi_max",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_poligraf_micutzu_adrian_nicolae",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_bromania_codin_maticiuc",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_luiza_1",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_dracea_crje",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_gheboasa_lil_cagula",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_ionut_rusu_george_tanase",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_poligraf_codin_maticiuc_anghel_damian",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep3_micutzu",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep2_costi_max",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_afg_ep68_alex_velea",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep63_the_mic",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_afg_ep61_editie_speciala",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep58_schimbari_mari",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_afg_ep54_america_express",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_poligraf_cezara_skarlet",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_morenito",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_morenito",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_morenito",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_wizz_away",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_7_dias",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_yesterday",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_i_did",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_i_did",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_i_did",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "projectId": "prj_levitate",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_levitate",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_levitate",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_besame_en_rio",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_feel_it_in_your_body",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_hai_o_hai",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "segmentId": "seg_rural_traditional"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_iubirea_mea_e_cu_tupeu",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_dans_alina_eremia",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_ratat",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_ratat",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_ratat",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_cazane",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_cazane",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_cazane",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_nimeni_andrei_banuta",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_the_boy_with_wings",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_da_ne_de_ale_tale",
+    "segmentId": "seg_rural_traditional"
+  },
+  {
+    "projectId": "prj_tu_plus_eu",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_tu_plus_eu",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_upside_down",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_slapi_si_maieu",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_miami_bici_2",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "projectId": "prj_ramon",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_ramon",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_ramon",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_norocosii",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_beach_please",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_camp_brizzo_fizz",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_camp_brizzo_fizz",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_camp_kolvano",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_camp_kolvano",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_camp_tavira_mobil",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_camp_tavira_mobil",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_camp_nordavo",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_camp_nordavo",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_camp_strada_ottavia",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_camp_strada_ottavia",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_camp_ornavi",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_camp_ornavi",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_camp_tolvia_bank",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_camp_tolvia_bank",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_camp_credenza_pay",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "projectId": "prj_camp_credenza_pay",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_camp_pufito",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_camp_pufito",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_camp_brumbo_crunch",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_camp_brumbo_crunch",
+    "segmentId": "seg_rural_traditional"
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_prop_backstage",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_prop_videoclip_pop",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "projectId": "prj_prop_serial_comedie",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "projectId": "prj_prop_concert_primavara",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_prop_film_scurt",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  }
+]

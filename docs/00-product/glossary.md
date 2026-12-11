@@ -12,7 +12,9 @@ synonyms. Allowed values for typed fields are in
 | Talent           | A person the group works with or could work with. Has a    |
 |                  | type. Shown in the interface as "Person" / "People".       |
 | External Talent  | A Talent who is not signed to the group. Marked on cards.  |
-| Division         | A business unit of the group. Every Talent belongs to one. |
+| Division         | A business unit of the group. Every Talent belongs to one; |
+|                  | External Talents belong to the Division "Colaboratori      |
+|                  | externi" (`div_externi`).                                  |
 | Project          | A past, current or proposed work involving Talents: a song,|
 |                  | a series, an episode, a festival, a campaign.              |
 | Parent Project   | The Project another Project belongs to: the series of an   |
