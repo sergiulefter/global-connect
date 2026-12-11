@@ -123,7 +123,8 @@ Check these; change them through section 6 if you disagree.
 15. Pages are client components that call the API routes.
 16. Lookup names (genres, audience segments, skills, brand categories)
     exist in both languages; free text in the Dataset is Romanian only.
-17. Dark theme only (a studio console). One font, Switzer. Colour means
+17. Dark theme only (a studio console). One font (starting choice
+    Switzer). Colour means
     Division and nothing else; every glass, glow or motion effect carries
     information (`docs/02-ui/design-system.md`).
 18. Model output is requested as JSON, validated, retried once, then fails
@@ -199,4 +200,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-09 | Returning Guests: `returning_guests` on a `video_series`; with a series Anchor that does not have them, its past guests are not Candidates (not counted in `hidden`, not in the Team) | glossary, data-model, engine, ai, dataset-template, demo-script, pages |
 | 2026-12-10 | Test set: the 20 Interpret questions (10 Romanian, 10 English) with expected Query fields; Extract and Pitch to follow | test-set, brief |
 | 2026-12-10 | Interpret writes only the fields the question asks for: `groups` only when groups are asked for (a Talent Anchor alone gives `people`), the Anchor is not repeated in a filter, a named time gives a period, `talentTypes` only when the kind of person is named, `limit` only when a number of results is asked for, an unknown name is never the Anchor | ai, brief |
-| 2026-12-11 | New design, proven in the prototype (`/lab`) and agreed by the team: dark studio console, glass, light that follows the selection, colour = Division only, one font (Switzer); the Disc beside the result list; cards that answer who / why this one / what to check, with "Edge" (the Reason furthest above the list) and "Why first" (first card against the second); Fee estimate on the card; `motion` and `@paper-design/shaders-react` added to the stack; projector and frame-rate risks; the Disc in the build order and the cut order | brief, AGENTS, product, glossary, stack, design-system, disc, ask, card-detail, edit, plan, README, risks |
+| 2026-12-11 | New design, proven in a prototype and agreed by the team: dark studio console, glass, light that follows the selection, colour = Division only, one font (starting choice Switzer); the Disc beside the result list; cards that answer who / why this one / what to check, with "Edge" (the Reason furthest above the list) and "Why first" (first card against the second); Fee estimate on the card; `motion` and `@paper-design/shaders-react` added to the stack; projector and frame-rate risks; the Disc in the build order and the cut order | brief, AGENTS, product, glossary, stack, design-system, disc, ask, card-detail, edit, plan, README, risks |

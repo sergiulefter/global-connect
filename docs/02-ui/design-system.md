@@ -4,7 +4,7 @@ The feeling: a dark studio console. Graphite surfaces, glass panels that
 float over a slowly moving stage, and light that means something. Premium
 through depth, light and motion, never through decoration.
 
-The design was proven in the prototype (route `/lab`).
+The design was proven in a prototype before the event.
 The rules below are fixed. The values after them are where to start: they
 may be tuned, as long as every rule still holds and contrast is measured
 again.
@@ -95,8 +95,10 @@ of a glow is the Division colour at about 20 % over `glass-strong`.
 
 ## Type
 
-One font: Switzer (Fontshare, free licence), weights 400, 500 and 600,
-from local files in `src/app/fonts/` loaded with `next/font/local`.
+One font, weights 400, 500 and 600, loaded with `next/font/local` from
+`src/app/fonts/`. The files are downloaded during the event. Starting
+choice: Switzer (Fontshare, free licence). Another neutral sans with these
+three weights may replace it, if the type scale and rule 7 still hold.
 
 | Token | Size / line height | Use |
 |-------|--------------------|-----|

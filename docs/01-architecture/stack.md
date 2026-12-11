@@ -18,7 +18,7 @@ write the installed version in the last column. The lockfile is the pin.
 | Validation     | Zod                                    |                   |
 | Tests          | Vitest                                 |                   |
 | Icons          | lucide-react                           |                   |
-| Fonts          | `next/font/local`: Switzer 400, 500, 600 (`woff2` files in `src/app/fonts/`) | |
+| Fonts          | `next/font/local`, one font downloaded during the event (`design-system.md`, "Type") | |
 | Animation      | `motion` (import from `motion/react`)  |                   |
 | Background     | `@paper-design/shaders-react` (`MeshGradient` only) |      |
 | Lint           | ESLint, `eslint-config-next`           |                   |
@@ -55,7 +55,7 @@ chart or graph library, no 3D library, no animation library other than
     src/
       app/
         layout.tsx
-        fonts/                  Switzer woff2 files (design-system.md)
+        fonts/                  the font files (design-system.md)
         page.tsx                Ask screen     route /
         edit/page.tsx           Edit screen    route /edit
         talents/[id]/page.tsx   Talent page    route /talents/{id}
