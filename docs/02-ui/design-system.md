@@ -127,6 +127,11 @@ on hover.
   spring (stiffness 260, damping 32, mass .9).
 - Ambient cycles: Backdrop speed .18, sweep 24 s per turn, float 3.2 s,
   breathing 2.4 s.
+- Backdrop starting values (not fixed, tune freely): `MeshGradient` with
+  four colours, each `stage` mixed with the active Division colour at
+  3 %, 42 %, 16 % and 7 %; distortion .85, swirl .35, grain overlay .12,
+  offset x .25, scale 1.1. Over it, a vignette: transparent in the middle,
+  `stage` at .55 at 70 % and .9 at the edge, centred at 62 % / 50 %.
 - "Reduce motion": no Backdrop movement, no ambient motion, no counting,
   no path drawing, no parallax; positions change at once.
 

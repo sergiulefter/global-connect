@@ -98,6 +98,31 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 Top left of the stage: the key, and the active Opportunity (place, names,
 score, "Release", "Open detail").
 
+## Starting values (not fixed)
+
+What the prototype ended with after tuning at 1440×900 and 1024×768. They
+save trial and error; they are not requirements. Change any of them when
+the result is better, as long as "Done means" below still holds. Sizes are
+in px at scale 1.
+
+| What | Value |
+|------|-------|
+| Stage margins kept free | top 92 (key and active Opportunity), bottom 150 (Composer dock), sides 24 |
+| Room for labels outside the rim | 16 |
+| Rim beyond the outer ring | 26; sector names 36 outside the outer ring |
+| Rings, as a fraction of the radius | .36 (places 1–3), .60 (4–6), .82 (7–10) |
+| Catalogue band | .96 of the radius; sphere radius 5, 11 on hover; lift 8; spread over 112° per sector, at most 18° between two |
+| Spread inside a sector | 108° in all, at most 40° between two spheres, then grown until they do not touch |
+| Sphere radius | base 18 (× .8 to × 1.3 by Reach, log10 of Reach from 4 to 7); Anchor 25 |
+| Height above the Disc | 42; active 54 |
+| Labels and pills | gap 6, label height 18, pill height 24, pill side padding 9 |
+| Sphere shading | radial gradient, focus at 34 % / 28 %; stops 0 %, 24 %, 72 %, 100 % = Division colour mixed 60 % with `text`, 48 % with `raised`, 30 % and 14 % with `stage`; highlight ellipse `text` at .7 fading to 0; 1 px outline in the Division colour |
+| Initials | `text`, weight 600, dark outline 3 px at .35 opacity drawn under the fill |
+| Arcs | rise = min(70, .3 × distance); 2.25 px line with a 7 px blurred glow under it; dotted "none" line 1.5 px, dash 4 6; travelling pulse a 3.2 px dot |
+| Light pool | Division colour at .42, soft radial |
+| Camera | perspective 1200; tilt 54° (wide) to 38° (narrow); parallax 7° yaw, 4° tilt; follow speed 7 per second |
+| Inactive spheres | .55 opacity; catalogue spheres .5 |
+
 ## Done means
 
 1. Each Division of the Dataset has its own sector and colour; no
