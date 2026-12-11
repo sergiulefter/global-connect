@@ -47,9 +47,11 @@ If two docs disagree, stop and tell the human. Do not pick one.
    `docs/01-architecture/ai.md`. No other file contains a model URL or key.
 10. Validate with Zod at every boundary: API input, API output from the
     model, seed files.
-11. No graph, node, network or 3D visuals. No gradients, glows, sparkle
-    icons, emoji or chat bubbles. The answer to a question is cards, not
-    text. See `docs/02-ui/design-system.md`.
+11. No free-form graph or network drawing and no 3D scene; the one spatial
+    view is the Disc (`docs/02-ui/disc.md`), where every position has a
+    fixed meaning. Glass, glow, colour and motion only as
+    `docs/02-ui/design-system.md` lists them. No sparkle icons, emoji or
+    chat bubbles. The answer to a question is cards, not text.
 12. Data rules (`docs/03-data/dataset-template.md`): Talents and Projects are
     real and come only from public information; Brands are fictional; no
     images, voices or music of anyone; a value that is not public is empty or

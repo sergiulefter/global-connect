@@ -18,13 +18,16 @@ write the installed version in the last column. The lockfile is the pin.
 | Validation     | Zod                                    |                   |
 | Tests          | Vitest                                 |                   |
 | Icons          | lucide-react                           |                   |
-| Fonts          | `next/font/google`: Inter, Newsreader  |                   |
+| Fonts          | `next/font/local`: Switzer 400, 500, 600 (`woff2` files in `src/app/fonts/`) | |
+| Animation      | `motion` (import from `motion/react`)  |                   |
+| Background     | `@paper-design/shaders-react` (`MeshGradient` only) |      |
 | Lint           | ESLint, `eslint-config-next`           |                   |
 | Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4), `tsx` (runs the seed and reset scripts) | |
 
 Nothing else is installed without the team lead's agreement. In particular:
 no component library, no state library, no i18n library, no AI SDK, no
-chart or graph library, no animation library.
+chart or graph library, no 3D library, no animation library other than
+`motion`.
 
 ## Fixed choices
 
@@ -52,6 +55,7 @@ chart or graph library, no animation library.
     src/
       app/
         layout.tsx
+        fonts/                  Switzer woff2 files (design-system.md)
         page.tsx                Ask screen     route /
         edit/page.tsx           Edit screen    route /edit
         talents/[id]/page.tsx   Talent page    route /talents/{id}

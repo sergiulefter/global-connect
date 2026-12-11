@@ -16,7 +16,7 @@ unless it says otherwise. Terms in Capitals are defined in
 8. `01-architecture/engine.md`
 9. `01-architecture/api.md`
 10. `01-architecture/ai.md`
-11. `02-ui/design-system.md`, `02-ui/i18n.md`, `02-ui/screens/*`
+11. `02-ui/design-system.md`, `02-ui/disc.md`, `02-ui/i18n.md`, `02-ui/screens/*`
 12. `03-data/dataset-template.md`
 13. `04-build/agent-rules.md`, `04-build/plan.md`
 14. `05-ops/*`
@@ -34,7 +34,8 @@ When a file on the left changes, check every file on the right.
 | Target, scoring, Reasons, Risks, Unknowns | engine.md | api, i18n, screens/ask, screens/card-detail, dataset-template |
 | Endpoints | api.md | screens, ai |
 | AI jobs and model access | ai.md | api, models, risks |
-| Colours, type, components | design-system.md | screens |
+| Colours, type, effects, components | design-system.md | disc, screens |
+| The Disc | disc.md | screens/ask |
 | Demo | demo-script.md | dataset-template, plan, risks |
 
 ## Rule for all docs

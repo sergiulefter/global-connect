@@ -96,6 +96,9 @@ synonyms. Allowed values for typed fields are in
 | Risk              | A known fact that may harm the Opportunity.              |
 | Unknown           | Information the Engine needed and did not have.          |
 | Opportunity Card  | The visual form of one Opportunity.                      |
+| Disc              | The view beside the result list that places the answer   |
+|                   | on a tilted disc: sector = Division, ring = place in the |
+|                   | list, centre = Anchor. Defined in `02-ui/disc.md`.       |
 | Pitch             | The AI-written title, short pitch and next steps.        |
 
 ## AI

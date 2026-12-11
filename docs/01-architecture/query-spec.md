@@ -56,9 +56,9 @@ filters edit it, the Engine consumes it. There is no other way to search.
 ## In the interface
 
 Always visible: the Anchor (one searchable select over all five kinds),
-`resultType`, period, `goal`, `collaboration`, and, for `groups` only,
-`groupSize` and `differentDivisions`.
-Behind "More filters": every other field except `limit`, which has no
+`resultType` with `groupSize` (one control), `goal`, and, for `groups`
+only, `differentDivisions` (placement in `02-ui/screens/ask.md`).
+Behind "Filters": every other field except `limit`, which has no
 control.
 
 A field whose value differs from its default is shown as a Filter Chip,

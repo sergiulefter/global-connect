@@ -53,8 +53,8 @@ Written: 7 December 2026.
 |---|----------|--------|
 | 1 | One view for everyone, no user roles, no login. A separate artist view (with Fees and Exclusivity hidden) is mentioned in the pitch only. | Team decision, 7 Dec: one interface to build. |
 | 2 | Real Talents and Projects from public information, fictional Brands, Demonstration Values for fields that are not public; built by the team with AI help, checked by the producer. | Organiser's written answer of 8 Dec allows public information; real names make the demo concrete for the group's jurors; rule 9.1 names third-party brands, so Brands stay fictional. |
-| 3 | No graph, node or 3D visuals; cards, lists and a Connection Path in words. | Built for non-technical people. |
-| 4 | The Ask screen is part chat, part search page: a Composer that opens when typed in; the answer is cards, with as little text as possible. Filter Chips and the full filter row stay. AI Switch off = Manual Mode through the filters. | Team decision, 7 Dec; the user sees and corrects what the AI understood; product works without AI. |
+| 3 | The answer is cards and a Connection Path in words. Beside them, one spatial view, the Disc: sector = Division, ring = place in the list, centre = Anchor. No free-form graph, no 3D scene. | Built for non-technical people: every position has a fixed meaning and the cards stay the answer. The Disc and the dark console look were proven in the prototype and agreed by the team on 11 Dec. |
+| 4 | The Ask screen is part chat, part search page: a Composer that opens when typed in; the answer is cards, with as little text as possible. Filter Chips stay; every filter can be set by hand (the common ones always visible, the rest behind "Filters"). AI Switch off = Manual Mode through the filters. | Team decision, 7 Dec; the user sees and corrects what the AI understood; product works without AI. |
 | 5 | AI and filters produce the same Query object. AI-set filters show as editable Filter Chips. | One contract; the user sees and corrects what the AI understood. |
 | 6 | The Engine is deterministic and contains no AI. | Explainable, testable, works with weak models. |
 | 7 | Exactly three AI jobs: Interpret, Extract, Pitch. Others go to the roadmap. | Each AI feature can fail live. |
@@ -123,8 +123,9 @@ Check these; change them through section 6 if you disagree.
 15. Pages are client components that call the API routes.
 16. Lookup names (genres, audience segments, skills, brand categories)
     exist in both languages; free text in the Dataset is Romanian only.
-17. Light theme only. Fonts: Newsreader for headings, Inter for the rest.
-    One accent colour, deep green.
+17. Dark theme only (a studio console). One font, Switzer. Colour means
+    Division and nothing else; every glass, glow or motion effect carries
+    information (`docs/02-ui/design-system.md`).
 18. Model output is requested as JSON, validated, retried once, then fails
     with a visible message.
 19. `plan.md` holds phases, build order and a reading map, not tasks. Its
@@ -198,3 +199,4 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-09 | Returning Guests: `returning_guests` on a `video_series`; with a series Anchor that does not have them, its past guests are not Candidates (not counted in `hidden`, not in the Team) | glossary, data-model, engine, ai, dataset-template, demo-script, pages |
 | 2026-12-10 | Test set: the 20 Interpret questions (10 Romanian, 10 English) with expected Query fields; Extract and Pitch to follow | test-set, brief |
 | 2026-12-10 | Interpret writes only the fields the question asks for: `groups` only when groups are asked for (a Talent Anchor alone gives `people`), the Anchor is not repeated in a filter, a named time gives a period, `talentTypes` only when the kind of person is named, `limit` only when a number of results is asked for, an unknown name is never the Anchor | ai, brief |
+| 2026-12-11 | New design, proven in the prototype (`/lab`) and agreed by the team: dark studio console, glass, light that follows the selection, colour = Division only, one font (Switzer); the Disc beside the result list; cards that answer who / why this one / what to check, with "Edge" (the Reason furthest above the list) and "Why first" (first card against the second); Fee estimate on the card; `motion` and `@paper-design/shaders-react` added to the stack; projector and frame-rate risks; the Disc in the build order and the cut order | brief, AGENTS, product, glossary, stack, design-system, disc, ask, card-detail, edit, plan, README, risks |

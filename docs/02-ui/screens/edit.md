@@ -27,7 +27,7 @@ One card per Proposal, newest first:
 1. Summary sentence in `md`.
 2. Badges: action, entity, origin (`ai` shows the AI label).
 3. Two columns, "Now" and "Proposed": the fields of `before` and `after`
-   side by side; changed values marked with `accent-soft`. For `add`, "Now"
+   side by side; changed values marked with `mark`. For `add`, "Now"
    says "Does not exist". For `remove`, "Proposed" says "Removed".
 4. Reason and Source lines.
 5. Buttons: Approve (primary), Edit (secondary), Reject (danger, ghost).

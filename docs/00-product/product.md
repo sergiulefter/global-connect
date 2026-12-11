@@ -43,7 +43,7 @@ or returns an invalid Query the user sees a message and the filters still
 work.
 
 **F2 Filters.** Every field of the Query can be set by hand. Common filters
-are always visible; the rest are behind "More filters".
+are always visible; the rest are behind "Filters".
 Done means: a filter set by the AI is shown as a Filter Chip even if it is
 one of the hidden filters; changing any filter recalculates results without
 calling the AI.
@@ -58,7 +58,8 @@ Opportunity Score first. A card is one Talent (Result Type `people`) or a
 group of 2 or 3 Talents (Result Type `groups`).
 Done means: each card shows the Talents, their Divisions, the External
 mark where it applies, the Roles they fit when the Anchor has Open Roles,
-the score and the strongest Reason.
+the score, the Reason that sets it apart from the rest of the list, and
+the first Risk (`02-ui/screens/ask.md`).
 
 **F5 Card detail.** Done means: the panel shows the score, all Reasons, the
 Connection Path, audience expansion, Persona, Risks, Unknowns and, when the
@@ -111,9 +112,11 @@ call.
    give the same results.
 4. The model is reached through one configurable endpoint. Switching between
    the local model and a hosted model is a settings change, not a code change.
-5. No graph, node or network visuals. Connections are shown as lists and as
-   a Connection Path in words.
-6. The interface is calm, clean and simple. See `02-ui/design-system.md`.
+5. No free-form graph or network visuals. Connections are shown as a
+   Connection Path in words, and drawn for the active Opportunity on the
+   Disc, where every position has a fixed meaning (`02-ui/disc.md`).
+6. The interface is a dark studio console: premium, but every effect
+   carries information. See `02-ui/design-system.md`.
 7. Talents and Projects are real and come only from public information.
    Brands are fictional. No images, voices or music. A value that is not
    public (for example a Fee) is empty or a Demonstration Value; the
@@ -133,9 +136,9 @@ data mixes public facts and Demonstration Values.
 ## 8. Out of scope
 
 Mobile app, login and accounts, user roles and a separate artist view,
-graph or 3D views, scraping inside the app, the group's private data,
+free-form graph views, a 3D scene, scraping inside the app, the group's private data,
 feedback and rating of
-Opportunities, translation step before the model, dark theme, any AI job
+Opportunities, translation step before the model, a light theme, any AI job
 not listed in section 5, tool calling by the model, follow-up questions
 that depend on the previous one, Proposals about Exclusivity, Skills,
 Genres or Audience Segments.

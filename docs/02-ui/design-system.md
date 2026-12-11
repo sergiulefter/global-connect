@@ -1,99 +1,186 @@
 # Design system
 
-The feeling: a quiet, well-set printed page. Calm, clean, simple. Content
-first, a lot of empty space, one accent colour, almost no decoration.
+The feeling: a dark studio console. Graphite surfaces, glass panels that
+float over a slowly moving stage, and light that means something. Premium
+through depth, light and motion, never through decoration.
+
+The design was proven in the prototype (route `/lab`).
+The rules below are fixed. The values after them are where to start: they
+may be tuned, as long as every rule still holds and contrast is measured
+again.
+
+## Rules
+
+1. **Every effect carries information.** Glass, glow, colour and motion are
+   used only as the table "Effects" says. An effect that is not in the table
+   is not built. "Clean" does not mean flat; it means nothing is there
+   without a reason.
+2. **Colour means Division.** The only hues on screen are the Division
+   colours, and they appear only on data: a Talent's dot or sphere, a
+   sector of the Disc, the light of the selection. Scores, bars, Risks,
+   Unknowns, errors and buttons have no hue.
+3. **Light follows the selection.** The stage background, the glow of the
+   first card, the glow of the detail panel and the lit sector of the Disc
+   take the Division colour of the first member of the active Opportunity.
+   Active means: hovered, else pinned, else the first in the list.
+4. **Glass only on what floats over the stage:** header, result list,
+   Composer dock, popovers, side panels. What sits inside them is flat.
+5. **The answer is the cards.** The Disc (`disc.md`) shows the same answer
+   in space. It never shows a fact about an Opportunity that the cards and
+   the detail panel do not show, and everything done on the Disc can be
+   done from the list with the keyboard.
+6. **Nothing overlaps.** No label, pill or sphere covers another.
+7. **Contrast at least 4.5:1** for all text, measured on the lightest
+   surface it sits on. A Risk is never colour alone: an icon and words.
+8. **One font, one type scale, three weights** (below). Nothing in between.
+9. **Ambient motion is slow and quiet:** every cycle at least 2 s, low
+   contrast, only what the "Effects" table marks as ambient. Everything
+   stops under "reduce motion".
 
 ## Never
 
-Gradients. Glows. Coloured shadows. Sparkle, robot or magic-wand icons.
-Emoji. Chat bubbles. Text that types itself. Purple or neon. Graph, node or
-network drawings. Gauges or dials. More than one accent colour. Dark theme.
+Gradients or glows that mean nothing. Free-form node graphs, force layouts
+or a full 3D scene (WebGL scene graph, Three.js). Photos, avatars or
+drawings of people. Pie charts, gauges, dials. Sparkle, robot or
+magic-wand icons. Emoji. Chat bubbles. Text that types itself. Neon. A hue
+on a score, a bar, a Risk, an error or a button. Development status in the
+interface (data source, version links).
+
+## Effects
+
+| Effect | Where | What it means |
+|--------|-------|---------------|
+| Moving mesh background (`Backdrop`) | Behind everything | Its colour is the Division of the active Opportunity (rule 3), changing over 700 ms; neutral graphite on other screens. Its slow drift is ambient |
+| Glass | Floating panels (rule 4) | "This floats over the stage" |
+| Glow from one corner | First card; detail panel | Division of the active Opportunity |
+| Lit sector arc and light pool | Disc | Where the active Opportunity sits |
+| Sphere size | Disc | Reach, on a fixed log scale (`disc.md`) |
+| Path drawing between members | Disc | The Connection Path of the active Opportunity |
+| Pulse travelling along a path | Disc | The path is active (ambient) |
+| Score counting up | First card, detail panel | A new answer arrived |
+| Rows entering one after another | Result list | A new answer arrived |
+| Sliding highlight | Result list, segmented controls | Which item is active |
+| Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
 
 ## Colour tokens
 
-| Token          | Value     | Use |
-|----------------|-----------|-----|
-| `bg`           | `#FAFAF7` | Page background |
-| `surface`      | `#FFFFFF` | Cards, panels, inputs |
-| `border`       | `#E7E5DF` | All lines |
-| `text`         | `#1C1B19` | Main text |
-| `text-muted`   | `#6B6862` | Secondary text, labels |
-| `accent`       | `#2F5D50` | Primary button, links, active states, score bar |
-| `accent-soft`  | `#E8EFEC` | Filter Chip background, selected rows |
-| `risk`         | `#9A5B13` | Risk text |
-| `risk-soft`    | `#FBF3E4` | Risk background |
-| `unknown`      | `#5B6470` | Unknown text |
-| `unknown-soft` | `#F0F2F4` | Unknown background |
-| `danger`       | `#A23B3B` | Reject, remove, errors |
+Define them once as theme values; never write a hex value in a component.
 
-Define them once as theme colours; never write a hex value in a component.
+| Token | Value | Use |
+|-------|-------|-----|
+| `stage` | `#121110` | Page background, base of the Backdrop |
+| `panel` | `#191816` | Pills on the Disc; base tone under glass |
+| `raised` | `#23211e` | Inputs, raised buttons, hover, selection |
+| `scrim` | `rgb(8 7 6 / .45)` | Under an open side panel |
+| `line` | `rgb(255 246 230 / .08)` | All 1 px lines |
+| `line-strong` | `rgb(255 246 230 / .15)` | Popover and side panel edges |
+| `text` | `#f3f1ec` | Main text (14.2:1 on `raised`) |
+| `text-muted` | `#beb9b0` | Secondary text, labels (8.2:1) |
+| `text-subtle` | `#9a958c` | Least important text only (5.4:1) |
+| `text-on-light` | `#121110` | Text on the primary button |
+| `mark` | `rgb(243 241 236 / .08)` | Changed values (Edit), selected rows |
+| `glass` | `rgb(24 23 21 / .6)`, blur 22 px, saturate 140% | List, header, dock |
+| `glass-strong` | `rgb(30 29 26 / .82)`, same blur | Popovers, side panels, first card |
+| `meter-track` / `meter-fill` | `rgb(255 246 230 / .09)` / `#beb9b0` | Score and Reason bars |
+| `division-1` … `division-6` | `#5694ff`, `#ebb244`, `#ff6242`, `#45c58f`, `#c08bff`, `#ff7eb6` | Division colours |
+
+Division colours are given in the order of `divisions` from `/api/meta`.
+Each is at least 5.4:1 on `raised` and clearly distinct from the others. A
+seventh Division and later ones use `text-subtle`. No Division colour is
+written against a Division name in code.
+
+Glass also has a 1 px inner highlight on top (`rgb(255 246 230 / .07)`)
+and a soft float shadow (`0 28px 64px -28px rgb(0 0 0 / .75)`). The colour
+of a glow is the Division colour at about 20 % over `glass-strong`.
 
 ## Type
 
-Headings: Newsreader, weight 500. Everything else: Inter, weights 400 and
-500 only.
+One font: Switzer (Fontshare, free licence), weights 400, 500 and 600,
+from local files in `src/app/fonts/` loaded with `next/font/local`.
 
-| Token  | Size / line height | Use |
-|--------|--------------------|-----|
-| `xs`   | 13 / 18 | Labels, Source lines |
+| Token | Size / line height | Use |
+|-------|--------------------|-----|
+| `xs` | 13 / 18 | Labels, Source lines, secondary lines in cards |
 | `base` | 15 / 22 | Body |
-| `md`   | 17 / 26 | Composer and Edit Box text, card names |
-| `lg`   | 22 / 28 | Section and panel titles (Newsreader) |
-| `xl`   | 30 / 36 | Page titles, score number (Newsreader) |
+| `md` | 17 / 24 | Composer and Edit Box text, card names |
+| `lg` | 20 / 26 | Section and panel titles |
+| `xl` | 28 / 32 | Page titles, the answer line |
+| `2xl` | 44 / 44 | Score number on the first card and in the detail panel |
 
-No bold body text, no capitals-only text, no underlines except links on
-hover.
+Sizes from `md` up have slightly negative letter spacing (−0.01 to
+−0.03 em). Numbers (scores, ranks, Reach) use tabular figures. 600 only for
+names, scores and titles. No capitals-only text, no underlines except links
+on hover.
 
 ## Space, shape, motion
 
 - Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64 px. Nothing in between.
-- Radius: 12 px cards and panels, 8 px inputs and buttons, full for chips.
-- Borders: 1 px `border`. Shadow only on the detail panel:
-  `0 1px 2px rgba(0,0,0,0.04)`.
-- Motion: opacity and position only, 150 ms ease-out. Honour "reduce
-  motion".
-- Content width: at most 1120 px, centred. Results column at most 720 px.
-- Focus: 2 px `accent` outline, 2 px offset, on every interactive element.
+- Radius: 10 px panels and cards, 6 px inputs, buttons and pills, full for
+  chips.
+- Focus: 1.5 px `text-muted` outline, 2 px offset, on every interactive
+  element.
+- Motion values (seconds): fast .16 (hover, fades), base .24 (bars,
+  panels, rows), path .6, count .6, stagger between rows .04. Ease-out
+  `cubic-bezier(.22, 1, .36, 1)`. Panels and sliding highlights use one
+  spring (stiffness 260, damping 32, mass .9).
+- Ambient cycles: Backdrop speed .18, sweep 24 s per turn, float 3.2 s,
+  breathing 2.4 s.
+- "Reduce motion": no Backdrop movement, no ambient motion, no counting,
+  no path drawing, no parallax; positions change at once.
 
 ## Layout
 
-- From 768 px up: header on top; Composer, chips, filters and results in
-  one column; the detail panel slides in from the right, 480 px wide.
+- **From 1024 px:** header on top (56 px). Below it, the result list is a
+  floating glass panel on the left, 380 px wide (460 px from 1280 px). The
+  rest is the stage: the Disc, and the Composer dock floating at its
+  bottom. The page does not scroll; the list scrolls inside its panel.
+- **Side panels** (card detail, "Filters") slide in from the right
+  over a `scrim`, at most 576 px wide.
+- **768 to 1023 px:** no Disc. One column: header, Composer, list. The
+  Backdrop stays.
+- **Below 768 px:** as above with 16 px side padding; side panels cover the
+  screen.
+- **Edit screen and pages:** one column, at most 1120 px, centred, on the
+  Backdrop; their content sits in glass panels.
 - The Ask screen takes the typing habit of a chat and nothing else from
   it: no bubbles, no avatars, no scrolling conversation. The answer is
   cards.
-- Below 768 px: single column, 16 px side padding; the detail panel covers
-  the screen; "More filters" opens as a full-screen sheet.
 - Touch targets at least 44 px high.
 
 ## Components (one file each, in `src/components/`)
 
-| Component        | Notes |
-|------------------|-------|
-| Header           | Product name left; nav (Ask, Edit with pending count); right: AI Switch, language selector |
-| Button           | `primary` (accent fill), `secondary` (border), `ghost` (text), `danger` |
-| TextInput        | Label above, 44 px high |
-| Select           | Native select, styled; searchable version for Talents and for the Anchor (grouped by kind) |
-| DateRange        | Two native date inputs |
-| Switch           | For booleans and the AI Switch |
-| SegmentedControl | Two or three options; used for Result Type, goal, groupSize |
-| Composer         | See `screens/ask.md`. A plain text field that grows; no bubbles, no avatar |
-| EditBox          | See `screens/edit.md` |
-| FilterChip       | `accent-soft` pill, label + value + remove button |
-| OpportunityCard  | See `screens/ask.md` |
-| ScoreMark        | The score number in `xl` with a 4 px bar below, filled to score % |
-| Panel            | Side panel / full-screen sheet with close button, closes on Escape |
-| Tabs             | Underline style |
-| Badge            | Small label: status, AI label, Talent type, External, Fits |
-| Notice           | Inline message block: `risk`, `unknown`, `error`, `info` |
-| Skeleton         | Grey block placeholder while loading |
-| EmptyState       | One sentence and at most one button |
-| Toast            | Bottom centre, 4 s, for "Proposal sent", "Approved", "Rejected" |
+| Component | Notes |
+|-----------|-------|
+| Backdrop | Moving mesh background (`@paper-design/shaders-react`, `MeshGradient`); colours read from the tokens, mixed with the active Division colour |
+| Header | Glass. Left: product name and nav (Ask, Edit with pending count). Centre, on the Ask screen: Anchor select, Result Type control, "Filters" button with a count. Right: AI Switch, language selector |
+| Button | `primary` (`text` fill, `text-on-light` text), `secondary` (`line` border), `ghost` (text only). A destructive action is `secondary` with an icon and a clear verb |
+| TextInput | Label above, 44 px high, `raised` |
+| Select | Searchable popover version for Talents and for the Anchor (grouped by kind) |
+| DateRange | Two native date inputs |
+| Switch | For booleans and the AI Switch |
+| SegmentedControl | Two or three options with a sliding highlight; Result Type with group size, goal |
+| Composer | See `screens/ask.md`. A glass dock at the bottom of the stage; a plain field that grows |
+| EditBox | See `screens/edit.md` |
+| FilterChip | `raised` pill, label + value + remove button |
+| OpportunityCard | See `screens/ask.md` |
+| ScoreMark | The score number with a thin `meter` bar below, filled to the score |
+| Disc | See `disc.md` |
+| Panel | Side panel / full-screen sheet with close button, closes on Escape |
+| Tabs | Underline style |
+| Badge | Small label: status, AI label, Talent type, External, Fits |
+| Notice | Inline block, no hue, an icon per kind: `risk` (triangle), `unknown` (question mark), `error` (circle with !), `info` (i) |
+| Skeleton | `raised` block placeholder while loading |
+| EmptyState | One sentence and at most one button |
+| Toast | Glass, bottom centre, 4 s, for "Proposal sent", "Approved", "Rejected" |
 
 ## Done means
 
-1. No hex colour, font name or pixel spacing outside the theme definition.
-2. Every screen is usable at 375 px and at 1440 px width with no horizontal
-   scroll.
-3. Every control is reachable and usable with the keyboard alone.
-4. Nothing from the "Never" list appears anywhere.
+1. No hex colour, font name or pixel size outside the theme definition.
+2. Every text and background pair used meets rule 7; the values are
+   measured, not guessed.
+3. Every screen is usable at 375 px and at 1440 px width with no
+   horizontal scroll; the Ask screen also at 1024 px with the Disc.
+4. Every control is reachable and usable with the keyboard alone.
+5. With "reduce motion" on, nothing moves except what the user moves.
+6. Nothing from the "Never" list appears anywhere, and every effect on
+   screen is in the "Effects" table.

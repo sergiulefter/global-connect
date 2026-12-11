@@ -49,7 +49,7 @@ meets the list with true public facts, the team changes this script.
 
 | # | Time | Driver does | Screen must show |
 |---|------|-------------|------------------|
-| 0 | 0:15 | Nothing. Speaker states the problem. | The Composer in the middle of the page, no results yet. AI Switch on, Romanian. |
+| 0 | 0:15 | Nothing. Speaker states the problem. | The Composer focused, no results yet; the Disc shows only the catalogue. AI Switch on, Romanian. |
 | 1 | 0:35 | Clicks the Composer (it opens) and types: "Cine ar fi potrivit ca invitat în SERIES_S luna viitoare?" | Filter Chips: Anchor = SERIES_S, people, period = 1–31 January 2027, role = guest. Ranked cards, one person each, B first, each with "Fits: guest"; E carries the External mark. No paragraph of text. |
 | 2 | 0:40 | Opens the B card. | Score, eight Reasons, Connection Path "B → P → H", new audience, Persona, the Risk "over budget", Pitch labelled AI-generated. |
 | 3 | 0:20 | Closes the panel. Turns off "include external" by hand. | E disappears at once. No AI call. |
