@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import type { Translate } from "@/app/providers";
 import type { Names } from "@/i18n/sentences";
 import type { Meta } from "@/shared/api";
@@ -16,7 +16,7 @@ const noop = () => {};
  * pointer: same map, same drawing, no camera controls. The page scrolls over
  * it, so the canvas takes no pointer events (a wheel would zoom it).
  */
-export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning }: {
+export const LandingGlobe = memo(function LandingGlobe({ meta, names, t, answer, activeId, detail, turning }: {
   meta: Meta; names: Names; t: Translate;
   answer: GlobeAnswer | null; activeId: string | null; detail: boolean;
   /** The catalogue turns slowly while no answer holds the eye. */
@@ -28,7 +28,7 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
   const reduced = useReducedMotion() ?? false;
   const map = useMemo(() => catalogue(meta, names, t), [meta, names, t]);
   const next: GlobeState = {
-    map, answer, activeId, detail, reduced, hero: false, decorative: true, paused: !turning,
+    map, answer, activeId, detail, reduced, hero: false, decorative: true, landing: true, paused: !turning,
     onHover: noop, onPin: noop, onOpen: noop, onSelect: noop,
   };
   const state = useRef(next);
@@ -57,4 +57,4 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
       <canvas ref={canvas} aria-hidden inert className="pointer-events-none absolute inset-0 size-full text-xs" />
     </div>
   );
-}
+});

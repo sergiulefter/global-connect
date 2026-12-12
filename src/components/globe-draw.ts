@@ -8,7 +8,7 @@ import type { Visibility } from "./globe-visibility";
 
 export type Frame = {
   map: Catalogue; dots: Point[]; answer: GlobeAnswer | null; activeId: string | null;
-  hero: boolean; decorative?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
+  hero: boolean; decorative?: boolean; landing?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
 };
 
 export function draw(
@@ -35,7 +35,7 @@ export function draw(
   }
   const points = new Map(map.markers.map((m) => [m.id, project(m)]));
   visibility.names.follow(points);
-  surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1);
+  surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1, frame.landing);
   const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail);
 
   if (!frame.decorative && (!frame.hero || width >= 1024)) {
