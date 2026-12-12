@@ -23,7 +23,7 @@ when it is missing, the list is empty. Periods are calculated for
 | 7 | ro | Cine ar putea fi co-prezentator la BigBro Podcast în martie 2027? | `{"anchorType":"project","anchorId":"prj_bigbro_podcast","roles":["co_host"],"periodStart":"2027-03-01","periodEnd":"2027-03-31"}` |
 | 8 | ro | Cine n-a mai lucrat niciodată cu Alex Velea și ar putea fi co-prezentator? | `{"anchorType":"talent","anchorId":"tal_alex_velea","collaboration":"never_worked","roles":["co_host"]}` |
 | 9 | ro | Dă-mi 3 variante de grupuri de câte doi oameni din divizia Global Talent United, cu un buget de 10000 de euro. | `{"limit":3,"divisionIds":["div_global_talent_united"],"budget":10000}` |
-| 10 | ro | Cine s-ar potrivi cu Carla's Dreams pentru un videoclip? | `{"projectType":"music_video","unknownNames":["Carla's Dreams"]}` |
+| 10 | ro | Cine s-ar potrivi cu Carla's Dreams pentru un videoclip? | `{"anchorType":"talent","anchorId":"tal_carlas_dreams","projectType":"music_video"}` |
 | 11 | en | Who would fit as a guest on BigBro Podcast next month? | `{"anchorType":"project","anchorId":"prj_bigbro_podcast","periodStart":"2027-01-01","periodEnd":"2027-01-31","roles":["guest"]}` |
 | 12 | en | Who reaches an audience similar to Cezara Cristescu's on TikTok? | `{"anchorType":"talent","anchorId":"tal_cezara_cristescu","goal":"similar_audience","platforms":["tiktok"]}` |
 | 13 | en | Suggest three people for a festival line-up who have worked together before. | `{"groupSize":3,"collaboration":"worked_before","projectType":"festival"}` |

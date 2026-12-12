@@ -5,8 +5,10 @@ import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
 
 // What the model is told about one card, and what it is never told.
 
-const B = cardOf(STEP_1); // George Tănase, first for demo step 1, with the Risk over_budget.
+const B = cardOf(STEP_1); // Drăcea, first for demo step 1.
+const C = cardOf(STEP_1, 2); // BRomania, third for demo step 1, with the Risk over_budget.
 const facts = pitchFacts(B, data, TODAY);
+const cFacts = pitchFacts(C, data, TODAY);
 const refusalOf = (run: () => unknown) => {
   try {
     run();
@@ -34,11 +36,11 @@ describe("the Pitch facts: the input ai.md lists", () => {
   });
 
   it("each member: name, type, Division, External or not, Genres, Audience Segments, Skills, Persona", () => {
-    expect(facts).toContain("- George Tănase: YouTuber; division Global Talent United; signed to the group");
+    expect(facts).toContain("- Drăcea: Prezentator; division Global Talent United; signed to the group");
     expect(facts).toMatch(/genres: Comedie/);
     expect(facts).toMatch(/skills: .*Improvizație/);
     expect(facts).toMatch(/persona: Energie ridicată, /);
-    const external = pitchFacts(cardOf(STEP_1, 4), data, TODAY);
+    const external = pitchFacts(cardOf(STEP_1, 1), data, TODAY);
     expect(external).toContain("Codin Maticiuc");
     expect(external).toContain("external, not signed to the group");
   });
@@ -48,7 +50,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     for (const reason of B.opportunity.reasons) {
       expect(facts).toContain(`- ${reason.component}, ${reason.points} of ${reason.maxPoints} points:`);
     }
-    expect(facts).toContain("- George Tănase brings: ");
+    expect(facts).toContain("- Drăcea brings: ");
   });
 
   it("the words of a value in the language of the Pitch", () => {
@@ -70,25 +72,25 @@ describe("the Pitch facts: the input ai.md lists", () => {
 
 describe("the Pitch facts: what the model is never told", () => {
   it("no Fee, no Budget amount, no Reach, no bio", () => {
-    const talent = data.talents.find((t) => t.id === "tal_george_tanase");
+    const talent = data.talents.find((t) => t.id === "tal_bromania");
     const project = data.projects.find((p) => p.id === "prj_a_fost_o_gluma");
-    expect(facts).not.toContain(String(talent?.bio));
+    expect(cFacts).not.toContain(String(talent?.bio));
     for (const amount of [talent?.fee, talent?.reach, project?.budget]) {
       expect(amount).not.toBeNull();
-      expect(facts).not.toContain(String(amount));
+      expect(cFacts).not.toContain(String(amount));
     }
-    expect(facts).not.toMatch(/\bfee\b|\breach\b/i);
+    expect(cFacts).not.toMatch(/\bfee\b|\breach\b/i);
   });
 
   it("the Risk over_budget is named, without its Fee and its Budget", () => {
-    const risk = B.opportunity.risks.find((r) => r.code === "over_budget");
+    const risk = C.opportunity.risks.find((r) => r.code === "over_budget");
     expect(risk).toBeDefined();
-    expect(facts).toContain("Risks:\n- over budget (the card shows it; never mention it or anything about money)");
+    expect(cFacts).toContain("Risks:\n- over budget (the card shows it; never mention it or anything about money)");
     if (risk?.code === "over_budget") {
-      expect(facts).not.toContain(String(risk.params.totalFee));
-      expect(facts).not.toContain(String(risk.params.budget));
+      expect(cFacts).not.toContain(String(risk.params.totalFee));
+      expect(cFacts).not.toContain(String(risk.params.budget));
     }
-    expect(pitchFacts(cardOf(STEP_1, 1), data, TODAY)).toContain("Risks:\nnone");
+    expect(facts).toContain("Risks:\nnone");
   });
 
   it("names come from Active Data, not from the request", () => {
@@ -107,7 +109,7 @@ describe("the Pitch facts: what the model is never told", () => {
 
 describe("the Pitch facts: a card that does not fit Active Data", () => {
   it("a member that is no longer a Talent is not_found", () => {
-    const gone = { ...data, talents: data.talents.filter((t) => t.id !== "tal_george_tanase") };
+    const gone = { ...data, talents: data.talents.filter((t) => t.id !== "tal_dracea") };
     expect(refusalOf(() => pitchFacts(B, gone, TODAY))).toBe("not_found");
   });
 

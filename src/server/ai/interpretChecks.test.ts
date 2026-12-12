@@ -77,10 +77,10 @@ describe("Interpret: an unknown name is shown to the user, so it must be the use
   });
 
   it("case, diacritics, the kind of apostrophe and spacing do not matter", async () => {
-    const asked = "Cine s-ar potrivi cu CARLA’S  Dreams și cu Ștefan Necunoscutul?";
-    const model = fakeModel({ unknownNames: ["Carla's Dreams", "Stefan Necunoscutul"] });
+    const asked = "Cine s-ar potrivi cu D’ANGELO  Pop și cu Ștefan Necunoscutul?";
+    const model = fakeModel({ unknownNames: ["D'Angelo Pop", "Stefan Necunoscutul"] });
     const answer = await interpret(asked, data, TODAY, model.callModel);
-    expect(answer.warnings.map((w) => w.params.name)).toEqual(["Carla's Dreams", "Stefan Necunoscutul"]);
+    expect(answer.warnings.map((w) => w.params.name)).toEqual(["D'Angelo Pop", "Stefan Necunoscutul"]);
     expect(model.sent).toHaveLength(1);
   });
 });

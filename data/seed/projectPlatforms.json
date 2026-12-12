@@ -946,5 +946,229 @@
   {
     "projectId": "prj_prop_film_scurt",
     "platform": "tv"
+  },
+  {
+    "projectId": "prj_afg_ep01",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep03",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep59",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep1_laura_giurcanu",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_iumor_s14",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_iumor_s14_ep07",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_iumor_s14_ep08",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_iumor_s14_iroast_victorie",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_comedy_club_s3",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_comedy_club_s3_ep01",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_salariatii",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_salariatii_ep01",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_salariatii_ep02",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_salariatii_ep04",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_salariatii_ep05",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_salariatii_ep06",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_la_seral",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_the_motans_poem",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_the_motans_gata_de_zbor",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_the_motans_tare",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_the_motans_intamplator",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_mcn_podcast",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_mcn_ep09_bromania",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bad_girls",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_antonia_late_night_feelings",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_irina_picatura_chinezeasca",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_inna_ra",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_sickotoy_eva_too_deep",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nicole_carlas_din_cauza_ta",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_nana_s1ke",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nefiltrat_relaunch",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nefiltrat_adrian_pov",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nefiltrat_selly",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bt_talks",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_bt_talks_dracea",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_totui_fain",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_afg_ep60",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_afg_ep62",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_mcn_2023_ep02",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_mcn_2024_ep07",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_mcn_2024_ep11",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_mcn_2025_s2ep09",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_poligraf_mario_alexia",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_inna_up",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_alina_mario_ai_fost",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_irina_killa_bandana",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_irina_carlas_3_inimi",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_antonia_iubirea_mea",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_carlas_inna_pohui",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_motans_alina_din_trecut",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_killa_carlas_bambolina",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_alina_andrei_iubirea_intr_un_om",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nicole_rares_alo_alo",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nicole_rares_noptile",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_eva_rares_te_am_sunat",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_eva_unde_esti_acum",
+    "platform": "youtube"
   }
 ]

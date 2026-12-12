@@ -682,5 +682,325 @@
   {
     "projectId": "prj_prop_film_scurt",
     "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep01",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep01",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep03",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep03",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep59",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep59",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_bigbro_s1ep1_laura_giurcanu",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_iumor_s14",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_iumor_s14",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_iumor_s14_ep07",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_iumor_s14_ep07",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_iumor_s14_ep08",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_iumor_s14_ep08",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_iumor_s14_iroast_victorie",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_iumor_s14_iroast_victorie",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_comedy_club_s3",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_comedy_club_s3_ep01",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_salariatii_ep01",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii_ep01",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_salariatii_ep02",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii_ep02",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_salariatii_ep04",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii_ep04",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_salariatii_ep05",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii_ep05",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_salariatii_ep06",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_salariatii_ep06",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_in_pielea_mea",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_in_pielea_mea",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_la_seral",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_la_seral",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_5gang_un_altfel_de_craciun",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_5gang_un_altfel_de_craciun",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_teambuilding_2022",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_teambuilding_2022",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_miami_bici_2020",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_miami_bici_2020",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_taximetristi",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_taximetristi",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_romina_vtm",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_romina_vtm",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_mcn_podcast",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_mcn_ep09_bromania",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_poligraf_nana_s1ke",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_nana_s1ke",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_nefiltrat_relaunch",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_nefiltrat_adrian_pov",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_nefiltrat_selly",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_bt_talks",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_bt_talks_dracea",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_totui_fain",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_afg_ep60",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep60",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_afg_ep62",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_afg_ep62",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_mcn_2023_ep02",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_mcn_2023_ep02",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_mcn_2024_ep07",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_mcn_2024_ep07",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_mcn_2024_ep11",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_mcn_2025_s2ep09",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_poligraf_mario_alexia",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_mario_alexia",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_inna_up",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_alina_mario_ai_fost",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_irina_killa_bandana",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_irina_carlas_3_inimi",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_antonia_iubirea_mea",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_carlas_inna_pohui",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_motans_alina_din_trecut",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_killa_carlas_bambolina",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_alina_andrei_iubirea_intr_un_om",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nicole_rares_alo_alo",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nicole_rares_noptile",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_eva_rares_te_am_sunat",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_eva_unde_esti_acum",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_tati_full_time_2025",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_tati_full_time_2025",
+    "genreId": "gen_comedy"
   }
 ]

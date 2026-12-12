@@ -1,7 +1,7 @@
 # Dataset template
 
 The Dataset is prepared before the event and is written: `data/seed/`
-(December 2026). The tables below say what it contains. Talents and Projects are real
+(December 2026, V7.1 for rehearsal). The tables below say what it contains. Talents and Projects are real
 and come only from public information (allowed in writing by the organiser
 on 8 December 2026). Brands are fictional. Fields that are not public are
 empty or Demonstration Values. It is described in the project description
@@ -10,7 +10,7 @@ as `05-ops/submission.md` says.
 ## Files (in `data/seed/`)
 
 One JSON file per table of `data-model.md`, each a list of objects with the
-fields in camelCase, including `id`:
+fields in camelCase. Link tables use their documented composite keys:
 
 `divisions.json`, `genres.json`, `audienceSegments.json`, `skills.json`,
 `brandCategories.json`, `talents.json`, `talentGenres.json`,
@@ -22,20 +22,20 @@ fields in camelCase, including `id`:
 
 For (S) tables set `source` to the public source (site name or address)
 for real records, and to "Demonstration value" for invented records.
-Set `updatedAt` to "2026-12-01T00:00:00Z".
+Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry a field-level marker in `source`.
 
 ## Sizes
 
 | Table | Count | Notes |
 |-------|-------|-------|
 | divisions | 3 | Global Records and Global Talent United, the units that publicly have Talents; plus `div_externi` ("Colaboratori externi"), the Division of every External Talent |
-| talents | 40 | Real people from public information: 12 singer, 8 youtuber, 6 tiktoker, 5 producer, 3 actor, 3 director, 3 host. 21 in Global Talent United, 13 in Global Records, 6 External |
+| talents | 60 | Real Talents in the catalog: 25 in Global Talent United, 18 in Global Records, 17 External |
 | genres | 12 | Real genre words are fine (pop, trap, folk, comedy...) |
 | audienceSegments | 12 | E.g. "Gen Z, urban": age band 18_24, geography urban, interest "music and gaming" |
 | skills | 15 | E.g. interviewing, improvisation, singing live, dancing, acting, editing, hosting, challenges, comedy writing |
 | brandCategories | 5 | E.g. soft drinks, telecom, fashion, banking, snacks |
 | brands | 10 | Fictional names (rule 1); 2 Brands in each category |
-| projects | 60 | See "Project mix" |
+| projects | 146 | 131 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
 | restrictions | 0 | None: an invented Restriction between real people suggests a real conflict between them |
 | unavailability | 5 | Demonstration Values. None touching January 2027 for a Talent who can play guest |
 | exclusivities | 4 | Demonstration Values, held by fictional Brands. Each still running on 13 December 2026 |
@@ -44,30 +44,29 @@ Set `updatedAt` to "2026-12-01T00:00:00Z".
 
 | What | Count | Notes |
 |------|-------|-------|
-| video_series | 3 | Testul Poligraf, BigBro Podcast, A fost o Glumă. Each `active`, with a host on the series itself, Open Roles, needed Skills, Genres, Audience Segments, Platforms and a Budget. `returningGuests` set by the producer from the public format: true only when the same guest has appeared on more than one episode. A fost o Glumă is S of the demo |
-| episode | 27 | Episodes found in public sources with a Talent of the Dataset as guest, `finished`, each with the host and 1 to 3 guests |
-| festival | 1 | Beach, Please!, with 2 `live_show` editions (2025, 2026) as its children (counted here: 3 Projects). The festival itself has at least one Talent: one who played both editions |
-| brand_campaign | 10 | One per Brand, with Audience Segments; Demonstration Values, since Brands are fictional. Each has exactly one Talent, so no campaign creates a collaboration that did not happen |
-| song, music_video, film | 35 | Dates 2023-01 to 2026-11, `finished` |
-| Total | 78 | |
-| proposed Projects | 5 | Dated 2027, with Open Roles, needed Skills and a Budget; they may have no Talent yet; Demonstration Values |
+| video_series | 11 | 4 active, 7 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. BT Talks awaits a casting brief. A fost o Glumă is S of the demo. |
+| episode | 52 | Finished; each links to its parent and includes every Talent credited as a host on that parent. One BT Talks episode is held for host verification. |
+| festival and live_show | 3 | Beach, Please! and its two editions. |
+| brand_campaign | 10 | One per fictional Brand. Each has one Talent and Demonstration Values. |
+| song, music_video, film | 65 | Finished: 11 songs, 36 music videos and 18 films. |
+| proposed Projects | 5 | Dated 2027, with Open Roles, required Skills and a Budget. Demonstration Values. |
+| Total | 146 | 360 Project–Talent credits. |
 
 ## Per Talent
 
-1 to 3 Genres (none for actors and directors is fine), 2 to 4 Audience
-Segments, 2 to 5 Skills, 1 to 3 Roles they can play, 1 to 3 Platforms,
-Reach with a Trend from public information, all three Persona fields
-(filled by the producer), and a Fee (a Demonstration Value, or empty).
+Attach Genres, Skills, Roles, Platforms and Audience Segments for
+which there is evidence. Use the producer's brief for the intended
+audience, Skills and Open Roles of a Project. A historical credit
+belongs in `projectTalents`.
 
-Left out, so Unknowns appear: Audience Segments for 2 Talents, Fee for 4
-Talents (one of them in the top 5 of the step 1 Query). Reach is empty for
-11 Talents: it is the public subscriber count of the person's own YouTube
-channel, and empty when there is none or it cannot be checked.
+There are 22 Talents without Audience Segments and 24 without a Fee.
+Reach is the rounded public subscriber count of the Talent's own
+YouTube channel. It is populated for 43 Talents. Trend needs comparable
+observations of the same channel and is currently empty for all Talents.
 
-Fill Persona the same way for everyone: before starting, the producer
-says in one sentence each what `calm`, `playful`, `intense` and `warm`
-mean, and the same person fills the three Persona fields for all 40
-Talents.
+The producer defines `calm`, `playful`, `intense` and `warm` consistently
+and fills the three Persona fields from representative samples. The 20
+new Talents await Persona and Audience Segment review.
 
 ## Rules
 
@@ -101,7 +100,6 @@ Talents.
    `brand_campaign` has a Brand, every `episode` has a Parent Project, the
    Graph rules.
 3. The demo cast table in `demo-script.md` has real names.
-4. Before the event, the demo was checked with an Engine built from
-   `engine.md`: for the step 1 Query, B scores higher than C, and C higher
-   than every other Talent who can play guest; every list in "What the
-   Dataset must contain" holds.
+4. The Engine returns B, E, C in that order for the step 1 Query, and B,
+   C with External Talents switched off. Every item in "What the Dataset
+   must contain" in the demo script holds.

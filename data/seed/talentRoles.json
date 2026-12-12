@@ -298,5 +298,225 @@
   {
     "talentId": "tal_andra_gogan",
     "role": "lead"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "role": "co_host"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "role": "comedian"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "role": "director"
+  },
+  {
+    "talentId": "tal_selly",
+    "role": "producer"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "role": "host"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_selly",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "role": "host"
+  },
+  {
+    "talentId": "tal_denis_matros",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_liviu_boca",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "role": "mentor"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "role": "comedian"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "role": "host"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "role": "comedian"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "role": "host"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "role": "comedian"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "role": "director"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "role": "co_host"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "role": "comedian"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "role": "co_host"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "role": "comedian"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "role": "co_host"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_rares",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_paul_iorga",
+    "role": "producer"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "role": "director"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_inna",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_alina_eremia",
+    "role": "featured"
   }
 ]

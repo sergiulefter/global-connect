@@ -454,5 +454,165 @@
   {
     "talentId": "tal_andra_gogan",
     "skillId": "skl_storytelling"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "skillId": "skl_interviewing"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "skillId": "skl_interviewing"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "skillId": "skl_improvisation"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "skillId": "skl_directing"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_rares",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_paul_iorga",
+    "skillId": "skl_music_production"
+  },
+  {
+    "talentId": "tal_paul_iorga",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "skillId": "skl_directing"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "skillId": "skl_video_editing"
+  },
+  {
+    "talentId": "tal_rares",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "skillId": "skl_acting"
   }
 ]
