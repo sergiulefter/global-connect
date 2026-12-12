@@ -99,6 +99,35 @@ describe("the rules across records (data-model.md)", () => {
     ]);
     expect(checkRecordRules(broken((d) => d.projects.push({ ...empty, status: "proposed" })))).toEqual([]);
   });
+
+  it("an episode lists every host of its series again; other people of the series need not be on it", () => {
+    const noHost = broken((d) => d.projectTalents.splice(1, 1));
+    expect(checkRecordRules(noHost)).toEqual([
+      'projects.json: row 2, parentId: the episode does not list "tal_a", a host of "prj_show" (projectTalents.json)',
+    ]);
+    const producerOnly = broken((d) => {
+      d.projectTalents[0].role = "producer";
+      d.projectTalents.splice(1, 1);
+    });
+    expect(checkRecordRules(producerOnly)).toEqual([]);
+  });
+
+  it("an External Talent belongs to div_externi; the rule does not run the other way", () => {
+    const elsewhere = broken((d) => (d.talents[1].isExternal = true));
+    expect(checkRecordRules(elsewhere)).toEqual([
+      'talents.json: row 2, divisionId: an External Talent belongs to div_externi, not "div_b"',
+    ]);
+    const externals = (d: ActiveData) => {
+      d.divisions.push({ id: "div_externi", name: "Colaboratori externi" });
+      d.talents[1].divisionId = "div_externi";
+    };
+    expect(checkRecordRules(broken(externals))).toEqual([]);
+    const external = broken((d) => {
+      externals(d);
+      d.talents[1].isExternal = true;
+    });
+    expect(checkRecordRules(external)).toEqual([]);
+  });
 });
 
 describe("Graph rule 1: no orphans", () => {

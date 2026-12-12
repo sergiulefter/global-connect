@@ -141,7 +141,11 @@ export const exclusivities = pgTable(
 export const restrictions = pgTable(
   "restrictions",
   { id: id(), talentAId: talentRef("talent_a_id"), talentBId: talentRef("talent_b_id"), reason: text("reason").notNull(), ...sourced() },
-  (t) => [check("restrictions_order", sql`${t.talentAId} < ${t.talentBId}`)],
+  // "C" compares bytes, as JavaScript compares ids. The collation of the
+  // database orders `tal_alex_velea` after `tal_alexandru_ion` and would turn
+  // away a Restriction the rest of the app accepts. `db:push` replaces a check
+  // only when its name changes, hence a name of its own.
+  (t) => [check("restrictions_byte_order", sql`${t.talentAId} < ${t.talentBId} COLLATE "C"`)],
 );
 
 export const projects = pgTable(

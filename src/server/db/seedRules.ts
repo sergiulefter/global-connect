@@ -2,8 +2,9 @@ import type { ActiveData } from "../../shared/activeData";
 
 // The rules of docs/01-architecture/data-model.md that need more than one
 // record: ids that exist, names and pairs that are unique, the shape of
-// Parent Projects. Each problem names the file, the row and the field, so
-// the person who wrote the Dataset can go straight to it.
+// Parent Projects, the host on every episode, the Division of an External
+// Talent. Each problem names the file, the row and the field, so the person
+// who wrote the Dataset can go straight to it.
 
 type Table = keyof ActiveData;
 type Row = Record<string, unknown>;
@@ -80,6 +81,9 @@ const UNIQUE: [Table, string[]][] = [
   ["projectRoles", ["projectId", "role"]],
 ];
 
+/** The Division of every External Talent (glossary: "Colaboratori externi"). */
+const EXTERNAL_DIVISION_ID = "div_externi";
+
 const rowsOf = (data: ActiveData, table: Table): Row[] => data[table] as Row[];
 
 function repeated(data: ActiveData, table: Table, fields: string[], problems: string[]) {
@@ -120,15 +124,38 @@ export function checkRecordRules(data: ActiveData): string[] {
     });
   }
 
+  data.talents.forEach((talent, i) => {
+    if (talent.isExternal && talent.divisionId !== EXTERNAL_DIVISION_ID) {
+      const message = `an External Talent belongs to ${EXTERNAL_DIVISION_ID}, not "${talent.divisionId}"`;
+      problems.push(problemAt("talents", i, "divisionId", message));
+    }
+  });
+
   const projectById = new Map(data.projects.map((project) => [project.id, project]));
-  const withTalents = new Set(data.projectTalents.map((row) => row.projectId));
+  const talentsOf = new Map<string, Set<string>>();
+  const hostsOf = new Map<string, string[]>();
+  for (const { projectId, talentId, role } of data.projectTalents) {
+    if (!talentsOf.has(projectId)) talentsOf.set(projectId, new Set());
+    talentsOf.get(projectId)!.add(talentId);
+    if (role === "host") hostsOf.set(projectId, [...(hostsOf.get(projectId) ?? []), talentId]);
+  }
   data.projects.forEach((project, i) => {
     const parent = project.parentId === null ? undefined : projectById.get(project.parentId);
     if (parent !== undefined && parent.parentId !== null) {
       problems.push(problemAt("projects", i, "parentId", `"${parent.id}" has a Parent Project itself`));
     }
-    if (project.status !== "proposed" && !withTalents.has(project.id)) {
+    if (project.status !== "proposed" && !talentsOf.has(project.id)) {
       problems.push(problemAt("projects", i, "status", `a Project that is ${project.status} needs at least one Talent`));
+    }
+    // An episode lists the host of its series again, so that the host and
+    // every guest share a Project; without it the Engine sees no link between them.
+    if (project.type === "episode" && parent !== undefined) {
+      for (const hostId of hostsOf.get(parent.id) ?? []) {
+        if (!talentsOf.get(project.id)?.has(hostId)) {
+          const message = `the episode does not list "${hostId}", a host of "${parent.id}" (projectTalents.json)`;
+          problems.push(problemAt("projects", i, "parentId", message));
+        }
+      }
     }
   });
 
