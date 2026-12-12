@@ -75,50 +75,76 @@ function inputsOf(change: ModelChange, data: ActiveData, today: string): ChangeI
   }
 }
 
+/** A change to check against Active Data, with the reason to keep on its Proposal and where it came from. */
+type Asked = { input: ChangeInput; reasons: string[]; from: string };
+
 /**
- * The schema the model client validates with. A change that is not well
- * formed (a value of the wrong kind, an end before the start, a reason of
- * several sentences) goes back to the model once. A well formed change that Active Data does not allow is
- * dropped, as ai.md says: an id that is in no list, nothing to remove, a
- * value that is already set.
+ * What the changes of one answer ask for, in their order. The
+ * `edit_talent` changes for one Talent are one request (ai.md): fields
+ * that depend on each other, External and its Division, are then checked
+ * together, and stand or fall together.
  */
-export function extractedSchema(data: ActiveData, today: string, language: Language) {
-  const names = [...data.talents.map((t) => t.name), ...data.projects.map((p) => p.title), ...data.brands.map((b) => b.name)];
-  return modelOutputSchema.transform((output, ctx): Draft[] => {
-    const drafts: Draft[] = [];
-    output.changes.forEach((modelChange, index) => {
-      // ai.md: the reason is one sentence. It is shown on the card and kept in History.
-      const sentences = sentenceCount(modelChange.reason, names, language);
-      if (sentences !== 1) {
-        ctx.issues.push({ code: "custom", message: `changes.${index}.reason: ${sentences} sentences; write one sentence`, input: modelChange });
-      }
-      for (const input of inputsOf(modelChange, data, today)) {
-        try {
-          const checked = readChange(input, data);
-          const summary = summaryOf(checked, data, language);
-          drafts.push({ ...checked, summary, source: AI_SOURCE, reason: modelChange.reason, origin: "ai" });
-        } catch (error) {
-          if (!(error instanceof ProposalRefusal)) throw error;
-          if (error.fromData) continue;
-          ctx.issues.push({ code: "custom", message: `changes.${index} (${modelChange.kind}): ${error.message}`, input: modelChange });
-        }
-      }
-    });
-    return drafts;
+function askedOf(changes: ModelChange[], data: ActiveData, today: string): Asked[] {
+  const asked: Asked[] = [];
+  const edits = new Map<string, Asked>();
+  changes.forEach((change, index) => {
+    const from = `changes.${index} (${change.kind})`;
+    const edit = change.kind === "edit_talent" ? edits.get(change.talentId) : undefined;
+    if (change.kind === "edit_talent" && edit !== undefined) {
+      edit.input.after = { ...edit.input.after, [change.field]: change.value };
+      if (!edit.reasons.includes(change.reason)) edit.reasons.push(change.reason);
+      return;
+    }
+    for (const input of inputsOf(change, data, today)) {
+      const one: Asked = { input, reasons: [change.reason], from };
+      if (change.kind === "edit_talent") edits.set(change.talentId, one);
+      asked.push(one);
+    }
   });
+  return asked;
 }
 
 /**
- * @param today `YYYY-MM-DD`, read once by the endpoint.
- * @param call The model client; a test passes its own.
- * @returns The Proposals the text asks for, checked and worded, not yet stored.
+ * The Proposals that the model's changes make on this Active Data. A change
+ * that Active Data does not allow is dropped, as ai.md says: an id that is
+ * in no list, nothing to remove, a value that is already set, a rule of the
+ * Dataset that would break. A change that is not well formed is a problem
+ * for the model to correct.
  */
-export function extract(text: string, language: Language, data: ActiveData, today: string, call: typeof callModel): Promise<Draft[]> {
-  return call({
-    job: "extract",
-    system: extractSystemMessage(data, today),
-    user: extractUserMessage(text, language),
-    schema: extractedSchema(data, today, language),
+function draftsOf(changes: ModelChange[], data: ActiveData, today: string, language: Language) {
+  const drafts: Draft[] = [];
+  const problems: string[] = [];
+  for (const { input, reasons, from } of askedOf(changes, data, today)) {
+    try {
+      const checked = readChange(input, data);
+      const summary = summaryOf(checked, data, language);
+      drafts.push({ ...checked, summary, source: AI_SOURCE, reason: reasons.join(" "), origin: "ai" });
+    } catch (error) {
+      if (!(error instanceof ProposalRefusal)) throw error;
+      if (!error.fromData) problems.push(`${from}: ${error.message}`);
+    }
+  }
+  return { drafts, problems };
+}
+
+/**
+ * The schema the model client validates with: the changes of ai.md, each
+ * well formed (a value of the right kind, an end not before the start) and
+ * with a reason of one sentence. What fails goes back to the model once.
+ * It returns the model's changes, not Proposals: those are made from the
+ * changes on Active Data as it is when they are stored.
+ */
+export function extractedSchema(data: ActiveData, today: string, language: Language) {
+  const names = [...data.talents.map((t) => t.name), ...data.projects.map((p) => p.title), ...data.brands.map((b) => b.name)];
+  return modelOutputSchema.transform((output, ctx): ModelChange[] => {
+    const problems = output.changes.flatMap((change, index) => {
+      // ai.md: the reason is one sentence. It is shown on the card and kept in History.
+      const sentences = sentenceCount(change.reason, names, language);
+      return sentences === 1 ? [] : [`changes.${index}.reason: ${sentences} sentences; write one sentence`];
+    });
+    problems.push(...draftsOf(output.changes, data, today, language).problems);
+    for (const message of problems) ctx.issues.push({ code: "custom", message, input: output });
+    return output.changes;
   });
 }
 
@@ -126,11 +152,15 @@ type Lists = { data: ActiveData; dataVersion: number };
 
 /**
  * Extract on the Store as it is when the answer leaves. The model takes
- * seconds; an approval in that time may remove a record a change points
- * to, and the Proposal would be stale before anyone saw it. When Active
- * Data changed meanwhile, each change is checked again on what is there
- * now, with `before` and `summary` written from it; what no longer holds
- * is dropped.
+ * seconds, and Active Data may change in that time: a Talent is removed, an
+ * unavailability is approved, the database is reset to the same Data
+ * Version. So the Store is read again after the model answered, and the
+ * Proposals are made from the model's changes on what is there then.
+ *
+ * @param read Reads the Store; called before the model is asked and again after it answered.
+ * @param today `YYYY-MM-DD`, read once by the endpoint.
+ * @param call The model client; a test passes its own.
+ * @returns The Proposals the text asks for, checked and worded, not yet stored.
  */
 export async function extractFromStore(
   text: string,
@@ -140,16 +170,15 @@ export async function extractFromStore(
   call: typeof callModel,
 ): Promise<Draft[]> {
   const asked = await read();
-  const drafts = await extract(text, language, asked.data, today, call);
-  const now = await read();
-  if (now.dataVersion === asked.dataVersion) return drafts;
-  return drafts.flatMap((draft): Draft[] => {
-    try {
-      const checked = readChange(draft, now.data);
-      return [{ ...draft, ...checked, summary: summaryOf(checked, now.data, language) }];
-    } catch (error) {
-      if (error instanceof ProposalRefusal) return [];
-      throw error;
-    }
+  const changes = await call({
+    job: "extract",
+    system: extractSystemMessage(asked.data, today),
+    user: extractUserMessage(text, language),
+    schema: extractedSchema(asked.data, today, language),
   });
+  return draftsOf(changes, (await read()).data, today, language).drafts;
 }
+
+/** Extract on Active Data that does not change meanwhile. */
+export const extract = (text: string, language: Language, data: ActiveData, today: string, call: typeof callModel): Promise<Draft[]> =>
+  extractFromStore(text, language, () => Promise.resolve({ data, dataVersion: 0 }), today, call);

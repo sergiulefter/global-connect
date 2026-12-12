@@ -30,7 +30,7 @@ Every change has:
   - name: text
   - type: one TalentType
   - divisionId: the id of a Division
-  - isExternal: true or false
+  - isExternal: true or false. A person who becomes external also moves to the Division of the external collaborators: write a second change, with field divisionId.
   - reach: a whole number, the size of the person's audience
   - reachTrend: one Trend
   - bio: text of at most 300 characters

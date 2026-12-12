@@ -137,7 +137,10 @@ and the fields of that kind:
 
 The server turns each change into a Proposal (`data-model.md`): fills
 `before` from Active Data, writes `summary`, sets `source` to
-"AI, from text entered by the marketing team" and `origin: ai`. A change
+"AI, from text entered by the marketing team" and `origin: ai`. The
+`edit_talent` changes of one answer for the same Talent become one
+Proposal, accepted or dropped together, so that fields that depend on each
+other (External and its Division) are checked together. A change
 that points to a record that does not exist is dropped. For
 `remove_unavailability` one Proposal is made per unavailability record of
 that Talent that ends on or after today.

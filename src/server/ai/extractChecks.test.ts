@@ -39,16 +39,42 @@ describe("Extract: the reason is one sentence", () => {
 });
 
 describe("Extract: a change keeps the rules of the Dataset", () => {
-  it("a Talent made External without the Division of the externals is dropped; an episode without its hosts too", async () => {
+  it("the edits of one Talent are one Proposal: External and its Division are checked together", async () => {
+    const changes = [
+      { kind: "edit_talent", reason: "Costi Max is now external.", talentId: "tal_costi_max", field: "isExternal", value: true },
+      { kind: "edit_talent", reason: "Drăcea asks 3000 per project.", talentId: "tal_dracea", field: "fee", value: 3000 },
+      { kind: "edit_talent", reason: "Costi Max belongs to Colaboratori externi.", talentId: "tal_costi_max", field: "divisionId", value: "div_externi" },
+    ];
+    const drafts = await extract(TEXT, "en", data, TODAY, fakeModel({ changes }).callModel);
+    expect(drafts.map((d) => [d.recordId, d.after])).toEqual([
+      ["tal_costi_max", { isExternal: true, divisionId: "div_externi" }],
+      ["tal_dracea", { fee: 3000 }],
+    ]);
+    expect(drafts[0]).toMatchObject({
+      before: { isExternal: false, divisionId: "div_global_talent_united" },
+      reason: "Costi Max is now external. Costi Max belongs to Colaboratori externi.",
+      summary: "Changes Costi Max: Division: Global Talent United → Colaboratori externi; External: no → yes.",
+    });
+  });
+
+  it("the edits of one Talent stand or fall together; an episode without its hosts is dropped", async () => {
     const changes = [
       { kind: "edit_talent", reason: "Costi Max este acum extern.", talentId: "tal_costi_max", field: "isExternal", value: true },
       { kind: "add_project", reason: "Un episod nou.", title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01", talents: [{ talentId: "tal_george_tanase", role: "guest" }] },
       fee,
+      { kind: "edit_talent", reason: "Drăcea cere 3000 pe proiect.", talentId: "tal_dracea", field: "fee", value: 3000 },
     ];
     const model = fakeModel({ changes });
     const drafts = await extract(TEXT, "ro", data, TODAY, model.callModel);
-    expect(drafts.map((d) => d.after)).toEqual([{ fee: 8000 }]);
+    // External without its Division is refused, and the Fee of the same Talent goes with it: nothing is half applied.
+    expect(drafts.map((d) => [d.recordId, d.after])).toEqual([["tal_dracea", { fee: 3000 }]]);
     expect(model.sent).toHaveLength(1);
+  });
+
+  it("the same field twice for one Talent: the later value; the same reason is kept once", async () => {
+    const changes = [fee, { ...fee, value: 9000 }];
+    const [draft] = await extract(TEXT, "ro", data, TODAY, fakeModel({ changes }).callModel);
+    expect(draft).toMatchObject({ after: { fee: 9000 }, reason: TEXT });
   });
 
   it("a value the Store cannot hold goes back to the model", async () => {
@@ -80,8 +106,25 @@ describe("Extract: Active Data that changes while the model writes", () => {
     expect(draft).toMatchObject({ before: { fee: 2200 }, after: { fee: 8000 }, summary: "Changes Costi Max: Fee: €2,200 → €8,000.", reason: TEXT, origin: "ai" });
   });
 
-  it("nothing changed meanwhile: the Proposals are the ones the model's answer gave", async () => {
+  it("an unavailability approved meanwhile is found by remove_unavailability", async () => {
+    const period = { id: "una_new_one", talentId: "tal_costi_max", startDate: "2027-01-01", endDate: "2027-01-31", reason: null, source: "test", updatedAt: "2026-12-13T10:00:00Z" };
+    const withPeriod = { ...data, unavailability: [...data.unavailability, period] };
+    const again = [{ kind: "remove_unavailability", reason: "Costi Max e din nou disponibil.", talentId: "tal_costi_max" }];
+    expect(await extractFromStore(TEXT, "ro", storeOf({ data, dataVersion: 1 }, { data, dataVersion: 1 }), TODAY, fakeModel({ changes: again }).callModel)).toEqual([]);
+    const read = storeOf({ data, dataVersion: 1 }, { data: withPeriod, dataVersion: 2 });
+    const drafts = await extractFromStore(TEXT, "ro", read, TODAY, fakeModel({ changes: again }).callModel);
+    expect(drafts.map((d) => [d.action, d.entity, d.recordId])).toEqual([["remove", "unavailability", "una_new_one"]]);
+  });
+
+  it("a reset meanwhile gives the same Data Version and other data: the Proposals are made from the data, not from the number", async () => {
+    const read = storeOf({ data, dataVersion: 1 }, { data: withoutCostiMax, dataVersion: 1 });
+    const drafts = await extractFromStore(TEXT, "ro", read, TODAY, fakeModel({ changes }).callModel);
+    expect(drafts.map((d) => d.recordId)).toEqual(["tal_dracea"]);
+  });
+
+  it("nothing changed meanwhile: one Proposal for the Fee of Costi Max, one for Drăcea, one for the period", async () => {
     const read = storeOf({ data, dataVersion: 1 }, { data, dataVersion: 1 });
-    expect(await extractFromStore(TEXT, "ro", read, TODAY, fakeModel({ changes }).callModel)).toHaveLength(3);
+    const drafts = await extractFromStore(TEXT, "ro", read, TODAY, fakeModel({ changes }).callModel);
+    expect(drafts.map((d) => [d.action, d.entity])).toEqual([["edit", "talent"], ["edit", "talent"], ["add", "unavailability"]]);
   });
 });

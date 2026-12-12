@@ -55,6 +55,7 @@ describe("Extract: the prompt", () => {
     expect(EXTRACT_INSTRUCTIONS).toContain("Write in Romanian. Text:");
     expect(EXTRACT_INSTRUCTIONS).toContain("Write in English. Text:");
     expect(EXTRACT_INSTRUCTIONS).not.toContain("tal_george_tanase");
+    expect(EXTRACT_INSTRUCTIONS).toContain("A person who becomes external also moves to the Division of the external collaborators");
   });
 
   it("is the job extract: the fast model", async () => {
