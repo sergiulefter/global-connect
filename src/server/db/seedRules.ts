@@ -139,21 +139,24 @@ export function checkRecordRules(data: ActiveData): string[] {
   }
   data.projects.forEach((project, i) => {
     const parent = project.parentId === null ? undefined : projectById.get(project.parentId);
-    if (parent !== undefined && parent.parentId !== null) {
-      problems.push(problemAt("projects", i, "parentId", `"${parent.id}" has a Parent Project itself`));
+    const visited = new Set([project.id]);
+    for (let ancestor = parent; ancestor; ancestor = ancestor.parentId ? projectById.get(ancestor.parentId) : undefined) {
+      if (visited.has(ancestor.id)) {
+        problems.push(problemAt("projects", i, "parentId", "a Project cannot be its own ancestor"));
+        break;
+      }
+      visited.add(ancestor.id);
+      if (project.type === "episode" && (ancestor === parent || ancestor.type === "video_series")) {
+        for (const hostId of hostsOf.get(ancestor.id) ?? []) {
+          if (!talentsOf.get(project.id)?.has(hostId)) {
+            const message = `the episode does not list "${hostId}", a host of "${ancestor.id}" (projectTalents.json)`;
+            problems.push(problemAt("projects", i, "parentId", message));
+          }
+        }
+      }
     }
     if (project.status !== "proposed" && !talentsOf.has(project.id)) {
       problems.push(problemAt("projects", i, "status", `a Project that is ${project.status} needs at least one Talent`));
-    }
-    // An episode lists the host of its series again, so that the host and
-    // every guest share a Project; without it the Engine sees no link between them.
-    if (project.type === "episode" && parent !== undefined) {
-      for (const hostId of hostsOf.get(parent.id) ?? []) {
-        if (!talentsOf.get(project.id)?.has(hostId)) {
-          const message = `the episode does not list "${hostId}", a host of "${parent.id}" (projectTalents.json)`;
-          problems.push(problemAt("projects", i, "parentId", message));
-        }
-      }
     }
   });
 

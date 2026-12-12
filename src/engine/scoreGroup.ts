@@ -1,3 +1,4 @@
+import { weights, type Weights } from "./profiles";
 import { COMPONENTS, type Component, type Reason, type ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { hasExperience } from "./experience";
@@ -11,31 +12,29 @@ import { MAX_POINTS } from "./values";
 // Step 4 of docs/01-architecture/engine.md for Result Type `groups`: the
 // value of a component is the mean over the compared pairs.
 
-/** skills and roles are never part of a `groups` question. */
-const NEVER = toPoints(MAX_POINTS.skills, HALF);
-
 /** A pair the component does not apply to counts 0.5 in the mean. */
 export function points(
+  max: Weights,
   component: Component,
   a: Fraction | null,
   b?: Fraction | null,
   c?: Fraction | null,
 ): number {
-  return meanPoints(MAX_POINTS[component], a ?? HALF, b === null ? HALF : b, c === null ? HALF : c);
+  return meanPoints(max[component], a ?? HALF, b === null ? HALF : b, c === null ? HALF : c);
 }
 
 /** The points of the eight components, in table order, from the group's pairs alone. */
-export function groupPoints(pairs: readonly PairScore[]): number[] {
+export function groupPoints(pairs: readonly PairScore[], max: Weights = MAX_POINTS): number[] {
   const [a, b, c] = pairs;
   return [
-    points("audience", a.audience, b?.audience, c?.audience),
-    points("connection", a.connection, b?.connection, c?.connection),
-    NEVER,
-    NEVER,
-    points("genre", a.genre, b?.genre, c?.genre),
-    points("experience", a.experience, b?.experience, c?.experience),
-    points("platform", a.platform, b?.platform, c?.platform),
-    points("home", a.home, b?.home, c?.home),
+    points(max, "audience", a.audience, b?.audience, c?.audience),
+    points(max, "connection", a.connection, b?.connection, c?.connection),
+    toPoints(max.skills, HALF),
+    toPoints(max.roles, HALF),
+    points(max, "genre", a.genre, b?.genre, c?.genre),
+    points(max, "experience", a.experience, b?.experience, c?.experience),
+    points(max, "platform", a.platform, b?.platform, c?.platform),
+    points(max, "home", a.home, b?.home, c?.home),
   ];
 }
 
@@ -47,7 +46,8 @@ export function groupReasons(
   query: Query,
   index: DataIndex,
 ): Reason[] {
-  const pointsOf = groupPoints(pairs);
+  const max = weights(query.profile, target.projectType);
+  const pointsOf = groupPoints(pairs, max);
   // The Reason is applicable when its component applies to at least one pair.
   const applies = (value: (pair: PairScore) => Fraction | null) => pairs.some((p) => value(p) !== null);
   const reason = <C extends Component>(
@@ -58,7 +58,7 @@ export function groupReasons(
     ({
       component,
       points: pointsOf[COMPONENTS.indexOf(component)],
-      maxPoints: MAX_POINTS[component],
+      maxPoints: max[component],
       applicable,
       params,
     }) as ReasonOf<C>;

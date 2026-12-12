@@ -75,8 +75,7 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
 /**
  * ai.md: in memory, keyed by Opportunity id, the Query as text, the Data
  * Version and the language. Each Pitch is kept with the facts it was written
- * from: `db:reset` starts the Data Version again at 1, so the same key can
- * come back with other data behind it.
+ * from. A restored Store could reuse the same Data Version.
  */
 const cache = new Map<string, { facts: string; asked: Promise<Pitch> }>();
 /** Far more than one demo opens; the oldest goes first. */

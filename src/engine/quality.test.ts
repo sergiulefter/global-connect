@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readSeedFiles } from "../server/db/seedFiles";
 import type { ActiveData } from "../shared/activeData";
 import { fillQueryDefaults, type AnchorType, type Goal } from "../shared/query";
+import { projectHistory } from "./history";
 import { runEngine } from "./engine";
 
 // How useful the ranking is on the real Dataset, as numbers to run again
@@ -20,11 +21,12 @@ import { runEngine } from "./engine";
 const TODAY = "2026-12-12";
 const SINCE = "2025-01-01";
 const seed = readSeedFiles(join(process.cwd(), "data", "seed"));
+const history = projectHistory(seed.projects, TODAY);
 
 type Row = { id: string; score: number; reach: number };
 /** The whole ranked list for an Anchor, with the defaults of query-spec.md. */
-function ranking(anchorType: AnchorType, anchorId: string, data: ActiveData, goal?: Goal): Row[] {
-  const query = fillQueryDefaults({ anchorType, anchorId });
+function ranking(anchorType: AnchorType, anchorId: string, data: ActiveData, goal?: Goal, profile: "auto" | "baseline" = "auto"): Row[] {
+  const query = fillQueryDefaults({ anchorType, anchorId, profile });
   const all = { ...query, goal: goal ?? query.goal, limit: data.talents.length };
   return runEngine(all, data, TODAY).opportunities.map((o) => ({ id: o.id, score: o.score, reach: o.members[0].reach ?? 0 }));
 }
@@ -68,7 +70,7 @@ const without = (projectId: string): ActiveData =>({ ...seed, projectTalents: se
  */
 function backtestTalent(goal?: Goal) {
   const all: number[] = [], firstTime: number[] = [], repeat: number[] = [], chance: number[] = [];
-  for (const project of seed.projects.filter((p) => p.startDate >= SINCE && on(seed, p.id).length >= 2 && on(seed, p.id).length <= 5)) {
+  for (const project of seed.projects.filter((p) => history.direct(p.id) && p.startDate >= SINCE && on(seed, p.id).length >= 2 && on(seed, p.id).length <= 5)) {
     const hidden = without(project.id);
     const people = on(seed, project.id);
     for (const anchor of people) {
@@ -79,7 +81,7 @@ function backtestTalent(goal?: Goal) {
         // Project they share only later does not make them a repeat, though the Engine
         // still sees it: the method hides one Project, not everything after it.
         const known = hidden.projectTalents.some(
-          (l) => l.talentId === partner && dateOf(l.projectId) < project.startDate && on(hidden, l.projectId).includes(anchor),
+          (l) => l.talentId === partner && history.direct(l.projectId) && dateOf(l.projectId) < project.startDate && on(hidden, l.projectId).includes(anchor),
         );
         all.push(hit);
         (known ? repeat : firstTime).push(hit);
@@ -91,11 +93,11 @@ function backtestTalent(goal?: Goal) {
 }
 
 /** Project Anchor, the demo question: one recent episode is hidden and its guests should rank high for the series. */
-function backtestSeries() {
+function backtestSeries(profile: "auto" | "baseline" = "auto") {
   const hits: number[] = [], chance: number[] = [];
-  for (const episode of seed.projects.filter((p) => p.type === "episode" && p.parentId !== null && p.startDate >= SINCE)) {
+  for (const episode of seed.projects.filter((p) => history.direct(p.id) && p.type === "episode" && p.parentId !== null && p.startDate >= SINCE)) {
     const team = on(seed, episode.parentId!);
-    const rows = ranking("project", episode.parentId!, without(episode.id));
+    const rows = ranking("project", episode.parentId!, without(episode.id), undefined, profile);
     for (const guest of on(seed, episode.id).filter((id) => !team.includes(id))) {
       hits.push(inTopTen(rows, guest));
       chance.push(Math.min(1, 10 / rows.length));
@@ -113,6 +115,7 @@ const SEPARATION = {
 };
 const TALENT = { balanced: backtestTalent(), similar_audience: backtestTalent("similar_audience"), new_audience: backtestTalent("new_audience") };
 const SERIES = backtestSeries();
+const BASELINE = backtestSeries("baseline");
 
 const percent = (x: number) => `${Math.round(100 * x)}%`;
 const one = (x: number) => x.toFixed(1);
@@ -129,7 +132,7 @@ describe("quality of the ranking on the real Dataset", () => {
         `  talent, ${goal.padEnd(16)} partner in the top 10: ${percent(t.inTopTen).padStart(3)} of ${t.pairs} pairs (by chance ${percent(t.byChance)}) | ` +
         `first-time ${percent(t.firstTime)} of ${t.firstTimePairs} | repeat ${percent(t.repeat)}`,
     );
-    const series = `  series                   guest in the top 10: ${percent(SERIES.inTopTen)} of ${SERIES.guests} guests (by chance ${percent(SERIES.byChance)})`;
+    const series = `  series                   guest in the top 10: ${percent(SERIES.inTopTen)} of ${SERIES.guests} guests (baseline ${percent(BASELINE.inTopTen)}, by chance ${percent(SERIES.byChance)})`;
     console.log(["Separation (default Query, people):", ...lines, "Backtest:", ...goals, series].join("\n"));
   });
 

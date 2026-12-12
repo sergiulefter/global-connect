@@ -10,6 +10,7 @@ import {
 } from "./query";
 
 const ALL_DEFAULTS: Query = {
+  intent: "rank", profile: "auto", condition: null, roleSlots: [], unverified: [],
   anchorType: null,
   anchorId: null,
   resultType: "groups",
@@ -116,8 +117,8 @@ describe("parseQuery", () => {
     expect(issuesOf({ anchorId: "tal_a" })).toEqual([expect.stringContaining("rule 1")]);
   });
 
-  it("rule 2: people needs an Anchor", () => {
-    expect(issuesOf({ resultType: "people" })).toEqual([expect.stringContaining("rule 2")]);
+  it("rule 2: people may have no Anchor", () => {
+    expect(issuesOf({ resultType: "people" })).toEqual([]);
   });
 
   it("rule 3: groups only with no Anchor, a Talent Anchor or a Project Anchor", () => {

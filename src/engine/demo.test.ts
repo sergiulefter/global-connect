@@ -20,6 +20,7 @@ const C = "tal_bromania";
 const E = "tal_codin_maticiuc";
 
 const STEP_1: QueryInput = {
+  profile: "baseline",
   anchorType: "project",
   anchorId: S,
   periodStart: "2027-01-01",

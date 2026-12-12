@@ -148,8 +148,8 @@ no chat bubbles and no list of earlier questions or answers on the page.
 
 ## States
 
-- Loading results: the previous answer at lower opacity; with none, three
-  Skeleton cards.
+- Loading ranked results may show the previous ranking at lower opacity. For factual searches and when no preview is available show three
+  Skeleton cards. On failure clear the previous cards, counts and Globe ranks. Keep the current filters editable and offer a retry.
 - No results: EmptyState "No opportunity matches these filters" and a
   "Clear filters" button. The Globe shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
@@ -183,3 +183,7 @@ no chat bubbles and no list of earlier questions or answers on the page.
    from search. Manual Mode can browse without calling a model.
 10. The links popup leaves Resume, pause and the greeting clear in both
     languages. Closing it lasts until the next full page load.
+
+## History and factual answers
+
+Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the total and dated supporting credits, without Pitch or Score. Explain limited ranking evidence when no Anchor supplies a Target.

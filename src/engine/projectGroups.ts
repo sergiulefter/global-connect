@@ -1,3 +1,4 @@
+import { weights } from "./profiles";
 import type { ConnectionPath, Opportunity, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { connectionPath, pathToTeam } from "./connection";
@@ -48,6 +49,7 @@ function toOpportunity(
   return {
     id: group.id,
     score: group.score,
+    ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),
     fitsRoles: roles?.params.matchedRoles ?? [],
     memberFitsRoles: memberIds.map((id, i) => ({ talentId: id, roles: parts[i].roles.params.matchedRoles })),
@@ -102,8 +104,9 @@ export function projectGroupOpportunities(
     return parts;
   };
 
+  const max = weights(query.profile, target.projectType);
   const groups = rankGroups(candidateIds, query, index, table, (members, pairs) =>
-    projectGroupPoints(members.map(partsOf), pairs),
+    projectGroupPoints(members.map(partsOf), pairs, max),
   );
   return groups.map((group) => toOpportunity(group, partsOf, table, target, query, index, today));
 }

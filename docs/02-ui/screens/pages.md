@@ -85,3 +85,5 @@ Loading: Skeleton. Unknown id: EmptyState "Not found" with a link back.
 4. The lists "Worked with" and "Brands worked with" change after an
    approved Proposal adds a Project, with no stored copy.
 5. No graph or diagram is drawn.
+
+Count only realized direct credits in collaborators. Keep co-participation and proposed Projects visible as labelled history, without implying collaboration.

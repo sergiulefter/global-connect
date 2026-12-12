@@ -13,7 +13,7 @@ write the installed version in the last column. The lockfile is the pin.
 | Framework      | Next.js, App Router, `src/` directory  | 16.5.1 (React 19.3.1) |
 | Language       | TypeScript, `strict: true`             | 6.0.3 |
 | Styling        | Tailwind CSS                           | 4.3.5 |
-| Database       | PostgreSQL, run with Docker Compose    | 19.0 (image `postgres:19`) |
+| Database       | PostgreSQL on Neon | 17 |
 | Data access    | Drizzle ORM and drizzle-kit            | drizzle-orm 0.45.4, drizzle-kit 0.31.11 |
 | Database driver| `pg` (node-postgres), `@types/pg`      | 8.23.1, 8.23.1 |
 | Validation     | Zod                                    | 4.6.7 |
@@ -53,7 +53,6 @@ chart or graph library, no 3D library, no animation library other than
     public/assets/talents/     demo portraits keyed by Talent id and sources.json
     messages/ro.json
     messages/en.json
-    docker-compose.yml
     portraits.mjs              generate cropped WebP assets and their manifest
     public/_headers            Cloudflare browser caching for versioned assets
     public/assets/talents/thumbs/   generated WebP crops, ignored
@@ -80,7 +79,7 @@ chart or graph library, no 3D library, no animation library other than
       components/              one file per component in design-system.md
       engine/                  pure functions only, with *.test.ts beside
       server/
-        db/                    schema, client, seed, reset
+        db/                    schema, client, seed, cumulative import, connectivity check
         proposals/             create, apply, decide
         ai/                    model client, prompts, the three jobs
       shared/                  Zod schemas and types used by both sides
@@ -94,7 +93,7 @@ even though the layout below does not list them: `package.json`,
 
 ## Navigation
 
-The public landing page at `/` uses a static example. All its links into
+The public landing page at `/` uses a static illustrative example. Refresh its catalogue metadata on a Dataset import while keeping its authored scores and Pitch separate from Engine output. All its links into
 the app open Ask at `/app`. The app header links Ask and Edit at
 `/app` and `/app/edit`. API routes stay under `/api`.
 
@@ -114,14 +113,17 @@ portraits and the API outside those rules. Each new metadata request reads
 the current Data Version and pending count. A deployment never reseeds the
 Store.
 
-## Database in Docker
+## Neon
 
-`docker-compose.yml` runs one PostgreSQL service:
-- image `postgres:<major>`, with the major version fixed in the file (the
-  latest stable one at the start of the event), never `latest`;
-- user, password and database `globalconnect` (development only);
-- port 5432, a named volume, and a health check;
-- `npm run db:up` runs `docker compose up -d --wait`.
+Use the pooled Neon runtime URL for both development and deployment.
+`db:up` checks the connection. `db:reset` refuses to truncate the shared Store.
+Only provision an empty database with `db:push` and `db:seed`. For an approved
+cumulative Dataset, validate all seed files and preview `db:import`. Back up
+the entire Store including Proposals before using `db:import -- --apply`.
+Lock meta as for approval. Validate existing rows and the merged graph,
+insert only the additions, and increment the Data Version once if changed.
+A conflict rolls back the transaction. Test fixtures can live alongside
+Engine tests. Never ship model evaluation answers in runtime code.
 
 ## Public deployment
 
@@ -147,26 +149,15 @@ Use request-local connections in the Worker. Keep the shared pool for
 local Next.js. The Worker reads runtime settings from Cloudflare. Keep
 secrets out of the build environment and the repository.
 
-### Choosing the Store during development
-
-- `npm run dev` uses the Docker database in `.env.local` by default.
-- For a local app connected to the public Store, put only the hosted
-  runtime `DATABASE_URL` in `.env.cloud.local` and run `npm run dev:cloud`
-  with Node 24. This command overrides `DATABASE_URL` for the development
-  server process only. Approvals affect the public
-  demo. Restart with `npm run dev` to return to Docker.
-- Keep the administrator URL separate. Check the target before using any
-  database script. Use `npm run db:reset` only with the local database.
-
 ## Environment variables
 
-Listed in `ai.md`, plus `DATABASE_URL`
-(`postgres://globalconnect:globalconnect@localhost:5432/globalconnect`).
-They live in `.env.local`; `.env.example` lists them all without secrets.
+Use the runtime Neon DATABASE_URL in .env.local or .env.cloud.local for dev:cloud.
+Keep administrator credentials separate. Approvals affect the public demo.
+For Model Provider settings see ai.md.
 
 ## Done means
 
 - A new machine goes from clone to running app with: `npm install`,
-  `npm run db:up`, `npm run db:push`, `npm run db:seed`, `npm run dev`.
+  `npm run db:up`, `npm run dev`.
 - Every script named in `AGENTS.md` section 5 exists and works.
 - The version column above is filled in.

@@ -60,7 +60,7 @@ describe("Pitch: the card must be the Engine's own", () => {
   });
 });
 
-describe("Pitch: the cache after `db:reset`, when a Data Version comes back", () => {
+describe("Pitch: the cache after a restore, when a Data Version comes back", () => {
   it("the same key with other data behind it is a new Pitch", async () => {
     const model = fakeModel(GOOD, { ...GOOD, title: "Drăcea, mai calm" });
     await pitch(B, store, TODAY, model.callModel);

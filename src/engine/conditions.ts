@@ -1,0 +1,126 @@
+import { leaves, type Condition, type HistoryFilter } from "../shared/condition";
+import type { Query } from "../shared/query";
+import type { Facts } from "../shared/opportunity";
+import type { DataIndex } from "./indexData";
+
+function inScope(key: string, h: HistoryFilter, index: DataIndex) {
+  if (!h.projectId) return true;
+  if (key === h.projectId) return h.scope !== "descendants";
+  return h.scope !== "self" && index.history.ancestors(key).has(h.projectId);
+}
+
+/** A missing campaign catalogue cannot support either side of an absence test. */
+export function missingCampaignHistory(condition: Condition, index: DataIndex) {
+  return leaves(condition).some((leaf) => {
+    if (!("history" in leaf)) return false;
+    const h = leaf.history;
+    if (!h.projectId || !(h.brandId || h.types?.includes("brand_campaign"))) return false;
+    return ![h.projectId, ...index.history.descendants(h.projectId)].some((id) =>
+      inScope(id, h, index) && index.history.realized(id) && index.project(id).type === "brand_campaign");
+  });
+}
+
+function credits(id: string, h: HistoryFilter, index: DataIndex) {
+  const { history } = index;
+  return [...index.projectsOf(id)].filter((key) => {
+    const p = index.project(key);
+    if (!inScope(key, h, index)) return false;
+    if (h.link === "direct" && index.talentsOn(key).size < 2) return false;
+    if (h.status && p.status !== h.status) return false;
+    if (h.types && !h.types.includes(p.type)) return false;
+    if (h.brandId && p.brandId !== h.brandId) return false;
+    if (h.roles && !h.roles.includes(index.creditRole(key, id)!)) return false;
+    if (h.withTalentId) {
+      const role = index.creditRole(key, h.withTalentId);
+      if (id === h.withTalentId || !role || (h.withRoles && !h.withRoles.includes(role))) return false;
+    }
+    if (h.link && history.lineup(key) !== (h.link === "lineup")) return false;
+    const end = p.endDate ?? (p.status === "active" ? index.today : p.startDate);
+    if (h.from && (h.from > index.today || h.from > end)) return false;
+    return !h.to || p.startDate <= h.to;
+  });
+}
+
+type Evidence = { projectId: string } | { skillId: string } | { segmentId: string };
+
+/** Push negation down to each leaf so even a negated absence can show credits.
+ * Unknown values remain unknown under either polarity. */
+export function evaluate(
+  id: string, condition: Condition, index: DataIndex, evidence?: Evidence[], negated = false,
+): boolean | null {
+  if ("not" in condition) return evaluate(id, condition.not, index, evidence, !negated);
+  if ("and" in condition || "or" in condition) {
+    const all = ("and" in condition) !== negated;
+    const children = "and" in condition ? condition.and : condition.or;
+    const accepted: Evidence[] | undefined = evidence && [];
+    let unknown = false;
+    let passed = false;
+    for (const part of children) {
+      const value = evaluate(id, part, index, accepted, negated);
+      if (value === null) unknown = true;
+      if (all && value === false) return false;
+      if (value) passed = true;
+    }
+    if ((all || !passed) && unknown) return null;
+    if (!all && !passed) return false;
+    if (accepted) evidence?.push(...accepted);
+    return true;
+  }
+  if ("history" in condition) {
+    const h = condition.history;
+    if (h.withTalentId === id) return null;
+    const keys = credits(id, h, index);
+    const min = h.min ?? (h.max === undefined ? 1 : 0);
+    const within = keys.length >= min && (h.max === undefined || keys.length <= h.max);
+    if (within === negated) return false;
+    if (evidence) for (const projectId of keys) evidence.push({ projectId });
+    return true;
+  }
+  const value = profileValue(id, condition, index);
+  if (value === null) return null;
+  if (value === negated) return false;
+  if (condition.field === "skillIds" && value) evidence?.push({ skillId: condition.value });
+  if (condition.field === "audienceSegmentIds" && value) evidence?.push({ segmentId: condition.value });
+  return true;
+}
+
+function profileValue(id: string, condition: Extract<Condition, { field: string }>, index: DataIndex) {
+  const t = index.talent(id);
+  const { field, value } = condition;
+  switch (field) {
+    case "talentId": return id === value;
+    case "talentTypes": return t.type === value;
+    case "divisionIds": return t.divisionId === value;
+    case "external": return t.isExternal === (value === "yes");
+    case "genreIds": return index.genresOf(id).has(value);
+    case "audienceSegmentIds": return index.segmentsOf(id).has(value);
+    case "skillIds": return index.skillsOf(id).has(value);
+    case "roles": return [...index.rolesOf(id)].some((item) => item === value);
+    case "platforms": return [...index.platformsOf(id)].some((item) => item === value);
+    case "energyLevels": return t.energyLevel === null ? null : t.energyLevel === value;
+    case "communicationStyles": return t.communicationStyle === null ? null : t.communicationStyle === value;
+  }
+}
+
+export function evidenceFor(talentId: string, query: Query, index: DataIndex): Facts[number] {
+  const { condition } = query;
+  const skills = new Set(query.skillIds);
+  const segments = new Set(query.audienceSegmentIds);
+  const keys = new Set<string>();
+  const evidence: Evidence[] = [];
+  if (condition) evaluate(talentId, condition, index, evidence);
+  for (const item of evidence) {
+    if ("projectId" in item) keys.add(item.projectId);
+    if ("skillId" in item) skills.add(item.skillId);
+    if ("segmentId" in item) segments.add(item.segmentId);
+  }
+  const credits = [...keys].sort().map((projectId) => {
+    const { type, startDate } = index.project(projectId);
+    return { projectId, type, startDate, lineup: index.history.lineup(projectId), role: index.creditRole(projectId, talentId)! };
+  });
+  return {
+    talentId, credits,
+    skillIds: [...skills].filter((id) => index.skillsOf(talentId).has(id)),
+    audienceSegmentIds: [...segments].filter((id) => index.segmentsOf(talentId).has(id)),
+  };
+}

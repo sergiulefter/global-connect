@@ -1,3 +1,4 @@
+import { projectTree } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import {
   projectValuesSchema,
@@ -63,11 +64,14 @@ export function resultOf(change: Change, data: ActiveData): ActiveData {
         };
       }
       // Its episodes go with it; its other children only lose their parent.
-      const gone = new Set([recordId, ...data.projects.filter((p) => p.parentId === recordId && p.type === "episode").map((p) => p.id)]);
+      const gone = new Set([recordId]);
+      for (const id of gone) {
+        for (const p of data.projects) if (p.parentId === id && p.type === "episode") gone.add(p.id);
+      }
       const its = (row: { projectId: string }) => gone.has(row.projectId);
       return {
         ...data,
-        projects: without(data.projects, (p) => gone.has(p.id)).map((p) => (p.parentId === recordId ? { ...p, parentId: null } : p)),
+        projects: without(data.projects, (p) => gone.has(p.id)).map((p) => (gone.has(p.parentId ?? "") ? { ...p, parentId: null } : p)),
         projectTalents: without(data.projectTalents, its),
         projectGenres: without(data.projectGenres, its),
         projectAudiences: without(data.projectAudiences, its),
@@ -107,7 +111,16 @@ const NEW_TALENT_ALONE = `"${NEW_ID.talent}" has no Genre, no Audience Segment a
 /** The rules that hold in `before` and no longer hold in `after`. */
 export function newProblems(before: ActiveData, after: ActiveData): string[] {
   const known = new Set(datasetProblems(before));
-  return datasetProblems(after).filter((problem) => !known.has(problem));
+  const problems = datasetProblems(after).filter((problem) => !known.has(problem));
+  // Check both the preview and the transaction result. A detached programme
+  // would otherwise become evidence that its entire cast worked together.
+  if (!problems.length && after.projects.length < before.projects.length) {
+    const original = projectTree(before.projects);
+    const remaining = projectTree(after.projects);
+    const changed = after.projects.find(({ id }) => original.lineup(id) && !remaining.lineup(id));
+    if (changed) problems.push(`Removing the Parent Project would classify the lineup of ${changed.id} as direct collaboration`);
+  }
+  return problems;
 }
 
 /** The rules of the Dataset that this change would break; empty when Active Data stays whole. */

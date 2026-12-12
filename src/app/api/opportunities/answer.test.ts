@@ -43,17 +43,17 @@ describe("POST /api/opportunities: the answer", () => {
 
   it("returns the complete Query, with the defaults of its Anchor", () => {
     expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
-    expect(Object.keys(answer.query)).toHaveLength(23);
+    expect(Object.keys(answer.query)).toHaveLength(28);
   });
 
   it("carries the Data Version of the data it was calculated from", () => {
     expect(answer.dataVersion).toBe(3);
   });
 
-  it("is the Engine's answer for demo step 1: top two tied at 68, one person a card", () => {
+  it("is the Engine's answer for demo step 1: automatic Entertainment scoring, one person a card", () => {
     expect(answer.opportunities.slice(0, 2).map((o) => [o.id, o.score])).toEqual([
-      ["tal_madalin_cirje", 68],
-      ["tal_dracea", 68],
+      ["tal_dracea", 71],
+      ["tal_bromania", 69],
     ]);
     expect(answer.opportunities).toHaveLength(10);
     expect(answer.opportunities.every((o) => o.members.length === 1)).toBe(true);
@@ -110,7 +110,7 @@ describe("POST /api/opportunities: a wrong body is invalid_request", () => {
 
   it("a Query that breaks a rule, named by its number", () => {
     expect(refusalOf({ query: { anchorType: "project" } })).toContain("rule 1");
-    expect(refusalOf({ query: { resultType: "people" } })).toContain("rule 2");
+    expect(refusalOf({ query: { intent: "facts", resultType: "groups" } })).toContain("intent");
     expect(refusalOf({ query: { anchorType: "brand", anchorId: "brd_brizzo_fizz", resultType: "groups" } })).toContain("rule 3");
     expect(refusalOf({ query: { ...STEP_1, periodEnd: "2026-12-31" } })).toContain("rule 4");
   });

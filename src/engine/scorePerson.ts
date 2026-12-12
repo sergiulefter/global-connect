@@ -1,3 +1,4 @@
+import { weights, type Weights } from "./profiles";
 import type { Component, ConnectionPath, Reason, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { hasExperience } from "./experience";
@@ -9,7 +10,6 @@ import {
   audienceValue,
   connectionValue,
   genreValueBetweenTalents,
-  MAX_POINTS,
   platformValue,
 } from "./values";
 
@@ -29,8 +29,8 @@ const part = <C extends Component>(_component: C, value: Fraction | null, params
 });
 
 /** A value of null is not applicable: the component counts as a half. */
-function toReason<C extends Component>(component: C, { value, params }: Part<C>): ReasonOf<C> {
-  const maxPoints = MAX_POINTS[component];
+function toReason<C extends Component>(max: Weights, component: C, { value, params }: Part<C>): ReasonOf<C> {
+  const maxPoints = max[component];
   return {
     component,
     points: toPoints(maxPoints, value ?? HALF),
@@ -61,16 +61,17 @@ export function scorePerson(
   query: Query,
   index: DataIndex,
 ): Reason[] {
+  const max = weights(query.profile, target.projectType);
   const parts = personParts(candidateId, target, query, index);
   return [
-    toReason("audience", parts.audience),
-    toReason("connection", connection(path)),
-    toReason("skills", parts.skills),
-    toReason("roles", parts.roles),
-    toReason("genre", parts.genre),
-    toReason("experience", parts.experience),
-    toReason("platform", parts.platform),
-    toReason("home", parts.home),
+    toReason(max, "audience", parts.audience),
+    toReason(max, "connection", connection(path)),
+    toReason(max, "skills", parts.skills),
+    toReason(max, "roles", parts.roles),
+    toReason(max, "genre", parts.genre),
+    toReason(max, "experience", parts.experience),
+    toReason(max, "platform", parts.platform),
+    toReason(max, "home", parts.home),
   ];
 }
 

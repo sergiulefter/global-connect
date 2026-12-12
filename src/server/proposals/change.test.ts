@@ -75,7 +75,7 @@ describe("Proposal: add", () => {
     expect(change.after).toMatchObject({ parentId: "prj_a_fost_o_gluma", brandId: null, budget: null, returningGuests: false });
     expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: null } })).toContain("after.parentId");
     expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_nothing" } })).toContain("after.parentId");
-    expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_afg_ep68_alex_velea" } })).toContain("has a Parent Project itself");
+    expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_afg_ep68_alex_velea" } })).toBe("accepted");
     expect(refusal({ action: "add", entity: "project", after: { ...after, brandId: "brd_nothing" } })).toContain("after.brandId");
     expect(refusal({ action: "add", entity: "project", after: { ...after, type: "brand_campaign" } })).toContain("after.brandId");
     expect(refusal({ action: "add", entity: "project", after: { ...after, talents: [{ talentId: "tal_nobody", role: "guest" }] } })).toContain("after.talents");

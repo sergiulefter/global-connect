@@ -92,3 +92,5 @@ Division colour of its first member.
 2. The sum of the points shown equals the score shown.
 3. With the AI Switch off, block 4 is absent and no Pitch request is sent.
 4. The panel works for one member and for three.
+
+Show assigned group Roles and the actual profile maxima in the Reasons.

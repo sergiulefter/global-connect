@@ -70,16 +70,14 @@ describe("Talent page", () => {
       { id: "tal_alexia_eram", name: "Alexia Eram", sharedProjectCount: 1 },
       { id: "tal_andra_gogan", name: "Andra Gogan", sharedProjectCount: 1 },
       { id: "tal_catalin_bordea", name: "Cătălin Bordea", sharedProjectCount: 1 },
-      { id: "tal_dracea", name: "Drăcea", sharedProjectCount: 1 },
       { id: "tal_laura_giurcanu", name: "Laura Giurcanu", sharedProjectCount: 1 },
-      { id: "tal_madalin_cirje", name: "Mădălin Cîrje", sharedProjectCount: 1 },
       { id: "tal_micutzu", name: "Micutzu", sharedProjectCount: 1 },
       { id: "tal_ruxit", name: "Ruxit", sharedProjectCount: 1 },
       { id: "tal_sanziana_negru", name: "Sânziana Negru", sharedProjectCount: 1 },
       { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
     ]);
     const selly = page("tal_selly").collaborators;
-    expect(selly).toHaveLength(42);
+    expect(selly).toHaveLength(40);
     expect(selly.slice(0, 6).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 7", "Adrian Elicopter 6", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Micutzu 3"]);
   });
 
@@ -104,7 +102,7 @@ describe("Talent page", () => {
     const tanase = page("tal_george_tanase");
     expect(tanase.division).toEqual({ id: "div_global_talent_united", name: "Global Talent United" });
     expect(tanase.genres.map((g) => g.nameRo)).toEqual(["Comedie", "Film / Ficțiune"]);
-    expect(tanase.skills.map((s) => s.nameRo)).toEqual(["Actorie", "Improvizație", "Prezență scenică", "Scriere de comedie"]);
+    expect(tanase.skills.map((s) => s.nameRo)).toEqual(["Actorie", "Experiență ca invitat în episoade video", "Experiență în concursuri reality de aventură", "Experiență în distribuția unui film", "Improvizație", "Prezență scenică", "Scriere de comedie", "Stand-up comedy"]);
     expect(tanase.audienceSegments).toHaveLength(3);
     expect(tanase.roles).toEqual(["lead", "guest", "comedian"]);
     expect(tanase.platforms).toEqual(["youtube", "live"]);

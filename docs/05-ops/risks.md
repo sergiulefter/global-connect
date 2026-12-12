@@ -8,7 +8,7 @@
 | 4 | Model is slow on stage | Progress line over 6 s | Pitch for the demo cards was opened once before going on stage (cached) |
 | 5 | Everything AI fails on stage | Error Notices | Turn the AI Switch off, continue with the Anchor select, the filters and the form on the Talent page; the product still completes the loop |
 | 6 | App or laptop fails on stage | – | Backup video; second laptop with the repo cloned, seeded and tested |
-| 7 | Data left in a wrong state by rehearsals | Results differ from the script | `npm run db:reset` before every run |
+| 7 | Data left in a wrong state by rehearsals | Results differ from the script | Remove demonstration unavailability through an approved Proposal |
 | 8 | Behind schedule at 17:00 | Loop not working | Skip the extras, finish the Loop (`plan.md`); protect the table version |
 | 9 | Two developers change the same file | Merge conflicts | Shared schemas done first and then frozen; small commits; pull before starting each part |
 | 10 | Weak agent invents structure or names | Unknown terms in code | `AGENTS.md` rules; review against the glossary before merging |
@@ -32,17 +32,17 @@
 1. Items 1 to 4 of "Before going on stage".
 2. The demo laptop is on the frozen commit, plugged in, notifications off,
    screen brightness at maximum.
-3. A terminal is open in the project folder for `npm run db:reset`.
+3. A terminal is open in the project folder for `npm run db:up`.
 
 ## Between jurors
 
-1. `npm run db:reset` in the open terminal. Do not restart the server: the
+1. Remove the demonstration unavailability through a Proposal. Do not restart the server: the
    cached Pitch lives in its memory.
 2. Ask screen: clear the filters, empty Composer, no card open.
 
 ## Before going on stage
 
-1. `npm run db:reset`.
+1. `npm run db:up`.
 2. Language Romanian, AI Switch on, Ask screen, no Query (clear `localStorage`).
 3. `/api/ai/status` reachable; provider decided.
 4. Run the step 1 question, open and close the B and E cards once, then clear filters.

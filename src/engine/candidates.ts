@@ -1,3 +1,4 @@
+import { evaluate } from "./conditions";
 import type { Hidden } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import type { Talent } from "../shared/records";
@@ -37,8 +38,8 @@ function attachedToAnchor(query: Query, index: DataIndex): ReadonlySet<string> {
   const attached = new Set(index.talentsOn(project.id));
   if (project.type === "video_series" && !project.returningGuests) {
     // Past guests: the Talents on its episodes (data-model.md).
-    for (const childId of index.childrenOf(project.id)) {
-      if (index.project(childId).type !== "episode") continue;
+    for (const childId of index.history.descendants(project.id)) {
+      if (!index.history.realized(childId) || index.project(childId).type !== "episode") continue;
       for (const talentId of index.talentsOn(childId)) attached.add(talentId);
     }
   }
@@ -100,6 +101,7 @@ export function selectCandidates(
     if (attached.has(id)) continue; // rule 1
     if (excluded.has(id)) continue; // rule 2
     if (!query.includeExternal && talent.isExternal) continue; // rule 3
+    if (query.condition && !evaluate(id, query.condition, index)) continue;
     if (!passesFilters(talent, query, index)) continue; // rule 4
     if (query.anchorType === "genre" && !index.genresOf(id).has(query.anchorId ?? "")) continue; // rule 5
     if (query.anchorType === "segment" && !index.segmentsOf(id).has(query.anchorId ?? "")) continue;

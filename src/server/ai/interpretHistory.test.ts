@@ -1,0 +1,108 @@
+import { expect, it } from "vitest";
+import { runEngine } from "../../engine/engine";
+import { fillQueryDefaults } from "../../shared/query";
+import { loadDataset } from "../db/seedFiles";
+import { fakeModel } from "./fakeModel";
+import { interpret, interpretedSchema } from "./interpret";
+
+const data = loadDataset("data/seed");
+const today = "2026-12-13";
+const programme = { history: { projectId: "prj_nibiru", scope: "descendants" } };
+
+it("validates a nested condition and retains it when refining a factual answer", async () => {
+  const model = fakeModel({ intent: "facts", condition: programme },
+    { mode: "refine", platforms: ["tiktok"], divisionIds: ["div_global_talent_united"], condition: { not: programme } });
+  const first = await interpret("Who appears in NIBIRU programmes?", data, today, model.callModel);
+  expect(runEngine(first.query, data, today).facts).toHaveLength(35);
+  const next = await interpret("Din GTU cu TikTok, fără participări acolo", data, today, model.callModel, undefined, first.query);
+  expect(next.query.intent).toBe("facts");
+  expect(runEngine(next.query, data, today).facts).toHaveLength(10);
+  expect(model.sent[1].user).toContain("descendants");
+});
+
+it("distinguishes an undocumented campaign from absence in documented programmes", async () => {
+  const model = fakeModel({});
+  for (const text of ["Cine nu a făcut campanie NIBIRU?", "Who has never worked on a NIBIRU campaign?"]) {
+    const { query } = await interpret(text, data, today, model.callModel);
+    expect(query.unverified).toEqual([text]);
+    expect(runEngine(query, data, today).opportunities).toEqual([]);
+  }
+  expect(model.sent).toEqual([]);
+});
+
+it("rejects invented evidence, unknown nested ids and a stand-in for factual history", () => {
+  const schema = interpretedSchema(data, "Who appeared in the ExampleCo campaign?");
+  for (const patch of [
+    { unverified: ["invented"] },
+    { condition: { not: { history: { brandId: "brd_unknown" } } } },
+    { anchorType: "genre", anchorId: "gen_trap", unknownNames: ["ExampleCo"], unknownStart: "ExampleCo" },
+  ]) expect(schema.safeParse({ intent: "facts", ...patch }).success).toBe(false);
+  expect(schema.parse({ intent: "facts", unknownNames: ["ExampleCo"] }).query.unverified).toEqual(["ExampleCo"]);
+});
+
+it("keeps the profile and Role slots while refining the casting period", () => {
+  const current = fillQueryDefaults({ profile: "music", roleSlots: ["lead", "featured"] });
+  const schema = interpretedSchema(data, "next January", current);
+  const { query } = schema.parse({ mode: "refine", periodStart: "2027-01-01", periodEnd: "2027-01-31" });
+  expect(query).toMatchObject({ profile: "music", roleSlots: ["lead", "featured"] });
+});
+
+it("keeps programme appearances separate from unrelated campaigns and future casting", async () => {
+  const condition = { and: [programme, { history: { types: ["brand_campaign"] } }] };
+  const model = fakeModel({ intent: "facts", condition }, { intent: "facts", condition },
+    { resultType: "people", talentTypes: ["singer"], condition: programme, projectType: "brand_campaign" });
+  for (const question of ["Who appeared in NIBIRU programmes and has worked on any brand campaign?",
+    "Cine a fost la NIBIRU și a făcut și o campanie pentru orice brand?"]) {
+    const { query } = await interpret(question, data, today, model.callModel);
+    expect(runEngine(query, data, today).facts).toHaveLength(6);
+  }
+  const { query } = await interpret("Recommend singers for a new campaign who appeared in NIBIRU programmes.", data, today, model.callModel);
+  expect(query.intent).toBe("rank");
+  expect(runEngine(query, data, today).opportunities.length).toBeGreaterThan(0);
+  expect(model.sent).toHaveLength(3);
+});
+
+it("keeps existing filters while pausing an unverifiable follow-up", async () => {
+  const current = fillQueryDefaults({ intent: "facts", condition: { history: { projectId: "prj_nibiru", scope: "descendants" } },
+    platforms: ["tiktok"], divisionIds: ["div_global_talent_united"] });
+  const model = fakeModel({ mode: "refine" });
+  const text = "And who never worked on a NIBIRU campaign?";
+  const { query } = await interpret(text, data, today, model.callModel, undefined, current);
+  expect(query).toEqual({ ...current, unverified: [text] });
+  expect(runEngine({ ...query, unverified: [] }, data, today).facts).toHaveLength(3);
+});
+
+it("pauses ranked searches when only unknownNames identifies the missing history", async () => {
+  for (const text of ["Recommend singers who previously worked with ExampleCo.", "Recomandă interpreți care au lucrat cu ExampleCo."]) {
+    const model = fakeModel({ resultType: "people", talentTypes: ["singer"], unknownNames: ["ExampleCo"] });
+    const { query } = await interpret(text, data, today, model.callModel);
+    expect(query.unverified).toEqual(["ExampleCo"]);
+    expect(runEngine(query, data, today).opportunities).toEqual([]);
+  }
+  const { query } = interpretedSchema(data, "Only those who worked with ExampleCo", fillQueryDefaults({ resultType: "people" }))
+    .parse({ mode: "refine", unknownNames: ["ExampleCo"] });
+  expect(query.unverified).toEqual(["ExampleCo"]);
+});
+
+it("keeps an explicit exclusion or a future campaign stand-in as a warning", () => {
+  const { query } = interpretedSchema(data, "Who fits a campaign for ExampleCo, excluding Sam Nobody?")
+    .parse({ anchorType: "genre", anchorId: "gen_trap", unknownNames: ["ExampleCo", "Sam Nobody"], unknownStart: "ExampleCo" });
+  expect(query.unverified).toEqual([]);
+});
+
+it("removes a historical stand-in before a ranked search can resume", () => {
+  const { query, unknownStart } = interpretedSchema(data, "Recommend singers who previously worked with ExampleCo.")
+    .parse({ anchorType: "genre", anchorId: "gen_trap", unknownNames: ["ExampleCo"], unknownStart: "ExampleCo" });
+  expect(query).toMatchObject({ unverified: ["ExampleCo"], anchorType: null, anchorId: null, resultType: "people" });
+  expect(unknownStart).toBeNull();
+});
+
+it("respects newly documented campaign coverage in Active Data", async () => {
+  const condition = { history: { projectId: "prj_nibiru", types: ["brand_campaign"] } };
+  const model = fakeModel({ intent: "facts", condition });
+  const campaign = data.projects.find((p) => p.type === "brand_campaign")!;
+  const updated = { ...data, projects: data.projects.map((p) => p === campaign ? { ...p, parentId: "prj_nibiru" } : p) };
+  const { query } = await interpret("Cine a făcut campanie NIBIRU?", updated, today, model.callModel);
+  expect(query.unverified).toEqual([]);
+  expect(runEngine(query, updated, today).facts).toHaveLength(1);
+});

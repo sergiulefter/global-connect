@@ -3133,5 +3133,95 @@
     "projectId": "prj_dracea_vlog_el_torito",
     "talentId": "tal_adrian_elicopter",
     "role": "guest"
+  },
+  {
+    "projectId": "prj_stefania_1770767560",
+    "talentId": "tal_stefania",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_stefania_1734982158",
+    "talentId": "tal_stefania",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_emaa_1586586481",
+    "talentId": "tal_emaa",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_emaa_1649496424",
+    "talentId": "tal_emaa",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_erika_isac_1728604828",
+    "talentId": "tal_erika_isac",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_erika_isac_1733899440",
+    "talentId": "tal_erika_isac",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_minelli_1613592237",
+    "talentId": "tal_minelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_holy_molly_1590405281",
+    "talentId": "tal_holy_molly",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_holy_molly_1608859468",
+    "talentId": "tal_holy_molly",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_andrei_banuta_1757826743",
+    "talentId": "tal_andrei_banuta",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_stefania_1699756436",
+    "talentId": "tal_stefania",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_boca_finala_vlog_2018",
+    "talentId": "tal_liviu_boca",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_matros_dimineata_2023",
+    "talentId": "tal_denis_matros",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_praf_3_2024",
+    "talentId": "tal_bvcovia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_praf_3_2024",
+    "talentId": "tal_marko_glass",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_praf_3_2024",
+    "talentId": "tal_ian",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_oare_2022",
+    "talentId": "tal_ian",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_oare_2022",
+    "talentId": "tal_oscar",
+    "role": "lead"
   }
 ]

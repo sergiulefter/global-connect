@@ -1,3 +1,4 @@
+import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
 import type { ConnectionPath, Reason, Risk } from "../../shared/opportunity";
@@ -46,17 +47,16 @@ function inCommon(body: PitchBody, data: ActiveData, kind: "genre" | "segment"):
 type Told = { data: ActiveData; w: PitchWords; today: string };
 
 /**
- * What two Talents of a path share, as the Pitch may say it. The Engine
- * links them also through a planned Project; the Pitch says "worked
- * together" only of work done, so when the Project of the path is planned
- * their most recent shared Project that is not planned is looked for.
+ * What two Talents of a path share, as the Pitch may say it. Check the date again
+ * before describing a path as completed work.
  */
 function sharedWork(a: string, b: string, projectId: string, { data, w, today }: Told): { done: string | null; planned: string | null } {
   if (!isPlanned(w.record(data.projects, "Project", projectId), today)) return { done: w.title(projectId), planned: null };
   const on = (talentId: string) => new Set(data.projectTalents.filter((l) => l.talentId === talentId).map((l) => l.projectId));
   const [mine, theirs] = [on(a), on(b)];
+  const history = projectHistory(data.projects, today);
   const [done] = data.projects
-    .filter((p) => mine.has(p.id) && theirs.has(p.id) && !isPlanned(p, today))
+    .filter((p) => mine.has(p.id) && theirs.has(p.id) && history.direct(p.id))
     .sort((x, y) => (x.startDate < y.startDate ? 1 : x.startDate > y.startDate ? -1 : x.id < y.id ? -1 : 1));
   return { done: done === undefined ? null : w.title(done.id), planned: w.title(projectId) };
 }
@@ -98,12 +98,13 @@ function pathLine(path: ConnectionPath, told: Told): string {
  * Project or a child of it.
  */
 function hasDone(talentId: string, projectType: string, anchorProjectId: string | null, { data, today }: Told): boolean {
+  const history = projectHistory(data.projects, today);
   const byId = new Map(data.projects.map((p) => [p.id, p]));
   return data.projectTalents.some((l) => {
     const project = byId.get(l.projectId);
     if (l.talentId !== talentId || project === undefined || isPlanned(project, today)) return false;
-    if (anchorProjectId !== null && (project.id === anchorProjectId || project.parentId === anchorProjectId)) return false;
-    return project.type === projectType || (project.parentId !== null && byId.get(project.parentId)?.type === projectType);
+    if (anchorProjectId !== null && (project.id === anchorProjectId || history.ancestors(project.id).has(anchorProjectId))) return false;
+    return project.type === projectType || [...history.ancestors(project.id)].some((id) => history.realized(id) && byId.get(id)?.type === projectType);
   });
 }
 
@@ -146,7 +147,7 @@ function reasonLine(reason: Reason, body: PitchBody, told: Told): string {
     case "experience": {
       const { projectType, withExperience, total } = reason.params;
       const type = w.word("projectType", projectType);
-      // The Engine counts a planned Project too; the Pitch says "has done" only of work done.
+      // Recheck the evidence as of the Pitch date.
       const anchorProjectId = body.query.anchorType === "project" ? body.query.anchorId : null;
       const done = projectType === null ? 0 : body.opportunity.members.filter((m) => hasDone(m.id, projectType, anchorProjectId, told)).length;
       const ahead = Math.max(0, withExperience - done);
@@ -193,7 +194,7 @@ export function riskLine(risk: Risk, data: ActiveData, w: PitchWords, today: str
       return `- very different audience sizes: ${names(risk.params.talentIds)}`;
     case "recent_collaboration": {
       const { talentIds, projectId } = risk.params;
-      // A `proposed` Project dated within the last year raises the Risk too, and is not work done.
+      // Never describe a planned credit as completed work.
       if (isPlanned(w.record(data.projects, "Project", projectId), today)) {
         return `- already both on the planned project ${w.title(projectId)}, which has not happened yet: ${names(talentIds)}`;
       }

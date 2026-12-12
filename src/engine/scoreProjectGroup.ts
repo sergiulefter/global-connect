@@ -1,3 +1,4 @@
+import { weights, type Weights } from "./profiles";
 import { COMPONENTS, type Component, type Reason, type ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import type { DataIndex } from "./indexData";
@@ -17,17 +18,17 @@ import { MAX_POINTS } from "./values";
  * mean over the pairs of members; every other component is the mean of the
  * members' `people` values, where a member it does not apply to counts 0.5.
  */
-export function projectGroupPoints(members: readonly PersonParts[], pairs: readonly PairScore[]): number[] {
+export function projectGroupPoints(members: readonly PersonParts[], pairs: readonly PairScore[], max: Weights = MAX_POINTS): number[] {
   const [a, b, c] = members;
   return [
-    points("audience", a.audience.value, b.audience.value, c?.audience.value),
-    points("connection", pairs[0].connection, pairs[1]?.connection, pairs[2]?.connection),
-    points("skills", a.skills.value, b.skills.value, c?.skills.value),
-    points("roles", a.roles.value, b.roles.value, c?.roles.value),
-    points("genre", a.genre.value, b.genre.value, c?.genre.value),
-    points("experience", a.experience.value, b.experience.value, c?.experience.value),
-    points("platform", a.platform.value, b.platform.value, c?.platform.value),
-    points("home", a.home.value, b.home.value, c?.home.value),
+    points(max, "audience", a.audience.value, b.audience.value, c?.audience.value),
+    points(max, "connection", pairs[0].connection, pairs[1]?.connection, pairs[2]?.connection),
+    points(max, "skills", a.skills.value, b.skills.value, c?.skills.value),
+    points(max, "roles", a.roles.value, b.roles.value, c?.roles.value),
+    points(max, "genre", a.genre.value, b.genre.value, c?.genre.value),
+    points(max, "experience", a.experience.value, b.experience.value, c?.experience.value),
+    points(max, "platform", a.platform.value, b.platform.value, c?.platform.value),
+    points(max, "home", a.home.value, b.home.value, c?.home.value),
   ];
 }
 
@@ -41,12 +42,13 @@ export function projectGroupReasons(
   query: Query,
   index: DataIndex,
 ): Reason[] {
-  const pointsOf = projectGroupPoints(members, pairs);
+  const max = weights(query.profile, target.projectType);
+  const pointsOf = projectGroupPoints(members, pairs, max);
   const reason = <C extends Component>(component: C, applicable: boolean, params: ReasonOf<C>["params"]): ReasonOf<C> =>
     ({
       component,
       points: pointsOf[COMPONENTS.indexOf(component)],
-      maxPoints: MAX_POINTS[component],
+      maxPoints: max[component],
       applicable,
       params,
     }) as ReasonOf<C>;

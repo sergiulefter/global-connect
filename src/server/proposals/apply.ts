@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   projectValuesSchema,
   restrictionValuesSchema,
@@ -12,7 +12,7 @@ import * as schema from "../db/schema";
 import type { Change } from "./change";
 
 // "Applying an approved Proposal" (docs/01-architecture/data-model.md),
-// step 2 and step 3. Together with seed and reset, the only code that
+// step 2 and step 3. Together with approved seed imports, the only code that
 // writes to an Active Data table.
 
 /** A new id with the prefix of its table. */
@@ -47,9 +47,15 @@ export async function applyChange(tx: DbOrTransaction, change: Change, source: s
     case "project": {
       if (action === "remove") {
         // data-model.md, "Deleting": its episodes are deleted too; other children only lose their parent.
-        const episodes = and(eq(schema.projects.parentId, recordId), eq(schema.projects.type, "episode"));
-        await tx.delete(schema.projects).where(episodes);
-        return void (await tx.delete(schema.projects).where(eq(schema.projects.id, recordId)));
+        await tx.execute(sql`
+          with recursive gone(id) as (
+            select id from projects where id = ${recordId}
+            union
+            select p.id from projects p join gone g on p.parent_id = g.id where p.type = 'episode'
+          )
+          delete from projects where id in (select id from gone)
+        `);
+        return;
       }
       const { talents, ...values } = projectValuesSchema.parse(change.after);
       const projectId = newId("prj");

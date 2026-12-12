@@ -21,6 +21,6 @@ export const STEP_1: QueryInput = {
 
 /** The body for the card at this place of the answer to a Query. */
 export function cardOf(input: QueryInput, place = 0, language: PitchBody["language"] = "ro"): PitchBody {
-  const query = fillQueryDefaults(input);
+  const query = fillQueryDefaults({ profile: "baseline", ...input });
   return { opportunity: runEngine(query, data, TODAY).opportunities[place], query, dataVersion: 1, language };
 }

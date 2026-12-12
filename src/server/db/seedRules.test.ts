@@ -86,9 +86,14 @@ describe("the rules across records (data-model.md)", () => {
     for (const [change, message] of cases) expect(checkRecordRules(broken(change))).toContain(message);
   });
 
-  it("a Parent Project has no parent itself", () => {
-    const data = broken((d) => d.projects.push({ ...d.projects[1], id: "prj_deep", parentId: "prj_ep" }));
-    expect(checkRecordRules(data)).toContain('projects.json: row 4, parentId: "prj_ep" has a Parent Project itself');
+  it("a Parent Project can be nested but cycles are refused", () => {
+    const data = broken((d) => {
+      d.projects.push({ ...d.projects[1], id: "prj_deep", parentId: "prj_ep" });
+      d.projectTalents.push({ projectId: "prj_deep", talentId: "tal_a", role: "host" });
+    });
+    expect(checkRecordRules(data)).toEqual([]);
+    data.projects[0].parentId = "prj_deep";
+    expect(checkRecordRules(data)).toContain("projects.json: row 4, parentId: a Project cannot be its own ancestor");
   });
 
   it("a Project that is not proposed has at least one Talent", () => {

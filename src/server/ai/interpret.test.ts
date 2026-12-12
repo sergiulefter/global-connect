@@ -31,7 +31,7 @@ describe("Interpret: from the model's fields to a Query", () => {
     const answer = await model.ask("Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?");
     expect(interpretAnswerSchema.safeParse(answer).success).toBe(true);
     expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
-    expect(Object.keys(answer.query)).toHaveLength(23);
+    expect(Object.keys(answer.query)).toHaveLength(28);
     expect(answer.warnings).toEqual([]);
   });
 

@@ -365,6 +365,11 @@ export function CardDetail({
         </Block>
       )}
 
+      {o.assignments && <Block title={t("history.assigned")}>
+        {o.assignments.map(({ talentId, role }) => (
+          <p key={talentId}>{nameOf(talentId)} · {names.enumLabel("role", role)}</p>
+        ))}
+      </Block>}
       <Block title={t("card.whyScore")}>
         <ul className="flex flex-col gap-4">
           {o.reasons.map((r, i) => (

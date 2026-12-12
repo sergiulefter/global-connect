@@ -1,7 +1,6 @@
 # Demo script
 
-Status: V7.1 rehearsal. The cast and outputs below match the Engine on the
-V7.1 Dataset. Use the rehearsed snapshot for the preliminaries. The full
+Use the cumulative Dataset and automatic Entertainment profile. The first five are Drăcea (71), BRomania (69), Mădălin Cîrje (69), Codin Maticiuc (69) and George Tănase (67). The baseline profile reproduces Demo.csv. The full
 script requires working Interpret, Extract, proposal approval and Pitch.
 
 Length: 4 minutes. Driver: the non-technical team member. Speaker: the team
@@ -21,9 +20,9 @@ The letters are used in the rest of this file.
 |--------|----|----------------|
 | S | The Anchor of steps 1 to 4. An active video series with a host, Open Role guest, needed Skills, Audience Segments, Platform youtube and a Budget | A fost o Glumă cu Bordea și Micutzu (`prj_a_fost_o_gluma`) |
 | H | A host of S, listed on the series itself. S has two hosts | Micutzu (`tal_micutzu`); the other host is Cătălin Bordea (`tal_catalin_bordea`) |
-| B | First guest overall, internal, with a direct Connection Path and a Fee Unknown | Drăcea (`tal_dracea`), 68. Connection to Bordea through Mentorii |
-| C | Second internal guest, third overall, and the intermediary on E's Connection Path | BRomania (`tal_bromania`), 66. With E on Miami Bici 2 and with H on Teambuilding 2 |
-| E | External guest, second overall, with an indirect Connection Path to H | Codin Maticiuc (`tal_codin_maticiuc`), 67. Path E → C → H |
+| B | First guest overall, internal, with a direct Connection Path and a Fee Unknown | Drăcea (`tal_dracea`), 71. Connection to Bordea through Mentorii |
+| C | Second internal guest, second overall, and the intermediary on E's Connection Path | BRomania (`tal_bromania`), 69. With E on Miami Bici 2 and with H on Teambuilding 2 |
+| E | External guest, fourth overall, with an indirect Connection Path to H | Codin Maticiuc (`tal_codin_maticiuc`), 69. Path E → C → H |
 | X | A Brand for which one otherwise fitting Talent holds a competitor's Exclusivity (used only if a juror asks) | Brizzo Fizz (`brd_brizzo_fizz`); Killa Fonic holds the Exclusivity of its competitor Kolvano |
 
 Rerun the step 1 Query after changes to the Dataset. The top three are one
@@ -39,7 +38,7 @@ meets the list with true public facts, the team changes this script.
 1. B has a direct Connection Path to Bordea through Mentorii. E has a
    two-step Connection Path to H through C.
 2. B has at least one Audience Segment that S does not have.
-3. With the step 1 Query, B ranks first, E second and C third. With
+3. With the step 1 Query, B ranks first, C second and E fourth. With
    External Talents filtered out, B ranks first and C second.
 4. B, C and E can all play the Role guest. S allows Returning Guests.
 5. At the start, all candidates for step 1 pass the January 2027
@@ -79,7 +78,7 @@ Confirmed by the tests in `05-ops/models.md`.
    no developer intervention.
 2. All speed targets are met.
 3. The driver completes it alone after one walkthrough.
-4. `npm run db:reset` returns the app to the state before step 1.
+4. An approved removal of the demo unavailability returns the app to the state before step 1.
 
 ## If a juror asks
 

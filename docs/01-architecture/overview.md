@@ -11,9 +11,9 @@
 | Model client | One module that calls the Model Provider.    | `ai.md` |
 | Model Provider | A model server outside the app (`local` or `hosted`). | `05-ops/models.md` |
 
-For local development the app runs on a laptop with PostgreSQL in Docker.
+For local development the app runs on a laptop using Neon.
 The public demo at `globalconnect.sergiulefter.com` runs the same Next.js
-pages and API on Cloudflare Workers with a separate hosted PostgreSQL Store.
+pages and API on Cloudflare Workers with the same Neon Store.
 Both environments call the Model Provider on another machine. Anyone who
 can open the public demo can submit and decide Proposals. Use demo data only.
 
@@ -43,7 +43,7 @@ Nothing else. The Interface never calls the Model Provider or the Store.
 2. API reads Active Data from the Store, calls the Engine with the Query,
    the data and today's date. Today's date is the local date of the
    machine that runs the app, read once per request through one function.
-3. API returns ranked Opportunities, the `hidden` counts and the Data
+3. API returns ranked Opportunities or factual Talent evidence, the `hidden` counts and the Data
    Version.
 
 ## Flow 3: change the data (Edit screen)
