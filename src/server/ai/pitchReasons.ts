@@ -1,7 +1,7 @@
 import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
 import type { ConnectionPath, Reason, Risk } from "../../shared/opportunity";
-import type { PitchWords } from "./pitchWords";
+import { isPlanned, type PitchWords } from "./pitchWords";
 
 // The Reasons and Risks of one Opportunity as lines the model can build an
 // idea on (docs/01-architecture/ai.md, Job 3): names where the card has
@@ -36,19 +36,51 @@ function inCommon(body: PitchBody, data: ActiveData, kind: "genre" | "segment"):
   return sides[0].filter((id) => sides.every((side) => side.includes(id)));
 }
 
+type Told = { data: ActiveData; w: PitchWords; today: string };
+
+/**
+ * What two Talents of a path share, as the Pitch may say it. The Engine
+ * links them also through a planned Project; the Pitch says "worked
+ * together" only of work done, so when the Project of the path is planned
+ * their most recent shared Project that is not planned is looked for.
+ */
+function sharedWork(a: string, b: string, projectId: string, { data, w, today }: Told): { done: string | null; planned: string | null } {
+  if (!isPlanned(w.record(data.projects, "Project", projectId), today)) return { done: w.title(projectId), planned: null };
+  const on = (talentId: string) => new Set(data.projectTalents.filter((l) => l.talentId === talentId).map((l) => l.projectId));
+  const [mine, theirs] = [on(a), on(b)];
+  const [done] = data.projects
+    .filter((p) => mine.has(p.id) && theirs.has(p.id) && !isPlanned(p, today))
+    .sort((x, y) => (x.startDate < y.startDate ? 1 : x.startDate > y.startDate ? -1 : x.id < y.id ? -1 : 1));
+  return { done: done === undefined ? null : w.title(done.id), planned: w.title(projectId) };
+}
+
 /** A Connection Path in words: who links whom, and on which Projects. */
-function pathLine(path: ConnectionPath, w: PitchWords): string {
+function pathLine(path: ConnectionPath, told: Told): string {
+  const { w } = told;
   const from = w.talent(path.fromId).name;
   const to = w.talent(path.toId).name;
-  if (path.distance === 1) return `${from} and ${to} have worked together, most recently on ${w.title(path.projectIds[0])}`;
+  if (path.distance === 1) {
+    const { done, planned } = sharedWork(path.fromId, path.toId, path.projectIds[0], told);
+    const ahead = planned === null ? "" : `both are on the planned project ${planned}, which has not happened yet`;
+    if (done === null) return `${from} and ${to} have not worked together yet; ${ahead}`;
+    return `${from} and ${to} have worked together, most recently on ${done}${ahead && `; ${ahead}`}`;
+  }
   if (path.distance === 2 && path.viaTalentId !== null) {
     const via = w.talent(path.viaTalentId).name;
-    return `${from} and ${to} have not worked together; ${via} has worked with both: with ${from} on ${w.title(path.projectIds[0])}, with ${to} on ${w.title(path.projectIds[1])}`;
+    const withFrom = sharedWork(path.viaTalentId, path.fromId, path.projectIds[0], told);
+    const withTo = sharedWork(path.viaTalentId, path.toId, path.projectIds[1], told);
+    if (withFrom.done !== null && withTo.done !== null) {
+      return `${from} and ${to} have not worked together; ${via} has worked with both: with ${from} on ${withFrom.done}, with ${to} on ${withTo.done}`;
+    }
+    const side = (name: string, work: typeof withFrom) =>
+      work.done !== null ? `has worked with ${name} on ${work.done}` : `is on the planned project ${work.planned} with ${name}, which has not happened yet`;
+    return `${from} and ${to} have not worked together; ${via} links them: ${via} ${side(from, withFrom)}, and ${side(to, withTo)}`;
   }
   return `${from} and ${to} have no link through shared projects`;
 }
 
-function reasonLine(reason: Reason, body: PitchBody, data: ActiveData, w: PitchWords): string {
+function reasonLine(reason: Reason, body: PitchBody, told: Told): string {
+  const { data, w } = told;
   const groups = body.query.resultType === "groups";
   const between = groups ? "shared by all members" : "in common with the Anchor";
   switch (reason.component) {
@@ -59,7 +91,7 @@ function reasonLine(reason: Reason, body: PitchBody, data: ActiveData, w: PitchW
       return common.length > 0 ? `audience: audience segments ${between}: ${common.join(", ")}` : `audience: no audience segment ${between}`;
     }
     case "connection":
-      return `connection: ${body.opportunity.connectionPaths.map((path) => pathLine(path, w)).join("; ")}`;
+      return `connection: ${body.opportunity.connectionPaths.map((path) => pathLine(path, told)).join("; ")}`;
     case "skills":
       return `skills: has: ${w.listed(reason.params.matchedSkillIds.map(w.skill))}; missing: ${w.listed(reason.params.missingSkillIds.map(w.skill))}`;
     case "roles":
@@ -88,9 +120,9 @@ function reasonLine(reason: Reason, body: PitchBody, data: ActiveData, w: PitchW
  * least half of their points, and the rest. A Reason that does not apply to
  * the question is left out: it says nothing about these people.
  */
-export function reasonLines(body: PitchBody, data: ActiveData, w: PitchWords): { strong: string[]; weak: string[] } {
+export function reasonLines(body: PitchBody, data: ActiveData, w: PitchWords, today: string): { strong: string[]; weak: string[] } {
   const applicable = body.opportunity.reasons.filter((reason) => reason.applicable).sort((a, b) => b.points - a.points);
-  const lines = (reasons: Reason[]) => reasons.map((reason) => `- ${reasonLine(reason, body, data, w)}`);
+  const lines = (reasons: Reason[]) => reasons.map((reason) => `- ${reasonLine(reason, body, { data, w, today })}`);
   return {
     strong: lines(applicable.filter((reason) => 2 * reason.points >= reason.maxPoints)),
     weak: lines(applicable.filter((reason) => 2 * reason.points < reason.maxPoints)),

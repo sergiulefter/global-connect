@@ -1,7 +1,8 @@
 import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
+import { ideaPlatformNames } from "./pitchPlatforms";
 import { reasonLines, riskLine } from "./pitchReasons";
-import { PitchRefusal, pitchWords } from "./pitchWords";
+import { PitchRefusal, isPlanned, pitchWords } from "./pitchWords";
 
 // What the model is told about one Opportunity (docs/01-architecture/ai.md,
 // Job 3): exactly the input the docs list, as lines of text. Names come from
@@ -19,6 +20,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
   const w = pitchWords(data, language);
   const linked = <T>(rows: T[], talentId: string, of: (row: T) => { talentId: string; id: string }) =>
     rows.map(of).filter((row) => row.talentId === talentId).map((row) => row.id);
+  const platforms = (rows: { platform: string }[]) => w.listed(rows.map((row) => w.word("platform", row.platform)));
 
   /** A Talent as the model sees one: the first line, then one line per list. */
   const profile = (id: string): [head: string, ...lists: string[]] => {
@@ -28,6 +30,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
       `${talent.name}: ${w.word("talentType", talent.type)}; division ${division}; ${talent.isExternal ? "external, not signed to the group" : "signed to the group"}`,
       `  genres: ${w.listed(linked(data.talentGenres, id, (r) => ({ talentId: r.talentId, id: r.genreId })).map(w.genre))}`,
       `  audience segments: ${w.listed(linked(data.talentAudiences, id, (r) => ({ talentId: r.talentId, id: r.segmentId })).map(w.segment))}`,
+      `  platforms: ${platforms(data.talentPlatforms.filter((l) => l.talentId === id))}`,
       `  skills: ${w.listed(linked(data.talentSkills, id, (r) => ({ talentId: r.talentId, id: r.skillId })).map(w.skill))}`,
       `  persona: ${w.listed([w.word("energyLevel", talent.energyLevel), w.word("energyType", talent.energyType), w.word("communicationStyle", talent.communicationStyle)])}`,
     ];
@@ -40,7 +43,10 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
       .map((l) => ({ project: w.record(data.projects, "Project", l.projectId), role: l.role }))
       .sort((a, b) => (a.project.startDate < b.project.startDate ? 1 : a.project.startDate > b.project.startDate ? -1 : a.project.id < b.project.id ? -1 : 1))
       .slice(0, RECENT_PROJECTS);
-    return w.listed(credits.map(({ project, role }) => `"${project.title}" (${w.word("projectType", project.type)}, ${w.word("role", role)})`));
+    // A planned Project is said to be one: the model would write it as work done.
+    const kind = (project: (typeof credits)[number]["project"]) =>
+      `${isPlanned(project, today) ? "planned, has not happened yet: " : ""}${w.word("projectType", project.type)}`;
+    return w.listed(credits.map(({ project, role }) => `"${project.title}" (${kind(project)}, ${w.word("role", role)})`));
   };
 
   const members = opportunity.members.map(({ id }) => {
@@ -62,13 +68,15 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
       `project "${project.title}", of type ${w.word("projectType", project.type)}`,
       `  description: ${project.description ?? "none"}`,
       `  open roles: ${w.listed(openRoles)}`,
+      `  platforms: ${platforms(data.projectPlatforms.filter((l) => l.projectId === id))}`,
     ].join("\n");
   };
+  const mayName = ideaPlatformNames(body, data);
 
   const brings = opportunity.audienceExpansion
     .filter((item) => item.segmentIds.length > 0)
     .map((item) => `- ${w.talent(item.talentId).name} brings: ${w.listed(item.segmentIds.map(w.segment))}`);
-  const reasons = reasonLines(body, data, w);
+  const reasons = reasonLines(body, data, w, today);
 
   return [
     `Language to write in: ${language === "ro" ? "Romanian" : "English"}`,
@@ -82,6 +90,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `What speaks for the proposal, the strongest first:\n${reasons.strong.join("\n") || "none"}`,
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
     `New audience:\n${brings.join("\n") || "none"}`,
+    `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w)).join("\n") || "none"}`,
   ].join("\n\n");
 }

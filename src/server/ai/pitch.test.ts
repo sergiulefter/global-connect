@@ -4,6 +4,8 @@ import { fakeModel } from "./fakeModel";
 import { AiError } from "./modelClient";
 import { clearPitchCache, pitch, pitchOutputSchema } from "./pitch";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
+import { nextStepProblems } from "./pitchChecks";
+import { ideaPlatformNames } from "./pitchPlatforms";
 
 // Pitch without the network: the model is a list of answers. The real fast
 // model is tried by hand, on cards of the real Dataset.
@@ -11,7 +13,7 @@ import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
 const store = { data, dataVersion: 1 };
 const GOOD = {
   title: "Drăcea, invitat în A fost o Glumă",
-  text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. A lucrat deja cu echipa serialului.",
+  text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. Ideea: un episod pe YouTube cu o provocare pentru gazde.",
   nextSteps: ["Verifică disponibilitatea lui Drăcea"],
 };
 const B = cardOf(STEP_1);
@@ -94,10 +96,10 @@ describe("Pitch: what is refused before the model is asked", () => {
 });
 
 describe("Pitch: what the model wrote is checked", () => {
-  const retried = async (bad: object, card = B) => {
+  const retried = async (bad: object, card = B, good = GOOD) => {
     clearPitchCache();
-    const model = fakeModel(bad, GOOD);
-    expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(GOOD);
+    const model = fakeModel(bad, good);
+    expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(good);
     expect(model.sent).toHaveLength(2);
     return model.sent[1].user;
   };
@@ -137,16 +139,38 @@ describe("Pitch: what the model wrote is checked", () => {
     // The facts name the Risk "over budget"; the Pitch still may not.
     const C = cardOf(STEP_1, 2);
     expect(C.opportunity.risks.map((r) => r.code)).toContain("over_budget");
-    expect(await retried({ ...GOOD, text: "He fits the role. Check that he is within budget." }, C)).toContain("budget");
+    const good = { ...GOOD, nextSteps: ["Verifică disponibilitatea lui BRomania"] };
+    expect(await retried({ ...good, text: "He fits the role. Check that he is within budget." }, C, good)).toContain("budget");
   });
 
   it("a name is not a word about money: Costi Max stays", async () => {
     const COSTI = cardOf(STEP_1, 7);
     expect(COSTI.opportunity.id).toBe("tal_costi_max");
-    const text = { ...GOOD, title: "Costi Max, invitat", text: "Costi Max se potrivește ca invitat. Are improvizația cerută." };
+    const text = { title: "Costi Max, invitat", text: "Costi Max se potrivește ca invitat. Ideea: un episod pe YouTube.", nextSteps: ["Sună-l pe Costi Max"] };
     const model = fakeModel(text);
     expect((await pitch(COSTI, store, TODAY, model.callModel)).pitch.title).toBe("Costi Max, invitat");
     expect(model.sent).toHaveLength(1);
+  });
+
+  it("the idea names a Platform the card allows, and no service the facts do not name", async () => {
+    expect(ideaPlatformNames(B, data)).toEqual(["YouTube", "Instagram", "Live"]);
+    expect(await retried({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod cu o provocare pentru gazde." })).toContain("name one of: YouTube");
+    expect(await retried({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pe YouTube și pe Twitch." })).toContain('"Twitch" is not in the message');
+    // A Platform with a Romanian ending is still that Platform.
+    const ending = fakeModel({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pentru YouTube-ul emisiunii." });
+    clearPitchCache();
+    expect((await pitch(B, store, TODAY, ending.callModel)).cached).toBe(false);
+    expect(ending.sent).toHaveLength(1);
+  });
+
+  it("each next step names a Talent or a Project of the facts, also declined", async () => {
+    expect(await retried({ ...GOOD, nextSteps: ["Verifică disponibilitatea."] })).toContain("nextSteps.0");
+    expect(await retried({ ...GOOD, nextSteps: ["Sună-l pe Drăcea", "Stabilește o dată de filmare"] })).toContain("nextSteps.1");
+    const card = { platforms: [], people: ["Antonia", "Tania Popa"], projects: ["Mentorii"] };
+    const steps = ["Verifică interesul Antoniei", "Cere acordul Taniei Popa", "Vezi cum a mers „Mentorii”", "Suna-l pe Dracea"];
+    expect(nextStepProblems({ ...GOOD, nextSteps: steps }, card).map((p) => p.index)).toEqual([3]);
+    // "Antonia" is not named by a word that only begins like it.
+    expect(nextStepProblems({ ...GOOD, nextSteps: ["Caută un antonim"] }, card)).toHaveLength(1);
   });
 
   it("twice wrong is ai_invalid_output", async () => {

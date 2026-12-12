@@ -59,7 +59,8 @@ function inTopTen(rows: Row[], id: string): number {
   return above >= 10 ? 0 : above + same <= 10 ? 1 : (10 - above) / same;
 }
 const on = (data: ActiveData, projectId: string) => data.projectTalents.filter((l) => l.projectId === projectId).map((l) => l.talentId);
-const without = (projectId: string): ActiveData => ({ ...seed, projectTalents: seed.projectTalents.filter((l) => l.projectId !== projectId) });
+const dateOf = (projectId: string) => seed.projects.find((p) => p.id === projectId)?.startDate ?? "";
+const without = (projectId: string): ActiveData =>({ ...seed, projectTalents: seed.projectTalents.filter((l) => l.projectId !== projectId) });
 
 /**
  * Talent Anchor. For each recent Project with 2 to 5 Talents: its credits are
@@ -74,8 +75,12 @@ function backtestTalent(goal?: Goal) {
       const rows = ranking("talent", anchor, hidden, goal);
       for (const partner of people.filter((id) => id !== anchor)) {
         const hit = inTopTen(rows, partner);
-        // Still on another Project together: the Engine already knows them as a pair.
-        const known = hidden.projectTalents.some((l) => l.talentId === partner && on(hidden, l.projectId).includes(anchor));
+        // On an earlier Project together: a pair before the hidden Project was made. A
+        // Project they share only later does not make them a repeat, though the Engine
+        // still sees it: the method hides one Project, not everything after it.
+        const known = hidden.projectTalents.some(
+          (l) => l.talentId === partner && dateOf(l.projectId) < project.startDate && on(hidden, l.projectId).includes(anchor),
+        );
         all.push(hit);
         (known ? repeat : firstTime).push(hit);
         chance.push(Math.min(1, 10 / rows.length));
@@ -142,7 +147,7 @@ describe("quality of the ranking on the real Dataset", () => {
     expect(SEPARATION[kind].placesDecidedById).toBeLessThanOrEqual(limit);
   });
 
-  // Base: 25% of 36 first-time pairs against 17% by chance; 29% of 17 guests against 17%.
+  // Base: 21% of 42 first-time pairs against 17% by chance; 29% of 17 guests against 17%.
   it("a partner the Anchor has not worked with before is found more often than by chance", () => {
     expect(TALENT.balanced.pairs).toBeGreaterThan(100);
     expect(TALENT.balanced.firstTime).toBeGreaterThan(TALENT.balanced.byChance);
