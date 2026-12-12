@@ -33,7 +33,10 @@ One module, one function. It:
    system, one user), `temperature`, and the bearer key if set; `baseUrl`
    and `model` are those of the job (Settings);
 2. aborts after `AI_TIMEOUT_MS` (error `ai_timeout`); a connection failure
-   or a non-2xx status is `ai_unreachable`;
+   or a non-2xx status is `ai_unreachable`, and so are settings that cannot
+   be used: an unknown `MODEL_PROVIDER`, no base URL, no model, no key for
+   the hosted provider, or an `AI_TIMEOUT_MS` that is not a positive whole
+   number;
 3. takes the text of the first choice, removes any `<think>...</think>`
    block and any code fence, and keeps the text from the first `{` to the
    last `}`;
