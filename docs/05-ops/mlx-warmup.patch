@@ -1,0 +1,214 @@
+--- a/prompt-cache/gc_pin.py
++++ b/prompt-cache/gc_pin.py
+@@ -7,4 +7,5 @@
+ from pathlib import Path
+ import tempfile
++import threading
+ from mlx_lm.models.cache import LRUPromptCache
+
+@@ -44,8 +45,31 @@
+         self.pending = {}
+         self.pins = {}
++        self.changed = threading.Condition()
++        self.warming = {}
+         slots = sum(LIMITS[job] for job in JOBS[port])
+         if size <= slots:
+             raise ValueError("Too few slots for protected and ordinary prompts")
+         super().__init__(max_size=size-slots)
++
++    def claim(self, job, text, timeout=240):
++        # Wait in an HTTP thread only. The MLX thread must keep processing
++        # the first request until it publishes the exact system segment.
++        with self.changed:
++            if text in self.warming:
++                logging.info("GC waiting for system job=%s", job)
++                if not self.changed.wait_for(lambda: text not in self.warming, timeout):
++                    raise TimeoutError("System prompt is still warming")
++            if any(saved == text for _, saved in self.pins.get(job, {}).values()):
++                return None
++            ticket = object()
++            self.warming[text] = ticket
++            return ticket
++
++    def release(self, text, ticket):
++        # A previous response may finish after eviction and a new claim.
++        with self.changed:
++            if ticket is not None and self.warming.get(text) is ticket:
++                del self.warming[text]
++                self.changed.notify_all()
+
+     def observe(self, model, text, tokens):
+@@ -65,5 +89,6 @@
+     def _touch(self, job, key):
+         versions = self.pins[job]
+-        versions.move_to_end(key)
++        with self.changed:
++            versions.move_to_end(key)
+         # Keep only the most recently used system message for startup.
+         try:
+@@ -79,8 +104,11 @@
+                 if text is None:
+                     continue
+-                versions = self.pins.setdefault(job, OrderedDict())
+-                versions[key] = (prompt_cache, text)
+-                if len(versions) > LIMITS[job]:
+-                    versions.popitem(last=False)
++                with self.changed:
++                    versions = self.pins.setdefault(job, OrderedDict())
++                    versions[key] = (prompt_cache, text)
++                    if len(versions) > LIMITS[job]:
++                        versions.popitem(last=False)
++                    self.warming.pop(text, None)
++                    self.changed.notify_all()
+                 self._touch(job, key)
+                 logging.info("GC pinned job=%s tokens=%d id=%s versions=%d", job,
+--- a/prompt-cache/sitecustomize.py
++++ b/prompt-cache/sitecustomize.py
+@@ -7,5 +7,5 @@
+     import threading
+     from mlx_lm import server
+-    from gc_pin import MODELS, JOBS, ProtectedCache
++    from gc_pin import MODELS, JOBS, ProtectedCache, job_for
+     from gc_warm import startup
+
+@@ -24,18 +24,43 @@
+             registry["cache"] = self
+
++    def system_text(request, template_kwargs):
++        messages = request.messages
++        if (request.request_type == "chat" and len(messages) == 2
++            and all(isinstance(m, dict) for m in messages)
++            and messages[0].get("role") == "system" and messages[1].get("role") == "user"
++            and not request.tools and not request.role_mapping and not template_kwargs):
++            return messages[0].get("content")
++
++    class Handler(server.APIHandler):
++        def handle_completion(self, request, stop_words):
++            text = system_text(request, self.chat_template_kwargs)
++            job = job_for(port, text)
++            if (not job or self.requested_model not in (MODELS[port], "default_model")
++                or self.adapter is not None or self.requested_draft_model != "default_model"):
++                return super().handle_completion(request, stop_words)
++            cache = self.response_generator.prompt_cache
++            try:
++                ticket = cache.claim(job, text)
++            except TimeoutError:
++                self.send_error(503, "System prompt is still warming")
++                return
++            try:
++                return super().handle_completion(request, stop_words)
++            finally:
++                # Also release on errors before tokenization or a disconnect.
++                if ticket is not None:
++                    cache.release(text, ticket)
++
+     class Generator(server.ResponseGenerator):
+         def _tokenize(self, tokenizer, request, args):
+             result = super()._tokenize(tokenizer, request, args)
+-            messages = request.messages
+-            if (request.request_type=="chat" and len(messages)==2
+-                and messages[0].get("role")=="system" and messages[1].get("role")=="user"
+-                and not request.tools and not args.chat_template_kwargs and result[2][:1]==["system"]):
+-                self.prompt_cache.observe(self.model_provider.model_key,
+-                                          messages[0].get("content"), result[1][0])
++            text = system_text(request, args.chat_template_kwargs)
++            if text and result[2][:1] == ["system"]:
++                self.prompt_cache.observe(self.model_provider.model_key, text, result[1][0])
+             return result
+
+     class Listener(server.ThreadingHTTPServer):
+         def serve_forever(self, *args, **kwargs):
+-            logging.info("GC prompt protection enabled port=%d",port)
++            logging.info("GC prompt protection enabled port=%d single_warmup=1",port)
+             threading.Thread(target=startup,args=(registry["cache"],),daemon=True).start()
+             return super().serve_forever(*args, **kwargs)
+@@ -45,5 +70,5 @@
+         if host != "127.0.0.1" or actual_port != port:
+             raise RuntimeError("Unexpected local server address")
+-        return original_run(host,actual_port,provider,server_class=Listener)
++        return original_run(host,actual_port,provider,server_class=Listener,handler_class=Handler)
+
+     server.LRUPromptCache = Cache
+--- a/prompt-cache/test_protection.py
++++ b/prompt-cache/test_protection.py
+@@ -1,3 +1,4 @@
+ """Offline test with isolated storage, real Gemma tokenizers and a tiny local model."""
++from concurrent.futures import ThreadPoolExecutor
+ import json
+ import http.client
+@@ -21,6 +22,6 @@
+     cache.root = temp
+     assert type(cache).__name__ == "Cache"
+-    api = server_class((host,0), lambda *a,**kw: server.APIHandler(generator,*a,**kw))
+-    def post(text, question="Do not store my question"):
++    api = server_class((host,0), lambda *a,**kw: kwargs['handler_class'](generator,*a,**kw))
++    def post(text, question="Do not store my question", expected=200):
+         req = {"model": MODELS[port],"max_tokens":1,
+                "messages":[{"role":"system","content":text},
+@@ -31,5 +32,7 @@
+         data = json.loads(r.read())
+         c.close()
+-        assert r.status==200, str(data)[:80]
++        assert r.status == expected, str(data)[:80]
++        if expected != 200:
++            return
+         return data["usage"]["prompt_tokens_details"]["cached_tokens"]
+     runner = threading.Thread(target=api.serve_forever,daemon=True)
+@@ -38,5 +41,56 @@
+         for j in JOBS[port]:
+             text = STARTS[j]+"\n# Output fields\n# Lists\n" + ("test "*80) + "\n# Today\n2026-12-12"
+-            post(text)
++            # Exercise the HTTP handler's cleanup path before a real retry.
++            with patch.object(generator, "generate", side_effect=RuntimeError("test failure")):
++                post(text, expected=404)
++            assert not cache.warming
++            # Stop the first prefill just before publication. A second HTTP
++            # request must wait outside the MLX queue, then reuse the prefix.
++            publishing, waiting, resume = (threading.Event() for _ in range(3))
++            insert, wait = cache.insert_cache, cache.changed.wait
++            def pause(*args, **kw):
++                if kw.get("cache_type") == "system" and not publishing.is_set():
++                    publishing.set()
++                    assert resume.wait(10)
++                return insert(*args, **kw)
++            def on_wait(*args, **kw):
++                waiting.set()
++                return wait(*args, **kw)
++            with ThreadPoolExecutor(2) as pool, patch.object(cache, "insert_cache", pause), \
++                    patch.object(cache.changed, "wait", on_wait), \
++                    patch.object(generator, "generate", wraps=generator.generate) as calls:
++                first = pool.submit(post, text)
++                try:
++                    assert publishing.wait(10)
++                    second = pool.submit(post, text, "A separate question")
++                    assert waiting.wait(5)
++                    assert calls.call_count == 1
++                finally:
++                    resume.set()
++                assert first.result() == 0
++                assert second.result() >= len(next(reversed(cache.pins[j]))[1])
++                assert [c.args[0].messages[1]["content"] for c in calls.call_args_list] == [
++                    "Do not store my question", "A separate question"]
++            assert not cache.warming
++            assert cache.claim(j, text) is None
++            # A failed leader leaves no reservation. Other versions can
++            # always proceed, and stale cleanup cannot release a newer claim.
++            cold = text + "x"
++            old = cache.claim(j, cold)
++            other = cache.claim(j, text + "y")
++            assert old and other and cache.claim(j, text) is None
++            cache.release(text + "y", other)
++            try:
++                cache.claim(j, cold, timeout=0)
++            except TimeoutError:
++                pass
++            else:
++                raise AssertionError("second cold claim was admitted")
++            cache.release(cold, old)
++            new = cache.claim(j, cold)
++            cache.release(cold, old)
++            assert cache.warming[cold] is new
++            cache.release(cold, new)
++            print("PASS", j, "one prefill, distinct requests, timeout and retry", flush=True)
+             assert j in cache.pins, (j, list(cache.pending), generator.model_provider.model_key)
+             assert (temp/(j+".txt")).read_text()==text

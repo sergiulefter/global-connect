@@ -23,10 +23,28 @@
   privately, never in the repository) and sends each request to the
   server of the model it names. Only that port is public; nothing else on
   the Mac is reachable.
-- After a server starts, one question warms it up: the first question
-  reads the whole prompt (about 18 s on the 31B); later ones reuse the
-  server's prompt cache, which has no time limit and is lost only when the
-  server restarts.
+- The Mac protects up to three Interpret system messages and one each
+  for Extract and Pitch. These have no time limit. A new version replaces
+  the least recently used one when the slots for that job are full.
+  At startup each worker warms the last saved system message for each job.
+  Only system messages are saved to disk for this purpose.
+- Local and deployed apps use the same Bucharest calendar day. When the
+  day, instructions or lists change the system message, the first normal
+  request warms it. Concurrent requests for that exact cold message wait
+  until the worker caches the prefix or the first attempt fails. They
+  keep separate inputs and answers. The worker limits this wait to 240
+  seconds and returns HTTP 503 if the prompt is still cold. The app's
+  own timeout still applies and can end a request much sooner.
+
+  [The worker patch](mlx-warmup.patch) targets the existing Mac prompt
+  cache extension for MLX-LM 0.32.2. In `~/global-connect-llm`, back up
+  the Python files in `prompt-cache`, check the patch with
+  `patch --dry-run -p1 < mlx-warmup.patch`, then apply with
+  `patch -p1 < mlx-warmup.patch`. Run
+  `HF_HUB_OFFLINE=1 .venv/bin/python prompt-cache/test_protection.py 8090`
+  and repeat for 8092. Restart one idle worker at a time using its existing
+  command. Check for `GC pinned` and a subsequent `GC hit` in its log.
+  Restore the backup and restart that worker to roll back.
 - The hosted fallback is any provider with an OpenAI-compatible endpoint,
   with a paid key ready in `.env.local`.
 

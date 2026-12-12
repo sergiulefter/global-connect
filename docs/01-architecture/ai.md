@@ -57,11 +57,19 @@ Prompts are written during the event. Each one must contain:
 1. the job in one sentence and "answer with one JSON object only";
 2. the exact output fields and allowed values;
 3. the instruction to use only ids from the lists provided;
-4. today's date, and for Interpret and Extract a ready-made table of
+4. today's date in `Europe/Bucharest`, and for Interpret and Extract a ready-made table of
    periods so the model copies dates instead of calculating them: this
    month, next month, next 2 months, next 3 months, this year, next year
    (each with start and end date);
 5. two solved examples, one Romanian and one English.
+
+On the Mac, only one request at a time warms a given cold system message
+for a model. Other requests for that exact message can proceed as soon as
+the worker caches its system tokens. Each keeps its own input and generates
+its own answer. A failed warm-up lets another request try. Different system
+messages and already warm prompts do not wait for that warm-up. This is
+independent of Interpret answer reuse and the app's sharing of identical
+requests.
 
 The period table: "this month", "next month", "this year" and "next year"
 are whole calendar months and years; "next 2 months" and "next 3 months"
