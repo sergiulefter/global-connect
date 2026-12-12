@@ -106,7 +106,13 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
         <div className="glass absolute top-4 left-4 flex divide-x divide-line rounded-full lg:top-1/2 lg:right-6 lg:left-auto lg:-translate-y-1/2 lg:flex-col lg:divide-x-0 lg:divide-y">
           {controls.map(({ icon: Icon, text, action }) => (
             <button key={action} className="grid size-11 place-items-center rounded-full text-text-muted hover:bg-raised hover:text-text"
-              title={text} aria-label={text} onClick={() => {
+              title={text} aria-label={text}
+              // Blurring the Composer on press moves the controls before the click lands.
+              onMouseDown={(e) => {
+                if (hero && e.button === 0) e.preventDefault();
+              }}
+              onClick={(e) => {
+                if (hero) e.currentTarget.focus({ preventScroll: true });
                 if (action === "reset") camera.current?.resetView();
                 else camera.current?.zoom(action === "in" ? zoomStep : -zoomStep);
               }}>
