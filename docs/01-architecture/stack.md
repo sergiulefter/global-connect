@@ -69,8 +69,10 @@ chart or graph library, no 3D library, no animation library other than
       app/
         layout.tsx
         fonts/                  the font files (design-system.md)
-        page.tsx                Ask screen     route /
-        edit/page.tsx           Edit screen    route /edit
+        page.tsx                Landing page   route /
+        landing-snapshot.json   Static example for the landing page
+        app/page.tsx            Ask screen     route /app
+        app/edit/page.tsx       Edit screen    route /app/edit
         talents/[id]/page.tsx   Talent page    route /talents/{id}
         projects/[id]/page.tsx  Project page   route /projects/{id}
         brands/[id]/page.tsx    Brand page     route /brands/{id}
@@ -89,6 +91,16 @@ even though the layout below does not list them: `package.json`,
 `package-lock.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`,
 `eslint.config.mjs`, `vitest.config.ts`, `drizzle.config.ts`, `.gitignore`, and
 `src/app/globals.css`. An empty folder of the layout keeps a `.gitkeep`.
+
+## Navigation
+
+The public landing page at `/` uses a static example. All its links into
+the app open Ask at `/app`. The app header links Ask and Edit at
+`/app` and `/app/edit`. API routes stay under `/api`.
+
+Redirect old links from `/landing` to `/` and from `/edit` to `/app/edit`.
+When both `anchorType` and `anchorId` are present at `/`, redirect to
+`/app` with the query parameters so shared searches still work.
 
 ## Static assets and freshness
 

@@ -5,6 +5,21 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
+  async redirects() {
+    return [
+      { source: "/landing", destination: "/", permanent: true },
+      { source: "/edit", destination: "/app/edit", permanent: true },
+      {
+        source: "/",
+        has: [
+          { type: "query", key: "anchorType" },
+          { type: "query", key: "anchorId" },
+        ],
+        destination: "/app",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

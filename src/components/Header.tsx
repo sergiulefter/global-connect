@@ -135,9 +135,9 @@ export function Header({
           className={`${navigation ? "grid" : "hidden"} absolute top-full right-4 z-20 w-64 max-w-[calc(100%-2rem)] gap-3 rounded-panel border border-line bg-panel p-3 shadow-float md:contents`}
         >
           <nav className="flex items-center gap-1" aria-label={t("nav.label")}>
-            {navItem("/", current === "ask", t("nav.ask"))}
+            {navItem("/app", current === "ask", t("nav.ask"))}
             {navItem(
-              "/edit",
+              "/app/edit",
               current === "edit",
               t("nav.edit"),
               pendingCount > 0 ? (

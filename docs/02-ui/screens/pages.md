@@ -10,7 +10,7 @@ Segment as the Anchor. This is how the user moves through the data from
 any starting point.
 
 Every page has, next to the title, the button "Find people for this". It
-opens the Ask screen at `/?anchorType={kind}&anchorId={id}`.
+opens the Ask screen at `/app?anchorType={kind}&anchorId={id}`.
 
 ## Talent page
 

@@ -1,6 +1,6 @@
 # Screen: Edit
 
-Route `/edit`. Features: F7 (AI path), F8.
+Route `/app/edit`. Features: F7 (AI path), F8.
 
 The one place where data is changed. It is separate from the Ask screen on
 purpose: asking never changes data, editing never searches.
