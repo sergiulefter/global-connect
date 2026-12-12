@@ -26,7 +26,7 @@ export function HomepageLinks({ t, onClose }: { t: Translate; onClose: () => voi
   return (
     <aside
       aria-label={t("ask.links")}
-      className="glass-strong absolute top-4 right-4 z-10 flex items-center rounded-panel p-1 text-xs lg:tall:block lg:tall:w-64 lg:tall:p-2"
+      className="glass-strong absolute top-4 right-4 z-10 flex items-center rounded-panel p-1 text-xs max-md:rounded-full max-md:py-0 max-md:pr-0 max-md:pl-2 lg:tall:block lg:tall:w-64 lg:tall:p-2"
     >
       <h2 className="mb-1 hidden border-b border-line px-2 py-2 font-semibold lg:tall:block">{t("ask.links")}</h2>
       {LINKS.map(({ label, icon, href, download }) => (
@@ -37,14 +37,14 @@ export function HomepageLinks({ t, onClose }: { t: Translate; onClose: () => voi
           title={download && t(download)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center gap-1 rounded-control px-1 font-medium transition-colors hover:bg-raised md:px-2 lg:tall:gap-2"
+          className="flex min-h-11 items-center gap-1 rounded-control px-1 font-medium max-md:text-text-muted transition-colors hover:bg-raised md:px-2 lg:tall:gap-2"
         >
           {icon}
           {t(label)}
           {download ? (
             <Download aria-hidden className="size-4 text-text-muted lg:tall:ml-auto" />
           ) : (
-            <ArrowUpRight aria-hidden className="size-4 text-text-muted lg:tall:ml-auto" />
+            <ArrowUpRight aria-hidden className="size-4 text-text-muted max-[350px]:hidden lg:tall:ml-auto" />
           )}
         </a>
       ))}

@@ -360,10 +360,11 @@ export default function AskPage() {
     query || meta ? (
       <>
         <Select
-          className="flex-1 lg:flex-initial lg:w-72 lg:max-xl:[&_button>span:first-child]:sr-only"
+          className="flex-1 lg:flex-initial lg:w-72"
+          triggerClassName={`lg:max-xl:[&>span:first-child]:sr-only ${query?.anchorType ? "max-md:[&>span:first-child]:sr-only" : ""}`}
           label={t("ask.anchor")}
           placeholder={t("ask.anchorNone")}
-          searchPlaceholder={t("ask.anchorSearch")}
+          searchPlaceholder={t(isLg ? "ask.anchorSearch" : "ask.anchorSearchShort")}
           clearLabel={t("ask.anchorClear")}
           emptyLabel={t("ask.anchorEmpty")}
           items={anchorItems}
@@ -373,7 +374,7 @@ export default function AskPage() {
         />
         <SegmentedControl
           label={t("filters.resultType")}
-          className="max-lg:order-last max-lg:w-full max-lg:[&_button]:flex-1 max-xl:[&_button]:px-2"
+          className="max-md:order-last max-md:w-full max-md:[&_button]:flex-1 max-md:[&_button]:px-1 md:max-xl:[&_button]:px-2"
           value={resultValue}
           onChange={(v) => {
             if (v === "explore") explore();
@@ -399,6 +400,7 @@ export default function AskPage() {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SegmentedControl
         label={t("filters.goal")}
+        className="max-md:w-full max-md:[&_button]:flex-auto max-md:[&_button]:whitespace-normal max-md:[&_button]:px-1"
         value={query.goal}
         onChange={(goal) => update({ goal })}
         options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
@@ -425,8 +427,8 @@ export default function AskPage() {
     ) : null;
 
   const resume = exploring && savedQuery && (
-    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto bg-glass">
-      <History aria-hidden className="size-4" />{t("globe.resume")}
+    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto min-w-11 bg-glass">
+      <History aria-hidden className="size-4" /><span className={browsing ? "max-[360px]:sr-only" : undefined}>{t("globe.resume")}</span>
     </Button>
   );
 
@@ -565,7 +567,17 @@ export default function AskPage() {
       style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
     >
       <Backdrop divisionIndex={activeDivision} globe={exploring || isLg} />
-      <Header t={t} lang={lang} onLang={setLang} aiOn={aiOn} onAi={setAiOn} pendingCount={meta?.pendingProposalCount ?? 0} current="ask" center={center} />
+      <Header
+        current="ask"
+        compact={!query}
+        center={center}
+        t={t}
+        lang={lang}
+        onLang={setLang}
+        aiOn={aiOn}
+        onAi={setAiOn}
+        pendingCount={meta?.pendingProposalCount ?? 0}
+      />
 
       <main className={exploring
         ? "explore relative grid flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] place-items-center px-4 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0"
@@ -578,7 +590,7 @@ export default function AskPage() {
           >
             {resume && (
               <div className={`pointer-events-none absolute z-10 text-xs text-text-muted ${
-                homepage ? "bottom-16 inset-x-0 flex justify-center md:inset-auto md:top-4 md:left-4" : "top-4 right-4"
+                homepage ? "bottom-20 inset-x-0 flex justify-center md:inset-auto md:top-4 md:left-4" : "top-4 right-4"
               }`}>
                 {resume}
               </div>
@@ -607,7 +619,7 @@ export default function AskPage() {
 
         {exploring && (
           <h1 aria-hidden={!homepage}
-            className={`globe-heading pointer-events-none absolute inset-x-4 bottom-1/2 pb-14 text-center font-semibold text-balance transition-opacity duration-(--duration-base) md:pb-12 ${homepage ? "opacity-100" : "opacity-0"}`}>
+            className={`globe-heading pointer-events-none absolute inset-x-4 bottom-1/2 pb-12 text-center font-semibold text-balance transition-opacity duration-(--duration-base) ${homepage ? "opacity-100" : "opacity-0"}`}>
             {t("ask.greeting")}
           </h1>
         )}
@@ -661,15 +673,15 @@ export default function AskPage() {
         )}
 
         {homepage && meta && (
-          <dl className="absolute bottom-4 left-1/2 flex h-11 -translate-x-1/2 items-center gap-3 text-xs whitespace-nowrap text-text-muted md:left-[5%] md:translate-x-0 md:gap-6 lg:bottom-6">
+          <dl className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center text-xs whitespace-nowrap text-text-muted max-md:w-full max-md:max-w-md max-md:divide-x max-md:divide-line max-md:px-4 md:left-[5%] md:h-11 md:translate-x-0 md:gap-6 lg:bottom-6">
             {[
               { icon: Circle, label: t("ask.groupTalent"), n: meta.talents.length },
               { icon: Diamond, label: t("ask.groupProject"), n: meta.projects.length },
               { icon: Square, label: t("ask.groupBrand"), n: meta.brands.length },
             ].map(({ icon: Icon, label, n }) => (
-              <div key={label} className="flex items-center gap-1 md:gap-2">
+              <div key={label} className="flex items-center gap-1 max-md:flex-1 max-md:flex-col-reverse md:gap-2">
                 <dt className="flex items-center gap-2"><Icon aria-hidden className="hidden size-3 md:block" />{label}</dt>
-                <dd className="tabular font-medium text-text">{n}</dd>
+                <dd className="tabular font-medium text-text max-md:text-lg">{n}</dd>
               </div>
             ))}
           </dl>
