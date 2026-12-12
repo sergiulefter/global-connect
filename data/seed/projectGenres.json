@@ -1122,5 +1122,485 @@
   {
     "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
     "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_nibiru_anunt_international",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_nibiru_ghiceste_artistul",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_nibiru_ghiceste_artistul",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_nibiru_deschidere_2026",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_deschidere_2026",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_deschidere_2026",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_nibiru_galaxia_2026",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_galaxia_2026",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_galaxia_2026",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_artist_awards_2026",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_artist_awards_2026",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_porc_fest_2026",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_popcorn_2026",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_popcorn_2026",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_retrograde_2026",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_retrograde_2026",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_17",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_18",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_19",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_20",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_21",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_21",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_22",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_23",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_24",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_25",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_26",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_28",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_28",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_29",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_31",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_01",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_01",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_01",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_02",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_03",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_03",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_04",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_04",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_06",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_07",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_07",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_07",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_08",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_08",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_09",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_09",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_09",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_10",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_11",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_11",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_12",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_12",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_12",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_13",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_13",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_13",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_14",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_18",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_18",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_18",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_20",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_20",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_22",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_23",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_23",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_24",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_26",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_26",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_27",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_28",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_28",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_28",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_29",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_30",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_30",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_30",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_31",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_31",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_01",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_09_01",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_09_01",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_02",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_03",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_09_03",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_04",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_05",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_06",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_07_17",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_07_18",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_07_19",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_08_21",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_08_23",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_09_01",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_dragoste_la_tara",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_dragoste_la_tara",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_fugiti_de_acasa_s3",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_fugiti_de_acasa_s3",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_andreea_bld",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_andreea_bld",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_iorga",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_iorga",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_petre_stefan",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_petre_stefan",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog_sandvisuri",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog_patiserii",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog_sanatos",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_dracea_vlog",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_dracea_vlog_obor",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_dracea_vlog_merdenea",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_dracea_vlog_el_torito",
+    "genreId": "gen_vlog_lifestyle"
   }
 ]

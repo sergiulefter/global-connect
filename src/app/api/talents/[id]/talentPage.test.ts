@@ -37,6 +37,7 @@ describe("Talent page", () => {
   it("the Project history is newest first, with the Role, the Brand and the other people", () => {
     const tanase = page("tal_george_tanase");
     expect(tanase.projects.map((p) => [p.id, p.startDate, p.role, p.brand, p.otherTalents.map((o) => o.name)])).toEqual([
+      ["prj_nibiru_the_fool_2026_07_19", "2026-07-19", "comedian", null, ["Drăcea", "Mădălin Cîrje"]],
       ["prj_in_pielea_mea", "2026-02-10", "lead", null, []],
       ["prj_norocosii", "2025-06-06", "lead", null, ["Andra Gogan", "Ionuț Rusu"]],
       ["prj_salariatii_ep06", "2025-04-23", "featured", null, ["Ionuț Rusu"]],
@@ -69,15 +70,17 @@ describe("Talent page", () => {
       { id: "tal_alexia_eram", name: "Alexia Eram", sharedProjectCount: 1 },
       { id: "tal_andra_gogan", name: "Andra Gogan", sharedProjectCount: 1 },
       { id: "tal_catalin_bordea", name: "Cătălin Bordea", sharedProjectCount: 1 },
+      { id: "tal_dracea", name: "Drăcea", sharedProjectCount: 1 },
       { id: "tal_laura_giurcanu", name: "Laura Giurcanu", sharedProjectCount: 1 },
+      { id: "tal_madalin_cirje", name: "Mădălin Cîrje", sharedProjectCount: 1 },
       { id: "tal_micutzu", name: "Micutzu", sharedProjectCount: 1 },
       { id: "tal_ruxit", name: "Ruxit", sharedProjectCount: 1 },
       { id: "tal_sanziana_negru", name: "Sânziana Negru", sharedProjectCount: 1 },
       { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
     ]);
     const selly = page("tal_selly").collaborators;
-    expect(selly).toHaveLength(39);
-    expect(selly.slice(0, 5).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 7", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Micutzu 3"]);
+    expect(selly).toHaveLength(42);
+    expect(selly.slice(0, 6).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 7", "Adrian Elicopter 6", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Micutzu 3"]);
   });
 
   it("Brands worked with are counted from the Projects, largest count first", () => {

@@ -57,7 +57,7 @@ describe("Project page", () => {
       { id: "tal_micutzu", name: "Micutzu", role: "host", isExternal: false, ...stampOf("tal_micutzu") },
     ]);
     expect(page("prj_buzz_house_1").talents.map((t) => `${t.name} ${t.role}`)).toEqual([
-      "Cezara Cristescu lead", "Costi Max lead", "Drăcea lead", "Erika Isac lead", "Selly lead", "Tania Popa featured", "BRomania producer",
+      "Cezara Cristescu lead", "Costi Max lead", "Drăcea lead", "Erika Isac lead", "Selly lead", "Adrian Elicopter featured", "Tania Popa featured", "BRomania producer",
     ]);
     expect(page("prj_poligraf_smiley_velea_connectr").talents.map((t) => [t.name, t.role, t.isExternal])).toEqual([
       ["Selly", "host", false], ["Alex Velea", "guest", false], ["Connect-R", "guest", true], ["Smiley", "guest", true],

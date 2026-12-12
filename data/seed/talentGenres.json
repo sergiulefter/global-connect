@@ -902,5 +902,25 @@
   {
     "talentId": "tal_xslayder",
     "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "genreId": "gen_gaming_challenge"
   }
 ]
