@@ -2,7 +2,17 @@
 
 Hand-in is Sunday 13 December, 10:00–11:00. Late projects are not judged.
 
-## Saturday, before 22:00
+## Saturday, before 19:30 (preliminaries at 20:00)
+
+- [ ] The table version (`00-product/demo-script.md`) passes three times
+      on the demo laptop with the chosen provider, once by the producer
+      alone.
+- [ ] The producer has checked the facts the table version says aloud:
+      B and P, P and H, B never with either host (`PROJECT-BRIEF.md`,
+      open items).
+- [ ] The frozen commit is pushed and checked out on the demo laptop.
+
+## After the preliminaries (for the final)
 
 - [ ] Demo script passes twice in a row on the local model.
 - [ ] Demo script passes once on the hosted model.

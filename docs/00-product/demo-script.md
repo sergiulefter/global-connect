@@ -6,6 +6,11 @@ here is lower priority than every feature that is.
 Length: 4 minutes. Driver: the non-technical team member. Speaker: the team
 lead. Demo date: 13 December 2026, so "next month" is January 2027.
 
+This is the demo of the final. The preliminaries on 12 December from
+20:00 use the table version at the end of this file. It is made only of
+steps of this script, so it needs nothing that this script does not. The
+step 1 question gives the same period on both days: January 2027.
+
 ## Cast
 
 The cast comes from the real Dataset in `data/seed/`: it is the Engine's
@@ -86,3 +91,39 @@ Confirmed by the tests in `05-ops/models.md`.
   campanie Brizzo Fizz?" The line "1 person not shown: exclusivity" appears.
 - "Can it start from a person?" Open B's page and press "Find people for
   this".
+
+## Table version (preliminaries)
+
+Saturday 12 December from 20:00. Jurors come to the table, ask questions
+and want a short presentation on the laptop screen: about 2 minutes (the
+exact length is not announced). About 380 teams compete for 11 places, so
+this version decides whether the full script is ever shown.
+
+Driver: the producer. Speaker: the team lead when at the table, otherwise
+the producer, who rehearses both roles. The steps are steps of the full
+script; the "Screen must show" cell of that step applies.
+
+| # | Time | Step | Driver does / speaker says | Screen must show |
+|---|------|------|----------------------------|------------------|
+| T0 | 0:15 | 0 | The producer states the problem with one real example from their own work with artists and brands. No invented figure. | Ask screen, Composer empty, no results |
+| T1 | 0:25 | 1 | Driver types the step 1 question. | As step 1 |
+| T2 | 0:35 | 2 | Driver opens the B card. Speaker points at the Connection Path: B never worked with either host, P worked with both, so P is the way in. Speaker says the Fee and the Budget are Demonstration Values. | As step 2; the Pitch only if it is built |
+| T3 | 0:35 | 4 | As step 4. | As step 4 |
+| T4 | 0:10 | – | Speaker, one sentence: the AI understands and proposes, the Engine ranks and explains every point, a person approves every change. | Ask screen |
+
+Short version, for a juror in a hurry (about 45 seconds): T0 in one
+sentence, T1, T2.
+
+If the juror stays: step 5 if `groups` is built, then the answers in "If a
+juror asks". A feature that is not built yet is named as not built.
+
+If the Edit screen is not working at 18:30, the table version is T0, T1,
+T2, step 5 if built, T4.
+
+The table version passes when:
+
+1. Every "Screen must show" cell is true, in order, with no page reload and
+   no developer intervention.
+2. The producer completes it alone, speaking and driving.
+3. After "Between jurors" in `05-ops/risks.md`, the next run shows the
+   same results.
