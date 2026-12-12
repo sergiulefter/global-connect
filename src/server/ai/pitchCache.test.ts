@@ -11,7 +11,6 @@ const store = { data, dataVersion: 1 };
 const GOOD = {
   title: "Drăcea, invitat în A fost o Glumă",
   text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. Ideea: un episod pe YouTube cu o provocare pentru gazde.",
-  nextSteps: ["Verifică disponibilitatea lui Drăcea"],
 };
 const B = cardOf(STEP_1);
 const codeOf = (promise: Promise<unknown>) =>

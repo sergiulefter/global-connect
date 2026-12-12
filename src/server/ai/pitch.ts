@@ -5,15 +5,15 @@ import { pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBod
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
-import { nextStepProblems, platformProblems, type PitchCard } from "./pitchChecks";
+import { nextStepsProblems, platformProblems } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
 import { sentenceCount } from "./sentences";
 
-// Job 3, Pitch (docs/01-architecture/ai.md): one Opportunity in, a title, a
-// short text and next steps out. The only model text the Interface shows,
-// so what the prompt forbids is also checked here where it can be.
+// Job 3, Pitch (docs/01-architecture/ai.md): one Opportunity in, a title and
+// a short text out. The only model text the Interface shows, so what the
+// prompt forbids is also checked here where it can be.
 
 /** Every number of a text, as its digits: "12.500" and "12 500" both give 12 and 500. */
 const numbersOf = (text: string): string[] => text.match(/\d+/g) ?? [];
@@ -27,25 +27,25 @@ const moneyWordsOf = (text: string): string[] =>
 /**
  * The schema the model client validates with: the lengths of ai.md, 2 or 3
  * sentences, no number that the facts do not contain, no word about money,
- * and, for a card, the Platform of the idea and the names in the next
- * steps. An answer that breaks one goes back to the model once.
+ * and, for a card, the Platform of the idea. An answer that breaks one goes
+ * back to the model once.
  *
  * @param language The language of the Pitch, for the sentence count.
  * @param names Names that may hold a full stop: the Talents, Projects and Brands of Active Data.
- * @param card What the card allows; without it only the text itself is checked.
+ * @param platforms The Platforms the idea of the card may name; without them the Platform is not checked.
  */
-export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], card?: PitchCard) {
+export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], platforms?: string[]) {
   const givenNumbers = new Set(numbersOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
-    if (card !== undefined) {
-      for (const message of platformProblems(pitch, card, facts)) ctx.addIssue({ code: "custom", path: ["text"], message });
-      for (const { index, message } of nextStepProblems(pitch, card)) ctx.addIssue({ code: "custom", path: ["nextSteps", index], message });
+    if (platforms !== undefined) {
+      for (const message of platformProblems(pitch, platforms, facts)) ctx.addIssue({ code: "custom", path: ["text"], message });
     }
+    for (const message of nextStepsProblems(pitch)) ctx.addIssue({ code: "custom", path: ["text"], message });
     const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < 2 || sentences > 3) {
       ctx.addIssue({ code: "custom", path: ["text"], message: `${sentences} sentences; write 2 or 3 sentences` });
     }
-    const written = [pitch.title, pitch.text, ...pitch.nextSteps].join(" ");
+    const written = `${pitch.title} ${pitch.text}`;
     const numbers = [...new Set(numbersOf(written).filter((n) => !givenNumbers.has(n)))];
     if (numbers.length > 0) {
       ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no number that is not there` });
@@ -114,14 +114,9 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
 
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
-  const card: PitchCard = {
-    platforms: ideaPlatformNames({ ...body, opportunity }, store.data),
-    // Of the facts, not of Active Data: a next step names someone the card is about.
-    people: talents.map((t) => t.name).filter((name) => facts.includes(name)),
-    projects: projects.map((p) => p.title).filter((title) => facts.includes(`"${title}"`)),
-  };
+  const platforms = ideaPlatformNames({ ...body, opportunity }, store.data);
   // The promise is kept, not the Pitch: two requests for one card make one model call.
-  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, card) });
+  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms) });
   cache.delete(key);
   cache.set(key, { facts, asked });
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);

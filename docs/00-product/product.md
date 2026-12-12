@@ -98,7 +98,7 @@ There are exactly three. No other AI feature is built.
 |-----------|----------------------|----------------------------------------|
 | Interpret | The user's question  | One Query                              |
 | Extract   | Typed or pasted text | Zero or more Proposals                 |
-| Pitch     | One Opportunity      | Title, short pitch, up to 3 next steps |
+| Pitch     | One Opportunity      | Title, short pitch |
 
 The AI never writes to Active Data. The AI never chooses a Talent and never
 calculates or changes an Opportunity Score. The model is not given tools to

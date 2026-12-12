@@ -265,16 +265,6 @@ export function CardDetail({
             <div>
               <h4 className="text-lg font-semibold text-balance">{pitch.pitch.title}</h4>
               <p className="mt-2 text-base text-text-muted">{pitch.pitch.text}</p>
-              {pitch.pitch.nextSteps.length > 0 && (
-                <ol className="mt-4 flex flex-col gap-2">
-                  {pitch.pitch.nextSteps.map((s, i) => (
-                    <li key={i} className="grid grid-cols-[1.5rem_1fr] text-base">
-                      <span className="tabular text-text-subtle">{i + 1}.</span>
-                      <span>{s}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
             </div>
           )}
         </Block>

@@ -193,9 +193,9 @@ both on it, not as having worked together.
 
 Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
 400 characters: why these people, then one concrete idea, a format and one
-of the Platforms the idea may name, or no Platform when there is none),
-`nextSteps` (1 to 3 items, each at most 100 characters, each naming a
-Talent or a Project of the input).
+of the Platforms the idea may name, or no Platform when there is none).
+Nothing else: the Pitch has no next steps, and the text ends with the
+idea.
 
 Checked before a Pitch is returned or kept; an answer that fails goes back
 to the model once, like any other invalid output: the lengths above; the
@@ -204,11 +204,8 @@ when there are Platforms the idea may name, `text` names at least one of
 them; no name of a Platform (TV and Live included) or of another online
 service that the input does not contain, read as a whole word: "YouTubers"
 is not YouTube, and Live counts only when written as a Platform, with its
-capital letter inside a sentence, not as the word "live"; each item of
-`nextSteps` contains the whole name of a Talent or the whole title of a
-Project of the input. Each word of the name keeps its first letter as the
-name has it; a word that ends in "a" may be declined ("Antoniei", "Taniei
-Popa"). One word of a longer name is not enough.
+capital letter inside a sentence, not as the word "live"; no label of next
+steps in the title or the text ("Next step:", "Pasul următor:").
 
 The prompt must forbid: facts not in the input (the members are real
 people: nothing the model knows about them from elsewhere), numbers not in

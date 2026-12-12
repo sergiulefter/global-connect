@@ -111,7 +111,7 @@ list is a valid answer.
 **POST /api/ai/pitch**
 Body: `opportunity` (as returned by `/api/opportunities`), `query`,
 `dataVersion`, `language`.
-Returns: `pitch` with `title`, `text`, `nextSteps`; and `cached` (boolean).
+Returns: `pitch` with `title` and `text`; and `cached` (boolean).
 A `dataVersion` that is not the current Data Version is refused with
 `invalid_request`: the Pitch is written from the Reasons and Risks of the
 Opportunity sent, so the Interface runs the Query again first. A member of
