@@ -1798,5 +1798,435 @@
     "projectId": "prj_tati_full_time_2025",
     "talentId": "tal_nelu_cortea",
     "role": "featured"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "talentId": "tal_theo_zeciu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_5gang_un_altfel_de_craciun",
+    "talentId": "tal_dorian_popa",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_dorian_popa",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_fuccy_zbir_selly",
+    "talentId": "tal_zbir",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "talentId": "tal_speak",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_ratat",
+    "talentId": "tal_delia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_analog_symphonic",
+    "talentId": "tal_delia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nu_ajung_acasa",
+    "talentId": "tal_theo_rose",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_party_cu_baba",
+    "talentId": "tal_theo_rose",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_holy_molly_the_motans_neintentionat",
+    "talentId": "tal_holy_molly",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_mira",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_albert_nbn",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "talentId": "tal_albert_nbn",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_poligraf_best_of_prieteni",
+    "talentId": "tal_albert_nbn",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_rava",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_ian",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_oscar",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_teambuilding_2022",
+    "talentId": "tal_anca_dinicu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_teambuilding_2",
+    "talentId": "tal_anca_dinicu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "talentId": "tal_costel_bojog",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_ramon",
+    "talentId": "tal_pavel_bartos",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_fuccy_zbir_selly",
+    "talentId": "tal_selly",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_holy_molly_the_motans_neintentionat",
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_holy_molly_the_motans_neintentionat",
+    "talentId": "tal_sickotoy",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_acasa_la_maruta",
+    "talentId": "tal_catalin_maruta",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "talentId": "tal_mihai_morar",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_buzz_house_2",
+    "talentId": "tal_imogen",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_5gang_un_altfel_de_craciun",
+    "talentId": "tal_gami",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_soarelui",
+    "talentId": "tal_sanziana_negru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "talentId": "tal_sanziana_negru",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_andra_smiley_doar_vina_ta",
+    "talentId": "tal_andra",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_loredana_groza",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_babasha",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_puya",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_deliric",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_deliric",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_petre_stefan",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+    "talentId": "tal_petre_stefan",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_da_bravo_bobonete",
+    "talentId": "tal_mihai_bobonete",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_baieti_de_oras",
+    "talentId": "tal_mihai_bendeac",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_doina_teodoru",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "talentId": "tal_doina_teodoru",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_acasa_la_maruta",
+    "talentId": "tal_selly",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "talentId": "tal_bromania",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "talentId": "tal_smiley",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "talentId": "tal_alex_velea",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "talentId": "tal_connect_r",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_america_express_drumul_soarelui",
+    "talentId": "tal_laura_giurcanu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_soarelui",
+    "talentId": "tal_alexia_eram",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_soarelui",
+    "talentId": "tal_ionut_rusu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_soarelui",
+    "talentId": "tal_george_tanase",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_andra_smiley_doar_vina_ta",
+    "talentId": "tal_smiley",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_da_bravo_bobonete",
+    "talentId": "tal_micutzu",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_baieti_de_oras",
+    "talentId": "tal_anca_dinicu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_baieti_de_oras",
+    "talentId": "tal_micutzu",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "talentId": "tal_alina_ceusan",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "talentId": "tal_carmen_grebenisan",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "talentId": "tal_stefania",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_aurului",
+    "talentId": "tal_bie_adam",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_theo_zeciu_vloguri_locuri_bantuite",
+    "talentId": "tal_iraffael",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_the_motans_emaa_insula",
+    "talentId": "tal_emaa",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_smiley_feli_vals",
+    "talentId": "tal_feli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_rares_olivia_addams_of_corso",
+    "talentId": "tal_olivia_addams",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_killa_fonic_nane_haolo",
+    "talentId": "tal_nane",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_marko_glass",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_marko_glass",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_bvcovia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_bvcovia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_iumor_s14",
+    "talentId": "tal_cheloo",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_intre_showuri",
+    "talentId": "tal_teo_teohari",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_intre_showuri",
+    "talentId": "tal_vio_dragu",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "talentId": "tal_speak",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "talentId": "tal_alex_velea",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "talentId": "tal_mario_fresh",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_aurului",
+    "talentId": "tal_catalin_bordea",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_aurului",
+    "talentId": "tal_nelu_cortea",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_aurului",
+    "talentId": "tal_puya",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_america_express_drumul_aurului",
+    "talentId": "tal_doina_teodoru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_theo_zeciu_vloguri_locuri_bantuite",
+    "talentId": "tal_theo_zeciu",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_the_motans_emaa_insula",
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_smiley_feli_vals",
+    "talentId": "tal_smiley",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_rares_olivia_addams_of_corso",
+    "talentId": "tal_rares",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_killa_fonic_nane_haolo",
+    "talentId": "tal_killa_fonic",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_intre_showuri",
+    "talentId": "tal_costel_bojog",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_intre_showuri",
+    "talentId": "tal_micutzu",
+    "role": "guest"
   }
 ]

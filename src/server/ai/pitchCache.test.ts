@@ -12,7 +12,7 @@ const GOOD = {
   title: "Drăcea, invitat în A fost o Glumă",
   text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. Ideea: un episod pe YouTube cu o provocare pentru gazde.",
 };
-const B = cardOf(STEP_1);
+const B = cardOf(STEP_1, 1);
 const codeOf = (promise: Promise<unknown>) =>
   promise.then(
     () => "no error",
@@ -22,7 +22,7 @@ const codeOf = (promise: Promise<unknown>) =>
 beforeEach(() => clearPitchCache());
 
 describe("Pitch: the card must be the Engine's own", () => {
-  const E = cardOf(STEP_1, 1); // Codin Maticiuc
+  const E = cardOf(STEP_1, 2); // Codin Maticiuc
   const OTHER = { ...GOOD, title: "Codin Maticiuc, invitat" };
 
   it("a card sent under the id of another is refused, and nothing is cached for that id", async () => {
@@ -69,7 +69,7 @@ describe("Pitch: the cache after `db:reset`, when a Data Version comes back", ()
     const after = { data: { ...data, talents: calmer }, dataVersion: 1 };
     // The card the Interface holds is no longer the Engine's; the Query run again gives the new one.
     expect(await codeOf(pitch(B, after, TODAY, model.callModel))).toBe("invalid_request");
-    const card = { ...B, opportunity: runEngine(B.query, after.data, TODAY).opportunities[0] };
+    const card = { ...B, opportunity: runEngine(B.query, after.data, TODAY).opportunities[1] };
     expect(card.opportunity.id).toBe(B.opportunity.id);
     const answer = await pitch(card, after, TODAY, model.callModel);
     expect(answer).toMatchObject({ cached: false, pitch: { title: "Drăcea, mai calm" } });

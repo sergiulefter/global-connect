@@ -6,8 +6,8 @@ import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
 
 // What the model is told about one card, and what it is never told.
 
-const B = cardOf(STEP_1); // Drăcea, first for demo step 1.
-const C = cardOf(STEP_1, 2); // BRomania, third for demo step 1, with the Risk over_budget.
+const B = cardOf(STEP_1, 1); // Drăcea, tied for first on demo step 1.
+const C = cardOf(STEP_1, 4); // BRomania, fifth for demo step 1, with the Risk over_budget.
 const facts = pitchFacts(B, data, TODAY);
 const cFacts = pitchFacts(C, data, TODAY);
 const refusalOf = (run: () => unknown) => {
@@ -41,7 +41,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(facts).toMatch(/genres: Comedie/);
     expect(facts).toMatch(/skills: .*Improvizație/);
     expect(facts).toMatch(/persona: Energie ridicată, /);
-    const external = pitchFacts(cardOf(STEP_1, 1), data, TODAY);
+    const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
     expect(external).toContain("Codin Maticiuc");
     expect(external).toContain("external, not signed to the group");
   });
@@ -71,18 +71,18 @@ describe("the Pitch facts: the input ai.md lists", () => {
   });
 
   it("names in place of counts: the Genres, Audience Segments and Platforms in common", () => {
-    const external = pitchFacts(cardOf(STEP_1, 1), data, TODAY);
+    const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
     expect(external).toContain("- genre: genres in common with the Anchor: Comedie");
     expect(external).toContain("- audience: audience segments in common with the Anchor: Tineri adulți urbani podcast și lifestyle, Adulți urbani interviuri și cinema");
     expect(external).toContain("- platform: platforms in common with the Anchor: YouTube");
     // The same sets the Engine counted for the card.
-    const audience = cardOf(STEP_1, 1).opportunity.reasons.find((r) => r.component === "audience");
+    const audience = cardOf(STEP_1, 2).opportunity.reasons.find((r) => r.component === "audience");
     expect(audience?.component === "audience" && audience.params.sharedCount).toBe(2);
   });
 
   it("the Connection Path with the names of its Talents and the titles of its Projects", () => {
     // demo-script.md: E reaches H through C, on Miami Bici 2 and Teambuilding 2.
-    expect(pitchFacts(cardOf(STEP_1, 1), data, TODAY)).toContain(
+    expect(pitchFacts(cardOf(STEP_1, 2), data, TODAY)).toContain(
       '- connection: Codin Maticiuc and Micutzu have not worked together; BRomania has worked with both: with Codin Maticiuc on "Miami Bici 2", with Micutzu on "Teambuilding 2"',
     );
     expect(facts).toContain('- connection: Drăcea and Cătălin Bordea have worked together, most recently on "Mentorii"');
@@ -164,14 +164,14 @@ describe("the Pitch facts: the input ai.md lists", () => {
 
     // E reaches Micutzu through BRomania on Miami Bici 2; with that one only proposed it is still named, as planned.
     const proposed = { ...data, projects: data.projects.map((p) => (p.title === "Miami Bici 2" ? { ...p, status: "proposed" as const } : p)) };
-    const path = pitchFacts(cardOf(STEP_1, 1), proposed, TODAY);
+    const path = pitchFacts(cardOf(STEP_1, 2), proposed, TODAY);
     expect(path).toContain('BRomania links them: BRomania ');
     expect(path).toContain('is on the planned project "Miami Bici 2" with Codin Maticiuc, which has not happened yet; BRomania has worked with Micutzu on "Teambuilding 2"');
     expect(path).not.toContain('with Codin Maticiuc on "Miami Bici 2"');
   });
 
   it("each member's three most recent Projects, with type and Role, and never the Anchor Project", () => {
-    const external = pitchFacts(cardOf(STEP_1, 1), data, TODAY);
+    const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
     expect(external).toMatch(/recent projects: "Miami Bici 2" \(Film, Principal\), "[^\n]+" \(Episod, Invitat\), "[^\n]+" \(Episod, Invitat\)\n/);
     const none = { ...data, projectTalents: data.projectTalents.filter((l) => l.talentId !== "tal_dracea") };
     expect(pitchFacts({ ...B, opportunity: { ...B.opportunity, connectionPaths: [] } }, none, TODAY)).toContain("recent projects: none");

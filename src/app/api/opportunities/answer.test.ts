@@ -50,10 +50,10 @@ describe("POST /api/opportunities: the answer", () => {
     expect(answer.dataVersion).toBe(3);
   });
 
-  it("is the Engine's answer for demo step 1: B first, E second, one person a card", () => {
+  it("is the Engine's answer for demo step 1: top two tied at 68, one person a card", () => {
     expect(answer.opportunities.slice(0, 2).map((o) => [o.id, o.score])).toEqual([
+      ["tal_madalin_cirje", 68],
       ["tal_dracea", 68],
-      ["tal_codin_maticiuc", 67],
     ]);
     expect(answer.opportunities).toHaveLength(10);
     expect(answer.opportunities.every((o) => o.members.length === 1)).toBe(true);

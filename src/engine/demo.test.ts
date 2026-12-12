@@ -37,19 +37,19 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
   const result = run(STEP_1);
   const ranked = result.opportunities.map((o) => o.id);
 
-  it("ranks B first, E second and C third, one point apart", () => {
-    expect(ranked.slice(0, 3)).toEqual([B, E, C]);
-    expect(result.opportunities.slice(0, 3).map((o) => o.score)).toEqual([68, 67, 66]);
+  it("ranks Mădălin Cîrje and B at 68, with E and C in the top five", () => {
+    expect(ranked.slice(0, 5)).toEqual(["tal_madalin_cirje", B, E, "tal_adrian_nicolae", C]);
+    expect(result.opportunities.slice(0, 5).map((o) => o.score)).toEqual([68, 68, 67, 67, 66]);
   });
 
   it("gives the top of the list these scores", () => {
     expect(result.opportunities.slice(0, 6).map((o) => [o.score, o.id])).toEqual([
+      // The same score: the larger Reach first (engine.md, step 6).
+      [68, "tal_madalin_cirje"],
       [68, B],
       [67, E],
+      [67, "tal_adrian_nicolae"],
       [66, C],
-      // The same score: the larger Reach first (engine.md, step 6).
-      [64, "tal_madalin_cirje"],
-      [64, "tal_dan_badea"],
       [63, "tal_george_tanase"],
     ]);
   });
@@ -73,9 +73,9 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
         .map((unknown) => ({ opportunityId: opportunity.id, talentId: unknown.params.talentId })),
     );
     expect(withoutFee).toEqual([
-      { opportunityId: B, talentId: B },
       { opportunityId: "tal_madalin_cirje", talentId: "tal_madalin_cirje" },
-      { opportunityId: "tal_dan_badea", talentId: "tal_dan_badea" },
+      { opportunityId: B, talentId: B },
+      { opportunityId: "tal_adrian_nicolae", talentId: "tal_adrian_nicolae" },
     ]);
   });
 
@@ -91,7 +91,10 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
 });
 
 describe("demo step 2: the B, E and C cards", () => {
-  const [b, e, c] = run(STEP_1).opportunities;
+  const opportunities = run(STEP_1).opportunities;
+  const b = opportunities.find((o) => o.id === B)!;
+  const e = opportunities.find((o) => o.id === E)!;
+  const c = opportunities.find((o) => o.id === C)!;
 
   it("has eight Reasons whose points add up to the score", () => {
     expect(b.reasons).toHaveLength(8);
@@ -179,10 +182,10 @@ describe("demo step 4: B becomes unavailable for two months", () => {
     expect(result.hidden).toEqual({ unavailable: 1, exclusivity: 0, restriction: 0 });
   });
 
-  it("keeps E first after approval when external Talents are included", () => {
+  it("hides B after approval when external Talents are included", () => {
     const result = run(STEP_1, changed);
     expect(result.opportunities.map((o) => o.id)).not.toContain(B);
-    expect(result.opportunities[0].id).toBe(E);
+    expect(result.opportunities[0].id).toBe("tal_madalin_cirje");
     expect(result.hidden).toEqual({ unavailable: 1, exclusivity: 0, restriction: 0 });
   });
 });
