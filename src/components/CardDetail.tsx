@@ -8,6 +8,7 @@ import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
 import { Badge } from "./Badge";
+import { differingFits } from "./compare";
 import { divisionVar } from "./division";
 import { Notice } from "./Notice";
 import { divisionIndexOf } from "./OpportunityCard";
@@ -228,6 +229,9 @@ export function CardDetail({
   const missingSkills = skills?.component === "skills" ? skills.params.missingSkillIds : [];
   const showRoles = (roles?.applicable ?? false) || (skills?.applicable ?? false);
   const expansion = o.audienceExpansion.filter((a) => a.segmentIds.length > 0);
+  const roleWords = (list: readonly string[]) => names.list(list.map((r) => names.enumLabel("role", r)));
+  // Per member when the members of a group for a Project do not fit the same Roles.
+  const perMemberFits = differingFits(o);
   const delays = routeDelays(o.connectionPaths);
 
   return (
@@ -300,11 +304,27 @@ export function CardDetail({
       {showRoles && (
         <Block title={t("card.rolesSkills")}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-base">
-            {o.fitsRoles.length > 0 && (
+            {perMemberFits ? (
               <>
                 <dt className="text-text-subtle">{t("card.fitsLabel")}</dt>
-                <dd>{names.list(o.fitsRoles.map((r) => names.enumLabel("role", r)))}</dd>
+                <dd>
+                  <ul className="flex flex-col gap-1">
+                    {perMemberFits.map((item) => (
+                      <li key={item.talentId}>
+                        <span className="text-text-subtle">{nameOf(item.talentId)}: </span>
+                        {item.roles.length > 0 ? roleWords(item.roles) : <span className="text-text-muted">{t("card.fitsNone")}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
               </>
+            ) : (
+              o.fitsRoles.length > 0 && (
+                <>
+                  <dt className="text-text-subtle">{t("card.fitsLabel")}</dt>
+                  <dd>{roleWords(o.fitsRoles)}</dd>
+                </>
+              )
             )}
             {matchedSkills.length > 0 && (
               <>

@@ -241,7 +241,11 @@ describe("the Pitch facts: a pair for a Project Anchor", () => {
   it("says the members would join the Project, and gives the Fits Roles per member", () => {
     expect(pairFacts).toContain("Result type: groups (the members would join the Anchor project together)");
     expect(pairFacts).toContain('Anchor: project "TESTUL POLIGRAF');
-    expect(pairFacts).toMatch(new RegExp(`Fits roles: ${first}: [^;\\n]+; ${second}: [^;\\n]+\\n`));
+    // Compared as text, never as a pattern: a name may hold "(" or ".".
+    const perMember = pair.opportunity.memberFitsRoles ?? [];
+    const told = perMember.map((item, i) => `${[first, second][i]}: ${item.roles.length > 0 ? "Invitat" : "none"}`);
+    expect(perMember).toHaveLength(2);
+    expect(pairFacts.split("\n")).toContain(`Fits roles: ${told.join("; ")}`);
   });
 
   it("gives what the Project shares with at least one member, never as shared by all members", () => {
@@ -260,6 +264,23 @@ describe("the Pitch facts: a pair for a Project Anchor", () => {
     expect(line.split(", ")).toEqual(ofProject.filter((id) => ofMembers.includes(id)).map(nameOf));
     const audience = pair.opportunity.reasons.find((r) => r.component === "audience");
     expect(audience?.component === "audience" && audience.params.sharedCount).toBe(line.split(", ").length);
+  });
+
+  it("a member with no Audience Segment is said to be unknown, and the overlap with the other is kept", () => {
+    const [known, missing] = pair.opportunity.members;
+    const without = { ...data, talentAudiences: data.talentAudiences.filter((l) => l.talentId !== missing.id) };
+    const [line] = pitchFacts(pair, without, TODAY).split("\n").filter((l) => l.startsWith("- audience: "));
+    const nameOf = (id: string) => data.audienceSegments.find((s) => s.id === id)?.nameRo;
+    const ofProject = data.projectAudiences.filter((l) => l.projectId === "prj_testul_poligraf").map((l) => l.segmentId);
+    const ofKnown = data.talentAudiences.filter((l) => l.talentId === known.id).map((l) => l.segmentId);
+    const shared = ofProject.filter((id) => ofKnown.includes(id)).map(nameOf);
+    expect(shared.length).toBeGreaterThan(0);
+    expect(line).toBe(
+      `- audience: audience segments that the Anchor shares with at least one member: ${shared.join(", ")}; the audience segments of ${missing.name} are not known`,
+    );
+    // Nobody's audience known: there is no overlap to tell.
+    const none = { ...data, talentAudiences: data.talentAudiences.filter((l) => l.talentId !== missing.id && l.talentId !== known.id) };
+    expect(pitchFacts(pair, none, TODAY)).toContain(`- audience: the audience segments of ${known.name}, ${missing.name} are not known`);
   });
 
   it("the connection line has the path between the members and each member's path to the host", () => {

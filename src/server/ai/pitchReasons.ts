@@ -118,10 +118,15 @@ function reasonLine(reason: Reason, body: PitchBody, told: Told): string {
       : "in common with the Anchor";
   switch (reason.component) {
     case "audience": {
-      const unknown = body.opportunity.members.filter((m) => !data.talentAudiences.some((l) => l.talentId === m.id));
-      if (unknown.length > 0) return `audience: the audience segments of ${w.listed(unknown.map((m) => w.talent(m.id).name))} are not known`;
+      const { members } = body.opportunity;
+      const unknown = members.filter((m) => !data.talentAudiences.some((l) => l.talentId === m.id));
+      const notKnown = unknown.length > 0 ? `the audience segments of ${w.listed(unknown.map((m) => w.talent(m.id).name))} are not known` : null;
+      // With one member unknown there is still an overlap to tell only for a group
+      // with a Project Anchor: what the Project shares with the other members.
+      if (notKnown !== null && !(forProject && unknown.length < members.length)) return `audience: ${notKnown}`;
       const common = inCommon(body, data, "segment").map(w.segment);
-      return common.length > 0 ? `audience: audience segments ${between}: ${common.join(", ")}` : `audience: no audience segment ${between}`;
+      const overlap = common.length > 0 ? `audience segments ${between}: ${common.join(", ")}` : `no audience segment ${between}`;
+      return `audience: ${overlap}${notKnown === null ? "" : `; ${notKnown}`}`;
     }
     case "connection":
       return `connection: ${body.opportunity.connectionPaths.map((path) => pathLine(path, told)).join("; ")}`;
