@@ -70,6 +70,18 @@ export const geographySchema = z.enum([
 ]);
 export type Geography = z.infer<typeof geographySchema>;
 
+export const proposalActionSchema = z.enum(["add", "edit", "remove"]);
+export type ProposalAction = z.infer<typeof proposalActionSchema>;
+
+export const proposalEntitySchema = z.enum(["unavailability", "talent", "project", "restriction"]);
+export type ProposalEntity = z.infer<typeof proposalEntitySchema>;
+
+export const proposalStatusSchema = z.enum(["pending", "approved", "rejected"]);
+export type ProposalStatus = z.infer<typeof proposalStatusSchema>;
+
+export const proposalOriginSchema = z.enum(["ai", "form"]);
+export type ProposalOrigin = z.infer<typeof proposalOriginSchema>;
+
 /** A text primary key. Prefixes (`tal_`, `prj_`...) are a Dataset convention. */
 export const idSchema = z.string().min(1);
 

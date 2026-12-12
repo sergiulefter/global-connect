@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ACTIVE_DATA_TABLES, activeDataSchema, type ActiveData } from "../../shared/activeData";
+import { checkGraphRules } from "./graphRules";
+import { checkRecordRules } from "./seedRules";
 
 /**
  * Reads the Dataset: one `<table>.json` per table, in `dir`. Checks every
  * record against its schema and throws an error naming the file and the
  * field. Rules across records (ids that exist, Graph rules) are not checked
- * here.
+ * here: `loadDataset` adds them.
  */
 export function readSeedFiles(dir: string): ActiveData {
   const problems: string[] = [];
@@ -35,4 +37,17 @@ export function readSeedFiles(dir: string): ActiveData {
 
   if (problems.length > 0) throw new Error(`Seed files rejected:\n${problems.join("\n")}`);
   return tables as ActiveData;
+}
+
+/**
+ * The Dataset, ready for the Store: every file read, every record checked,
+ * and every rule of docs/01-architecture/data-model.md that needs several
+ * records, Graph rules 1 and 2 included. Throws one error listing all the
+ * problems, each with its file and field.
+ */
+export function loadDataset(dir: string): ActiveData {
+  const data = readSeedFiles(dir);
+  const problems = [...checkRecordRules(data), ...checkGraphRules(data)];
+  if (problems.length > 0) throw new Error(`Seed files rejected:\n${problems.join("\n")}`);
+  return data;
 }
