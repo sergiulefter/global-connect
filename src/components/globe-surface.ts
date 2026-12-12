@@ -59,29 +59,3 @@ export function arc(ctx: CanvasRenderingContext2D, a: Point, b: Point, color: st
   ctx.stroke();
   ctx.globalAlpha = 1;
 }
-
-export function sphere(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, white: string, external?: boolean) {
-  const pool = ctx.createRadialGradient(x, y, 0, x, y, r * 3.8);
-  pool.addColorStop(0, color + "9a");
-  pool.addColorStop(1, color + "00");
-  ctx.fillStyle = pool;
-  ctx.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
-  const fill = ctx.createRadialGradient(x - r * 0.3, y - r * 0.36, 0, x, y, r);
-  fill.addColorStop(0, white);
-  fill.addColorStop(0.6, color);
-  fill.addColorStop(1, color + "99");
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, tau);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  if (external) {
-    ctx.beginPath();
-    ctx.arc(x, y, r + 4, 0, tau);
-    ctx.setLineDash([2, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-}

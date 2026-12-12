@@ -31,7 +31,7 @@ Regions and widths are in `design-system.md`, "Layout".
 3. **Stage** (right) shows the Globe by default with a switch to the tilted Disc
    for results (`../disc.md`). The title uses the localized Anchor or a group
    template. For a Talent Anchor, show the Globe portrait beside the name
-   above the Globe, with the same Division sphere fallback as the map.
+   above the Globe, with the same loading and initials rules as the map.
    For explicit next-season wording in a submitted Project question,
    use the localized next-season template with the resolved Project title.
    When the question names only the part before a colon in the Project

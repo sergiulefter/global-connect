@@ -110,7 +110,7 @@ export function highlights(
   const candidates: Highlight[] = [];
   for (const marker of markers) {
     const member = members.get(marker.id);
-    if (!member) continue;
+    if (!member || (marker.kind === "talent" && !marker.portrait)) continue;
     const origin = points.get(marker.id)!;
     const { x, y, z } = origin;
     if (x < 0 || y < 0 || x > width || y > height) continue;
@@ -164,7 +164,7 @@ export function ranks(
         ctx.restore();
         continue;
       }
-      drawTalent(ctx, m.marker, m.x, m.y, m.r, map.white);
+      drawTalent(ctx, m.marker, m.x, m.y, m.r);
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r + (m.marker.external ? 7 : 4), 0, Math.PI * 2);
       ctx.lineWidth = m.on ? 2.5 : 1;

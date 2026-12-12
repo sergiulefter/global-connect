@@ -1,5 +1,6 @@
 import { highlights, rankMembers, type Hit } from "./globe-ranks";
 import { connectionEdges } from "./globe-paths";
+import { drawTalent } from "./globe-portraits";
 import type { Opportunity } from "@/shared/opportunity";
 import { describe, expect, it } from "vitest";
 import { initialCamera, projection, reachScale, seasonName, shell, talentPosition } from "./globe-map";
@@ -50,10 +51,21 @@ describe("Globe camera and ranked Opportunities", () => {
       .toBeGreaterThan(view(3).perspective(-0.5) / view(1).perspective(-0.5));
   });
 
+  const talent = { id: "a", name: "A", type: "", size: 7, color: "", kind: "talent" as const, x: 0, y: 0, z: 0.62 };
+
+  it("skips drawing and hit testing a Talent while the portrait is pending", () => {
+    const view = projection(900, 600, initialCamera(), false);
+    const members = rankMembers([{ id: "first", members: [{ id: talent.id }] } as Opportunity]);
+    const hits: Hit[] = [];
+    expect(highlights([talent], members, new Map([[talent.id, view.project(talent)]]), view, hits, false)).toEqual([]);
+    expect(hits).toEqual([]);
+    const ctx = {} as CanvasRenderingContext2D;
+    drawTalent(ctx, talent, 128, 128, 80);
+    expect(ctx).toEqual({});
+  });
+
   it("keeps the portrait and click target on the same point through a full turn, even at rear depth", () => {
-    const marker = {
-      id: "a", name: "A", type: "", size: 7, color: "", kind: "talent" as const, x: 0, y: 0, z: 0.62,
-    };
+    const marker = { ...talent, portrait: {} as HTMLCanvasElement };
     const members = rankMembers([{ id: "first", members: [{ id: marker.id }] } as Opportunity]);
     const depths = [];
     for (let i = 0; i <= 24; i++) {

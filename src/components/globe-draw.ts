@@ -45,7 +45,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   const labels = catalogueLabels(ctx, view, hits, visibility.names);
   const visible: Visible[] = [];
   for (const m of map.markers) {
-    if (ranked.members.has(m.id)) continue;
+    if (ranked.members.has(m.id) || (m.kind === "talent" && !m.portrait)) continue;
     const { x, y, z } = points.get(m.id)!;
     const important = m.id === hover || linked.has(m.id);
     const clarity = view.clarity(z);
@@ -95,7 +95,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   const paint = (m: Visible) => {
     const { x, y, r, color, kind, clarity } = m;
     ctx.globalAlpha = m.alpha * (m.focus ? 1 : (list.length ? detail ? 0.13 : 0.46 : hover ? 0.48 : 1) * clamp(clarity * 1.2, 0.14, 1));
-    if (kind === "talent") drawTalent(ctx, m, x, y, r, map.white);
+    if (kind === "talent") drawTalent(ctx, m, x, y, r);
     else if (kind === "project") {
       const light = m.focus ? 1 : clamp((clarity - 0.7) / 0.2, 0, 1);
       const opacity = ctx.globalAlpha;

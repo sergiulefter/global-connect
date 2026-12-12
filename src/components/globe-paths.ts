@@ -27,8 +27,8 @@ export function network(
   const { width, height, interior } = view;
   // Keep the remaining branches legible as the camera travels past the centre.
   const magnification = Math.min(3, view.zoom - 1);
-  const opacity = 0.14 + 0.3 * interior + 0.09 * magnification;
-  const weight = 0.63 + 0.51 * interior + 0.63 * magnification;
+  const opacity = 0.35 + 0.09 * interior + 0.09 * magnification;
+  const weight = 0.96 + 0.18 * interior + 0.63 * magnification;
   if (hover) {
     for (const [a, b] of map.links) if (hover === a || hover === b) projects.add(a);
   }
