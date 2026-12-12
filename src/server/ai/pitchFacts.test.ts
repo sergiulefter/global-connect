@@ -69,13 +69,26 @@ describe("the Pitch facts: the input ai.md lists", () => {
 });
 
 describe("the Pitch facts: what the model is never told", () => {
-  it("no Fee, no Budget, no Reach, no bio, and no line for the Risk over_budget", () => {
-    expect(B.opportunity.risks.map((r) => r.code)).toContain("over_budget");
+  it("no Fee, no Budget amount, no Reach, no bio", () => {
     const talent = data.talents.find((t) => t.id === "tal_george_tanase");
+    const project = data.projects.find((p) => p.id === "prj_a_fost_o_gluma");
     expect(facts).not.toContain(String(talent?.bio));
-    expect(facts).not.toMatch(/budget|fee|reach\b/i);
-    expect(facts).toContain("Risks:\nnone");
-    for (const amount of [talent?.fee, talent?.reach]) expect(facts).not.toContain(String(amount));
+    for (const amount of [talent?.fee, talent?.reach, project?.budget]) {
+      expect(amount).not.toBeNull();
+      expect(facts).not.toContain(String(amount));
+    }
+    expect(facts).not.toMatch(/\bfee\b|\breach\b/i);
+  });
+
+  it("the Risk over_budget is named, without its Fee and its Budget", () => {
+    const risk = B.opportunity.risks.find((r) => r.code === "over_budget");
+    expect(risk).toBeDefined();
+    expect(facts).toContain("Risks:\n- over budget (the card shows it; never mention it or anything about money)");
+    if (risk?.code === "over_budget") {
+      expect(facts).not.toContain(String(risk.params.totalFee));
+      expect(facts).not.toContain(String(risk.params.budget));
+    }
+    expect(pitchFacts(cardOf(STEP_1, 1), data, TODAY)).toContain("Risks:\nnone");
   });
 
   it("names come from Active Data, not from the request", () => {

@@ -97,11 +97,11 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     }
   };
 
-  /** No line for `over_budget`: a Pitch may not speak of Fees and Budgets, and the card shows that Risk itself. */
-  const riskLine = (risk: Risk): string | null => {
+  /** `over_budget` without its amounts: the model knows the Risk is there, and has no Fee or Budget to repeat. */
+  const riskLine = (risk: Risk): string => {
     switch (risk.code) {
       case "over_budget":
-        return null;
+        return "- over budget (the card shows it; never mention it or anything about money)";
       case "brand_category_conflict": {
         const brands = risk.params.brandIds.map((id) => record(data.brands, "Brand", id).name);
         return `- brand conflict in the category ${category(risk.params.categoryId)}: ${listed(risk.params.talentIds.map(talentName))} with ${listed(brands)}`;
@@ -144,6 +144,6 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `Fits roles: ${listed(opportunity.fitsRoles.map((role) => word("role", role)))}`,
     `Reasons:\n${opportunity.reasons.map(reasonLine).join("\n")}`,
     `New audience:\n${brings.join("\n") || "none"}`,
-    `Risks:\n${opportunity.risks.map(riskLine).filter((line) => line !== null).join("\n") || "none"}`,
+    `Risks:\n${opportunity.risks.map(riskLine).join("\n") || "none"}`,
   ].join("\n\n");
 }

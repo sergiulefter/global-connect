@@ -1,5 +1,8 @@
+import { isDeepStrictEqual } from "node:util";
+import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
 import { pitchSchema, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
+import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
@@ -19,34 +22,74 @@ const moneyWordsOf = (text: string): string[] =>
   (text.normalize("NFD").replace(/\p{M}/gu, "").match(MONEY_WORDS) ?? []).map((word) => word.toLowerCase());
 
 /**
- * The schema the model client validates with: the lengths of ai.md, no
- * number that the facts do not contain, and no word about money. A Fee or a
- * Budget is never among the facts, so one the model makes up goes back to it.
+ * How many sentences a text has. A name is one word here, whatever is in
+ * it: "IONUT RUSU vs. GEORGE TANASE" does not end a sentence in the middle.
  */
-export function pitchOutputSchema(facts: string) {
+function sentenceCount(text: string, names: string[]): number {
+  let plain = text;
+  for (const name of [...names].sort((a, b) => b.length - a.length)) plain = plain.replaceAll(name, "Name");
+  plain = plain.replace(/\b(vs|feat|ft|nr|etc)\./giu, "$1");
+  return plain.split(/(?<=[.!?\u2026])\s+/u).filter((part) => part.trim() !== "").length;
+}
+
+/**
+ * The schema the model client validates with: the lengths of ai.md, 2 or 3
+ * sentences, no number that the facts do not contain, and no word about
+ * money. An answer that breaks one goes back to the model once.
+ *
+ * @param names Names that may hold a full stop: the Talents, Projects and Brands of Active Data.
+ */
+export function pitchOutputSchema(facts: string, names: string[] = []) {
   const givenNumbers = new Set(numbersOf(facts));
-  const givenWords = new Set(moneyWordsOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
+    const sentences = sentenceCount(pitch.text, names);
+    if (sentences < 2 || sentences > 3) {
+      ctx.addIssue({ code: "custom", path: ["text"], message: `${sentences} sentences; write 2 or 3 sentences` });
+    }
     const written = [pitch.title, pitch.text, ...pitch.nextSteps].join(" ");
     const numbers = [...new Set(numbersOf(written).filter((n) => !givenNumbers.has(n)))];
     if (numbers.length > 0) {
       ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no number that is not there` });
     }
-    const money = [...new Set(moneyWordsOf(written).filter((word) => !givenWords.has(word)))];
+    const money = [...new Set(moneyWordsOf(written))];
     if (money.length > 0) {
       ctx.addIssue({ code: "custom", message: `"${money.join('", "')}": never write about money, fees or budgets` });
     }
   });
 }
 
-/** ai.md: in memory, keyed by Opportunity id, the Query as text, the Data Version and the language. */
-const cache = new Map<string, Promise<Pitch>>();
+/**
+ * ai.md: in memory, keyed by Opportunity id, the Query as text, the Data
+ * Version and the language. Each Pitch is kept with the facts it was written
+ * from: `db:reset` starts the Data Version again at 1, so the same key can
+ * come back with other data behind it.
+ */
+const cache = new Map<string, { facts: string; asked: Promise<Pitch> }>();
 /** Far more than one demo opens; the oldest goes first. */
 const CACHE_SIZE = 200;
 
 export const clearPitchCache = () => cache.clear();
 
 type Lists = { data: ActiveData; dataVersion: number };
+
+/**
+ * The Opportunity as the Engine returns it now for this Query. The request
+ * is not taken on its word: a card sent under the id of another would
+ * otherwise be written, and cached, as that other card.
+ */
+function engineOpportunity(body: PitchBody, data: ActiveData, today: string): Opportunity {
+  for (const member of body.opportunity.members) {
+    if (!data.talents.some((talent) => talent.id === member.id)) {
+      throw new PitchRefusal("not_found", `Talent ${member.id} is not in Active Data`);
+    }
+  }
+  const found = runEngine(body.query, data, today).opportunities.find((o) => o.id === body.opportunity.id);
+  if (found === undefined || !isDeepStrictEqual(found, body.opportunity)) {
+    const message = "opportunity: not the Opportunity the Engine returns for this Query; run the Query again first";
+    throw new PitchRefusal("invalid_request", message);
+  }
+  return found;
+}
 
 /**
  * @param store Active Data and its Data Version, read for this request.
@@ -63,22 +106,25 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     throw new PitchRefusal("invalid_request", `query: rule 7: not in Active Data: ${unknownIds.join(", ")}`);
   }
   // Before the cache: a request that would be refused is refused also when its Pitch is known.
-  const facts = pitchFacts(body, store.data, today);
+  const opportunity = engineOpportunity(body, store.data, today);
+  const facts = pitchFacts({ ...body, opportunity }, store.data, today);
 
-  const key = JSON.stringify([body.opportunity.id, body.query, body.dataVersion, body.language]);
+  const key = JSON.stringify([opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
-  if (known !== undefined) return { pitch: await known, cached: true };
+  if (known !== undefined && known.facts === facts) return { pitch: await known.asked, cached: true };
 
+  const { talents, projects, brands } = store.data;
+  const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
   // The promise is kept, not the Pitch: two requests for one card make one model call.
-  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts) });
-  cache.set(key, asked);
+  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, names) });
+  cache.delete(key);
+  cache.set(key, { facts, asked });
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
   try {
     return { pitch: await asked, cached: false };
   } catch (error) {
     // A failed call is not an answer: the next request asks again.
-    if (cache.get(key) === asked) cache.delete(key);
+    if (cache.get(key)?.asked === asked) cache.delete(key);
     throw error;
   }
 }
-
