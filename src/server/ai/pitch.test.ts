@@ -211,6 +211,17 @@ describe("Pitch: what the model wrote is checked", () => {
     expect(problems("Drăcea aduce comedie. Ideea: o seară de stand-up pe Live.")).toEqual([]);
   });
 
+  it("a text that begins with Live sessions is not rejected because of the title before it", () => {
+    const card = { platforms: ["Instagram"], people: [], projects: [] };
+    const given = "platforms: Instagram\nPlatforms the idea may name: Instagram";
+    const text = "Live sessions suit Drăcea. The idea: a weekly sketch on Instagram.";
+    for (const title of ["Drăcea for the series", "Drăcea for the series."]) {
+      expect(platformProblems({ ...GOOD, title, text, nextSteps: ["Live test with Drăcea"] }, card, given)).toEqual([]);
+    }
+    // Inside a sentence it is still the Platform, which this card does not have.
+    expect(platformProblems({ ...GOOD, text: "Drăcea fits. The idea: a sketch on Instagram and Live." }, card, given).join()).toContain('"Live" is not in the message');
+  });
+
   it("a Platform is a whole word: YouTubers is not YouTube, and TV or Live must be in the facts", () => {
     const card = { platforms: ["Instagram"], people: [], projects: [] };
     const given = "- Sam Example: YouTuber\n  platforms: Instagram\nPlatforms the idea may name: Instagram";

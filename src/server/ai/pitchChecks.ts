@@ -54,9 +54,10 @@ export function platformProblems(pitch: Pitch, card: PitchCard, facts: string): 
   if (card.platforms.length > 0 && !card.platforms.some(named)) {
     problems.push(`text names no platform for the idea; name one of: ${card.platforms.join(", ")}`);
   }
-  const written = [pitch.title, pitch.text, ...pitch.nextSteps].join(" ");
-  const foreign = SERVICES.filter((service) => mentions(written, service) && !mentions(facts, service));
-  if (namesLive(written) && !mentions(facts, "Live")) foreign.push("Live");
+  const fields = [pitch.title, pitch.text, ...pitch.nextSteps];
+  const foreign = SERVICES.filter((service) => fields.some((field) => mentions(field, service)) && !mentions(facts, service));
+  // Each field on its own: joined, a text that begins "Live sessions" would stand inside a sentence after the title.
+  if (fields.some(namesLive) && !mentions(facts, "Live")) foreign.push("Live");
   if (foreign.length > 0) {
     const only = card.platforms.length > 0 ? `name only: ${card.platforms.join(", ")}` : "name no platform";
     problems.push(`"${foreign.join('", "')}" is not in the message; ${only}`);
