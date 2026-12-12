@@ -124,6 +124,11 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 | Hover a catalogue tick | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
 | New answer | New spheres fly in from the centre; the path draws after .18 s |
 
+When the active Opportunity changes, nothing jumps: each sphere eases its
+height, opacity and light pool, and the lit sector its light, in about
+.24 s (motion "base"); the new path draws in over .35 s. Under "reduce
+motion" the change is immediate.
+
 Top left of the stage, the scene legend, once an answer is shown: the
 centre line (the Anchor's kind and name, with a dot in its Division colour
 when it is a Talent; or "The question"), the key, and the active

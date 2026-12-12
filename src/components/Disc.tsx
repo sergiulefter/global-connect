@@ -450,6 +450,11 @@ export function Disc(props: Props) {
     let lastAnswer: Answer | null | undefined = undefined;
     let lastTurnId: string | null | undefined = undefined;
     let answerT = performance.now();
+    // a change of the active Opportunity eases in: per-sphere lift, opacity and light; per-sector light; the path draws again
+    let lastActId: string | null | undefined = undefined;
+    let actT = 0;
+    const anim = new Map<string, { lift: number; op: number; pool: number }>();
+    const secGlow = new Map<number, number>();
     let hoverCat: string | null = null;
     let hits: { kind: "ans" | "cat"; id: string; x: number; y: number; r: number; z: number }[] = [];
     let last = performance.now();
@@ -547,9 +552,18 @@ export function Disc(props: Props) {
       const act = ans?.opportunities.find((o) => o.id === p.activeId) ?? null;
       const actIds = new Set(act?.members.map((m) => m.id) ?? []);
       const actDiv = act ? meta.divisions.findIndex((d) => d.id === act.members[0].divisionId) : -1;
+      if (p.activeId !== lastActId) {
+        lastActId = p.activeId;
+        actT = now;
+      }
+      // about .24 s to settle (design-system.md, motion "base")
+      const ks = reduce ? 1 : 1 - Math.exp(-dt / 0.07);
+      const smooth = (from: number, to: number) => from + (to - from) * ks;
       const prog = reduce ? 1 : Math.min(1, (now - answerT) / 600);
       const pe = ease(prog);
-      const pathProg = reduce ? 1 : Math.min(1, Math.max(0, (now - answerT - 780) / 600));
+      // a new answer: the path draws after the spheres arrive; a new active Opportunity: it draws at once, faster
+      const pathRaw = actT - answerT > 300 ? (now - actT) / 350 : (now - answerT - 780) / 600;
+      const pathProg = reduce ? 1 : Math.min(1, Math.max(0, pathRaw));
       const out: string[] = [defs];
       const centre = proj(0, 0, 0);
 
@@ -576,9 +590,11 @@ export function Disc(props: Props) {
 
       // sectors: edges, rim arc in the Division colour, name outside the rim
       for (const s of layout.secs) {
-        const lit = s.div === actDiv;
+        const g = smooth(secGlow.get(s.div) ?? 0, s.div === actDiv ? 1 : 0);
+        secGlow.set(s.div, g);
+        const lit = g > 0.5;
         const col = colours[s.div];
-        if (lit) out.push(`<polygon points="${centre.x},${centre.y} ${poly(R, s.start, s.end)}" fill="${col}" opacity=".05"/>`);
+        if (g > 0.01) out.push(`<polygon points="${centre.x},${centre.y} ${poly(R, s.start, s.end)}" fill="${col}" opacity="${(0.05 * g).toFixed(3)}"/>`);
         for (const a of [s.start, s.end]) {
           const [x1, y1] = pol(R * 0.22, a);
           const [x2, y2] = pol(R, a);
@@ -587,8 +603,8 @@ export function Disc(props: Props) {
           out.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${c.line}"/>`);
         }
         const arc = poly(R + 6, s.start + 1, s.end - 1);
-        if (lit) out.push(`<polyline points="${arc}" fill="none" stroke="${col}" stroke-width="5" opacity=".55" filter="url(#dglow)"/>`);
-        out.push(`<polyline points="${arc}" fill="none" stroke="${col}" stroke-width="${lit ? 2.5 : 1.5}" opacity="${lit ? 1 : 0.45}" stroke-linecap="round"/>`);
+        if (g > 0.01) out.push(`<polyline points="${arc}" fill="none" stroke="${col}" stroke-width="5" opacity="${(0.55 * g).toFixed(3)}" filter="url(#dglow)"/>`);
+        out.push(`<polyline points="${arc}" fill="none" stroke="${col}" stroke-width="${(1.5 + g).toFixed(2)}" opacity="${(0.45 + 0.55 * g).toFixed(3)}" stroke-linecap="round"/>`);
         const [px, py] = pol(R + 30, s.mid);
         const q0 = proj(px, py, 0);
         const seen = s.mid + (cam.yaw * 180) / Math.PI;
@@ -620,19 +636,24 @@ export function Disc(props: Props) {
         const bridge = bridgeIds.has(it.id);
         const host = hostIds.has(it.id);
         const onPath = bridge || host;
+        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? 22 * sc : 0;
+        const opTo = it.kind === "cat" || !act || isAct || onPath ? 1 : focus ? 0.24 : 0.55;
+        const prev = anim.get(it.id);
+        const a = prev
+          ? { lift: smooth(prev.lift, liftTo), op: smooth(prev.op, opTo), pool: smooth(prev.pool, isAct ? 1 : 0) }
+          : { lift: liftTo, op: opTo, pool: isAct ? 1 : 0 };
+        anim.set(it.id, a);
+        h = a.lift;
         if (it.kind === "ans") {
           px *= pe;
           py *= pe;
-          h = (isAct ? LIFT_ACTIVE : LIFT) * sc;
           if (!reduce) h += 2 * Math.sin((ts * 2 * Math.PI) / 3.2 + idx);
-        } else if (onPath) {
-          h = 22 * sc;
         }
         const hov = hoverCat === it.id;
         const r = it.kind === "cat" ? (onPath ? 11 * sc : 0) : it.r;
         const ground = proj(px, py, 0);
         const top = proj(px, py, h);
-        return { it, ground, top, R: r * top.s, isAct, bridge, host, onPath, hov };
+        return { it, ground, top, R: r * top.s, isAct, bridge, host, onPath, hov, op: a.op, pool: a.pool };
       });
       const anchorType = ans?.anchor?.type ?? null;
       const anchorTalent = anchorType === "talent" ? meta.talents.find((x) => x.id === ans!.anchor!.id) : null;
@@ -677,11 +698,11 @@ export function Disc(props: Props) {
 
       // light pools under the active spheres
       for (const sp of spheres) {
-        if (!sp.isAct) continue;
+        if (sp.it.kind !== "ans" || sp.pool < 0.01) continue;
         const rx = sp.R * 3.2;
         const ry = rx * Math.cos(cam.T) * 0.9;
         const br = reduce ? 1 : 0.85 + 0.15 * Math.sin((ts * 2 * Math.PI) / 2.4);
-        out.push(`<ellipse cx="${sp.ground.x}" cy="${sp.ground.y}" rx="${rx}" ry="${ry}" fill="url(#dp${sp.it.div})" opacity="${br}"/>`);
+        out.push(`<ellipse cx="${sp.ground.x}" cy="${sp.ground.y}" rx="${rx}" ry="${ry}" fill="url(#dp${sp.it.div})" opacity="${(br * sp.pool).toFixed(3)}"/>`);
       }
 
       // Connection Paths of the active Opportunity
@@ -789,9 +810,8 @@ export function Disc(props: Props) {
           hits.push({ kind: "cat", id: s.it.id, x, y, r: Math.max(r, 8), z: s.top.z });
           continue;
         }
-        const op = !act || s.isAct || s.onPath ? 1 : focus ? 0.24 : 0.55;
-        out.push(`<g opacity="${op}">`);
-        stem(s.isAct ? 0.9 : 0.45);
+        out.push(`<g opacity="${s.op.toFixed(3)}">`);
+        stem(0.45 + 0.45 * s.pool);
         if (s.it.ext) out.push(`<circle cx="${x}" cy="${y}" r="${r + 4}" fill="none" stroke="${c.muted}" stroke-width="1.2" stroke-dasharray="1.5 3.5"/>`);
         if (s.bridge) {
           const d = r + 5;
