@@ -1,4 +1,4 @@
-import { ArrowUpRight, Presentation, X } from "lucide-react";
+import { ArrowUpRight, Download, Presentation, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import type { MessageKey } from "@/i18n/messages";
@@ -12,9 +12,14 @@ function GitHubMark() {
   );
 }
 
-const LINKS: { label: MessageKey; icon: ReactNode; href: string | null }[] = [
+const LINKS: { label: MessageKey; icon: ReactNode; href: string; download?: MessageKey }[] = [
   { label: "ask.github", icon: <GitHubMark />, href: "https://github.com/sergiulefter/proiect-global" },
-  { label: "ask.presentation", icon: <Presentation aria-hidden className="hidden size-4 lg:tall:block" />, href: null },
+  {
+    label: "ask.presentation",
+    icon: <Presentation aria-hidden className="hidden size-4 lg:tall:block" />,
+    href: "/assets/global-connect.pptx",
+    download: "ask.downloadPresentation",
+  },
 ];
 
 export function HomepageLinks({ t, onClose }: { t: Translate; onClose: () => void }) {
@@ -24,24 +29,24 @@ export function HomepageLinks({ t, onClose }: { t: Translate; onClose: () => voi
       className="glass-strong absolute top-4 right-4 z-10 flex items-center rounded-panel p-1 text-xs lg:tall:block lg:tall:w-64 lg:tall:p-2"
     >
       <h2 className="mb-1 hidden border-b border-line px-2 py-2 font-semibold lg:tall:block">{t("ask.links")}</h2>
-      {LINKS.map(({ label, icon, href }) => href ? (
+      {LINKS.map(({ label, icon, href, download }) => (
         <a
           key={label}
           href={href}
+          download={Boolean(download)}
+          title={download && t(download)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex min-h-11 items-center gap-1 rounded-control px-1 font-medium transition-colors hover:bg-raised md:px-2 lg:tall:gap-2"
         >
           {icon}
           {t(label)}
-          <ArrowUpRight aria-hidden className="size-4 text-text-muted lg:tall:ml-auto" />
+          {download ? (
+            <Download aria-hidden className="size-4 text-text-muted lg:tall:ml-auto" />
+          ) : (
+            <ArrowUpRight aria-hidden className="size-4 text-text-muted lg:tall:ml-auto" />
+          )}
         </a>
-      ) : (
-        <span key={label} className="flex flex-col items-center border-l border-line px-2 text-text-muted lg:tall:min-h-11 lg:tall:flex-row lg:tall:gap-2 lg:tall:border-0">
-          {icon}
-          {t(label)}
-          <span className="text-text-subtle lg:tall:ml-auto">{t("ask.comingSoon")}</span>
-        </span>
       ))}
       <button
         type="button"

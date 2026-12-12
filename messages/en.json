@@ -199,7 +199,7 @@
   "ask.links": "Project links",
   "ask.github": "GitHub",
   "ask.presentation": "Presentation",
-  "ask.comingSoon": "Coming soon",
+  "ask.downloadPresentation": "Download the PowerPoint presentation (.pptx)",
   "ask.closeLinks": "Close project links",
   "ask.homePlaceholder": "Ask a question…",
   "results.label": "Results",
