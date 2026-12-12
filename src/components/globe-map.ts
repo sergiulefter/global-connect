@@ -15,6 +15,7 @@ export type Marker = Point & {
   size: number;
   external?: boolean;
   portrait?: Portrait;
+  portraitAlpha?: number;
 };
 /**
  * What the Globe draws of an answer: every entry lights its members. The Ask

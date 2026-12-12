@@ -1,4 +1,5 @@
-import { clamp, initialCamera, projection, type Marker } from "./globe-map";
+import { clamp, initialCamera, projection } from "./globe-map";
+import type { loadPortraits } from "./globe-portraits";
 import { createShell } from "./globe-surface";
 import { draw, type Frame } from "./globe-draw";
 import { createZoom, pinchDistance, wheelDistance } from "./globe-zoom";
@@ -13,7 +14,7 @@ export type GlobeState = Omit<Frame, "hover" | "font" | "dots" | "progress"> & {
 };
 
 export function attachCamera(
-  canvas: HTMLCanvasElement, read: () => GlobeState, requestPortrait: (marker: Marker, large: boolean) => void,
+  canvas: HTMLCanvasElement, read: () => GlobeState, getPortraits: () => ReturnType<typeof loadPortraits> | null,
 ) {
   const ctx = canvas.getContext("2d")!;
   const shell = createShell();
@@ -45,6 +46,9 @@ export function attachCamera(
   function paint(now: number) {
     raf = 0;
     const state = read();
+    const portraits = getPortraits();
+    if (!portraits) return;
+    if (portraits.advance(now, state.reduced)) update();
     const elapsed = now - last;
     const dt = clamp(elapsed / 1000, 0, 0.05);
     last = now;
@@ -70,7 +74,7 @@ export function attachCamera(
     if (progress < 1) update();
     visibility.begin(dt, state.reduced);
     const dots = shell(width, continuous ? elapsed : 0);
-    hits = draw(ctx, view, { ...state, font, dots, progress, hover: hover?.marker?.id }, visibility, requestPortrait);
+    hits = draw(ctx, view, { ...state, font, dots, progress, hover: hover?.marker?.id }, visibility, portraits.request);
     if (visibility.finish()) update();
     continuous = !!raf;
   }
