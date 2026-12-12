@@ -29,6 +29,15 @@ describe("GET /api/meta route", () => {
     ]);
   });
 
+  it("reads a new Data Version on the next visit without caching the previous response", async () => {
+    for (const dataVersion of [1, 2]) {
+      readMetaMock.mockResolvedValueOnce({ data: seed, dataVersion, pendingProposalCount: 0 });
+      const response = await GET();
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect((await response.json()).dataVersion).toBe(dataVersion);
+    }
+  });
+
   it("returns 500 internal with the standard error shape when the Store fails", async () => {
     readMetaMock.mockRejectedValueOnce(new Error("DB offline"));
     const response = await GET();

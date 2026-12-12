@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    return Response.json(buildMeta(await readMeta(getDb())));
+    return Response.json(buildMeta(await readMeta(getDb())), { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[api] GET /api/meta", error);
     return Response.json(errorBody("internal", "The lists could not be read from the Store"), {

@@ -37,7 +37,7 @@ interestEn); `pendingProposalCount`.
 For the Globe, each Project carries its nullable Brand id and the Talent ids
 from project_talents in the same snapshot. No derived Connections are stored.
 `divisions` come in the order of their ids, with `div_externi` last; the
-Interface gives sectors and Division colours in this order.
+Interface assigns longitude bands and Division colours in this order.
 
 **POST /api/opportunities**
 Body: `query` (may omit fields that have defaults).

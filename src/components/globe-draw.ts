@@ -13,7 +13,7 @@ export type Frame = {
 
 export function draw(
   ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility,
-  requestPortrait: (marker: Marker) => void,
+  requestPortrait: (marker: Marker, large: boolean) => void,
 ): Hit[] {
   const { map, dots, answer, activeId, detail, hover, font } = frame;
   const { width, height, zoom, project } = view;
@@ -26,7 +26,7 @@ export function draw(
   // The title still shows a Talent Anchor when the camera is past the Globe.
   if (answer?.anchor?.type === "talent") {
     const anchor = map.markers.find((m) => m.id === answer.anchor?.id);
-    if (anchor) requestPortrait(anchor);
+    if (anchor) requestPortrait(anchor, true);
   }
   if (view.pastGlobe) {
     visibility.names.clear();
@@ -44,8 +44,8 @@ export function draw(
   // Only the detail rank selector is painted inside the canvas.
   if (detail) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
   const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
-  for (const m of ranked.shown) if (m.on) requestPortrait(m.marker);
-  for (const m of ranked.shown) if (!m.on) requestPortrait(m.marker);
+  for (const m of ranked.shown) if (m.on) requestPortrait(m.marker, true);
+  for (const m of ranked.shown) if (!m.on) requestPortrait(m.marker, true);
   const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
   const visible: Visible[] = [];
   for (const m of map.markers) {
@@ -77,7 +77,7 @@ export function draw(
     m.alpha = visibility.show(m.id, m.shown, m === hot);
     if (m.shown) {
       // The box points to the catalogue entry, not its temporary projection.
-      if (m.box.marker && pendingPortrait(m)) requestPortrait(m.box.marker);
+      if (m.kind === "talent" && m.box.marker) requestPortrait(m.box.marker, m.focus || zoom >= 1.5);
       m.box.inactive = m.alpha < 0.25 || pendingPortrait(m);
       hits.push(m.box);
     }

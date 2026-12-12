@@ -98,9 +98,7 @@ synonyms. Allowed values for typed fields are in
 | Risk              | A known fact that may harm the Opportunity.              |
 | Unknown           | Information the Engine needed and did not have.          |
 | Opportunity Card  | The visual form of one Opportunity.                      |
-| Disc              | The view beside the result list that places the answer   |
-|                   | in space. The tilted view uses sectors and rank rings.  |
-| Globe             | Default spherical projection of the Disc on Ask. See    |
+| Globe             | Spherical catalogue view on Ask and Edit. See           |
 |                   | `02-ui/disc.md` for catalogue and rank positions.         |
 | Pitch             | The AI-written title and short pitch.                    |
 

@@ -1,4 +1,5 @@
-import { clamp, initialCamera, projection, shell, type Marker } from "./globe-map";
+import { clamp, initialCamera, projection, type Marker } from "./globe-map";
+import { createShell } from "./globe-surface";
 import { draw, type Frame } from "./globe-draw";
 import { createZoom, pinchDistance, wheelDistance } from "./globe-zoom";
 import type { Hit } from "./globe-ranks";
@@ -12,10 +13,11 @@ export type GlobeState = Omit<Frame, "hover" | "font" | "dots" | "progress"> & {
 };
 
 export function attachCamera(
-  canvas: HTMLCanvasElement, read: () => GlobeState, requestPortrait: (marker: Marker) => void,
+  canvas: HTMLCanvasElement, read: () => GlobeState, requestPortrait: (marker: Marker, large: boolean) => void,
 ) {
   const ctx = canvas.getContext("2d")!;
-  const dots = shell();
+  const shell = createShell();
+  let continuous = false;
   const visibility = createVisibility();
   const style = getComputedStyle(canvas);
   const font = `500 ${style.fontSize} ${style.fontFamily}`;
@@ -67,8 +69,10 @@ export function attachCamera(
     const progress = state.reduced || !answer || !start ? 1 : 1 - Math.pow(1 - Math.min(1, (now - start) / 660), 3);
     if (progress < 1) update();
     visibility.begin(dt, state.reduced);
+    const dots = shell(width, continuous ? elapsed : 0);
     hits = draw(ctx, view, { ...state, font, dots, progress, hover: hover?.marker?.id }, visibility, requestPortrait);
     if (visibility.finish()) update();
+    continuous = !!raf;
   }
   function pick(e: MouseEvent) {
     const rect = canvas.getBoundingClientRect();

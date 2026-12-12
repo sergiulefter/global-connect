@@ -53,7 +53,7 @@ meets the list with true public facts, the team changes this script.
 
 | # | Time | Driver does | Screen must show |
 |---|------|-------------|------------------|
-| 0 | 0:15 | Nothing. Speaker states the problem. | The Composer focused, no results yet; the Disc shows only the catalogue. AI Switch on, Romanian. |
+| 0 | 0:15 | Nothing. Speaker states the problem. | The Composer focused, no results yet; the Globe shows only the catalogue. AI Switch on, Romanian. |
 | 1 | 0:35 | Clicks the Composer (it opens) and types: "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?" | Filter Chips: Anchor = S, people, period = 1–31 January 2027, role = guest. Ranked cards, one person each, B first, each with "Fits: guest"; E carries the External mark. No paragraph of text. |
 | 2 | 0:40 | Opens B to show the explanation, then E to show the Connection Path. Points to C's Risk on the list. | B shows eight Reasons, the direct link to Bordea, audience expansion, Persona, `fee_missing` and the labelled Pitch when backed by the model. E shows Codin Maticiuc → BRomania → Micutzu. C shows `over_budget`. |
 | 3 | 0:20 | Closes the panel. Turns off "include external" by hand. | E disappears at once. No AI call. |

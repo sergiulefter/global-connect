@@ -1,6 +1,7 @@
-import sources from "../../public/assets/talents/sources.json";
-import { clamp, tau, type Catalogue, type Marker } from "./globe-map";
+import assets from "./portrait-assets.json";
+import { tau, type Catalogue, type Marker } from "./globe-map";
 
+const files: Record<string, Record<96 | 256, string>> = assets;
 export type Portrait = HTMLCanvasElement;
 
 // Each paint requests the Anchor, ranked Talents and visible catalogue in
@@ -8,23 +9,33 @@ export type Portrait = HTMLCanvasElement;
 // requests waiting for a slot even while the Globe is otherwise still.
 export function loadPortraits(map: Catalogue, redraw: (marker: Marker) => void) {
   const loading = new Map<Marker, HTMLImageElement>();
-  function request(marker: Marker) {
-    if (marker.kind !== "talent" || marker.portrait || loading.has(marker)) return;
+  const upgraded = new WeakSet<Marker>();
+  function request(marker: Marker, large = false) {
+    if (marker.kind !== "talent" || (marker.portrait && (!large || upgraded.has(marker)))) return;
+    if (loading.has(marker) || loading.size >= 12) return;
     const finish = (tile: Portrait) => {
       loading.delete(marker);
       marker.portrait = tile;
       redraw(marker);
     };
-    const unavailable = () => finish(initials(marker.name, map));
-    if (!Object.hasOwn(sources, marker.id)) return unavailable();
-    if (loading.size >= 12) return;
-    const { focus } = sources[marker.id as keyof typeof sources];
+    if (!Object.hasOwn(files, marker.id)) {
+      upgraded.add(marker);
+      return finish(initials(marker.name, map));
+    }
+    const size = large ? 256 : 96;
+    if (large) upgraded.add(marker);
     const image = new Image();
     loading.set(marker, image);
     image.decoding = "async";
-    image.onload = () => finish(preparePortrait(image, focus, marker.color));
-    image.onerror = unavailable;
-    image.src = `/assets/talents/${marker.id}.webp`;
+    image.onload = () => finish(preparePortrait(image, marker.color));
+    image.onerror = () => {
+      if (large && !marker.portrait) {
+        loading.delete(marker);
+        return request(marker);
+      }
+      finish(marker.portrait ?? initials(marker.name, map));
+    };
+    image.src = `/assets/talents/thumbs/${size}-${files[marker.id][size]}.webp`;
   }
   function destroy() {
     for (const image of loading.values()) {
@@ -59,27 +70,24 @@ function initials(name: string, { panel, white }: Catalogue) {
   return tile;
 }
 
-// Crop, mask and light each portrait once. Rotation only needs a scaled blit.
-function preparePortrait(image: HTMLImageElement, [cx, cy, fraction]: number[], color: string) {
+// The build already cropped the photo. Keep its native resolution inside the rim.
+function preparePortrait(image: HTMLImageElement, color: string) {
   const tile = document.createElement("canvas");
-  tile.width = tile.height = 256;
+  const size = image.naturalWidth;
+  tile.width = tile.height = Math.round(size * 1.6);
   const ctx = tile.getContext("2d")!;
-  const r = 80;
-  const w = image.naturalWidth;
-  const h = image.naturalHeight;
-  const size = fraction * Math.min(w, h);
-  const sx = clamp(cx * w - size / 2, 0, w - size);
-  const sy = clamp(cy * h - size / 2, 0, h - size);
+  const center = tile.width / 2;
+  const offset = center - size / 2;
   ctx.beginPath();
-  ctx.arc(128, 128, r, 0, tau);
+  ctx.arc(center, center, size / 2, 0, tau);
   ctx.strokeStyle = color;
-  ctx.lineWidth = 8;
+  ctx.lineWidth = size * 0.05;
   ctx.shadowColor = color + "80";
-  ctx.shadowBlur = r * 0.6;
+  ctx.shadowBlur = size * 0.3;
   ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.clip();
-  ctx.drawImage(image, sx, sy, size, size, 48, 48, 2 * r, 2 * r);
+  ctx.drawImage(image, offset, offset);
   return tile;
 }
 

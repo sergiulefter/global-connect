@@ -34,7 +34,7 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
     camera.current?.update();
   });
   useEffect(() => {
-    const instance = attachCamera(canvas.current!, () => state.current, (marker) => loader.current?.request(marker));
+    const instance = attachCamera(canvas.current!, () => state.current, (marker, large) => loader.current?.request(marker, large));
     camera.current = instance;
     return () => {
       instance.destroy();
@@ -67,7 +67,7 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
   const controls = [
     { icon: Plus, text: t("globe.zoomIn"), action: "in" },
     { icon: Minus, text: t("globe.zoomOut"), action: "out" },
-    { icon: RotateCcw, text: t("disc.resetView"), action: "reset" },
+    { icon: RotateCcw, text: t("globe.resetView"), action: "reset" },
   ];
   const rotationLabel = t(paused ? "globe.play" : "globe.pause");
   const selected = answer?.opportunities.find((o) => o.id === activeId);

@@ -112,9 +112,9 @@ call.
    give the same results.
 4. The model is reached through one configurable endpoint. Switching between
    the local model and a hosted model is a settings change, not a code change.
-5. The Disc has two fixed projections on Ask. The Globe shows the catalogue
+5. The Globe shows the catalogue
    and its Project links before a Query. Ranked Opportunities connect to
-   the Query above the Globe. The tilted Disc remains available for results.
+   the Query above the Globe.
    Connection Paths are also given in words (`02-ui/disc.md`).
 6. The interface is a dark studio console: premium, but every effect
    carries information. See `02-ui/design-system.md`.

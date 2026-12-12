@@ -17,17 +17,17 @@ again.
    without a reason.
 2. **Colour means Division.** Outside photographic content the only hues on screen are the Division
    colours, and they appear only on data: a Talent's dot, sphere or portrait rim, a
-   sector of the Disc or its Globe projection, the light of the selection. Scores, bars, Risks,
+   Globe marker, the light of the selection. Scores, bars, Risks,
    Unknowns, errors and buttons have no hue.
 3. **Light follows the selection.** The stage background, the glow of the
-   first card, the glow of the detail panel and the lit sector of the Disc
+   first card and the glow of the detail panel
    take the Division colour of the first member of the active Opportunity.
    Active means: hovered, else pinned, else the first in the list.
 4. **Glass only on what floats over the stage:** header, result list,
    Composer dock, popovers, side panels. What sits inside them is flat.
-5. **The answer is the cards.** The Disc (`disc.md`) shows the same answer
+5. **The answer is the cards.** The Globe (`disc.md`) shows the same answer
    in space. It never shows a fact about an Opportunity that the cards and
-   the detail panel do not show, and all selections on the Disc can be
+   the detail panel do not show, and all selections on the Globe can be
    made from the list or Anchor select with the keyboard.
 6. **Nothing overlaps.** No label, pill or sphere covers another.
 7. **Contrast at least 4.5:1** for all text, measured on the lightest
@@ -53,23 +53,17 @@ interface (data source, version links).
 | Moving mesh background (`Backdrop`) | Behind everything | Its colour is the Division of the active Opportunity (rule 3), changing over 700 ms; neutral graphite on other screens. Its slow drift is ambient |
 | Glass | Floating panels (rule 4) | "This floats over the stage" |
 | Glow from one corner | First card; detail panel | Division of the active Opportunity |
-| Lit sector arc and light pool | Disc | Where the active Opportunity sits |
-| Sphere size; tick length on the rim | Disc | Reach, on a fixed log scale (`disc.md`) |
-| Path drawing between members | Disc | The Connection Path of the active Opportunity |
-| Pulse travelling along a path | Disc | The path is active (ambient) |
 | Score counting up | First card, detail panel | A new answer arrived |
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
 | Progress line and dotted Globe in the send button | Composer | Interpret is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
-| Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
 | Smooth zoom | Globe in search and Edit | Travel through and beyond the catalogue |
 | Dark radial mask | Explore on entry | The Globe sits behind the greeting and Composer. Dim the centre most to keep the foreground readable |
 | Composer moves to the bottom, greeting and mask fade out | Explore | The catalogue becomes interactive. Use the layout spring and base fade duration. Ease the Globe's centre and size together with one critically damped spring, preserving velocity on reversals. Reverse on Reset and skip movement with reduced motion |
 | Globe moving to the right, list entering | Ask screen | The first answer arrived |
 | Route lines drawing in one after another | Card detail | How the members are connected |
-| Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
-| Depth fade, slow rotation, illuminated spheres and dotted shell | Globe | Distance to the focal depth, Division and Reach. Portraits stay upright as their positions turn |
+| Depth fade, slow rotation, Talent portraits and dotted shell | Globe | Distance to the focal depth, Division and Reach. Portraits stay upright as their positions turn |
 | Fast marker fade, base duration for names | Globe | Explore keeps names centred below their markers and fades them in place. Results allow short slides to avoid obstacles and fade before changing sides |
 | Orbital lines, branching links and illuminated Project diamonds | Globe | Brand orbit and shared Projects at the focal depth |
 | Rims and rank labels at catalogue positions | Globe | A new answer arrived |
@@ -84,7 +78,7 @@ Define them once as theme values; never write a hex value in a component.
 | Token | Value | Use |
 |-------|-------|-----|
 | `stage` | `#070709` | Page background, base of the Backdrop |
-| `panel` | `#121215` | Pills on the Disc; base tone under glass |
+| `panel` | `#121215` | Pills on the Globe; base tone under glass |
 | `raised` | `#1c1c20` | Inputs, raised buttons, hover, selection |
 | `scrim` | `rgb(5 5 7 / .45)` | Under an open side panel |
 | `line` | `rgb(255 255 255 / .12)` | All 1 px lines |
@@ -142,15 +136,17 @@ on hover.
   panels, rows), path .6, count .6, stagger between rows .04. Ease-out
   `cubic-bezier(.22, 1, .36, 1)`. Panels and sliding highlights use one
   spring (stiffness 260, damping 32, mass .9).
-- Ambient cycles: Backdrop speed .18, sweep 24 s per turn, float 3.2 s,
-  breathing 2.4 s.
+- Ambient cycles: Backdrop speed .18.
+- On screens with a Globe, keep the same motion and reduce the resolution
+  of the background mesh if repeated missed frames put 60 FPS out of reach.
+  Leave the Globe canvas, portraits and text at their usual resolution.
 - Backdrop starting values (not fixed, tune freely): `MeshGradient` with
   four colours, each `stage` mixed with the active Division colour at
   3 %, 42 %, 16 % and 7 %; distortion .85, swirl .35, grain overlay .12,
   offset x .25, scale 1.1. Over it, a vignette: transparent in the middle,
   `stage` at .55 at 70 % and .9 at the edge, centred at 62 % / 50 %.
 - "Reduce motion": no Backdrop movement, no ambient motion, no counting,
-  no path drawing, no parallax; positions change at once.
+  no path drawing; positions change at once.
 
 ## Layout
 
@@ -163,13 +159,13 @@ on hover.
   every question. The following Ask layout describes search results.
 - **From 1024 px:** header on top (56 px). Below it, the result list is a
   floating glass panel on the left, 380 px wide (460 px from 1280 px). The
-  rest is the stage: the Disc, and the Composer dock floating at its
+  rest is the stage: the Globe, and the Composer dock floating at its
   bottom. The page does not scroll; the list scrolls inside its panel.
 - **The card detail** takes the place of the result list in the left
   panel from 1024 px (`screens/card-detail.md`).
 - **Side panels** ("Filters"; the card detail below 1024 px) slide in from the right
   over a `scrim`, at most 576 px wide.
-- **768 to 1023 px:** no Disc. One column: header, Composer, list. The
+- **768 to 1023 px:** no Globe in results. One column: header, Composer, list. The
   Backdrop stays.
 - **Below 768 px:** as above with 16 px side padding; side panels cover the
   screen.
@@ -202,12 +198,11 @@ on hover.
 | OpportunityCard | See `screens/ask.md` |
 | ScoreMark | The score number with a thin `meter` bar below, filled to the score |
 | Globe | Canvas projection, labels, catalogue key and camera controls in `disc.md` |
-| Disc | See `disc.md` |
 | Panel | Side panel / full-screen sheet with close button, closes on Escape |
 | Tabs | Underline style |
 | Badge | Small label: status, AI label, Talent type, External, Fits |
 | Notice | Inline block, no hue, an icon per kind: `risk` (triangle), `unknown` (question mark), `error` (circle with !), `info` (i) |
-| Skeleton | `raised` block placeholder while loading |
+| Skeleton | `raised` placeholder while loading, circular on the Globe |
 | EmptyState | One sentence and at most one button |
 | Toast | Glass, bottom centre, 4 s, for "Proposal sent", "Approved", "Rejected" |
 
@@ -217,7 +212,7 @@ on hover.
 2. Every text and background pair used meets rule 7; the values are
    measured, not guessed.
 3. Every screen is usable at 375 px and at 1440 px width with no
-   horizontal scroll; the Ask screen also at 1024 px with the Disc.
+   horizontal scroll; the Ask screen also at 1024 px with the Globe.
 4. Every control is reachable and usable with the keyboard alone.
 5. With "reduce motion" on, nothing moves except what the user moves.
 6. Nothing from the "Never" list appears anywhere, and every effect on

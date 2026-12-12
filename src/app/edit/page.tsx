@@ -217,7 +217,7 @@ export default function EditPage() {
             ) : (
               <p className="text-base text-text-muted">
                 {t("edit.aiOff")}{" "}
-                <Link href="/" className="focus-ring rounded-control text-text hover:underline">
+                <Link href="/" prefetch={false} className="focus-ring rounded-control text-text hover:underline">
                   {t("edit.aiOffLink")}
                 </Link>
               </p>

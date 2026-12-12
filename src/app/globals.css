@@ -84,7 +84,7 @@
   --breakpoint-xl: 1280px;
 }
 
-/* Values read by code (Backdrop, Disc), not by utilities. */
+/* Values read by code (Backdrop, Globe), not by utilities. */
 :root {
   --glass-blur: 22px;
   --duration-fast: 0.16s;

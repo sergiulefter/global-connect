@@ -4,7 +4,7 @@ import { EXTERNAL_DIVISION_ID } from "@/shared/records";
 
 /**
  * By id, with the Division of the External Talents last. The Interface gives
- * sectors and colours in this order, so it must not move when a row does.
+ * longitude bands and colours in this order, so it must not move when a row does.
  */
 function inMetaOrder<T extends { id: string }>(divisions: T[]): T[] {
   const byId = [...divisions].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
