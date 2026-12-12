@@ -67,7 +67,7 @@ interface (data source, version links).
 | Route lines drawing in one after another | Card detail | How the members are connected |
 | Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
 | Depth fade, slow rotation, illuminated spheres and dotted shell | Globe | Distance to the focal depth, Division and Reach. Portraits stay upright as their positions turn |
-| Fast marker fade, base duration for names | Globe | Names follow portraits, slide to avoid nearby obstacles and fade before changing sides |
+| Fast marker fade, base duration for names | Globe | Explore keeps names centred below their markers and fades them in place. Results allow short slides to avoid obstacles and fade before changing sides |
 | Orbital lines, branching links and illuminated Project diamonds | Globe | Brand orbit and shared Projects at the focal depth |
 | Rims and rank labels at catalogue positions | Globe | A new answer arrived |
 | Dashed fan, short leaders and light on the active rank | Globe | Query results and selection |

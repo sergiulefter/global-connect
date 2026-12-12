@@ -42,7 +42,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   if (frame.hero && frame.fade >= 0.8) hits.push({ x: 0, y: height - 68, w: 240, h: 68 });
   if (list.length) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
   const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
-  const labels = catalogueLabels(ctx, view, hits, visibility.names);
+  const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
   const visible: Visible[] = [];
   for (const m of map.markers) {
     if (ranked.members.has(m.id) || (m.kind === "talent" && !m.portrait)) continue;
@@ -76,11 +76,16 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
       hits.push(m.box);
     }
   };
-  // Give portraits room for names before filling gaps with Project diamonds.
-  const primary = visible.filter((m) => m.focus || m.kind !== "project");
-  const projects = visible.filter((m) => !m.focus && m.kind === "project");
+  // In Explore, reserve the space beneath visible portraits before a
+  // passing marker can take it. Focused markers always get first choice.
+  const portraits: Visible[] = [], primary: Visible[] = [], projects: Visible[] = [];
+  for (const m of visible) {
+    if (frame.hero && (m.focus || (m.kind === "talent" && labels.retained(m)))) portraits.push(m);
+    else if (!m.focus && m.kind === "project") projects.push(m);
+    else primary.push(m);
+  }
   let budget = detail ? 0 : Math.round((list.length ? 0 : 8) + (zoom - 1) * 9);
-  for (const group of [primary, projects]) {
+  for (const group of [portraits, primary, projects]) {
     if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
     for (const m of group) reserve(m);
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));

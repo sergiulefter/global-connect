@@ -23,7 +23,7 @@ function setup() {
   }
   function place(slot: number, x: number, minX = 0) {
     const box = { x, y: 150, w: 80, h: 26, text: "A" };
-    return names.place(id, point, slot, box, true, (b) => b.x >= minX, hits);
+    return names.place(id, point, slot, box, "x", (b) => b.x >= minX, hits);
   }
   const paint = () => names.paint(ctx, false, "#ffffff", "#000000");
   const current = () => names.get(id);
@@ -104,17 +104,63 @@ describe("Globe names", () => {
     expect(current()!.alpha).toBeCloseTo(0.1);
   });
 
+  it("keeps Explore names below the portrait as they fade in and out around an obstacle", () => {
+    const { names, frame, point, hits, current, paint } = setup();
+    const view = projection(900, 600, initialCamera(), true);
+    const m = { ...point, name: "Example", type: "Creator", r: 16 } as Visible;
+    const labels = catalogueLabels(ctx, view, hits, names, true);
+    expect(labels.place(m)).toBe(true);
+    function tick(blocked: boolean) {
+      point.x += 0.125;
+      point.y -= 0.25;
+      Object.assign(m, point);
+      frame();
+      if (blocked) hits.push({ x: m.x + 35, y: m.y + 26, w: 10, h: 10 });
+      expect(labels.place(m)).toBe(!blocked);
+      paint();
+      const box = current()?.box;
+      if (box) {
+        expect(box.x + box.w / 2).toBeCloseTo(m.x);
+        expect(box.y).toBeCloseTo(m.y + m.r + 9);
+      }
+    }
+    tick(true);
+    expect(current()!.alpha).toBeCloseTo(0.9);
+    expect(hits).toHaveLength(1);
+    for (let i = 0; i < 10; i++) tick(true);
+    expect(current()).toBeUndefined();
+    tick(false);
+    expect(current()!.alpha).toBeCloseTo(0.1);
+  });
+
+  it("waits for clearance at either edge even if a side is free in Explore", () => {
+    const { names, point, hits, current, frame } = setup();
+    const view = projection(900, 600, initialCamera(), true);
+    const m = { ...point, name: "Example", type: "Creator", r: 16 } as Visible;
+    const labels = catalogueLabels(ctx, view, hits, names, true);
+    for (const x of [22, view.width - 22]) {
+      frame(true);
+      m.x = x;
+      expect(labels.place(m, true)).toBe(false);
+      expect(hits).toHaveLength(0);
+    }
+    m.x = 150;
+    expect(labels.place(m)).toBe(true);
+    expect(current()!.slot).toBe(0);
+    expect(current()!.alpha).toBe(1);
+  });
+
   it("keeps a left-hand name anchored when hover adds the Talent type", () => {
     const { names, frame, point, hits, current } = setup();
     const m = { ...point, name: "A", type: "Creator", r: 16 } as Visible;
     const view = projection(900, 600, initialCamera(), true);
     hits.push({ x: 100, y: 145, w: 150, h: 40 });
-    catalogueLabels(ctx, view, hits, names).place(m);
+    catalogueLabels(ctx, view, hits, names, false).place(m);
     const before = current()!.box.x;
     expect(current()!.slot).toBe(1);
     for (const hot of [true, true, false]) {
       frame();
-      catalogueLabels(ctx, view, hits, names).place(m, hot);
+      catalogueLabels(ctx, view, hits, names, false).place(m, hot);
       expect(current()!.slot).toBe(1);
       expect(current()!.box.x).toBe(before);
       expect(!!current()!.extension).toBe(hot);

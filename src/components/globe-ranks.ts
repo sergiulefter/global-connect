@@ -96,7 +96,7 @@ function caption(ctx: CanvasRenderingContext2D, m: Highlight, hits: Hit[], view:
   const anchor = { ...m.origin, id: m.marker.id };
   for (const slot of order) {
     const side = slot % 8;
-    if (names.place(id, anchor, slot, options[slot], side !== 2 && side !== 3, fits, hits, false, m.on)) return;
+    if (names.place(id, anchor, slot, options[slot], side === 2 || side === 3 ? "y" : "x", fits, hits, false, m.on)) return;
   }
 }
 
