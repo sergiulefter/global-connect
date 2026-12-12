@@ -61,6 +61,7 @@ interface (data source, version links).
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
+| Progress line and orbit in the send button | Composer | Interpret is running. A soft sweep and an orbit repeat every 2.4 s. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
 | Smooth zoom | Globe | Travel through and beyond the catalogue. The Explore greeting and key scale and fade with camera depth |
 | Globe moving to the right, list entering | Ask screen | The first answer arrived |

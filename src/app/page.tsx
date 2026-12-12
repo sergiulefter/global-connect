@@ -362,22 +362,11 @@ export default function AskPage() {
   );
 
   const askStatus =
-    ask.status === "busy" ? (
-      <div className="mt-2 flex items-center gap-3 px-1 text-xs text-text-muted" role="status">
-        <span className="relative h-0.5 w-16 overflow-hidden rounded-full bg-meter-track">
-          <motion.span
-            className="absolute inset-y-0 w-1/3 rounded-full bg-meter-fill"
-            animate={reduce ? undefined : { left: ["-33%", "100%"] }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-        {t("ask.progress")}
-      </div>
-    ) : ask.status === "error" ? (
+    ask.status === "error" ? (
       <div className="mt-2">
         <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
       </div>
-    ) : ask.unknownNames.length > 0 ? (
+    ) : ask.status === "idle" && ask.unknownNames.length > 0 ? (
       <div className="mt-2 flex flex-col gap-1">
         {ask.unknownNames.map((n) => (
           <Notice key={n} kind="info">
