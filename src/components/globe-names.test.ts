@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createNames } from "./globe-names";
 import { catalogueLabels, type Visible } from "./globe-labels";
 import { initialCamera, projection } from "./globe-map";
@@ -6,7 +6,9 @@ import type { Hit } from "./globe-ranks";
 
 const ctx = {
   measureText: (s: string) => ({ width: s.length * 7 }),
-  beginPath() {}, roundRect() {}, fill() {}, stroke() {}, fillText() {},
+  canvas: { ownerDocument: { createElement: () => ({ getContext: () => ({ scale() {}, fillText() {} }) }) } },
+  getTransform: () => ({ a: 1 }),
+  beginPath() {}, roundRect() {}, fill() {}, stroke() {}, drawImage() {},
 } as unknown as CanvasRenderingContext2D;
 
 function setup() {
@@ -30,6 +32,41 @@ function setup() {
 }
 
 describe("Globe names", () => {
+  it("moves the same rendered text by subpixels on both axes at the stage pixel density", () => {
+    const { frame, place, point, names } = setup();
+    const drawImage = vi.fn();
+    const stage = { ...ctx, drawImage, getTransform: () => ({ a: 2 }) } as unknown as CanvasRenderingContext2D;
+    place(0, 140);
+    names.paint(stage, false, "white", "black");
+    point.x += 0.125;
+    frame();
+    place(0, 140.125);
+    names.paint(stage, false, "white", "black");
+    // Outgoing names continue to follow their portrait.
+    point.y -= 0.0625;
+    frame();
+    names.paint(stage, false, "white", "black");
+    const [first, second, third] = drawImage.mock.calls;
+    expect(second[0]).toBe(first[0]);
+    expect(third[0]).toBe(first[0]);
+    expect(second[1] - first[1]).toBe(0.125);
+    expect(third[2] - second[2]).toBe(-0.0625);
+    expect(second[3] * 2).toBe(first[0].width);
+    expect(second[4] * 2).toBe(first[0].height);
+  });
+
+  it("tracks small changes in clearance without jumping to the next two-pixel step", () => {
+    const { frame, place, current } = setup();
+    place(0, 140);
+    for (let i = 1; i <= 24 * 8; i++) {
+      frame();
+      const edge = 140 + i * 0.125;
+      expect(place(0, 140, edge)).toBe(true);
+      expect(current()!.box.x).toBeGreaterThanOrEqual(edge);
+      expect(current()!.box.x - edge).toBeLessThanOrEqual(1 / 64);
+    }
+  });
+
   it("slides along the same side while following the full movement of the portrait", () => {
     const { frame, place, point, current, hits } = setup();
     place(0, 140);
