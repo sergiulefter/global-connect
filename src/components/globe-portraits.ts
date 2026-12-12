@@ -7,16 +7,35 @@ export type Portrait = HTMLCanvasElement;
 // Each paint requests the Anchor, ranked Talents and visible catalogue in
 // that order. A completion schedules a new paint, so rotation replaces stale
 // requests waiting for a slot even while the Globe is otherwise still.
-export function loadPortraits(map: Catalogue, redraw: (marker: Marker) => void) {
+export function loadPortraits(map: Catalogue, redraw: () => void, paintAnchor?: (marker: Marker) => void) {
   const loading = new Map<Marker, HTMLImageElement>();
   const upgraded = new WeakSet<Marker>();
+  const fading = new Map<Marker, number | null>();
+
+  // Use the camera clock so a paused Globe can finish revealing its portraits.
+  function advance(now: number, reduced: boolean) {
+    for (const [marker, start] of fading) {
+      if (start === null) fading.set(marker, now);
+      marker.portraitAlpha = reduced ? 1 : Math.min(1, (now - (start ?? now)) / 160);
+      if (marker.portraitAlpha === 1) fading.delete(marker);
+      paintAnchor?.(marker);
+    }
+    return fading.size > 0;
+  }
+
   function request(marker: Marker, large = false) {
     if (marker.kind !== "talent" || (marker.portrait && (!large || upgraded.has(marker)))) return;
     if (loading.has(marker) || loading.size >= 12) return;
     const finish = (tile: Portrait) => {
       loading.delete(marker);
+      // Replacing a thumbnail with its larger crop must never restore the skeleton.
+      if (!marker.portrait) {
+        marker.portraitAlpha = 0;
+        fading.set(marker, null);
+      }
       marker.portrait = tile;
-      redraw(marker);
+      if (marker.portraitAlpha !== 0) paintAnchor?.(marker);
+      redraw();
     };
     if (!Object.hasOwn(files, marker.id)) {
       upgraded.add(marker);
@@ -44,11 +63,12 @@ export function loadPortraits(map: Catalogue, redraw: (marker: Marker) => void) 
       image.removeAttribute("src");
     }
     loading.clear();
+    fading.clear();
   }
-  return { request, destroy };
+  return { request, advance, destroy };
 }
 
-export const pendingPortrait = (marker: Marker) => marker.kind === "talent" && !marker.portrait;
+export const pendingPortrait = (marker: Marker) => marker.kind === "talent" && (!marker.portrait || marker.portraitAlpha === 0);
 
 function initials(name: string, { panel, white }: Catalogue) {
   const tile = document.createElement("canvas");
@@ -92,7 +112,10 @@ function preparePortrait(image: HTMLImageElement, color: string) {
 }
 
 export function drawTalent(ctx: CanvasRenderingContext2D, marker: Marker, x: number, y: number, r: number, map: Catalogue) {
-  if (!marker.portrait) {
+  const alpha = marker.portrait ? marker.portraitAlpha ?? 1 : 0;
+  const opacity = ctx.globalAlpha;
+  if (alpha < 1) {
+    if (alpha > 0) ctx.globalAlpha = opacity * (1 - alpha);
     // Same footprint as the crop, without a Talent's rim, label or hit target.
     ctx.beginPath();
     ctx.arc(x, y, r, 0, tau);
@@ -104,8 +127,9 @@ export function drawTalent(ctx: CanvasRenderingContext2D, marker: Marker, x: num
     ctx.strokeStyle = map.lineStrong;
     ctx.lineWidth = 1;
     ctx.stroke();
-    return;
   }
+  if (!marker.portrait || !alpha) return;
+  if (alpha < 1) ctx.globalAlpha = opacity * alpha;
   const half = r * 1.6;
   ctx.drawImage(marker.portrait, x - half, y - half, 2 * half, 2 * half);
   if (marker.external) {
@@ -118,4 +142,5 @@ export function drawTalent(ctx: CanvasRenderingContext2D, marker: Marker, x: num
     ctx.stroke();
     ctx.restore();
   }
+  if (alpha < 1) ctx.globalAlpha = opacity;
 }

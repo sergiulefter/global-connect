@@ -34,7 +34,7 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
     camera.current?.update();
   });
   useEffect(() => {
-    const instance = attachCamera(canvas.current!, () => state.current, (marker, large) => loader.current?.request(marker, large));
+    const instance = attachCamera(canvas.current!, () => state.current, () => loader.current);
     camera.current = instance;
     return () => {
       instance.destroy();
@@ -54,10 +54,7 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
   });
   useEffect(() => { paintPortrait(); }, [talent]);
   useEffect(() => {
-    const portraits = loadPortraits(map, (marker) => {
-      paintPortrait(marker);
-      camera.current?.update();
-    });
+    const portraits = loadPortraits(map, () => camera.current?.update(), (marker) => paintPortrait(marker));
     loader.current = portraits;
     return () => {
       loader.current = null;
