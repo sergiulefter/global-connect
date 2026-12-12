@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 /*
   The model, drawn only where the AI works on the landing page (Interpret
@@ -29,6 +29,23 @@ function weight(layer: number, i: number, j: number) {
 const ease = (u: number) => u * u * (3 - 2 * u);
 const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
 
+function layout(inputCount: number, outputCount: number) {
+  const layers = [
+    spread(inputCount, Math.min(48, 300 / Math.max(1, inputCount - 1))),
+    spread(HIDDEN, 44),
+    spread(HIDDEN, 44),
+    spread(outputCount, Math.min(64, 280 / Math.max(1, outputCount - 1))),
+  ];
+  const edges: { x1: number; y1: number; x2: number; y2: number; w: number; layer: number; key: string }[] = [];
+  for (let l = 0; l < layers.length - 1; l++) {
+    layers[l].forEach((y1, i) => layers[l + 1].forEach((y2, j) => {
+      edges.push({ x1: X[l], y1, x2: X[l + 1], y2, w: weight(l, i, j), layer: l, key: `${l}-${i}-${j}` });
+    }));
+  }
+
+  return { layers, edges };
+}
+
 export function NeuralNet({ inputs, outputs, progress, live, label }: {
   inputs: string[]; outputs: string[]; progress: number;
   /** Ambient pulses run only while the net is on screen. */
@@ -36,36 +53,12 @@ export function NeuralNet({ inputs, outputs, progress, live, label }: {
   label: string;
 }) {
   const reduce = useReducedMotion() ?? false;
-  const [time, setTime] = useState(0);
-  useEffect(() => {
-    if (!live || reduce) return;
-    let raf = 0;
-    const tick = (now: number) => {
-      setTime(now / 1000);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [live, reduce]);
-
   const p = reduce ? 1 : progress;
-  const layers = [
-    spread(inputs.length, Math.min(48, 300 / Math.max(1, inputs.length - 1))),
-    spread(HIDDEN, 44),
-    spread(HIDDEN, 44),
-    spread(outputs.length, Math.min(64, 280 / Math.max(1, outputs.length - 1))),
-  ];
+  const { layers, edges } = useMemo(() => layout(inputs.length, outputs.length), [inputs.length, outputs.length]);
   // The signal front: inputs light first, then each layer of weights in turn.
   const front = p * (layers.length + 0.2) - 0.4;
   const lit = (layer: number) => ease(clamp01(front - layer + 1));
   const edgeFront = (layer: number) => clamp01(front - layer);
-
-  const edges: { x1: number; y1: number; x2: number; y2: number; w: number; layer: number; key: string }[] = [];
-  for (let l = 0; l < layers.length - 1; l++) {
-    layers[l].forEach((y1, i) => layers[l + 1].forEach((y2, j) => {
-      edges.push({ x1: X[l], y1, x2: X[l + 1], y2, w: weight(l, i, j), layer: l, key: `${l}-${i}-${j}` });
-    }));
-  }
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="size-full overflow-visible" role="img" aria-label={label}>
@@ -87,11 +80,18 @@ export function NeuralNet({ inputs, outputs, progress, live, label }: {
       {edges.filter((e) => e.w > 0.62).map((e) => {
         const on = edgeFront(e.layer);
         if (on <= 0) return null;
-        // While the front crosses the layer, the pulse rides on it; after, it cycles.
-        const u = on < 1 ? on : reduce ? -1 : (time / CYCLE + e.w * 7) % 1;
-        if (u < 0) return null;
-        const x = e.x1 + (e.x2 - e.x1) * u, y = e.y1 + (e.y2 - e.y1) * u;
-        return <circle key={"p" + e.key} cx={x} cy={y} r={on < 1 ? 7 : 5} fill="url(#nn-pulse)" opacity={on < 1 ? 1 : 0.55} />;
+        // Once the signal arrives, let SVG move the pulses without a React render per frame.
+        if (on === 1) {
+          if (reduce || !live) return null;
+          return (
+            <circle key={"p" + e.key} r={5} fill="url(#nn-pulse)" opacity={0.55}>
+              <animateMotion path={`M${e.x1} ${e.y1} L${e.x2} ${e.y2}`}
+                begin={`${-CYCLE * (e.w * 7 % 1)}s`} dur={`${CYCLE}s`} repeatCount="indefinite" />
+            </circle>
+          );
+        }
+        const x = e.x1 + (e.x2 - e.x1) * on, y = e.y1 + (e.y2 - e.y1) * on;
+        return <circle key={"p" + e.key} cx={x} cy={y} r={7} fill="url(#nn-pulse)" />;
       })}
       {layers.map((ys, l) => ys.map((y, i) => {
         const a = lit(l);
