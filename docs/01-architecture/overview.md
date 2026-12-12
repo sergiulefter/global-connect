@@ -26,8 +26,10 @@ Nothing else. The Interface never calls the Model Provider or the Store.
 ## Flow 1: question (AI Switch on)
 
 1. Interface sends the text to `POST /api/ai/interpret`.
-2. API builds the prompt, Model client returns JSON, API validates it and
-   returns a Query.
+2. API builds the prompt and checks for a validated Interpret answer or
+   a call in progress with the same inputs (`ai.md`, Job 1). Otherwise
+   the Model client calls the Model Provider and validates the JSON.
+   The API returns a Query and warnings.
 3. Interface puts the Query into the filters (Filter Chips).
 4. Continue with Flow 2. The answer on screen is cards, never model text.
 
@@ -66,7 +68,7 @@ Active Data at that moment. Nothing derived is stored.
 ## Done means
 
 - The Engine can be run from a unit test with no database and no network.
-- Stopping the Model Provider breaks only Flows 1, 3 (AI path) and 5, each
-  with a visible message.
+- Stopping the Model Provider affects only requests that need a model
+  call in Flows 1, 3 (AI path) and 5, each with a visible message.
 - The model is never given tools and never reads the Store. It receives
   lists in the prompt and returns JSON.
