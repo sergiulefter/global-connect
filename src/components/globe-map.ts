@@ -1,5 +1,6 @@
 import type { Portrait } from "./globe-portraits";
-import type { Meta } from "@/shared/api";
+import type { Answer, Meta } from "@/shared/api";
+import type { Opportunity } from "@/shared/opportunity";
 import type { Names } from "@/i18n/sentences";
 import type { Translate } from "@/app/providers";
 import { divisionValue, themeValue } from "./division";
@@ -15,6 +16,13 @@ export type Marker = Point & {
   external?: boolean;
   portrait?: Portrait;
 };
+/**
+ * What the Globe draws of an answer: every entry lights its members. The Ask
+ * screen passes its Answer; the Edit screen passes its Proposals, each with
+ * the Talents and Projects it touches.
+ */
+export type GlobeEntry = { id: string; members: { id: string; name: string }[]; connectionPaths?: Opportunity["connectionPaths"] };
+export type GlobeAnswer = { anchor?: Answer["anchor"]; opportunities: GlobeEntry[] };
 export const tau = Math.PI * 2;
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
 const orbitRadius = 1.32;

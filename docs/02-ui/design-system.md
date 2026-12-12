@@ -71,6 +71,8 @@ interface (data source, version links).
 | Orbital lines, branching links and illuminated Project diamonds | Globe | Brand orbit and shared Projects at the focal depth |
 | Rims and rank labels at catalogue positions | Globe | A new answer arrived |
 | Dashed fan, short leaders and light on the active rank | Globe | Query results and selection |
+| The same fan and light for Proposals | Globe on the Edit screen | What the active Proposal touches; after a decision, the decided Proposal with its status |
+| Card entering from above, leaving with a fade | Edit screen list | A Proposal arrived; a Proposal was decided |
 
 ## Colour tokens
 
@@ -161,8 +163,11 @@ on hover.
   Backdrop stays.
 - **Below 768 px:** as above with 16 px side padding; side panels cover the
   screen.
-- **Edit screen and pages:** one column, at most 1120 px, centred, on the
-  Backdrop; their content sits in glass panels.
+- **Edit screen:** from 1024 px the stage of the Ask screen, with the
+  Proposals in the left panel and the Globe on the stage
+  (`screens/edit.md`); below, one column in a glass panel.
+- **Pages:** one column, at most 1120 px, centred, on the Backdrop; their
+  content sits in glass panels.
 - The Ask screen takes the typing habit of a chat and nothing else from
   it: no bubbles, no avatars, no scrolling conversation. The answer is
   cards.

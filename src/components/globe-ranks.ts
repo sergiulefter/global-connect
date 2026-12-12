@@ -1,5 +1,4 @@
-import type { Opportunity } from "@/shared/opportunity";
-import { clamp, tau, type Catalogue, type Marker, type Point, type Projection } from "./globe-map";
+import { clamp, tau, type Catalogue, type GlobeEntry, type Marker, type Point, type Projection } from "./globe-map";
 import { drawTalent } from "./globe-portraits";
 import { arc } from "./globe-surface";
 import type { NamesLayout } from "./globe-names";
@@ -25,7 +24,7 @@ export function cut(ctx: CanvasRenderingContext2D, name: string, width: number) 
 }
 
 // A Talent can belong to several Opportunities, but has just one point in the catalogue.
-export function rankMembers(list: Opportunity[], active?: Opportunity) {
+export function rankMembers(list: GlobeEntry[], active?: GlobeEntry) {
   const members = new Map<string, { rank: string; number: number; on: boolean }>();
   list.forEach((o, i) => {
     for (const { id } of o.members) {
@@ -123,8 +122,8 @@ export function highlights(
 }
 
 export function ranks(
-  ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, list: Opportunity[],
-  active: Opportunity | undefined, detail: boolean, points: Map<string, Point>, hits: Hit[], progress: number, linked: Set<string>,
+  ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, list: GlobeEntry[],
+  active: GlobeEntry | undefined, detail: boolean, points: Map<string, Point>, hits: Hit[], progress: number, linked: Set<string>,
   names: NamesLayout,
 ) {
   const { width } = view;
@@ -178,7 +177,7 @@ export function ranks(
 
 export function rankSelector(
   ctx: CanvasRenderingContext2D, map: Catalogue, { width, height }: Projection,
-  list: Opportunity[], active: Opportunity | undefined, hits: Hit[],
+  list: GlobeEntry[], active: GlobeEntry | undefined, hits: Hit[],
 ) {
   const slot = Math.min(50, (width - 100) / list.length);
   ctx.textAlign = "center";
