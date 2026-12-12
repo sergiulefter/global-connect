@@ -1,9 +1,9 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTIVE_DATA_TABLES } from "../../shared/activeData";
-import { readSeedFiles } from "./seedFiles";
+import { loadDataset, readSeedFiles } from "./seedFiles";
 
 const SEED_DIR = join(process.cwd(), "data", "seed");
 
@@ -33,5 +33,55 @@ describe("readSeedFiles", () => {
     writeFileSync(join(dir, "genres.json"), "not json");
     expect(() => readSeedFiles(dir)).toThrowError(/divisions\.json: row 2, name/);
     expect(() => readSeedFiles(dir)).toThrowError(/genres\.json/);
+  });
+});
+
+describe("loadDataset: what `npm run db:seed` refuses", () => {
+  /** A copy of the real Dataset with one file changed. */
+  function copyWith(file: string, change: (rows: Record<string, unknown>[]) => void): string {
+    const dir = mkdtempSync(join(tmpdir(), "seed-"));
+    cpSync(SEED_DIR, dir, { recursive: true });
+    const rows = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    change(rows);
+    writeFileSync(join(dir, file), JSON.stringify(rows));
+    return dir;
+  }
+
+  it("accepts the real Dataset", () => {
+    expect(loadDataset(SEED_DIR).talents).toHaveLength(40);
+  });
+
+  it("a record that breaks a rule of its own, naming the file and the field", () => {
+    const dir = copyWith("talents.json", (rows) => (rows[4].fee = -5));
+    expect(() => loadDataset(dir)).toThrowError(/^Seed files rejected:\ntalents\.json: row 5, fee: /);
+  });
+
+  it("an id that does not exist, naming the file and the field", () => {
+    const dir = copyWith("projectTalents.json", (rows) => (rows[0].talentId = "tal_nobody"));
+    expect(() => loadDataset(dir)).toThrowError(
+      'projectTalents.json: row 1, talentId: "tal_nobody" is not an id in talents.json',
+    );
+  });
+
+  it("an orphan, by Graph rule 1", () => {
+    const dir = copyWith("genres.json", (rows) => rows.push({ id: "gen_unused", nameRo: "x", nameEn: "x" }));
+    expect(() => loadDataset(dir)).toThrowError(
+      'genres.json: row 13, id: "gen_unused" is used by no Talent and no Project (Graph rule 1)',
+    );
+  });
+
+  it("a part cut off from the rest, by Graph rule 2", () => {
+    // A Talent in its own Division with its own Genre: no orphan, but nothing links the three to the rest.
+    const dir = copyWith("divisions.json", (rows) => rows.push({ id: "div_far", name: "Far" }));
+    const add = (file: string, row: Record<string, unknown>) => {
+      const rows = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      writeFileSync(join(dir, file), JSON.stringify([...rows, row]));
+    };
+    add("genres.json", { id: "gen_far", nameRo: "x", nameEn: "x" });
+    add("talents.json", { ...loadDataset(SEED_DIR).talents[0], id: "tal_far", name: "Far", divisionId: "div_far" });
+    add("talentGenres.json", { talentId: "tal_far", genreId: "gen_far" });
+    expect(() => loadDataset(dir)).toThrowError(
+      'talents.json: row 41, id: "tal_far" cannot be reached from the rest of the data (Graph rule 2)',
+    );
   });
 });
