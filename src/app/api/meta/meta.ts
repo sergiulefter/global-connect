@@ -11,12 +11,27 @@ function inMetaOrder<T extends { id: string }>(divisions: T[]): T[] {
   return [...byId.filter((d) => d.id !== EXTERNAL_DIVISION_ID), ...byId.filter((d) => d.id === EXTERNAL_DIVISION_ID)];
 }
 
-/** The answer of `GET /api/meta`: the lists the filters and the Anchor select need, and nothing more. */
+/** The answer of `GET /api/meta`: the filters, Anchor select and Globe. */
 export function buildMeta({ data, dataVersion, pendingProposalCount }: StoreContent): Meta {
+  const participants = new Map<string, string[]>();
+  for (const { projectId, talentId } of data.projectTalents) {
+    const ids = participants.get(projectId) ?? [];
+    ids.push(talentId);
+    participants.set(projectId, ids);
+  }
   return {
     dataVersion,
-    talents: data.talents.map(({ id, name, type, divisionId, isExternal }) => ({ id, name, type, divisionId, isExternal })),
-    projects: data.projects.map(({ id, title, type, parentId }) => ({ id, title, type, parentId })),
+    talents: data.talents.map(({ id, name, type, divisionId, isExternal, reach }) => ({
+      id,
+      name,
+      type,
+      divisionId,
+      isExternal,
+      reach,
+    })),
+    projects: data.projects.map(({ id, title, type, parentId, brandId }) => ({
+      id, title, type, parentId, brandId, talentIds: participants.get(id) ?? [],
+    })),
     brands: data.brands.map(({ id, name, categoryId }) => ({ id, name, categoryId })),
     divisions: inMetaOrder(data.divisions),
     genres: data.genres,

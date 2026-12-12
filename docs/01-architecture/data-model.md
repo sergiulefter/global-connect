@@ -214,11 +214,22 @@ For `edit`, `before` and `after` contain only the fields that change. All
 other records (Exclusivity, link tables, Brands, shared lists) change only
 through the Dataset.
 
+A Proposal is accepted, and later applied, only when Active Data after it
+still keeps the rules of this file: the rules of each record, the rules of
+"Projects" for a Project that is not `proposed` and for the host of an
+episode, the Division of an External Talent, and Graph rules 1 and 2. One
+exception: a Talent added by a Proposal may have no Genre, Audience Segment
+or Project yet, because a Proposal cannot give it one; its Division links
+it to the rest.
+
 ## Applying an approved Proposal
 
 In one transaction:
 1. For `edit` and `remove`, check the record still exists. If not, stop
-   with error `proposal_stale`; the Proposal stays pending.
+   with error `proposal_stale`; the Proposal stays pending. The same
+   holds for a Proposal that Active Data no longer allows for another
+   reason: an `add` whose Talent, Parent Project or Brand is gone, or a
+   Talent name that another Talent took meanwhile.
 2. Apply the change. New records get a new id.
 3. On the added or edited record set `source` to the Proposal's `source`
    and `updated_at` to now.

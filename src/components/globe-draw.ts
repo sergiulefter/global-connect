@@ -1,0 +1,156 @@
+import type { Answer } from "@/shared/api";
+import { clamp, tau, type Catalogue, type Point, type Projection } from "./globe-map";
+import { drawTalent } from "./globe-portraits";
+import { surface } from "./globe-surface";
+import { network } from "./globe-paths";
+import { overlaps, ranks, rankSelector, type Hit } from "./globe-ranks";
+import { catalogueLabels, type Visible } from "./globe-labels";
+import type { Visibility } from "./globe-visibility";
+
+export type Frame = {
+  map: Catalogue; dots: Point[]; answer: Answer | null; activeId: string | null;
+  hero: boolean; progress: number; fade: number; detail: boolean; hover: string | undefined; font: string;
+};
+
+export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility): Hit[] {
+  const { map, dots, answer, activeId, detail, hover, font } = frame;
+  const { width, height, zoom, project } = view;
+  const list = answer?.opportunities ?? [];
+  const active = list.find((o) => o.id === activeId);
+  ctx.clearRect(0, 0, width, height);
+  ctx.font = font;
+  ctx.textBaseline = "middle";
+  const hits: Hit[] = [];
+  if (view.pastGlobe) {
+    visibility.names.clear();
+    if (detail) rankSelector(ctx, map, view, list, active, hits);
+    return hits;
+  }
+  const points = new Map(map.markers.map((m) => [m.id, project(m)]));
+  visibility.names.follow(points);
+  surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1);
+  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail);
+
+  hits.push({ x: width - 78, y: height / 2 - 144, w: 78, h: 248 });
+  if (frame.hero && frame.fade < 0.8) {
+    // Keep portrait labels clear of the expanding greeting, counts and hints.
+    const extra = 48 * frame.fade;
+    hits.push({ x: 0, y: 0, w: width * (0.28 + 0.07 * frame.fade), h: height * 0.42 },
+      { x: 0, y: height * 0.42, w: width * 0.05 + 202 + extra, h: height * 0.58 },
+      { x: width - 210 - extra, y: height - 90, w: 210 + extra, h: 90 });
+  }
+  if (frame.hero && frame.fade >= 0.8) hits.push({ x: 0, y: height - 68, w: 240, h: 68 });
+  // Only the detail rank selector is painted inside the canvas.
+  if (detail) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
+  const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
+  const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
+  const visible: Visible[] = [];
+  for (const m of map.markers) {
+    if (ranked.members.has(m.id) || (m.kind === "talent" && !m.portrait)) continue;
+    const { x, y, z } = points.get(m.id)!;
+    const important = m.id === hover || linked.has(m.id);
+    const clarity = view.clarity(z);
+    const previous = visibility.get(m.id);
+    if (!important && clarity < 0.055 && !previous) continue;
+    const size = m.kind === "talent" ? 12 + m.size : m.size;
+    const depth = clamp(0.82 * view.perspective(z), 0.46, 1.4);
+    const r = size * (important ? 1.18 : depth) * Math.sqrt(zoom) * (list.length && !important ? 0.82 : 1);
+    if (x + r < 0 || y + r < 0 || x - r > width || y - r > height) continue;
+    const half = Math.max(6, r + (m.external ? 5 : 1));
+    const box = { x: x - half, y: y - half, w: half * 2, h: half * 2, marker: m, round: m.kind === "talent" };
+    // A small depth advantage prevents near-ties swapping on every frame.
+    const priority = (m.id === hover ? 100 : important ? 10 : 0) + clarity + 0.06 * z + (previous?.shown ? 0.12 : 0);
+    visible.push({ ...m, x, y, z, r, focus: important, box, priority, clarity, shown: false, alpha: 0 });
+  }
+  visible.sort((a, b) => b.priority - a.priority);
+  // Reserve the hovered name before laying out lower-priority markers.
+  const hot = visible.find((m) => m.id === hover);
+  if (hot) labels.place(hot, true);
+  const reserve = (m: Visible) => {
+    const kept = visibility.get(m.id)?.shown;
+    const gap = kept || m.focus ? 0 : 3;
+    m.shown = (m.focus || m.clarity >= (kept ? 0.055 : 0.075)) &&
+      !hits.some((b) => b.marker?.id !== m.id && overlaps(b, m.box, gap));
+    m.alpha = visibility.show(m.id, m.shown, m === hot);
+    if (m.shown) {
+      m.box.inactive = m.alpha < 0.25;
+      hits.push(m.box);
+    }
+  };
+  // In Explore, reserve the space beneath visible portraits before a
+  // passing marker can take it. Focused markers always get first choice.
+  const portraits: Visible[] = [], primary: Visible[] = [], projects: Visible[] = [];
+  for (const m of visible) {
+    if (frame.hero && (m.focus || (m.kind === "talent" && labels.retained(m)))) portraits.push(m);
+    else if (!m.focus && m.kind === "project") projects.push(m);
+    else primary.push(m);
+  }
+  let budget = detail ? 0 : Math.round((list.length ? 0 : 8) + (zoom - 1) * 9);
+  for (const group of [portraits, primary, projects]) {
+    if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
+    for (const m of group) reserve(m);
+    group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
+    for (const m of group) {
+      if (m === hot) continue;
+      const wanted = m.focus || (budget > 0 && m.clarity >= (labels.retained(m) ? 0.58 : 0.66));
+      if (m.shown && wanted && labels.place(m) && !m.focus) budget--;
+    }
+  }
+
+  // Paint exiting markers below the names and portraits taking their place.
+  const paint = (m: Visible) => {
+    const { x, y, r, color, kind, clarity } = m;
+    ctx.globalAlpha = m.alpha * (m.focus ? 1 : (list.length ? detail ? 0.13 : 0.46 : hover ? 0.48 : 1) * clamp(clarity * 1.2, 0.14, 1));
+    if (kind === "talent") drawTalent(ctx, m, x, y, r);
+    else if (kind === "project") {
+      const light = m.focus ? 1 : clamp((clarity - 0.7) / 0.2, 0, 1);
+      const opacity = ctx.globalAlpha;
+      if (light < 1) {
+        ctx.globalAlpha = opacity * (1 - light);
+        ctx.drawImage(projectTile(color, map.panel, false), x - r * 4, y - r * 4, r * 8, r * 8);
+      }
+      if (light > 0) {
+        ctx.globalAlpha = opacity * light;
+        ctx.drawImage(projectTile(color, map.panel, true), x - r * 4, y - r * 4, r * 8, r * 8);
+      }
+    } else {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = m.focus ? color : map.panel;
+      ctx.lineWidth = 2;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+    }
+  };
+  visible.reverse();
+  for (const m of visible) if (m.alpha && !m.shown) paint(m);
+  visibility.names.paint(ctx, false, map.white, map.stage);
+  for (const m of visible) if (m.alpha && m.shown) paint(m);
+  ctx.globalAlpha = 1;
+  ranked.paint();
+  if (detail) rankSelector(ctx, map, view, list, active, hits);
+  return hits.filter((h) => !h.inactive && (h.marker || h.rank));
+}
+
+
+// Blurring every Project on every frame is especially expensive during zoom.
+const tiles = new Map<string, HTMLCanvasElement>();
+function projectTile(color: string, panel: string, lit: boolean) {
+  const fill = lit ? color : panel;
+  const key = color + fill;
+  const existing = tiles.get(key);
+  if (existing) return existing;
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 128;
+  const ctx = tile.getContext("2d")!;
+  ctx.translate(64, 64);
+  ctx.rotate(tau / 8);
+  ctx.shadowColor = color + "99";
+  ctx.shadowBlur = 32;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = fill;
+  ctx.lineWidth = 4;
+  ctx.fillRect(-16, -16, 32, 32);
+  ctx.strokeRect(-16, -16, 32, 32);
+  tiles.set(key, tile);
+  return tile;
+}

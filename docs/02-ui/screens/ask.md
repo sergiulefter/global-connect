@@ -13,8 +13,9 @@ Regions and widths are in `design-system.md`, "Layout".
 1. **Header.** On this screen its centre holds the Anchor select (one
    searchable select, grouped by People, Projects, Brands, Genres,
    Audiences, with a button that clears it), the Result Type control
-   (People / Group of 2 / Group of 3) and a "Filters" button with the number
-   of filters that have a value.
+   (Explore / People / Group of 2 / Group of 3) and a "Filters" button with the number
+   of filters that have a value. From 1024 to 1279 px, show the product
+   logo alone to leave room for the selected Anchor.
 2. **Result list** (left panel).
    - **Answer line** in `xl`. One sentence built from a template, not by
      the AI: "{n} people for {anchor}" or "{n} groups", then "Data version
@@ -22,25 +23,44 @@ Regions and widths are in `design-system.md`, "Layout".
      people not shown: {reasons}".
    - **Filter Chips.** One chip for every field that differs from its
      default. Removing a chip resets that field. "Clear all" appears with 2
-     or more.
+     or more. The chips sit on one compact row and never wrap: the chips that
+     do not fit are folded, from the last, into one "+{n}" chip that names
+     them on hover and opens the "Filters" panel; "Clear all" stays at the
+     end of the row.
    - **Opportunity Cards**, ranked: the first card, then rows 2 to 10.
-3. **Stage** (right): the Disc (`../disc.md`), with its key and the active
-   Opportunity at top left.
+3. **Stage** (right) shows the Globe by default with a switch to the tilted Disc
+   for results (`../disc.md`). The title uses the localized Anchor or a group
+   template. For a Talent Anchor, show the Globe portrait beside the name
+   above the Globe, with the same loading and initials rules as the map.
+   For explicit next-season wording in a submitted Project question,
+   use the localized next-season template with the resolved Project title.
+   When the question names only the part before a colon in the Project
+   title, use that short name for the idea and retain the full Anchor in
+   the results. Clear this qualifier on a new Anchor. Never generate a title with AI.
 4. **Composer dock** (bottom of the stage, glass). The Composer, then on
    one line: goal (SegmentedControl) and, for `groups` only, different
    Divisions (Switch).
    - Hidden Composer when the AI Switch is off; goal and Divisions stay.
-   - Open (on focus or typing): grows to three lines and shows, above the
-     field, up to three example questions and the last three questions
-     asked (from `localStorage`). Choosing one fills the field.
+   - On focus or typing, reveal up to three example questions and the
+     last three questions asked (from `localStorage`). Choosing one fills
+     the field. The panel expands above the controls on desktop and below
+     them under 1024 px. Keep the field and controls anchored as it opens
+     and closes. The field grows with the draft up to three visible lines.
+   - Escape closes the Composer and releases focus without submitting
+     or clearing the draft. Focusing the field again reopens it.
    - Submit with Enter or the button. Shift+Enter adds a line. Empty text
      does nothing. After submit it closes and keeps the question text.
+   - While Interpret runs, keep the question visible and the controls in
+     place. Fade the send arrow into a rotating dotted Globe and disable submission.
+     Show a short search status beside an indeterminate progress line,
+     above the field on desktop and below the controls on smaller screens.
+     Announce the status once and clear it on completion or error.
 5. **"Filters" side panel:** every other Query field (period, collaboration,
    Talent types, Persona filters and the rest of `query-spec.md`), with
    "Reset" and "Apply".
 
-Below 1024 px there is no Disc and the order is: Header (the Anchor select,
-Result Type and "Filters" move to one row under it), Composer, goal and
+Below 1024 px there is no Disc. Show the Header with the Anchor select and
+"Filters" above the view options, followed by the Composer, goal and
 Divisions, answer line, Filter Chips, cards.
 
 ## Opportunity Card (in the list)
@@ -50,11 +70,16 @@ learns where to look and the card can be read aloud as a recommendation:
 **who**, **why this one**, **what to check**. Points per Reason ("17 / 25")
 appear only in the detail panel.
 
-1. **Who.** Member names in `md`. Per member: a dot in its Division colour
-   and its Talent type; the External badge for an External Talent. Then the
-   total Reach (with its Trend for one member) and the estimated Fee: "~
-   {sum}" when every Fee is known, "≥ {sum}" when only some are (the sum of
-   the known Fees is a lower bound), "Fee unknown" when none is.
+1. **Who.** One unit per member, in this order: a dot in its Division
+   colour (so members map immediately to sectors on the Disc), the name in
+   `md` (`base` on rows), its Talent type in `xs` muted, and the External
+   badge for an External Talent. A unit never breaks inside; when the units
+   do not fit on one line, a whole unit moves to the next line. There is no
+   separator between units, no second line of types and no name shown
+   twice. Then, on its own line, the total Reach (with its Trend for one
+   member) and the estimated Fee: "~ {sum}" when every Fee is known,
+   "≥ {sum}" when only some are (the sum of the known Fees is a lower
+   bound), "Fee unknown" when none is.
 2. **Why this one** (rows 2 to 10). "Edge" and the sentence of the Reason
    on which this Opportunity is furthest above the rest of the list:
    the largest (points − median of that Reason over the list) / maxPoints,
@@ -85,20 +110,22 @@ These comparisons are pure functions over the answer received, with
 tests. Nothing is stored and nothing is scored again.
 
 A row is one button: hover makes its Opportunity active (light, Disc),
-click pins it, and "Open detail" (or Enter on a pinned row) opens the
-detail panel. A sliding highlight marks the active row.
+click pins it, and "Open detail" (or double-click, or Enter on a pinned row)
+opens the detail panel. A sliding highlight marks the active row.
 
 ## Behaviour
 
 | Event | Result |
 |-------|--------|
-| Page opens | Load `/api/meta`; restore the last Query from `localStorage`; run it. If the address has `anchorType` and `anchorId`, use a default Query with that Anchor instead |
+| Page opens | Load `/api/meta` and start in Explore. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
+| Explore or Clear all | Clear the Query, selection and question. Return to the unfiltered catalogue. Ignore any outstanding answer. |
+| Enter search from Explore | Return the Globe to 1× zoom and clear pan while keeping its orientation, for every way of starting a Query. |
 | Any filter changes | Run the Query after 150 ms of no change; no AI call |
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
 | Question submitted | Progress line in the dock; on success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name |
 | AI error | Notice with `errors.{code}`; filters and results stay usable |
 | New answer | Rows enter one after another, the first score counts up, the Disc updates (`../disc.md`) |
-| Returning to this screen | If the Data Version changed, run the Query again |
+| Returning to this screen | Keep an active Query during in-app navigation and run it again with current data |
 
 Each question is a fresh search. There are no chat bubbles and no list of
 earlier answers on the page.
@@ -110,9 +137,15 @@ earlier answers on the page.
 - No results: EmptyState "No opportunity matches these filters" and a
   "Clear filters" button. The Disc shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
-- First visit, no Query: no results, one greeting line in the list, the
-  Composer focused. With the AI Switch off: the default Query results (no
-  Anchor, pairs).
+- Explore is the default in both AI Switch states. It has no Query, result
+  list, selected Opportunity or highlighted rank. The Globe fills the stage
+  from 1024 px. Show the greeting, catalogue counts and, when AI is on,
+  the Composer below the Globe. Below 1024 px show the greeting and filters
+  with the Composer when available.
+- Explore is always available beside the Result Type options. It is an
+  interface state, never a Result Type sent to the Engine. Selecting a
+  group size explicitly runs a Query. Clearing the last Anchor with no
+  remaining criteria returns to Explore.
 
 ## Done means
 
@@ -126,3 +159,4 @@ earlier answers on the page.
    questions, and the first card names what puts it ahead of the second.
 7. At 375 px width nothing overflows and the filters are usable; at 1024
    px the Disc is shown.
+8. A fresh load and returning to Explore show no highlighted results in either AI Switch state.

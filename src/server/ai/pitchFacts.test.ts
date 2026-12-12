@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
+import { ideaPlatforms } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
 
 // What the model is told about one card, and what it is never told.
 
-const B = cardOf(STEP_1); // Drăcea, first for demo step 1.
+const B = cardOf(STEP_1, 1); // Drăcea, tied for first on demo step 1.
 const C = cardOf(STEP_1, 4); // BRomania, fifth for demo step 1, with the Risk over_budget.
 const facts = pitchFacts(B, data, TODAY);
 const cFacts = pitchFacts(C, data, TODAY);
@@ -40,17 +41,140 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(facts).toMatch(/genres: Comedie/);
     expect(facts).toMatch(/skills: .*Improvizație/);
     expect(facts).toMatch(/persona: Energie ridicată, /);
-    const external = pitchFacts(cardOf(STEP_1, 3), data, TODAY);
+    const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
     expect(external).toContain("Codin Maticiuc");
     expect(external).toContain("external, not signed to the group");
   });
 
-  it("the Fits Roles, the eight Reasons with their points, and the new audience", () => {
+  it("the Fits Roles and the new audience", () => {
     expect(facts).toContain("Fits roles: Invitat");
-    for (const reason of B.opportunity.reasons) {
-      expect(facts).toContain(`- ${reason.component}, ${reason.points} of ${reason.maxPoints} points:`);
-    }
     expect(facts).toContain("- Drăcea brings: ");
+  });
+
+  it("the Reasons that apply, without points, in two lists, each strongest first", () => {
+    const [, strong, weak] = /What speaks for the proposal, the strongest first:\n([^]*?)\n\nWhat speaks less for it:\n([^]*?)\n\nNew audience:/.exec(facts) ?? [];
+    const componentsOf = (lines: string) => lines.split("\n").filter((line) => line !== "none").map((line) => /^- (\w+): /.exec(line)?.[1]);
+    const byPoints = [...B.opportunity.reasons].filter((r) => r.applicable).sort((a, b) => b.points - a.points);
+    expect(componentsOf(strong)).toEqual(byPoints.filter((r) => 2 * r.points >= r.maxPoints).map((r) => r.component));
+    expect(componentsOf(weak)).toEqual(byPoints.filter((r) => 2 * r.points < r.maxPoints).map((r) => r.component));
+    expect(componentsOf(strong).length + componentsOf(weak).length).toBe(8);
+    expect(facts).not.toMatch(/\d+ of \d+ points|points/);
+  });
+
+  it("a Reason that does not apply to the question is left out", () => {
+    const card = cardOf({ anchorType: "talent", anchorId: "tal_antonia" });
+    const text = pitchFacts(card, data, TODAY);
+    expect(card.opportunity.reasons.filter((r) => !r.applicable).map((r) => r.component)).toEqual(["skills", "roles", "experience"]);
+    expect(text).not.toMatch(/^- (skills|roles|experience): /m);
+    expect(text).not.toContain("not part of this question");
+    expect(text).toMatch(/^- genre: /m);
+  });
+
+  it("names in place of counts: the Genres, Audience Segments and Platforms in common", () => {
+    const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
+    expect(external).toContain("- genre: genres in common with the Anchor: Comedie");
+    expect(external).toContain("- audience: audience segments in common with the Anchor: Tineri adulți urbani podcast și lifestyle, Adulți urbani interviuri și cinema");
+    expect(external).toContain("- platform: platforms in common with the Anchor: YouTube");
+    // The same sets the Engine counted for the card.
+    const audience = cardOf(STEP_1, 2).opportunity.reasons.find((r) => r.component === "audience");
+    expect(audience?.component === "audience" && audience.params.sharedCount).toBe(2);
+  });
+
+  it("the Connection Path with the names of its Talents and the titles of its Projects", () => {
+    // demo-script.md: E reaches H through C, on Miami Bici 2 and Teambuilding 2.
+    expect(pitchFacts(cardOf(STEP_1, 2), data, TODAY)).toContain(
+      '- connection: Codin Maticiuc and Micutzu have not worked together; BRomania has worked with both: with Codin Maticiuc on "Miami Bici 2", with Micutzu on "Teambuilding 2"',
+    );
+    expect(facts).toContain('- connection: Drăcea and Cătălin Bordea have worked together, most recently on "Mentorii"');
+  });
+
+  it("a Talent Anchor comes with the same fields as a member", () => {
+    const text = pitchFacts(cardOf({ anchorType: "talent", anchorId: "tal_antonia" }), data, TODAY);
+    expect(text).toContain("Anchor: talent Antonia: Cântăreț; division Global Records; signed to the group\n  genres: Pop, ");
+    expect(text).toMatch(/Anchor: talent Antonia: [^]*\n {2}audience segments: [^\n]+\n {2}platforms: [^\n]+\n {2}skills: [^\n]+\n {2}persona: [^\n]+\n\nMembers:/);
+  });
+
+  it("the Platforms of each member and of a Project Anchor", () => {
+    const of = (rows: { platform: string }[]) => rows.map((row) => row.platform);
+    const member = of(data.talentPlatforms.filter((l) => l.talentId === "tal_dracea"));
+    expect(member.length).toBeGreaterThan(0);
+    expect(/- Drăcea: [^]*?\n {2}platforms: ([^\n]+)\n/.exec(facts)?.[1].split(", ")).toHaveLength(member.length);
+    expect(of(data.projectPlatforms.filter((l) => l.projectId === "prj_a_fost_o_gluma"))).toContain("youtube");
+    expect(facts).toMatch(/open roles: [^\n]+\n {2}platforms: [^\n]*YouTube/);
+  });
+
+  it("the Platforms the idea may name: of the Query, else in common, else of the members, else of the Anchor, else none", () => {
+    const line = (text: string) => /^Platforms the idea may name: (.+)$/m.exec(text)?.[1];
+    // In common with A fost o Glumă, as the `platform` Reason of the card has them.
+    expect(line(facts)).toBe("YouTube, Instagram, Live");
+    // A Brand has no Platform, so nothing is in common: the member's own, or the one the Query asks for.
+    const brand = { anchorType: "brand", anchorId: "brd_brizzo_fizz" } as const;
+    const open = cardOf(brand);
+    expect(open.opportunity.reasons.find((r) => r.component === "platform")?.applicable).toBe(false);
+    const own = data.talentPlatforms.filter((l) => l.talentId === open.opportunity.id).map((l) => l.platform);
+    expect(ideaPlatforms(open, data).sort()).toEqual([...own].sort());
+    const asked = cardOf({ ...brand, platforms: ["instagram"] });
+    expect(line(pitchFacts(asked, data, TODAY))).toBe("Instagram");
+    // Every card of every Brand, Genre and Segment search by Instagram has a Platform to name.
+    const anchors = [
+      ...data.brands.map((b) => ({ anchorType: "brand", anchorId: b.id }) as const),
+      ...data.genres.map((g) => ({ anchorType: "genre", anchorId: g.id }) as const),
+      ...data.audienceSegments.map((s) => ({ anchorType: "segment", anchorId: s.id }) as const),
+    ];
+    for (const anchor of anchors) {
+      for (let place = 0; ; place += 1) {
+        const card = cardOf({ ...anchor, platforms: ["instagram"] }, place);
+        if (card.opportunity === undefined) break;
+        expect(ideaPlatforms(card, data)).toEqual(["instagram"]);
+      }
+    }
+    // A Talent with no Platform, for an Anchor with none: the line says so.
+    const none = { ...data, talentPlatforms: data.talentPlatforms.filter((l) => l.talentId !== open.opportunity.id) };
+    expect(line(pitchFacts(open, none, TODAY))).toBe("none (write the idea without a platform)");
+  });
+
+  it("a planned Project is never given as work done", () => {
+    // Drăcea and Cătălin Bordea worked on Mentorii. With that Project still ahead, they have not.
+    const ahead = (status: "proposed" | "finished", startDate: string) => ({
+      ...data,
+      projects: data.projects.map((p) => (p.title === "Mentorii" ? { ...p, status, startDate } : p)),
+    });
+    for (const planned of [ahead("finished", "2027-10-01"), ahead("proposed", "2026-01-01")]) {
+      const text = pitchFacts(B, planned, TODAY);
+      expect(text).not.toContain('have worked together, most recently on "Mentorii"');
+      expect(text).toMatch(/Drăcea and Cătălin Bordea have (not worked together yet; both are on the planned project "Mentorii", which has not happened yet|worked together, most recently on "(?!Mentorii)[^"]+"; both are on the planned project "Mentorii")/);
+    }
+    expect(pitchFacts(B, ahead("finished", "2027-10-01"), TODAY)).toMatch(/recent projects: "Mentorii" \(planned, has not happened yet: [^,]+, /);
+    expect(facts).not.toContain("planned");
+  });
+
+  it("a planned Project is no experience, no past collaboration Risk, and stays in an indirect path", () => {
+    // Before every Project of the Dataset, all of them are still ahead.
+    const EARLY = "1990-01-01";
+    expect(B.opportunity.reasons.find((r) => r.component === "experience")).toMatchObject({ params: { withExperience: 1 } });
+    expect(facts).toContain("- experience: has done a project of type Serie video");
+    expect(pitchFacts(B, data, EARLY)).toContain("- experience: has not done a project of type Serie video yet; is on a planned one, which has not happened yet");
+    expect(pitchFacts(B, data, EARLY)).not.toMatch(/has done|have worked together,|has worked with/);
+
+    const risk = C.opportunity.risks.find((r) => r.code === "recent_collaboration");
+    expect(risk).toBeDefined();
+    expect(cFacts).toMatch(/^- worked together within the last year: /m);
+    expect(pitchFacts(C, data, EARLY)).toMatch(/^- already both on the planned project "[^"]+", which has not happened yet: /m);
+    expect(pitchFacts(C, data, EARLY)).not.toContain("worked together within the last year");
+
+    // E reaches Micutzu through BRomania on Miami Bici 2; with that one only proposed it is still named, as planned.
+    const proposed = { ...data, projects: data.projects.map((p) => (p.title === "Miami Bici 2" ? { ...p, status: "proposed" as const } : p)) };
+    const path = pitchFacts(cardOf(STEP_1, 2), proposed, TODAY);
+    expect(path).toContain('BRomania links them: BRomania ');
+    expect(path).toContain('is on the planned project "Miami Bici 2" with Codin Maticiuc, which has not happened yet; BRomania has worked with Micutzu on "Teambuilding 2"');
+    expect(path).not.toContain('with Codin Maticiuc on "Miami Bici 2"');
+  });
+
+  it("each member's three most recent Projects, with type and Role, and never the Anchor Project", () => {
+    const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
+    expect(external).toMatch(/recent projects: "Miami Bici 2" \(Film, Principal\), "[^\n]+" \(Episod, Invitat\), "[^\n]+" \(Episod, Invitat\)\n/);
+    const none = { ...data, projectTalents: data.projectTalents.filter((l) => l.talentId !== "tal_dracea") };
+    expect(pitchFacts({ ...B, opportunity: { ...B.opportunity, connectionPaths: [] } }, none, TODAY)).toContain("recent projects: none");
   });
 
   it("the words of a value in the language of the Pitch", () => {
@@ -65,7 +189,9 @@ describe("the Pitch facts: the input ai.md lists", () => {
     const text = pitchFacts(group, data, TODAY);
     for (const member of group.opportunity.members) expect(text).toContain(`- ${member.name}: `);
     expect(text).toContain("Result type: groups");
-    expect(text).toContain("pairs that worked together:");
+    // One Connection Path per pair of members, and what all of them share.
+    expect((text.match(/have (not )?worked together|have no link through shared projects/g) ?? []).length).toBe(3);
+    expect(text).toMatch(/^- audience: (audience segments shared by all members: |no audience segment shared by all members|the audience segments of )/m);
     expect(text).toContain("Planned project type: Serie video");
   });
 });

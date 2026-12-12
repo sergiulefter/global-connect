@@ -37,20 +37,20 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
   const result = run(STEP_1);
   const ranked = result.opportunities.map((o) => o.id);
 
-  it("ranks B first, with E and C in the top five", () => {
-    expect(ranked[0]).toBe(B);
-    expect(ranked.slice(0, 5)).toEqual([B, "tal_madalin_cirje", "tal_adrian_nicolae", E, C]);
+  it("ranks Mădălin Cîrje and B at 68, with E and C in the top five", () => {
+    expect(ranked.slice(0, 5)).toEqual(["tal_madalin_cirje", B, E, "tal_adrian_nicolae", C]);
     expect(result.opportunities.slice(0, 5).map((o) => o.score)).toEqual([68, 68, 67, 67, 66]);
   });
 
   it("gives the top of the list these scores", () => {
     expect(result.opportunities.slice(0, 6).map((o) => [o.score, o.id])).toEqual([
-      [68, B],
+      // The same score: the larger Reach first (engine.md, step 6).
       [68, "tal_madalin_cirje"],
-      [67, "tal_adrian_nicolae"],
+      [68, B],
       [67, E],
+      [67, "tal_adrian_nicolae"],
       [66, C],
-      [63, "tal_anca_dinicu"],
+      [63, "tal_george_tanase"],
     ]);
   });
 
@@ -73,8 +73,8 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
         .map((unknown) => ({ opportunityId: opportunity.id, talentId: unknown.params.talentId })),
     );
     expect(withoutFee).toEqual([
-      { opportunityId: B, talentId: B },
       { opportunityId: "tal_madalin_cirje", talentId: "tal_madalin_cirje" },
+      { opportunityId: B, talentId: B },
       { opportunityId: "tal_adrian_nicolae", talentId: "tal_adrian_nicolae" },
     ]);
   });
@@ -225,8 +225,9 @@ describe("every Anchor kind returns a ranked list (F3)", () => {
   ])("%s", (_kind, input) => {
     const { opportunities } = run(input);
     expect(opportunities.length).toBeGreaterThan(0);
-    const order = opportunities.map((o) => [o.score, o.id] as const);
-    const sortedOrder = [...order].sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
+    // Step 6: score, then Reach (unknown counts as 0), then id.
+    const order = opportunities.map((o) => [o.score, o.members[0].reach ?? 0, o.id] as const);
+    const sortedOrder = [...order].sort((a, b) => b[0] - a[0] || b[1] - a[1] || (a[2] < b[2] ? -1 : 1));
     expect(order).toEqual(sortedOrder);
     for (const opportunity of opportunities) {
       expect(opportunity.score).toBe(opportunity.reasons.reduce((sum, r) => sum + r.points, 0));

@@ -137,7 +137,10 @@ and the fields of that kind:
 
 The server turns each change into a Proposal (`data-model.md`): fills
 `before` from Active Data, writes `summary`, sets `source` to
-"AI, from text entered by the marketing team" and `origin: ai`. A change
+"AI, from text entered by the marketing team" and `origin: ai`. The
+`edit_talent` changes of one answer for the same Talent become one
+Proposal, accepted or dropped together, so that fields that depend on each
+other (External and its Division) are checked together. A change
 that points to a record that does not exist is dropped. For
 `remove_unavailability` one Proposal is made per unavailability record of
 that Talent that ends on or after today.
@@ -156,14 +159,53 @@ Examples (entered on 2026-12-13):
 ## Job 3: Pitch
 
 Input to the model: the Result Type; the members (name, type, division,
-genres, audience segments, skills, Persona fields, External or not); the
-Anchor when there is one (kind, name, and for a Project its type,
-description and Open Roles); the Fits Roles; the Reasons with points; the
-audience expansion; the Risks; the Query's goal and projectType; and the
-language to write in.
+genres, audience segments, Platforms, skills, Persona fields, External or
+not, and their three most recent Projects: title, type and Role); the
+Anchor when there is one (kind, name; for a Talent the same fields as a
+member, without the Projects; for a Project its type, description, Open
+Roles and Platforms); the Fits Roles; the Reasons that apply, without
+points, in two lists, each strongest first: those with at least half of
+their points and those with fewer; the audience expansion; the Risks; the
+Query's goal and projectType; the Platforms the idea may name; and the
+language to write in. A Reason gives names, not counts: the Genres,
+Audience Segments and Platforms in common, and for `connection` the
+Connection Path with the names of its Talents and the titles of its
+Projects. No bio, Reach, Fee or Budget is given.
+
+The Platforms the idea may name are the first of these that is not empty:
+the Platforms of the Query that a member is on; the Platforms in common of
+the `platform` Reason; the Platforms of the members; the Platforms of a
+Talent or Project Anchor. When all four are empty the input says that
+there is none, and the idea names no Platform.
+
+A planned Project is a Project with status `proposed` or dated after
+today. The Engine counts it as a shared Project (`engine.md`); the Pitch
+input never gives it as work done. Among a member's recent Projects it is
+marked as planned. In a Connection Path the two Talents "have worked
+together" only on a Project that is not planned: when the Project of the
+path is planned, the input names their most recent shared Project that is
+not planned, if they have one, and gives the planned one as planned, at
+distance 1 and at distance 2. For the `experience` Reason a Talent "has
+done" a Project of the type only through a Project that is not planned; a
+Talent with only a planned one is given as on a planned one. For the Risk
+`recent_collaboration` on a planned Project the two Talents are given as
+both on it, not as having worked together.
 
 Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
-400 characters), `nextSteps` (1 to 3 items, each at most 100 characters).
+400 characters: why these people, then one concrete idea, a format and one
+of the Platforms the idea may name, or no Platform when there is none).
+Nothing else: the Pitch has no next steps, and the text ends with the
+idea.
+
+Checked before a Pitch is returned or kept; an answer that fails goes back
+to the model once, like any other invalid output: the lengths above; the
+2 or 3 sentences; no number that is not in the input; no word about money;
+when there are Platforms the idea may name, `text` names at least one of
+them; no name of a Platform (TV and Live included) or of another online
+service that the input does not contain, read as a whole word: "YouTubers"
+is not YouTube, and Live counts only when written as a Platform, with its
+capital letter inside a sentence, not as the word "live"; no label of next
+steps in the title or the text ("Next step:", "Pasul următor:").
 
 The prompt must forbid: facts not in the input (the members are real
 people: nothing the model knows about them from elsewhere), numbers not in

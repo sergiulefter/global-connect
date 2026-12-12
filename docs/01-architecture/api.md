@@ -29,11 +29,13 @@ The Interface shows the translated text for `errors.{code}`.
 
 **GET /api/meta**
 Returns what the filters and the Anchor select need: `dataVersion`;
-`talents` (id, name, type, divisionId, isExternal); `projects` (id, title,
-type, parentId); `brands` (id, name, categoryId); `divisions` (id, name);
+`talents` (id, name, type, divisionId, isExternal, reach); `projects` (id, title,
+type, parentId, brandId, talentIds); `brands` (id, name, categoryId); `divisions` (id, name);
 `genres`, `skills` and `brandCategories` (id, nameRo, nameEn);
 `audienceSegments` (id, nameRo, nameEn, ageBand, geography, interestRo,
 interestEn); `pendingProposalCount`.
+For the Globe, each Project carries its nullable Brand id and the Talent ids
+from project_talents in the same snapshot. No derived Connections are stored.
 `divisions` come in the order of their ids, with `div_externi` last; the
 Interface gives sectors and Division colours in this order.
 
@@ -59,13 +61,15 @@ source, updatedAt), `brandsWorkedWith` (id, name, categoryId, project
 count), `collaborators` (id, name, shared project count),
 `exclusivities`, `restrictions`, `unavailability`, and `pendingProposals`
 that target this Talent. Every (S) record includes `source` and
-`updatedAt`.
+`updatedAt`. A Brand in `brandsWorkedWith` and in `exclusivities` also
+has `category` (id, nameRo, nameEn).
 
 **GET /api/projects/{id}**
 Returns the Project with all its fields and: `parent` (id, title),
 `children` (id, title, type, startDate, status), brand, genres, audience
 segments, platforms, required skills, `openRoles` (role, count), `talents`
-(id, name, role, isExternal), `source`, `updatedAt`.
+(id, name, role, isExternal, and the `source` and `updatedAt` of the
+Talent), `source`, `updatedAt`.
 
 **GET /api/brands/{id}**
 Returns the Brand with: category, audience segments, `projects` (id,
@@ -73,17 +77,24 @@ title, type, startDate, status), `talents` (id, name, project count:
 everyone on those Projects), `exclusivities` held by this Brand (talent id
 and name, dates), `source`, `updatedAt`.
 
+In these three endpoints every list item that is itself an (S) record
+includes `source` and `updatedAt`; a Project's `children` and a Brand's
+`projects` also include `endDate`.
+
 **GET /api/proposals?status=pending|decided**
 Returns `proposals`, newest first. `decided` means approved or rejected.
 
 **POST /api/proposals**
-Body: `action`, `entity`, `recordId`, `after`, `source`, `reason`.
+Body: `action`, `entity`, `recordId`, `after`, `source`, `reason`, and
+optionally `language` (`ro` or `en`, default `ro`): the language of the
+`summary`.
 The server fills `before` from Active Data, writes `summary`, sets
 `origin: form`, `status: pending`. Returns the Proposal.
 
 **POST /api/proposals/{id}/decision**
 Body: `decision` (`approve` or `reject`), optional `after` (the edited
-values, only with `approve`).
+values, only with `approve`), optional `language` as above, for the
+`summary` written again from edited values.
 Returns the Proposal and the new `dataVersion`.
 
 **POST /api/ai/interpret**
@@ -100,7 +111,7 @@ list is a valid answer.
 **POST /api/ai/pitch**
 Body: `opportunity` (as returned by `/api/opportunities`), `query`,
 `dataVersion`, `language`.
-Returns: `pitch` with `title`, `text`, `nextSteps`; and `cached` (boolean).
+Returns: `pitch` with `title` and `text`; and `cached` (boolean).
 A `dataVersion` that is not the current Data Version is refused with
 `invalid_request`: the Pitch is written from the Reasons and Risks of the
 Opportunity sent, so the Interface runs the Query again first. A member of
