@@ -22,10 +22,8 @@ import { memberNames } from "./OpportunityCard";
 /* Starting values (disc.md), tuned here: rings moved out so three spheres fit on the first ring. */
 const P = 1200;
 const RINGS = [0.42, 0.64, 0.86];
-/** Outer end of the catalogue ticks, as a fraction of the radius; ticks point inwards. */
-const TICK_OUT = 0.99;
-const TICK_MIN = 6;
-const TICK_MAX = 20;
+/** Where the catalogue spheres stand, as a fraction of the radius. */
+const CAT_AT = 0.965;
 const GAP_RINGS = 40;
 const GAP_SECTOR = 4;
 /** `top` applies before the first answer; with an answer the free area starts 16 px under the scene legend. */
@@ -39,9 +37,9 @@ const LIFT_ACTIVE = 54;
 const SIZE_REF_R = 300;
 const sizeScale = (R: number) => Math.min(1, Math.max(0.6, R / SIZE_REF_R));
 /** Exploring (disc.md): zoom range, semantic zoom range, height of a catalogue sphere. */
-const ZOOM_MAX = 2.5;
-const SEM_FROM = 1.4;
-const SEM_TO = 1.9;
+const ZOOM_MAX = 3;
+const SEM_FROM = 1.2;
+const SEM_TO = 1.5;
 const LIFT_CAT = 16;
 const DRAG_MIN = 4;
 /** Fastest inertia after a throw, in radians per second. */
@@ -62,13 +60,6 @@ function sphereRadius(reach: number | null): number {
   if (!reach) return BASE_R * 0.8;
   const l = Math.min(7, Math.max(4, Math.log10(reach)));
   return BASE_R * (0.8 + ((l - 4) / 3) * 0.5);
-}
-
-/** Tick length on the rim: Reach on the same fixed log scale as the spheres; unknown is the shortest. */
-function tickLength(reach: number | null): number {
-  if (!reach) return TICK_MIN;
-  const l = Math.min(7, Math.max(4, Math.log10(reach)));
-  return TICK_MIN + ((l - 4) / 3) * (TICK_MAX - TICK_MIN);
 }
 
 /** Monochrome icon for the kind of the Anchor, engraved on the socle: lies on the plane, so it is foreshortened by `sy`. */
@@ -272,13 +263,10 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
     const gap = n > 1 ? Math.min(9, (sec.width - 8) / (n - 1)) : 0;
     rest.forEach((t, k) => {
       const ang = sec.mid + (k - (n - 1) / 2) * gap;
-      const len = tickLength(t.reach);
-      // a path endpoint rises from the middle of its tick
-      const [px, py] = pol(TICK_OUT * R - len / 2, ang);
-      // as a sphere (path, semantic zoom) it never touches its neighbours on the rim
-      // .26 of the arc: at the sides the tilt squeezes the rim to about .6
+      const [px, py] = pol(CAT_AT * R, ang);
+      // size by Reach, but never touching its neighbours on the rim: .26 of the arc, since the tilt squeezes the rim at the sides
       const cap = n > 1 ? 0.26 * R * rad(gap) : Infinity;
-      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: Math.min(sphereRadius(t.reach) * sc, cap), place: 99, ang, len });
+      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: Math.min(sphereRadius(t.reach) * sc, cap), place: 99, ang, len: 0 });
     });
   }
   return { secs, items, best };
@@ -586,7 +574,7 @@ export function Disc(props: Props) {
         view.changed = changed;
         setViewChanged(changed);
       }
-      /** 0 → 1 as the zoom goes from SEM_FROM to SEM_TO: catalogue ticks become spheres. */
+      /** 0 → 1 as the zoom goes from SEM_FROM to SEM_TO: the names of the catalogue appear. */
       const sem = clamp((view.z - SEM_FROM) / (SEM_TO - SEM_FROM), 0, 1);
       if (!reduce) {
         cam.turn += (cam.turnTarget - cam.turn) * (1 - Math.exp(-3.2 * dt));
@@ -688,11 +676,11 @@ export function Disc(props: Props) {
         const bridge = bridgeIds.has(it.id);
         const host = hostIds.has(it.id);
         const onPath = bridge || host;
-        // a rim Talent on an active path rises out of its tick as a full sphere, as high as the answer
-        // with the semantic zoom, the rest of the catalogue rises a little as spheres too
-        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : LIFT_CAT * sc * sem;
-        const opTo = it.kind === "ans" ? (!act || isAct || onPath ? 1 : focus ? 0.24 : 0.55) : onPath ? 1 : focus ? 0.3 : 0.8;
-        const growTo = it.kind === "ans" || onPath ? 1 : sem;
+        const hov = hoverCat === it.id;
+        // the catalogue stands low and dim on the rim; a rim Talent on an active path rises as high as the answer
+        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : LIFT_CAT * sc;
+        const opTo = it.kind === "ans" ? (!act || isAct || onPath ? 1 : focus ? 0.24 : 0.55) : onPath || hov ? 1 : focus ? 0.3 : 0.7;
+        const growTo = 1;
         const prev = anim.get(it.id);
         const a = prev
           ? { lift: smooth(prev.lift, liftTo), op: smooth(prev.op, opTo), pool: smooth(prev.pool, isAct ? 1 : 0), grow: smooth(prev.grow, growTo) }
@@ -704,7 +692,6 @@ export function Disc(props: Props) {
           py *= pe;
           if (!reduce) h += 2 * Math.sin((ts * 2 * Math.PI) / 3.2 + idx);
         }
-        const hov = hoverCat === it.id;
         const r = it.kind === "cat" ? it.r * a.grow : it.r;
         const ground = proj(px, py, 0);
         const top = proj(px, py, h);
@@ -735,23 +722,6 @@ export function Disc(props: Props) {
       };
 
       hits = [];
-      // catalogue ticks on the plane: thin, dim, in the Division colour; lit on hover or on a path
-      for (const sp of spheres) {
-        if (sp.it.kind !== "cat") continue;
-        const ro = TICK_OUT * R;
-        const [x1, y1] = pol(ro, sp.it.ang);
-        const [x2, y2] = pol(ro - sp.it.len, sp.it.ang);
-        const a = proj(x1, y1, 0);
-        const b = proj(x2, y2, 0);
-        const lit = sp.hov || sp.onPath;
-        const col = colours[sp.it.div] ?? c.subtle;
-        const tickOp = (lit ? 1 : focus ? 0.25 : 0.5) * (1 - 0.7 * sp.grow);
-        out.push(
-          `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${lit ? 2 : 1.25}" stroke-linecap="round" opacity="${tickOp.toFixed(3)}"/>`,
-        );
-        if (!sp.onPath) hits.push({ kind: "cat", id: sp.it.id, x: sp.ground.x, y: sp.ground.y, r: 8, z: sp.ground.z });
-      }
-
       // light pools under the active spheres
       for (const sp of spheres) {
         if (sp.it.kind !== "ans" || sp.pool < 0.01) continue;
@@ -763,6 +733,8 @@ export function Disc(props: Props) {
 
       // Connection Paths of the active Opportunity
       const pills: { text: string; cx: number; cy: number; along: [number, number][] }[] = [];
+      // two paths of a group may share a segment: its arc and pill are drawn once
+      const segDone = new Set<string>();
       if (act && pathProg > 0) {
         const at = (id: string) => spheres.find((s) => s.it.id === id) ?? (anchorTalent?.id === id ? { top: socleTop, it: { div: anchorDiv } } : null);
         act.connectionPaths.forEach((cp, pi) => {
@@ -777,6 +749,9 @@ export function Disc(props: Props) {
             const A = at(a);
             const B = at(b);
             if (!A || !B) return;
+            const segKey = [a, b].sort().join("|") + `|${project ?? ""}|${cp.distance}`;
+            if (segDone.has(segKey)) return;
+            segDone.add(segKey);
             const dist = Math.hypot(B.top.x - A.top.x, B.top.y - A.top.y);
             const rise = Math.min(110, 0.45 * dist);
             const mx = (A.top.x + B.top.x) / 2;
@@ -963,7 +938,7 @@ export function Disc(props: Props) {
           .sort((a, b) => a.it.place - b.it.place)
           .forEach((s) => place(s.top.x, s.top.y, s.R, s.it.name, false, false));
       }
-      if (sem > 0.5 && !focus) {
+      if (sem > 0.4 && !focus) {
         spheres
           .filter((s) => s.it.kind === "cat" && !s.onPath && !s.hov && s.grow > 0.5)
           .forEach((s) => place(s.top.x, s.top.y, s.R, s.it.name, false, false, 12, undefined, true));
@@ -1041,7 +1016,7 @@ export function Disc(props: Props) {
       const mx = e.clientX - r.left;
       const my = e.clientY - r.top;
       const z0 = view.zTo;
-      const z1 = clamp(z0 * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.03 : 0.001)), 1, ZOOM_MAX);
+      const z1 = clamp(z0 * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.075 : 0.0025)), 1, ZOOM_MAX);
       // the point under the pointer stays under it
       const ux = (mx - geo.cx - view.xTo) / z0;
       const uy = (my - geo.cy - view.yTo) / z0;

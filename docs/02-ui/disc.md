@@ -23,15 +23,17 @@ The Disc is read at a glance, like a map with fixed directions.
   engraved (Talent, Project, Brand, Genre, Audience Segment, the question);
   the Talent icon is a generic head-and-shoulders mark, never a likeness.
   The socle carries no name and no colour: the Anchor's kind and name are
-  written in the scene legend (below). So only the Talents of the answer
-  appear as spheres. Before the first answer the socle is empty.
+  written in the scene legend (below). So only Talents appear as spheres. Before the first answer the socle is empty.
 - **Rim = the rest of the catalogue.** Every Talent that is not in the
-  answer and is not the Anchor is a thin radial tick on the outer band of
-  its Division's sector, in the Division colour, dim. The ticks are spread
-  evenly over the sector, in name order. **Tick length = Reach,** on the
-  same fixed log scale as the spheres; unknown Reach is the shortest tick.
-  No label. On hover the tick lights up and "{name} · {type}" shows above
-  everything. The rim shows what the Engine chose from.
+  answer and is not the Anchor is a small sphere standing low on the outer
+  band of its Division's sector, with the same shading and stem as the
+  spheres of the answer, dimmer. They are spread evenly over the sector, in
+  name order. **Size = Reach** on the same fixed log scale as the answer,
+  capped at .26 of the arc between two neighbours, so they never touch,
+  also where the tilt squeezes the rim. No label at zoom 1; on hover the
+  sphere lights up and "{name} · {type}" shows above everything. So the
+  whole catalogue is always on the Disc: the rim shows what the Engine
+  chose from.
 - A one-line key above the Disc says this in words (sector, ring, size,
   rim).
 
@@ -70,12 +72,10 @@ that lifts off the Disc between the two Talents:
   outline around its sphere;
 - none: a dotted line that fades in.
 
-A Talent of an active path that is on the rim (not in the answer) rises out
-of its tick as a full sphere, like the spheres of the answer: same shading,
-size by Reach (capped as under "Exploring"), same height above the Disc,
-with its stem. While it rises its
-tick fades, and when the path is no longer active it sinks back into the
-tick, in the same .24 s as the other spheres.
+A Talent of an active path that is on the rim (not in the answer) rises
+from its low place to the height of the answer, at full opacity; when the
+path is no longer active it sinks back, in the same .24 s as the other
+spheres.
 
 Arcs are drawn with a gradient from one Division colour to the other. The
 path draws in when the Opportunity becomes active (`design-system.md`,
@@ -129,34 +129,11 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 | Click a sphere or a row | Pin it: it stays active until released or another is pinned. While the card detail is open, clicking another sphere opens that Opportunity's detail directly |
 | Double-click a sphere or a row | Opens the card detail panel |
 | "Open detail" next to the pinned Opportunity | Opens the card detail panel |
-| Hover a catalogue tick | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
+| Hover a catalogue sphere | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
 | New answer | New spheres fly in from the centre; the path draws after .18 s |
 | Drag on the Disc (from 4 px of movement; not a click) | Turns the camera (yaw) with the pointer; on release it keeps turning and slows down (inertia, about .6 s). Under "reduce motion": no inertia |
-| Mouse wheel (or pinch) over the stage | Zoom from 1 to 2.5 times, towards the pointer: the point under the pointer stays under it |
+| Mouse wheel (or pinch) over the stage | Zoom from 1 to 3 times, about 28 % per wheel step, towards the pointer: the point under the pointer stays under it |
 | "Reset view" button, the 0 key (outside a text field) or a double-click on an empty spot | Zoom 1, no pan, the camera turns back to the active sector |
-
-## Exploring
-
-Drag and zoom change only the viewpoint, never the map; positions keep
-their meaning. Zoom and pan are applied to the projected positions, so
-spheres, ticks and arcs grow with the zoom while text keeps its size.
-The view never pans so far that the centre of the Disc leaves the stage.
-The "Reset view" button appears at the right of the scene legend's first
-line only when the view differs from the default (zoomed, panned or turned
-by hand). A new answer, a pin or an opened detail turns the camera to the
-active sector as before; they do not reset the zoom.
-
-**Semantic zoom.** From zoom 1.4 to 1.9, the catalogue ticks turn into
-spheres: each rises out of its tick to a low height (16 at scale 1) with
-the same shading and size by Reach as the spheres of the answer (capped
-at .26 of the arc between two ticks, so neighbours never touch, also
-where the tilt squeezes the rim), at .8
-opacity, and its tick fades. Zoomed in, the drawing fades out under the
-scene legend instead of running beneath its text. Their names show in `text-subtle` where they
-do not overlap anything (they are the last labels placed). Hover shows
-"{name} · {type}"; a click does nothing. Zooming out sinks them back into
-their ticks. The answer, its labels and its paths keep priority at every
-zoom.
 
 When the active Opportunity changes, nothing jumps: each sphere eases its
 height, opacity and light pool, and the lit sector its light, in about
@@ -167,6 +144,23 @@ Top left of the stage, the scene legend, once an answer is shown: the
 centre line (the Anchor's kind and name, with a dot in its Division colour
 when it is a Talent; or "The question"), the key, and the active
 Opportunity (place, names, score, "Release", "Open detail").
+
+## Exploring
+
+Drag and zoom change only the viewpoint, never the map; positions keep
+their meaning. Zoom and pan are applied to the projected positions, so
+spheres and arcs grow with the zoom while text keeps its size. The view
+never pans so far that the centre of the Disc leaves the stage. Zoomed
+in, the drawing fades out under the scene legend instead of running
+beneath its text. The "Reset view" button appears at the top right of the
+stage only when the view differs from the default (zoomed, panned or
+turned by hand). A new answer, a pin or an opened detail turns the camera
+to the active sector as before; they do not reset the zoom.
+
+**Semantic zoom.** From zoom 1.2 to 1.5 the names of the catalogue spheres
+fade in, in `text-subtle`, where they do not overlap anything (they are
+the last labels placed). The answer, its labels and its paths keep
+priority at every zoom.
 
 ## Starting values (not fixed)
 
@@ -181,7 +175,7 @@ in px at scale 1.
 | Room for labels outside the rim | 16 |
 | Rim beyond the outer ring | 26; sector names 36 outside the outer ring |
 | Rings, as a fraction of the radius | .36 (places 1–3), .60 (4–6), .82 (7–10) |
-| Catalogue ticks | outer end at .99 of the radius, pointing inwards; length 6 to 20 (log10 of Reach from 4 to 7; unknown 6); 1.25 wide at .5 opacity, 2 wide and full on hover; spread over the sector less 4° at each end, at most 9° between two |
+| Catalogue spheres | centre at .965 of the radius; spread over the sector less 4° at each end, at most 9° between two; radius as the answer, capped at .26 of the arc between two; height 16; opacity .7 (.3 while the card detail is open), full on hover or on a path |
 | Socle | radius .13 of the radius (22 to 34), height 9; top face `raised` to `panel`, edge `line-strong`; icon `text-muted`, engraved with a `stage` line .8 px under it |
 | Spread inside a sector | 108° in all, at most 40° between two spheres, then grown until they do not touch |
 | Sphere radius | base 18 (× .8 to × 1.3 by Reach, log10 of Reach from 4 to 7) |
@@ -201,13 +195,13 @@ in px at scale 1.
    Division name or colour is written in the code of the Disc.
 2. At 1440×900 and 1024×768: no label, pill or sphere covers another, in
    `people`, in `groups` with 3 members and with the detail panel open.
-3. A Talent has the same sphere size in two different answers, and the
-   same tick length.
+3. A Talent of the answer has the same sphere size in two different
+   answers.
 4. Everything the Disc shows about an Opportunity is also in its card or
    detail panel.
 5. With "reduce motion" on, spheres and paths appear without movement and
    there is no parallax.
 6. Drag turns the Disc, the wheel zooms towards the pointer, and Reset
    (button, 0, double-click on an empty spot) returns to the default view;
-   at zoom 2 every catalogue Talent in view is a sphere and no name
-   overlaps another.
+   at zoom 2 the catalogue names show where they fit and no name overlaps
+   another.
