@@ -50,13 +50,16 @@ learns where to look and the card can be read aloud as a recommendation:
 **who**, **why this one**, **what to check**. Points per Reason ("17 / 25")
 appear only in the detail panel.
 
-1. **Who.** Member names in `md` (with a Division dot beside each name for
-   `groups`, so members map immediately to sectors on the Disc). Per member:
-   a dot in its Division colour and its Talent type; the External badge for
-   an External Talent. Then the total Reach (with its Trend for one member)
-   and the estimated Fee: "~ {sum}" when every Fee is known, "≥ {sum}" when
-   only some are (the sum of the known Fees is a lower bound), "Fee unknown"
-   when none is.
+1. **Who.** One unit per member, in this order: a dot in its Division
+   colour (so members map immediately to sectors on the Disc), the name in
+   `md` (`base` on rows), its Talent type in `xs` muted, and the External
+   badge for an External Talent. A unit never breaks inside; when the units
+   do not fit on one line, a whole unit moves to the next line. There is no
+   separator between units, no second line of types and no name shown
+   twice. Then, on its own line, the total Reach (with its Trend for one
+   member) and the estimated Fee: "~ {sum}" when every Fee is known,
+   "≥ {sum}" when only some are (the sum of the known Fees is a lower
+   bound), "Fee unknown" when none is.
 2. **Why this one** (rows 2 to 10). "Edge" and the sentence of the Reason
    on which this Opportunity is furthest above the rest of the list:
    the largest (points − median of that Reason over the list) / maxPoints,

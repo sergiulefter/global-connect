@@ -19,24 +19,28 @@ export function memberNames(o: Opportunity): string {
   return o.members.map((m) => m.name).join(" · ");
 }
 
-/** Member names, with a Division dot beside each name when showing a group. */
-function MemberHeading({ o, meta }: { o: Opportunity; meta: Meta }) {
-  if (o.members.length <= 1) return <>{memberNames(o)}</>;
+/**
+ * Who: one unit per member (Division dot, name, Talent type, External badge).
+ * A unit never breaks; units wrap whole, with no separator between them.
+ */
+function MemberUnits({ o, meta, t, names, nameClass }: { o: Opportunity; meta: Meta; t: Translate; names: Names; nameClass: string }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      {o.members.map((m, i) => (
-        <span key={m.id} className="inline-flex items-center gap-1.5">
-          {i > 0 && (
-            <span aria-hidden className="text-text-subtle">
-              ·
-            </span>
-          )}
+    <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      {o.members.map((m) => (
+        <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-1.5 whitespace-nowrap">
           <span
-            aria-hidden
-            className="size-2 shrink-0 rounded-full"
+            aria-label={m.divisionName}
+            title={m.divisionName}
+            className="size-2 shrink-0 self-center rounded-full"
             style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
           />
-          <span>{m.name}</span>
+          <span className={`min-w-0 truncate ${nameClass}`}>{m.name}</span>
+          <span className="shrink-0 text-xs font-normal text-text-muted">{names.enumLabel("talentType", m.type)}</span>
+          {m.isExternal && (
+            <span className="self-center">
+              <Badge>{t("card.external")}</Badge>
+            </span>
+          )}
         </span>
       ))}
     </span>
@@ -59,43 +63,26 @@ function feeLine(o: Opportunity, t: Translate, names: Names): string {
 
 const TREND_ICON = { rising: TrendingUp, stable: Minus, falling: TrendingDown };
 
-/** Per member: Division dot, Talent type, External badge. Then Reach and Fee. */
-export function WhoLine({ o, meta, t, names, showNames }: { o: Opportunity; meta: Meta; t: Translate; names: Names; showNames: boolean }) {
+/** The line under the member units: total Reach (Trend for one member), Fee, Fits. */
+function ReachFeeLine({ o, t, names }: { o: Opportunity; t: Translate; names: Names }) {
   const reachKnown = o.members.filter((m) => m.reach != null);
   const reach = reachKnown.reduce((s, m) => s + (m.reach ?? 0), 0);
   const single = o.members.length === 1 ? o.members[0] : null;
   const Trend = single?.reachTrend ? TREND_ICON[single.reachTrend] : null;
   return (
-    <div className="mt-1 flex flex-col gap-1 text-xs text-text-muted">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {o.members.map((m) => (
-          <span key={m.id} className="inline-flex items-center gap-2">
-            <span
-              aria-label={m.divisionName}
-              title={m.divisionName}
-              className="size-2 shrink-0 rounded-full"
-              style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
-            />
-            {showNames && <span className="text-text">{m.name}</span>}
-            <span>{names.enumLabel("talentType", m.type)}</span>
-            {m.isExternal && <Badge>{t("card.external")}</Badge>}
-          </span>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-text-subtle">
-        {reachKnown.length > 0 && (
-          <span className="tabular inline-flex items-center gap-1">
-            {t("card.reach", { reach: formatReach(reach, names.lang) })}
-            {Trend && single?.reachTrend && (
-              <Trend aria-label={names.enumLabel("trend", single.reachTrend)} className="size-3.5" strokeWidth={1.75} />
-            )}
-          </span>
-        )}
-        <span className="tabular">{feeLine(o, t, names)}</span>
-        {o.fitsRoles.length > 0 && (
-          <span>{t("card.fits", { roles: names.list(o.fitsRoles.map((r) => names.enumLabel("role", r).toLowerCase())) })}</span>
-        )}
-      </div>
+    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-subtle">
+      {reachKnown.length > 0 && (
+        <span className="tabular inline-flex items-center gap-1">
+          {t("card.reach", { reach: formatReach(reach, names.lang) })}
+          {Trend && single?.reachTrend && (
+            <Trend aria-label={names.enumLabel("trend", single.reachTrend)} className="size-3.5" strokeWidth={1.75} />
+          )}
+        </span>
+      )}
+      <span className="tabular">{feeLine(o, t, names)}</span>
+      {o.fitsRoles.length > 0 && (
+        <span>{t("card.fits", { roles: names.list(o.fitsRoles.map((r) => names.enumLabel("role", r).toLowerCase())) })}</span>
+      )}
     </div>
   );
 }
@@ -172,10 +159,10 @@ export function FirstCard({ o, list, meta, t, names, aiOn, pinned, onHover, onPi
       <div className="pointer-events-none relative flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="tabular text-xs text-text-subtle">{t("card.rank", { n: 1 })}</div>
-          <h3 className="mt-1 text-md font-semibold text-balance">
-            <MemberHeading o={o} meta={meta} />
+          <h3 className="mt-1">
+            <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-md font-semibold" />
           </h3>
-          <WhoLine o={o} meta={meta} t={t} names={names} showNames={o.members.length > 1} />
+          <ReachFeeLine o={o} t={t} names={names} />
         </div>
         <ScoreMark key={countKey} score={o.score} size="2xl" count />
       </div>
@@ -266,10 +253,8 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
       <div className="pointer-events-none relative grid grid-cols-[1.5rem_1fr_auto] gap-3 px-3 py-3">
         <span className="tabular pt-0.5 text-xs text-text-subtle">{rank}</span>
         <div className="min-w-0">
-          <div className="truncate text-base font-semibold">
-            <MemberHeading o={o} meta={meta} />
-          </div>
-          <WhoLine o={o} meta={meta} t={t} names={names} showNames={false} />
+          <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
+          <ReachFeeLine o={o} t={t} names={names} />
           {edge && (
             <p className="mt-2 truncate text-xs" title={edgeText}>
               <span className="text-text-subtle">{t(edge.kind === "edge" ? "card.edge" : "card.strength")} · </span>
