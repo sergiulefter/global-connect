@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
+import type { InterpretCache } from "./interpretCache";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
 
@@ -110,10 +111,11 @@ export async function interpret(
   data: ActiveData,
   today: string,
   call: typeof callModel,
+  system = interpretSystemMessage(data, today),
 ): Promise<InterpretAnswer> {
   const { query, unknownNames } = await call({
     job: "interpret",
-    system: interpretSystemMessage(data, today),
+    system,
     user: question,
     schema: interpretedSchema(data, question),
   });
@@ -136,10 +138,15 @@ export async function interpretFromStore(
   read: () => Promise<Lists>,
   today: string,
   call: typeof callModel,
+  cache: InterpretCache,
 ): Promise<InterpretAnswer> {
   let lists = await read();
   for (let asks = 1; asks <= MAX_ASKS; asks++) {
-    const answer = await interpret(question, lists.data, today, call);
+    const { data, dataVersion } = lists;
+    const system = interpretSystemMessage(data, today);
+    const answer = await cache.get({ question, today, dataVersion, system }, () =>
+      interpret(question, data, today, call, system),
+    );
     const now = await read();
     if (now.dataVersion === lists.dataVersion || findUnknownQueryIds(answer.query, now.data).length === 0) return answer;
     lists = now;

@@ -1,5 +1,6 @@
 import { interpretFromStore } from "@/server/ai/interpret";
-import { AiError, callModel } from "@/server/ai/modelClient";
+import { InterpretCache } from "@/server/ai/interpretCache";
+import { AiError, callModel, interpretModelIdentity } from "@/server/ai/modelClient";
 import { getDb } from "@/server/db/client";
 import { readStore } from "@/server/db/readStore";
 import { today } from "@/server/today";
@@ -8,6 +9,8 @@ import { ERROR_STATUS, errorBody, type ErrorCode } from "@/shared/errors";
 
 // POST /api/ai/interpret (docs/01-architecture/api.md; overview.md, Flow 1).
 // Returns a Query, never Opportunities: the Interface runs it with Flow 2.
+
+const cache = new InterpretCache(interpretModelIdentity);
 
 const failure = (code: ErrorCode, message: string) =>
   Response.json(errorBody(code, message), { status: ERROR_STATUS[code] });
@@ -19,7 +22,7 @@ export async function POST(request: Request) {
     return failure("invalid_request", issues.join("; "));
   }
   try {
-    return Response.json(await interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel));
+    return Response.json(await interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel, cache));
   } catch (error) {
     if (error instanceof AiError) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/interpret", error);

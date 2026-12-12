@@ -70,6 +70,18 @@ const codeOf = async (promise: Promise<unknown>) =>
   );
 
 describe("the model client: which server and model a job uses", () => {
+  it("changes the Interpret cache identity only with settings used by Interpret", () => {
+    const env = { ...LOCAL };
+    const { interpretModelIdentity } = setup(env, []);
+    const initial = interpretModelIdentity();
+    expect(initial).not.toContain(env.LOCAL_API_KEY);
+    env.LOCAL_FAST_MODEL = "another-fast-model";
+    expect(interpretModelIdentity()).toBe(initial);
+    env.LOCAL_MODEL = "another-model";
+    expect(interpretModelIdentity()).not.toBe(initial);
+    expect(setup(HOSTED, []).interpretModelIdentity()).not.toBe(initial);
+  });
+
   it("Interpret uses the accurate model; Pitch and Extract use the fast one", async () => {
     const client = setup(LOCAL, ['{"ok":true}', '{"ok":true}', '{"ok":true}']);
     await client.callModel(ask("interpret"));

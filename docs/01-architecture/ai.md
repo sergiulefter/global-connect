@@ -107,6 +107,16 @@ validation failure (step 5 of the client).
 Each question is a fresh search. The model is not given the previous
 question or the previous Query.
 
+Each app server process keeps up to 200 validated Interpret answers
+(Query and warnings) in memory, evicting the least recently used first.
+Reuse requires the same question after trimming, today's date, Data Version,
+exact system message and Interpret model settings. The system message
+covers changes to the lists even if a reset reuses a Data Version.
+Concurrent requests with the same inputs share one model call, including
+any validation retry. Errors are never cached. Each request still checks
+the Store for removed ids before returning, and the Engine calculates
+Opportunities from current Active Data every time.
+
 Examples the prompt must handle (asked on 2026-12-13):
 
 | Question | Expected fields |
@@ -235,8 +245,8 @@ Version + language.
 
 1. All example rows above produce the expected result on the chosen local
    model and on the hosted model.
-2. Stopping the model server gives `ai_unreachable` within `AI_TIMEOUT_MS`
-   and no crash.
+2. With the model server stopped, a request that needs a model call gives
+   `ai_unreachable` within `AI_TIMEOUT_MS` and no crash.
 3. A model answer wrapped in a code fence or preceded by a `<think>` block
    is accepted.
 4. Searching the code for the model URL variables finds them in the model
