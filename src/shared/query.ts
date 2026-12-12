@@ -66,8 +66,8 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   if (q.resultType === "people" && q.anchorType === null) {
     issue("resultType", "rule 2: resultType people needs an Anchor");
   }
-  if (q.resultType === "groups" && q.anchorType !== null && q.anchorType !== "talent") {
-    issue("resultType", "rule 3: resultType groups is allowed only with no Anchor or a Talent Anchor");
+  if (q.resultType === "groups" && q.anchorType !== null && q.anchorType !== "talent" && q.anchorType !== "project") {
+    issue("resultType", "rule 3: resultType groups is allowed only with no Anchor, a Talent Anchor or a Project Anchor");
   }
   if ((q.periodStart === null) !== (q.periodEnd === null)) {
     issue("periodEnd", "rule 4: periodStart and periodEnd are both null or both set");

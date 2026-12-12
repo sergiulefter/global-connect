@@ -22,9 +22,15 @@ function anchorIds(body: PitchBody, data: ActiveData, kind: "genre" | "segment")
   return type === "segment" && id !== null ? [id] : [];
 }
 
+/** A group proposed for a Project Anchor: each member is compared with the Project (engine.md, step 4). */
+export const isGroupForProject = (body: PitchBody): boolean =>
+  body.query.resultType === "groups" && body.query.anchorType === "project";
+
 /**
  * What both sides have: with `people` the member and the Anchor, with
- * `groups` all the members. The same sets the Engine counted for the card.
+ * `groups` all the members, and for a group with a Project Anchor what the
+ * Project has in common with at least one member. The same sets the Engine
+ * counted for the card.
  */
 function inCommon(body: PitchBody, data: ActiveData, kind: "genre" | "segment"): string[] {
   const of = (talentId: string) =>
@@ -32,6 +38,7 @@ function inCommon(body: PitchBody, data: ActiveData, kind: "genre" | "segment"):
       ? data.talentGenres.filter((l) => l.talentId === talentId).map((l) => l.genreId)
       : data.talentAudiences.filter((l) => l.talentId === talentId).map((l) => l.segmentId);
   const sides = body.opportunity.members.map((member) => of(member.id));
+  if (isGroupForProject(body)) return anchorIds(body, data, kind).filter((id) => sides.some((side) => side.includes(id)));
   if (body.query.resultType !== "groups") sides.push(anchorIds(body, data, kind));
   return sides[0].filter((id) => sides.every((side) => side.includes(id)));
 }
@@ -103,20 +110,35 @@ function hasDone(talentId: string, projectType: string, anchorProjectId: string 
 function reasonLine(reason: Reason, body: PitchBody, told: Told): string {
   const { data, w } = told;
   const groups = body.query.resultType === "groups";
-  const between = groups ? "shared by all members" : "in common with the Anchor";
+  const forProject = isGroupForProject(body);
+  const between = forProject
+    ? "that the Anchor shares with at least one member"
+    : groups
+      ? "shared by all members"
+      : "in common with the Anchor";
   switch (reason.component) {
     case "audience": {
-      const unknown = body.opportunity.members.filter((m) => !data.talentAudiences.some((l) => l.talentId === m.id));
-      if (unknown.length > 0) return `audience: the audience segments of ${w.listed(unknown.map((m) => w.talent(m.id).name))} are not known`;
+      const { members } = body.opportunity;
+      const unknown = members.filter((m) => !data.talentAudiences.some((l) => l.talentId === m.id));
+      const notKnown = unknown.length > 0 ? `the audience segments of ${w.listed(unknown.map((m) => w.talent(m.id).name))} are not known` : null;
+      // With one member unknown there is still an overlap to tell only for a group
+      // with a Project Anchor: what the Project shares with the other members.
+      if (notKnown !== null && !(forProject && unknown.length < members.length)) return `audience: ${notKnown}`;
       const common = inCommon(body, data, "segment").map(w.segment);
-      return common.length > 0 ? `audience: audience segments ${between}: ${common.join(", ")}` : `audience: no audience segment ${between}`;
+      const overlap = common.length > 0 ? `audience segments ${between}: ${common.join(", ")}` : `no audience segment ${between}`;
+      return `audience: ${overlap}${notKnown === null ? "" : `; ${notKnown}`}`;
     }
     case "connection":
       return `connection: ${body.opportunity.connectionPaths.map((path) => pathLine(path, told)).join("; ")}`;
-    case "skills":
-      return `skills: has: ${w.listed(reason.params.matchedSkillIds.map(w.skill))}; missing: ${w.listed(reason.params.missingSkillIds.map(w.skill))}`;
+    case "skills": {
+      const has = w.listed(reason.params.matchedSkillIds.map(w.skill));
+      const missing = w.listed(reason.params.missingSkillIds.map(w.skill));
+      // The lists of the card: a Skill is there when one member has it, and missing when none does.
+      if (forProject) return `skills: at least one member has: ${has}; no member has: ${missing}`;
+      return `skills: has: ${has}; missing: ${missing}`;
+    }
     case "roles":
-      return `roles: can be: ${w.listed(reason.params.matchedRoles.map((role) => w.word("role", role)))}`;
+      return `roles: ${forProject ? "at least one member can be" : "can be"}: ${w.listed(reason.params.matchedRoles.map((role) => w.word("role", role)))}`;
     case "genre": {
       const common = inCommon(body, data, "genre").map(w.genre);
       return common.length > 0 ? `genre: genres ${between}: ${common.join(", ")}` : `genre: no genre ${between}`;
@@ -125,7 +147,7 @@ function reasonLine(reason: Reason, body: PitchBody, told: Told): string {
       const { projectType, withExperience, total } = reason.params;
       const type = w.word("projectType", projectType);
       // The Engine counts a planned Project too; the Pitch says "has done" only of work done.
-      const anchorProjectId = !groups && body.query.anchorType === "project" ? body.query.anchorId : null;
+      const anchorProjectId = body.query.anchorType === "project" ? body.query.anchorId : null;
       const done = projectType === null ? 0 : body.opportunity.members.filter((m) => hasDone(m.id, projectType, anchorProjectId, told)).length;
       const ahead = Math.max(0, withExperience - done);
       const planned = "a planned one, which has not happened yet";

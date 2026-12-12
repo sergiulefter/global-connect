@@ -280,7 +280,7 @@ export default function AskPage() {
   };
 
   const resultValue = !query ? "explore" : query.resultType === "people" ? "people" : `g${query.groupSize}`;
-  const groupsAllowed = !query?.anchorType || query.anchorType === "talent";
+  const groupsAllowed = !query?.anchorType || query.anchorType === "talent" || query.anchorType === "project";
 
   /* ---------- answer line ---------- */
   const hiddenTotal = data ? data.hidden.unavailable + data.hidden.exclusivity + data.hidden.restriction : 0;

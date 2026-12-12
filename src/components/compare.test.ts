@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_POINTS } from "@/engine/values";
 import { COMPONENTS, type Component, type Opportunity, type Reason, type ReasonOf } from "@/shared/opportunity";
-import { edgeOf, strongestReason, whyFirst } from "./compare";
+import { differingFits, edgeOf, fitGroups, strongestReason, whyFirst } from "./compare";
 
 const EMPTY_PARAMS: { [K in Component]: ReasonOf<K>["params"] } = {
   audience: { goal: "balanced", sharedCount: 0, totalCount: 0 },
@@ -89,5 +89,31 @@ describe("whyFirst", () => {
   it("says equal when every applicable Reason has the same points", () => {
     const w = whyFirst(opp("a", { audience: 10 }), opp("b", { audience: 10 }));
     expect(w).toEqual({ ahead: [], behind: null, equal: true });
+  });
+});
+
+describe("Fits Roles of a group for a Project Anchor", () => {
+  const withFits = (...roles: NonNullable<Opportunity["memberFitsRoles"]>[number]["roles"][]): Opportunity => ({
+    ...opp("a+b+c", {}),
+    memberFitsRoles: roles.map((list, i) => ({ talentId: `tal_${i}`, roles: list })),
+  });
+
+  it("one line serves the card when there is no list per member, or every member fits the same Roles", () => {
+    expect(differingFits(opp("a", {}))).toBeNull();
+    expect(differingFits(withFits(["guest"], ["guest"]))).toBeNull();
+    expect(differingFits(withFits([], []))).toBeNull();
+  });
+
+  it("gives the list per member when one member fits and another does not", () => {
+    const o = withFits(["guest"], []);
+    expect(differingFits(o)).toEqual(o.memberFitsRoles);
+  });
+
+  it("groups the members who fit by their Roles, in member order, and leaves out who fits none", () => {
+    const o = withFits(["guest"], [], ["guest"], ["guest", "host"]);
+    expect(fitGroups(o.memberFitsRoles ?? [])).toEqual([
+      { roles: ["guest"], talentIds: ["tal_0", "tal_2"] },
+      { roles: ["guest", "host"], talentIds: ["tal_3"] },
+    ]);
   });
 });

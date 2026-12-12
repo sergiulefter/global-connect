@@ -40,6 +40,13 @@ describe("Interpret: from the model's fields to a Query", () => {
     expect(answer.query).toMatchObject({ anchorType: null, resultType: "groups", groupSize: 2, goal: "balanced" });
   });
 
+  it("a pair for a Project Anchor is a Query: groups keep the Project's goal (rule 3 of query-spec.md)", async () => {
+    const pair = { anchorType: "project", anchorId: "prj_testul_poligraf", resultType: "groups", roles: ["guest"] };
+    const answer = await modelSaying({ ...pair, unknownNames: [] }).ask("Ce pereche de invitați s-ar potrivi la Testul Poligraf?");
+    expect(answer.query).toMatchObject({ ...pair, groupSize: 2, goal: "similar_audience" });
+    expect(answer.warnings).toEqual([]);
+  });
+
   it("each unknown name becomes one unknown_name warning", async () => {
     const model = modelSaying({ projectType: "music_video", unknownNames: ["D'Angelo Pop", "Xyz", "Xyz"] });
     const answer = await model.ask("Cine s-ar potrivi cu D'Angelo Pop și Xyz pentru un videoclip?");
@@ -92,7 +99,7 @@ describe("Interpret: an answer that is not a valid Query goes back to the model 
 
   it("a rule of query-spec.md, with its number", async () => {
     expect(await retried({ anchorType: "project" })).toContain("rule 1");
-    expect(await retried({ ...STEP_1, resultType: "groups" })).toContain("rule 3");
+    expect(await retried({ anchorType: "brand", anchorId: "brd_brizzo_fizz", resultType: "groups" })).toContain("rule 3");
     expect(await retried({ periodStart: "2027-01-01" })).toContain("rule 4");
   });
 

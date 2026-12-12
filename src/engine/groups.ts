@@ -27,7 +27,7 @@ export const pairsOf = (memberIds: readonly string[]): Pair[] =>
   memberIds.flatMap((a, i) => memberIds.slice(i + 1).map((b) => [a, b] as const));
 
 /** Step 3, the four drop rules. */
-function kept(pairs: readonly PairScore[], query: Query): boolean {
+export function kept(pairs: readonly PairScore[], query: Query): boolean {
   if (pairs.some((pair) => pair.restricted)) return false;
   const worked = pairs.some((pair) => pair.workedTogether);
   if (query.collaboration === "never_worked" && worked) return false;

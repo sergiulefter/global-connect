@@ -34,6 +34,8 @@ when it is missing, the list is empty. Periods are calculated for
 | 18 | en | Pairs of a singer and a tiktoker from different divisions. | `{"talentTypes":["singer","tiktoker"],"differentDivisions":true}` |
 | 19 | en | Who should Erika Isac team up with for a song, within a budget of 5000 euros? | `{"anchorType":"talent","anchorId":"tal_erika_isac","projectType":"song","budget":5000}` |
 | 20 | en | Find a guest for Testul Poligraf this month who is not external and does improvisation. | `{"anchorType":"project","anchorId":"prj_testul_poligraf","roles":["guest"],"periodStart":"2026-12-01","periodEnd":"2026-12-31","includeExternal":false,"skillIds":["skl_improvisation"]}` |
+| 21 | ro | Ce pereche de invitați s-ar potrivi la Testul Poligraf? | `{"anchorType":"project","anchorId":"prj_testul_poligraf","resultType":"groups","roles":["guest"]}` |
+| 22 | en | Who should be on the next episode of Testul Poligraf? | `{"anchorType":"project","anchorId":"prj_testul_poligraf"}` |
 
 ## Extract
 
