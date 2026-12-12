@@ -8,7 +8,7 @@ import { pitchOutputSchema } from "./pitch";
 const NAMES = ["George Tănase", "A fost o Glumă cu Bordea și Micutzu", "IONUT RUSU vs. GEORGE TANASE", "Dr. Oetker Show"];
 /** The numbers the texts below use, so that only the sentence count can fail. */
 const FACTS = "2 3 5 7";
-const PITCH = { title: "George Tănase, invitat", nextSteps: ["Verifică disponibilitatea lui George Tănase"] };
+const PITCH = { title: "George Tănase, invitat" };
 
 /** How many sentences the check counts in a text: 2 and 3 pass, anything else is named in the problem. */
 function sentences(text: string, language: Language): number {
