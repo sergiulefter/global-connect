@@ -233,6 +233,49 @@ describe("the Pitch facts: what the model is never told", () => {
   });
 });
 
+describe("the Pitch facts: a pair for a Project Anchor", () => {
+  const pair = cardOf({ anchorType: "project", anchorId: "prj_testul_poligraf", resultType: "groups" });
+  const pairFacts = pitchFacts(pair, data, TODAY);
+  const [first, second] = pair.opportunity.members.map((m) => m.name);
+
+  it("says the members would join the Project, and gives the Fits Roles per member", () => {
+    expect(pairFacts).toContain("Result type: groups (the members would join the Anchor project together)");
+    expect(pairFacts).toContain('Anchor: project "TESTUL POLIGRAF');
+    expect(pairFacts).toMatch(new RegExp(`Fits roles: ${first}: [^;\\n]+; ${second}: [^;\\n]+\\n`));
+  });
+
+  it("gives what the Project shares with at least one member, never as shared by all members", () => {
+    expect(pairFacts).toContain("that the Anchor shares with at least one member");
+    expect(pairFacts).not.toContain("shared by all members");
+    expect(pairFacts).not.toContain("in common with the Anchor");
+    expect(pairFacts).toMatch(/- roles: at least one member can be: Invitat/);
+    expect(pairFacts).toMatch(/- skills: at least one member has: .*; no member has: /);
+  });
+
+  it("names only Segments the Project has and a member has", () => {
+    const [, line] = /audience segments that the Anchor shares with at least one member: (.*)/.exec(pairFacts) ?? [];
+    const nameOf = (id: string) => data.audienceSegments.find((s) => s.id === id)?.nameRo;
+    const ofProject = data.projectAudiences.filter((l) => l.projectId === "prj_testul_poligraf").map((l) => l.segmentId);
+    const ofMembers = data.talentAudiences.filter((l) => pair.opportunity.members.some((m) => m.id === l.talentId)).map((l) => l.segmentId);
+    expect(line.split(", ")).toEqual(ofProject.filter((id) => ofMembers.includes(id)).map(nameOf));
+    const audience = pair.opportunity.reasons.find((r) => r.component === "audience");
+    expect(audience?.component === "audience" && audience.params.sharedCount).toBe(line.split(", ").length);
+  });
+
+  it("the connection line has the path between the members and each member's path to the host", () => {
+    const [, line] = /- connection: (.*)/.exec(pairFacts) ?? [];
+    expect(line.split("; ").filter((part) => part.startsWith(`${first} and ${second} `))).toHaveLength(1);
+    expect(line).toContain(`${first} and Selly `);
+    expect(line).toContain(`${second} and Selly `);
+  });
+
+  it("experience leaves the Project's own episodes out, as on the card", () => {
+    const experience = pair.opportunity.reasons.find((r) => r.component === "experience");
+    const counted = experience?.component === "experience" ? experience.params.withExperience : -1;
+    expect(pairFacts).toMatch(new RegExp(`- experience: [0-${counted}] of 2 have done a project of type Serie video`));
+  });
+});
+
 describe("the Pitch facts: a card that does not fit Active Data", () => {
   it("a member that is no longer a Talent is not_found", () => {
     const gone = { ...data, talents: data.talents.filter((t) => t.id !== "tal_dracea") };

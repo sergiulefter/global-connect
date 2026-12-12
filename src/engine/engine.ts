@@ -6,6 +6,7 @@ import { groupOpportunities } from "./groups";
 import { indexData } from "./indexData";
 import { rank } from "./order";
 import { peopleOpportunities } from "./people";
+import { projectGroupOpportunities } from "./projectGroups";
 import { buildTarget } from "./target";
 
 // The Engine of docs/01-architecture/engine.md. Pure: the same Query, Active
@@ -26,10 +27,12 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
     return { opportunities: [], hidden: candidates.hidden, warnings: ["anchor_unavailable"] };
   }
 
+  // Groups are ranked and cut before the explanation data is built: see groups.ts.
   const opportunities =
     query.resultType === "groups"
-      ? // Ranked and cut before the explanation data is built: see groups.ts.
-        groupOpportunities(candidates.ids, target, query, index, today)
+      ? query.anchorType === "project"
+        ? projectGroupOpportunities(candidates.ids, target, query, index, today)
+        : groupOpportunities(candidates.ids, target, query, index, today)
       : rank(
           peopleOpportunities(candidates.ids, target, query, index, today),
           query.limit,

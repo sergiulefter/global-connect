@@ -44,6 +44,11 @@ With Result Type `groups` the Target is used only for `projectType` and
 `budget`. For every other part, each Talent of a compared pair is compared
 with the other one, as if the other were a Talent Anchor.
 
+`groups` with a Project Anchor is the exception: the Target is built and
+used as for `people`, not reduced to `projectType` and `budget`. Each
+member is compared with the Project as a Candidate is with `people`; the
+members are compared with each other as with `groups`.
+
 ## Step 2: Candidates
 
 Start with all Talents. Remove, in this order:
@@ -65,7 +70,8 @@ Start with all Talents. Remove, in this order:
 7. if the Target has a `brandId`, Talents with an Exclusivity that overlaps
    the check period and is held by a different Brand of the same Brand
    Category;
-8. with `people`, Talents that have a Restriction with a Talent of the Team.
+8. with `people`, and with `groups` for a Project Anchor, Talents that have
+   a Restriction with a Talent of the Team.
 
 Count the Talents removed by rules 6, 7 and 8 and return the three counts as
 `hidden` (`unavailable`, `exclusivity`, `restriction`).
@@ -80,6 +86,9 @@ counts are then 0.
 - `groups` with a Talent Anchor: the Anchor plus every combination of
   `groupSize - 1` Candidates.
 - `groups` without an Anchor: every combination of `groupSize` Candidates.
+- `groups` with a Project Anchor: every combination of `groupSize`
+  Candidates. The compared pairs are the pairs of members, as with every
+  group; the Team is not part of them.
 
 Drop an Opportunity when:
 1. any compared pair has a Restriction (`groups`);
@@ -92,7 +101,10 @@ With `people` and an empty Team, rules 2 and 3 do nothing.
 ## Step 4: score
 
 Eight components, each a value between 0 and 1. With `groups`, compute each
-value for every compared pair and take the mean. Then:
+value for every compared pair and take the mean. `groups` with a Project
+Anchor is scored in its own way, written at the end of this step; until
+there, `groups` means a group without an Anchor or with a Talent Anchor.
+Then:
 
     points(component) = round half up (max points x value)
     Opportunity Score = sum of the eight points
@@ -174,6 +186,19 @@ not count.
 - `people`: value = 1 when the Candidate is not External, else 0
 - `groups`: the share of the pair (0, 0.5 or 1) that is not External.
 
+**`groups` with a Project Anchor.** Each member against the Project as with
+`people`; the members against each other as with `groups`.
+- `audience`, `skills`, `roles`, `genre`, `experience`, `platform`: the
+  `people` value of each member against the Target, then the mean over the
+  members. A member the component does not apply to (`platform`, when the
+  member has no Platform) counts 0.5 in the mean, and the Reason carries
+  `applicable: true` when the component applies to at least one member. A
+  member with no Audience Segment counts 0.5 and gets the Unknown
+  `audience_missing`, as with `people`.
+- `home`: as `groups`, the share of the members that are not External.
+- `connection`: as `groups`, the mean over the pairs of members. The Team
+  does not change it.
+
 Persona, Trend and Reach never change the score.
 
 ## Step 5: explanation data
@@ -195,11 +220,27 @@ templates in `02-ui/i18n.md`:
 | platform   | sharedPlatforms (Platforms common to both sides; to all members with `groups`) |
 | home       | internalCount, total |
 
+With `groups` and a Project Anchor, the params of `audience`, `skills`,
+`roles`, `genre` and `platform` hold what the Target has in common with at
+least one member: `sharedCount` counts the Target's Audience Segments (for
+`genre`, its Genres) that at least one member has; `totalCount` counts the
+Audience Segments of the Target and of all the members together;
+`sharedPlatforms`, `matchedSkillIds` and `matchedRoles` list the Target's
+Platforms, Skills and Roles that at least one member has or can play;
+`missingSkillIds` lists the Target's Skills that no member has. For
+`experience`, `withExperience` counts the members whose `people` value is 1
+and `total` is the number of members. `connection` and `home` are as with
+`groups`.
+
 The strongest Reason is the applicable one with the most points; ties go
 to the order of the table.
 
 **Fits Roles.** With `people`: `fitsRoles`, the same list as
-`matchedRoles`. Empty when the Target has no roles.
+`matchedRoles`. Empty when the Target has no roles. With `groups` and a
+Project Anchor, Fits Roles are per member: `memberFitsRoles` has one item
+per member, in member order, with `talentId` and `roles`, the Target's
+Roles that member can play; `fitsRoles` is again the same list as
+`matchedRoles`. No other Opportunity has `memberFitsRoles`.
 
 **Connection Paths.** One per compared pair with `groups`. With `people`,
 one path only: from the Candidate to the Team member at the smallest
@@ -211,10 +252,16 @@ smallest id. `projectIds` holds the shared Project for distance 1, or one
 Project per side for distance 2; when several exist, the most recent, ties
 to the smallest id.
 
+With `groups` and a Project Anchor the card shows both how the members know
+each other and their way in: first one path per pair of members, as with
+`groups`; then, for each member in member order, its one path to the Team,
+as with `people` (none when the Team is empty).
+
 **Audience expansion.** With `groups`, for each member: the Audience
 Segments it has that no other member has. With `people`: the Segments the
 Candidate has that the Target does not; empty when the Target's segments
-are not set.
+are not set. With `groups` and a Project Anchor, for each member: the
+Segments it has that neither the Target nor another member has.
 
 **Risks.** They never change the score.
 
@@ -232,6 +279,11 @@ Category). When several Projects or Brands
 qualify, `recent_collaboration` takes the most recent shared Project, ties
 to the smallest id, and `brandIds` lists every Brand in conflict, sorted by
 id.
+
+With `groups` and a Project Anchor: the pair Risks are checked for the
+pairs of members, never for a member and a Talent of the Team; the Target
+case of `brand_category_conflict` is checked for each member, in member
+order; `over_budget` uses the sum of the members' Fees.
 
 **Unknowns.** `audience_missing` (params: talentId), at most once per
 Talent, and only when `audience` needed that Talent's Audience Segments
@@ -311,9 +363,51 @@ Opportunity Score = 78. Connection Path: distance 2, via U3, projects q1 and
 q2. Audience expansion: U1 brings s1; U2 brings s3, s4. Risks: none.
 Unknowns: `availability_not_checked`.
 
+## Worked example 3: a pair for a Project (must be a unit test)
+
+Query: `anchorType: project`, `anchorId: V0`, `resultType: groups`,
+defaults (so `groupSize` 2, goal `similar_audience`). `today`: 2026-12-13.
+
+| | Project V0 (Anchor) | Talent G1 | Talent G2 |
+|-|---------------------|-----------|-----------|
+| Type | video_series | – | – |
+| Genres | comedy, pop | comedy | comedy, pop |
+| Audience Segments | s1, s2 | s1, s2, s3 | s1 |
+| Platforms | youtube | youtube, tiktok | tiktok |
+| Skills | needs k1, k2 | has k1 | has k1, k2 |
+| Roles | Open Role guest x 2 | can play guest | can play host |
+| Talents / Projects | H as host | g1, a film dated 2025-03-01, with G2; h1, a music_video dated 2026-06-01, with H | g1; v9, another video_series |
+| Budget / Fee | 5000 | 3000 | 2500 |
+| External | – | no | yes |
+
+For the pair G1 + G2:
+
+| Component  | G1 | G2 | Mean | Points |
+|------------|----|----|------|--------|
+| audience   | J = 2/3 | J = 1/2 | 0.583 | round(14.58) = 15 |
+| skills     | 1 of 2 | 2 of 2 | 0.75 | round(11.25) = 11 |
+| roles      | can play guest: 1 | cannot: 0 | 0.5 | round(7.5) = 8 |
+| genre      | 1 of 2 | 2 of 2 | 0.75 | round(7.5) = 8 |
+| experience | no other video_series: 0 | v9: 1 | 0.5 | round(2.5) = 3 |
+| platform   | shares youtube: 1 | shares none: 0.3 | 0.65 | round(3.25) = 3 |
+| home       | not External | External | 0.5 | round(2.5) = 3 |
+
+`connection`, between the members: G1 and G2 share g1, distance 1, value
+0.6, 12 points.
+
+Opportunity Score = 15 + 12 + 11 + 8 + 8 + 3 + 3 + 3 = 63. Reason params:
+`audience` 2 of 3; `skills` matched k1 and k2, none missing; `roles` guest;
+`genre` 2; `experience` 1 of 2; `platform` youtube; `home` 1 of 2. Fits
+Roles: guest; per member, G1: guest, G2: none. Connection Paths: G1 to G2,
+distance 1, project g1; then G1 to H, distance 1, project h1; then G2 to
+H, distance 2, via G1, projects g1 and h1. Audience expansion: G1 brings
+s3; G2 brings nothing. Risks: `over_budget` (5500 > 5000); no
+`recent_collaboration`, because h1 links G1 with the Team, not with G2.
+Unknowns: `availability_not_checked`.
+
 ## Done means
 
-1. Both worked examples pass as unit tests with exactly these numbers.
+1. The three worked examples pass as unit tests with exactly these numbers.
 2. Unit tests exist for: each column of the Target table, each removal rule
    of step 2 and the `hidden` counts, each drop rule of step 3, each branch
    of each component, each Risk, each Unknown, a group of 3, the tie order,

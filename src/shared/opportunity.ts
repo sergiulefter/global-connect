@@ -84,6 +84,13 @@ export const audienceExpansionSchema = z.strictObject({
 });
 export type AudienceExpansion = z.infer<typeof audienceExpansionSchema>;
 
+/** The Target's Roles one member can play. One item per member, in member order. */
+export const memberFitsRolesSchema = z.strictObject({
+  talentId: idSchema,
+  roles: z.array(roleSchema),
+});
+export type MemberFitsRoles = z.infer<typeof memberFitsRolesSchema>;
+
 const coded = <C extends string, P extends z.ZodType>(code: C, params: P) =>
   z.strictObject({ code: z.literal(code), params });
 
@@ -137,6 +144,8 @@ export const opportunitySchema = z.strictObject({
   score: z.number().int().min(0).max(100),
   members: z.array(memberSchema).min(1).max(3),
   fitsRoles: z.array(roleSchema),
+  /** Only with `groups` and a Project Anchor: Fits Roles per member. No other Opportunity has the field. */
+  memberFitsRoles: z.array(memberFitsRolesSchema).optional(),
   reasons: z.array(reasonSchema).length(COMPONENTS.length),
   connectionPaths: z.array(connectionPathSchema),
   audienceExpansion: z.array(audienceExpansionSchema),

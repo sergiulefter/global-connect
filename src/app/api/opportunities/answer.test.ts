@@ -111,7 +111,7 @@ describe("POST /api/opportunities: a wrong body is invalid_request", () => {
   it("a Query that breaks a rule, named by its number", () => {
     expect(refusalOf({ query: { anchorType: "project" } })).toContain("rule 1");
     expect(refusalOf({ query: { resultType: "people" } })).toContain("rule 2");
-    expect(refusalOf({ query: { ...STEP_1, resultType: "groups" } })).toContain("rule 3");
+    expect(refusalOf({ query: { anchorType: "brand", anchorId: "brd_brizzo_fizz", resultType: "groups" } })).toContain("rule 3");
     expect(refusalOf({ query: { ...STEP_1, periodEnd: "2026-12-31" } })).toContain("rule 4");
   });
 

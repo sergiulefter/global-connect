@@ -42,8 +42,9 @@ filters edit it, the Engine consumes it. There is no other way to search.
 
 1. `anchorType` and `anchorId` are both null or both set.
 2. `resultType: people` needs an Anchor.
-3. `resultType: groups` is allowed only when `anchorType` is null or
-   `talent`. With a Talent Anchor, every group includes it.
+3. `resultType: groups` is allowed when `anchorType` is null, `talent` or
+   `project`. With a Talent Anchor, every group includes it. With a Project
+   Anchor, a group is 2 or 3 Talents proposed together for the Project.
 4. `periodStart` and `periodEnd` are both null or both set, and start is not
    after end.
 5. The list filters apply to every Talent except a Talent Anchor.

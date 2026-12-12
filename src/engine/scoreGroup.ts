@@ -15,7 +15,7 @@ import { MAX_POINTS } from "./values";
 const NEVER = toPoints(MAX_POINTS.skills, HALF);
 
 /** A pair the component does not apply to counts 0.5 in the mean. */
-const points = (component: Component, values: readonly (Fraction | null)[]): number =>
+export const points = (component: Component, values: readonly (Fraction | null)[]): number =>
   toPoints(MAX_POINTS[component], mean(values.map((value) => value ?? HALF)));
 
 /** The points of the eight components, in table order, from the group's pairs alone. */

@@ -39,6 +39,12 @@ describe("the Interpret prompt: what it contains", () => {
     expect(["prj_example_show", "tal_example_person"].filter((id) => ids.has(id))).toEqual([]);
   });
 
+  it("groups for a Project Anchor only when several people are asked for together", () => {
+    expect(INTERPRET_INSTRUCTIONS).toContain('With a Project as the Anchor, write resultType groups when the question asks for several people together for it: "doi invitați", "o pereche de invitați", "a duo", "two guests who know each other"');
+    expect(INTERPRET_INSTRUCTIONS).toContain('such as "who should be on the next episode", is not a question about groups: write no resultType');
+    expect(INTERPRET_INSTRUCTIONS).toContain("two or a pair is groupSize 2, three or a trio is groupSize 3");
+  });
+
   it("every Talent, Project and Brand, and every Division, Genre, Audience Segment and Skill", () => {
     for (const t of data.talents) expect(system).toContain(`${t.id} | ${t.name}`);
     for (const p of data.projects) expect(system).toContain(`${p.id} | ${p.title} | ${p.type}`);

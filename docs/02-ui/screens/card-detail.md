@@ -31,7 +31,8 @@ Below 1024 px it is a full-screen sheet (`Panel`).
      text (`xs`, `text-subtle`, at most two lines), not in a pill.
    - Distance 2 shows three stations: {A}, {via}, {B}. No connection: two
      stations joined by a dashed line with "No connection found".
-   - With `groups`, one line per pair, one under the other.
+   - With `groups`, one line per pair, one under the other. With a
+     Project Anchor, each member's line to the Team follows them.
    - When the detail opens, the line draws downwards and each station
      appears as the line reaches it; the lines of a group draw one after
      another. The sentences of the old block 6 stay as the accessible text

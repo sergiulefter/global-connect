@@ -111,8 +111,10 @@ export function selectCandidates(
       hidden.exclusivity++; // rule 7
       continue;
     }
-    if (query.resultType === "people" && target.team.some((member) => index.restricted(id, member))) {
-      hidden.restriction++; // rule 8
+    // Rule 8. A group for a Project Anchor joins the Team as one Candidate does with `people`.
+    const joinsTeam = query.resultType === "people" || query.anchorType === "project";
+    if (joinsTeam && target.team.some((member) => index.restricted(id, member))) {
+      hidden.restriction++;
       continue;
     }
     ids.push(id);

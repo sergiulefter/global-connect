@@ -50,6 +50,9 @@ Project, and `nameRo` for a Genre or Audience Segment Anchor.
 Each Opportunity: `id`, `score`, `members`, `fitsRoles`, `reasons`,
 `connectionPaths`, `audienceExpansion`, `risks`, `unknowns`, as defined in
 `engine.md` step 5. With Result Type `people`, `members` has one item.
+With `groups` and a Project Anchor an Opportunity also has
+`memberFitsRoles` (per member: `talentId`, `roles`); no other Opportunity
+has that field.
 Each member: id, name, type, divisionId, divisionName, isExternal, reach,
 reachTrend, energyLevel, energyType, communicationStyle, fee.
 
