@@ -25,17 +25,40 @@ const plain = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** Whether `words` stand in `text` as whole words: "Toni" is not in "Antonia". Both are `plain`. */
+function hasWords(text: string, words: string): boolean {
+  const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
+}
+
+/** The names of the Talents, the Project and the Brand a Query names. */
+function namesUsedBy(query: Query, data: ActiveData): string[] {
+  const talentIds = new Set(query.excludeTalentIds);
+  if (query.anchorType === "talent" && query.anchorId !== null) talentIds.add(query.anchorId);
+  return [
+    ...data.talents.filter((t) => talentIds.has(t.id)).map((t) => t.name),
+    ...data.projects.filter((p) => query.anchorType === "project" && p.id === query.anchorId).map((p) => p.title),
+    ...data.brands.filter((b) => query.anchorType === "brand" && b.id === query.anchorId).map((b) => b.name),
+  ];
+}
+
 /**
- * An unknown name is shown to the user, so it may only be words of the user:
- * it is written in the question, and it is not a name the lists do have.
+ * An unknown name is shown to the user, so it may only be words of the user
+ * about something the lists do not have: it is written in the question, it
+ * is not a name of the lists, and it is not a piece of a name the Query
+ * itself uses ("A fost o Glumă" next to the Anchor "A fost o Glumă cu ...").
  */
-function unknownNameProblems(names: string[], question: string, data: ActiveData): string[] {
+function unknownNameProblems(names: string[], question: string, query: Query, data: ActiveData): string[] {
   const asked = plain(question);
   const known = new Set([...data.talents, ...data.brands].map((r) => plain(r.name)));
   for (const project of data.projects) known.add(plain(project.title));
+  const used = namesUsedBy(query, data);
   return names.flatMap((name) => {
-    if (!asked.includes(plain(name))) return [`unknownNames: "${name}" is not written in the question; list only names copied from the question`];
-    if (known.has(plain(name))) return [`unknownNames: "${name}" is a name of the lists; use its id instead`];
+    const words = plain(name);
+    if (!hasWords(asked, words)) return [`unknownNames: "${name}" is not written in the question; list only names copied from the question`];
+    if (known.has(words)) return [`unknownNames: "${name}" is a name of the lists; use its id instead`];
+    const sameAs = used.find((usedName) => hasWords(plain(usedName), words) || hasWords(words, plain(usedName)));
+    if (sameAs !== undefined) return [`unknownNames: "${name}" is "${sameAs}", which your answer already uses; it is not unknown`];
     return [];
   });
 }
@@ -67,7 +90,7 @@ export function interpretedSchema(data: ActiveData, question: string) {
     }
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
-      ...unknownNameProblems(unknownNames, question, data),
+      ...unknownNameProblems(unknownNames, question, complete.data, data),
     ];
     if (problems.length > 0) {
       problems.forEach(problem);
@@ -98,11 +121,14 @@ export async function interpret(
 
 type Lists = { data: ActiveData; dataVersion: number };
 
+/** More approvals than this while one question is read is not a demo, and not worth a fourth model call. */
+const MAX_ASKS = 3;
+
 /**
  * Interpret on the Store as it is when the answer leaves. The model takes
  * seconds; an approval in that time may remove a record the Query names, and
- * the Interface would then run a Query that is refused. If that happened,
- * the question is asked once more, with the lists as they are now.
+ * the Interface would then run a Query that is refused. When that happened,
+ * the question is asked again, with the lists as they are now.
  */
 export async function interpretFromStore(
   question: string,
@@ -110,9 +136,12 @@ export async function interpretFromStore(
   today: string,
   call: typeof callModel,
 ): Promise<InterpretAnswer> {
-  const before = await read();
-  const answer = await interpret(question, before.data, today, call);
-  const after = await read();
-  const stillValid = after.dataVersion === before.dataVersion || findUnknownQueryIds(answer.query, after.data).length === 0;
-  return stillValid ? answer : interpret(question, after.data, today, call);
+  let lists = await read();
+  for (let asks = 1; asks <= MAX_ASKS; asks++) {
+    const answer = await interpret(question, lists.data, today, call);
+    const now = await read();
+    if (now.dataVersion === lists.dataVersion || findUnknownQueryIds(answer.query, now.data).length === 0) return answer;
+    lists = now;
+  }
+  throw new Error(`Active Data changed under the question ${MAX_ASKS} times in a row`);
 }

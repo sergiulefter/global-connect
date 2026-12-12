@@ -33,6 +33,38 @@ describe("Interpret: an unknown name is shown to the user, so it must be the use
     expect(model.sent[1].user).toContain('"Antonia" is a name of the lists');
   });
 
+  it("a piece of a longer word is not written in the question: Toni is not in Antonia", async () => {
+    const model = fakeModel({ ...ANTONIA, unknownNames: ["Toni"] }, ANTONIA);
+    await interpret(question, data, TODAY, model.callModel);
+    expect(model.sent[1].user).toContain('"Toni" is not written in the question');
+  });
+
+  it("a piece of the name of the Anchor is not unknown: the demo question and its series", async () => {
+    const demo = "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?";
+    const show = { anchorType: "project", anchorId: "prj_a_fost_o_gluma" };
+    const model = fakeModel({ ...show, unknownNames: ["A fost o Glumă"] }, show);
+    const answer = await interpret(demo, data, TODAY, model.callModel);
+    expect(answer.warnings).toEqual([]);
+    expect(model.sent[1].user).toContain('"A fost o Glumă" is "A fost o Glumă cu Bordea și Micutzu", which your answer already uses');
+  });
+
+  it("the same for a Talent the Query leaves out, and for a name longer than the one in the lists", async () => {
+    const asked = "Who fits the singer Antonia Iacobescu, but not Bordea?";
+    const fields = { ...ANTONIA, excludeTalentIds: ["tal_catalin_bordea"] };
+    for (const name of ["Bordea", "Antonia Iacobescu"]) {
+      const model = fakeModel({ ...fields, unknownNames: [name] }, fields);
+      await interpret(asked, data, TODAY, model.callModel);
+      expect(model.sent[1].user).toContain(`"${name}" is "`);
+    }
+  });
+
+  it("a name the Query does not use stays a warning next to an Anchor", async () => {
+    const model = fakeModel({ ...ANTONIA, unknownNames: ["Xyz Unknown"] });
+    const answer = await interpret("Who should Antonia work with, apart from Xyz Unknown?", data, TODAY, model.callModel);
+    expect(answer.warnings).toEqual([{ code: "unknown_name", params: { name: "Xyz Unknown" } }]);
+    expect(model.sent).toHaveLength(1);
+  });
+
   it("twice the same mistake is ai_invalid_output: no model text reaches the Interface", async () => {
     const invented = { unknownNames: ["Try Smiley instead"] };
     const error = await interpret(question, data, TODAY, fakeModel(invented, invented).callModel).catch((e: unknown) => e);
@@ -85,10 +117,13 @@ describe("Interpret: a Brand Anchor and the Project Type", () => {
 describe("Interpret: an approval while the model was reading", () => {
   const SHOW = { anchorType: "project", anchorId: "prj_bigbro_podcast" };
   const without = (id: string): ActiveData => ({ ...data, projects: data.projects.filter((p) => p.id !== id) });
-  /** The Store as it is at each read: the first value, then the second for every later read. */
-  const storeOf = (first: ActiveData, second: ActiveData, versions = [1, 2]) => {
+  /** The Store as it is at each read, with Data Versions 1, 2, 3...; the last one for every later read. */
+  const storeOf = (...states: ActiveData[]) => {
     let reads = 0;
-    return async () => (reads++ === 0 ? { data: first, dataVersion: versions[0] } : { data: second, dataVersion: versions[1] });
+    return async () => {
+      const at = Math.min(reads++, states.length - 1);
+      return { data: states[at], dataVersion: at + 1 };
+    };
   };
 
   it("asks again, with the new lists, when the Query names a record that is gone", async () => {
@@ -111,7 +146,29 @@ describe("Interpret: an approval while the model was reading", () => {
 
   it("asks once when nothing was approved meanwhile", async () => {
     const model = fakeModel(SHOW);
-    await interpretFromStore("Who fits BigBro Podcast?", storeOf(data, data, [4, 4]), TODAY, model.callModel);
+    await interpretFromStore("Who fits BigBro Podcast?", storeOf(data), TODAY, model.callModel);
     expect(model.sent).toHaveLength(1);
+  });
+
+  it("a second removal, during the second answer, is seen too", async () => {
+    const OTHER = { anchorType: "project", anchorId: "prj_testul_poligraf" };
+    const noShow = without("prj_bigbro_podcast");
+    const neither = { ...noShow, projects: noShow.projects.filter((p) => p.id !== OTHER.anchorId) };
+    const model = fakeModel(SHOW, OTHER, {});
+    const answer = await interpretFromStore("Who fits the show?", storeOf(data, noShow, neither), TODAY, model.callModel);
+    expect(model.sent).toHaveLength(3);
+    expect(model.sent[2].system).not.toContain("prj_testul_poligraf |");
+    expect(answer.query.anchorId).toBeNull();
+  });
+
+  it("gives up after three asks instead of returning a Query that would be refused", async () => {
+    // Each read finds another of the Projects gone, and each answer names the one that goes next.
+    const ids = ["prj_bigbro_podcast", "prj_testul_poligraf", "prj_a_fost_o_gluma"];
+    const states = [0, 1, 2, 3].map((n): ActiveData => ({ ...data, projects: data.projects.filter((p) => !ids.slice(0, n).includes(p.id)) }));
+    const model = fakeModel(...ids.map((anchorId) => ({ anchorType: "project", anchorId })));
+    const error = await interpretFromStore("Who fits?", storeOf(...states), TODAY, model.callModel).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(AiError);
+    expect(model.sent).toHaveLength(3);
   });
 });
