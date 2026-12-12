@@ -9,7 +9,7 @@ export function divisionVar(index: number): string {
   return index >= 0 && index < DIVISION_COLOURS ? `var(--color-division-${index + 1})` : "var(--color-text-subtle)";
 }
 
-/** The resolved colour value, for code that mixes colours itself (Backdrop, Disc). */
+/** The resolved colour value, for code that mixes colours itself (Backdrop, Globe). */
 export function divisionValue(index: number): string {
   const name = index >= 0 && index < DIVISION_COLOURS ? `--color-division-${index + 1}` : "--color-text-subtle";
   return themeValue(name);

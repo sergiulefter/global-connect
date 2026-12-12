@@ -4,7 +4,7 @@ Route `/`. Features: F1, F2, F3, F4, F9.
 
 The screen is part chat, part search page. The user types as in a chat; the
 answer is never a paragraph of text. It is Filter Chips and cards, with the
-Disc beside them showing the same answer in space.
+Globe beside them showing the same answer in space.
 
 ## Layout
 
@@ -28,8 +28,7 @@ Regions and widths are in `design-system.md`, "Layout".
      them on hover and opens the "Filters" panel; "Clear all" stays at the
      end of the row.
    - **Opportunity Cards**, ranked: the first card, then rows 2 to 10.
-3. **Stage** (right) shows the Globe by default with a switch to the tilted Disc
-   for results (`../disc.md`). The title uses the localized Anchor or a group
+3. **Stage** (right) shows the Globe (`../disc.md`). The title uses the localized Anchor or a group
    template. For a Talent Anchor, show the Globe portrait beside the name
    above the Globe, with the same loading and initials rules as the map.
    For explicit next-season wording in a submitted Project question,
@@ -63,7 +62,7 @@ Regions and widths are in `design-system.md`, "Layout".
    Talent types, Persona filters and the rest of `query-spec.md`), with
    "Reset" and "Apply".
 
-Below 1024 px results have no Disc. Show the Header with the Anchor select and
+Below 1024 px results have no Globe. Show the Header with the Anchor select and
 "Filters" above the view options, followed by the Composer, goal and
 Divisions, answer line, Filter Chips, cards.
 
@@ -75,7 +74,7 @@ learns where to look and the card can be read aloud as a recommendation:
 appear only in the detail panel.
 
 1. **Who.** One unit per member, in this order: a dot in its Division
-   colour (so members map immediately to sectors on the Disc), the name in
+   colour (the same as the portrait rim on the Globe), the name in
    `md` (`base` on rows), its Talent type in `xs` muted, and the External
    badge for an External Talent. A unit never breaks inside; when the units
    do not fit on one line, a whole unit moves to the next line. There is no
@@ -117,7 +116,7 @@ comparison with the second card on the applicable Reasons.
 These comparisons are pure functions over the answer received, with
 tests. Nothing is stored and nothing is scored again.
 
-A row is one button: hover makes its Opportunity active (light, Disc),
+A row is one button: hover makes its Opportunity active (light, Globe),
 click pins it, and "Open detail" (or double-click, or Enter on a pinned row)
 opens the detail panel. A sliding highlight marks the active row.
 
@@ -125,7 +124,7 @@ opens the detail panel. A sliding highlight marks the active row.
 
 | Event | Result |
 |-------|--------|
-| Page opens | Load `/api/meta` and start in Explore. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
+| Page opens | Load `/api/meta` and start in Explore. Fetch other routes on navigation. Load the advanced filters and card detail including Pitch on first use. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
 | Centred homepage | Show a non-modal popup at the top right with the GitHub repository and presentation. Available links open in a new tab. Show “Coming soon” in place of the presentation link until its URL is available. Hide the popup while browsing or viewing results. |
 | Close the links popup with X | Keep it closed through navigation, language changes and Reset. A full reload restores it. |
 | Return from results via Explore or Clear all | Clear the Query, selection and question. Return to the centred homepage. Ignore any outstanding answer. |
@@ -138,7 +137,7 @@ opens the detail panel. A sliding highlight marks the active row.
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
 | Question submitted | Progress line in the dock; on success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name |
 | AI error | Notice with `errors.{code}`; filters and results stay usable |
-| New answer | Rows enter one after another, the first score counts up, the Disc updates (`../disc.md`) |
+| New answer | Rows enter one after another, the first score counts up, the Globe updates (`../disc.md`) |
 | Returning to this screen | Keep an active Query during in-app navigation and run it again with current data |
 
 Each question is a fresh search. There are no chat bubbles and no list of
@@ -149,7 +148,7 @@ earlier answers on the page.
 - Loading results: the previous answer at lower opacity; with none, three
   Skeleton cards.
 - No results: EmptyState "No opportunity matches these filters" and a
-  "Clear filters" button. The Disc shows only the catalogue.
+  "Clear filters" button. The Globe shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
 - Explore is the default in both AI Switch states. It has no Query, result
   list, selected Opportunity or highlighted rank. Centre the greeting and
@@ -175,7 +174,7 @@ earlier answers on the page.
 6. Rows 2 to 10 do not all show the same "Edge" sentence on the demo
    questions, and the first card names what puts it ahead of the second.
 7. At 375 px width nothing overflows and the filters are usable; at 1024
-   px the Disc is shown.
+   px the Globe is shown.
 8. A fresh load and returning to Explore show no highlighted results in either AI Switch state.
 9. Opening the Composer once unlocks the Globe until Reset or a return
    from search. Manual Mode can browse without calling a model.

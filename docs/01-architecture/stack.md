@@ -23,6 +23,7 @@ write the installed version in the last column. The lockfile is the pin.
 | Animation      | `motion` (import from `motion/react`)  | 15.0.2 |
 | Background     | `@paper-design/shaders-react` (`MeshGradient` only) | 0.0.84 |
 | Lint           | ESLint, `eslint-config-next`           | 10.17.0, 16.5.1 |
+| Portrait generation | `sharp` (build only) | 0.35.6 |
 | Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4), `tsx` (runs the seed and reset scripts) | typescript 6.0.3, @types/node 24.19.5, @types/react 19.3.3, @types/react-dom 19.3.0, @tailwindcss/postcss 4.3.5, tsx 4.23.15 |
 
 Nothing else is installed without the team lead's agreement. In particular:
@@ -53,6 +54,10 @@ chart or graph library, no 3D library, no animation library other than
     messages/ro.json
     messages/en.json
     docker-compose.yml
+    portraits.mjs              generate cropped WebP assets and their manifest
+    public/_headers            Cloudflare browser caching for versioned assets
+    public/assets/talents/thumbs/   generated WebP crops, ignored
+    src/components/portrait-assets.json   generated filename hashes, ignored
     dev-cloud.mjs              run local Next.js against the public Store
     open-next.config.ts        Next.js adapter for the public demo
     wrangler.jsonc             Worker, assets and custom domain
@@ -84,6 +89,18 @@ even though the layout below does not list them: `package.json`,
 `package-lock.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`,
 `eslint.config.mjs`, `vitest.config.ts`, `drizzle.config.ts`, `.gitignore`, and
 `src/app/globals.css`. An empty folder of the layout keeps a `.gitkeep`.
+
+## Static assets and freshness
+
+Run `npm run portraits` to regenerate the two WebP sizes from the local
+originals and the focus coordinates in `sources.json`. Development and
+production builds do this automatically. Keep Sharp outside the Worker.
+Use content hashes in the filenames and ship the manifest with the client.
+Only versioned Next.js static files and generated portraits receive one year
+of immutable browser caching. Keep HTML, the presentation, original
+portraits and the API outside those rules. Each new metadata request reads
+the current Data Version and pending count. A deployment never reseeds the
+Store.
 
 ## Database in Docker
 

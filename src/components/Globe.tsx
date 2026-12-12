@@ -22,6 +22,7 @@ type Props = Omit<GlobeState, "map" | "reduced" | "paused"> & {
 export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...props }: Props) {
   const { hero, decorative, answer, activeId, detail, onPin, onOpen } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
+  const loader = useRef<ReturnType<typeof loadPortraits> | null>(null);
   const camera = useRef<ReturnType<typeof attachCamera> | null>(null);
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion() ?? false;
@@ -33,7 +34,7 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
     camera.current?.update();
   });
   useEffect(() => {
-    const instance = attachCamera(canvas.current!, () => state.current);
+    const instance = attachCamera(canvas.current!, () => state.current, (marker, large) => loader.current?.request(marker, large));
     camera.current = instance;
     return () => {
       instance.destroy();
@@ -49,17 +50,24 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
     const ctx = portrait.current?.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, 256, 256);
-    drawTalent(ctx, talent, 128, 128, 80);
+    drawTalent(ctx, talent, 128, 128, 80, map);
   });
   useEffect(() => { paintPortrait(); }, [talent]);
-  useEffect(() => loadPortraits(map, (marker) => {
-    paintPortrait(marker);
-    camera.current?.update();
-  }), [map]);
+  useEffect(() => {
+    const portraits = loadPortraits(map, (marker) => {
+      paintPortrait(marker);
+      camera.current?.update();
+    });
+    loader.current = portraits;
+    return () => {
+      loader.current = null;
+      portraits.destroy();
+    };
+  }, [map]);
   const controls = [
     { icon: Plus, text: t("globe.zoomIn"), action: "in" },
     { icon: Minus, text: t("globe.zoomOut"), action: "out" },
-    { icon: RotateCcw, text: t("disc.resetView"), action: "reset" },
+    { icon: RotateCcw, text: t("globe.resetView"), action: "reset" },
   ];
   const rotationLabel = t(paused ? "globe.play" : "globe.pause");
   const selected = answer?.opportunities.find((o) => o.id === activeId);

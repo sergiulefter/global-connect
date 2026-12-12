@@ -29,7 +29,7 @@ So the scope is split in two:
 | 10:00–11:00 | Setup | App shell in the final look, data loaded |
 | 11:00–14:00 | Search works | Filters with a Project Anchor produce ranked `people` cards; the card detail shows Reasons, Connection Path and Risks (Manual Mode) |
 | 14:00–17:00 | Loop works | Interpret (table step T1); Edit screen with Extract and approval, results change (table step T3) |
-| 17:00–18:30 | Table extras | In this order, as far as time allows: `groups` without an Anchor, the Disc, Pitch, AI Switch |
+| 17:00–18:30 | Table extras | In this order, as far as time allows: `groups` without an Anchor, the Globe, Pitch, AI Switch |
 | 18:30 | Freeze | No new feature until the preliminaries end. Only fixes to the table version |
 | 18:30–19:30 | Rehearse | Table version three times on the demo laptop, once by the producer alone; provider chosen at 19:00 (`05-ops/risks.md` risk 23) |
 | 19:30–20:00 | Ready | Demo laptop on the frozen commit; "Before the preliminaries" in `05-ops/risks.md` |
@@ -52,14 +52,14 @@ version in `00-product/demo-script.md`).
 4. Composer and Interpret.
 5. Proposals, Edit screen (Pending, History), Edit Box and Extract.
 6. Extras, in this order: `groups` without an Anchor (for step 5), the
-   Disc without its extras, Pitch, AI Switch.
+   Globe without its extras, Pitch, AI Switch.
 
 ## After 20:00
 
 Talent Anchor and `groups` with a Talent Anchor; Brand, Genre and Segment
 Anchors with the Exclusivity rule; the three pages and the Talent form;
 the English text checked on every screen; phone layout; the run on the
-hosted model; Disc extras; the method demo. The cut order below applies
+hosted model; Globe extras; the method demo. The cut order below applies
 to this part.
 
 ## Build order
@@ -81,7 +81,7 @@ A part may be started only when the parts it needs exist.
 | Meta and opportunities endpoints | Engine 1, database |
 | Ask screen: filters, chips, results | components, translations, opportunities endpoint |
 | Card detail panel | Ask screen |
-| Disc | Ask screen, meta endpoint |
+| Globe | Ask screen, meta endpoint |
 | Composer and Interpret | Ask screen, model client |
 | Edit screen: Pending, History | components, translations, proposals |
 | Edit Box and Extract | Edit screen, model client |
@@ -114,7 +114,7 @@ every "Done means" line in those docs is true.
 | Endpoints | `api.md`, `overview.md` |
 | Ask screen, Composer | `02-ui/screens/ask.md`, `query-spec.md`, `design-system.md`, `i18n.md` |
 | Card detail | `02-ui/screens/card-detail.md`, `engine.md` (step 5) |
-| Disc | `02-ui/disc.md`, `02-ui/design-system.md`, `api.md` (meta, opportunities) |
+| Globe | `02-ui/disc.md`, `02-ui/design-system.md`, `api.md` (meta, opportunities) |
 | Edit screen, Edit Box | `02-ui/screens/edit.md`, `data-model.md` |
 | Pages | `02-ui/screens/pages.md`, `data-model.md`, `api.md` |
 | Interpret, Extract, Pitch | `ai.md`, `api.md`, the screen that shows the result |
@@ -126,7 +126,7 @@ every "Done means" line in those docs is true.
 ## If time runs out before the final, cut in this order
 
 1. Method demo (stretch).
-2. Disc extras: the catalogue on the rim, parallax, ambient motion.
+2. Globe extras such as ambient motion.
 3. Genre and Segment Anchors.
 4. Brand page, then Project page (names stop being links to them).
 5. Persona filters (`energyLevels`, `communicationStyles`); Persona stays
@@ -134,7 +134,7 @@ every "Done means" line in those docs is true.
 6. Brand Anchor and the Exclusivity rule.
 7. Edit-then-approve on the Edit screen; "remove" actions in the Talent
    form.
-8. The Disc itself: the list alone is the whole answer.
+8. The Globe itself: the list alone is the whole answer.
 9. `groups` with a Talent Anchor (keep `groups` without an Anchor).
 10. English polish.
 

@@ -11,6 +11,7 @@ import { divisionValue, themeValue } from "./division";
   when there is none. Starting values from the design system.
 */
 const MIX = [0.01, 0.22, 0.08, 0.03];
+const meshPixels = [320_000, 60_000, 12_000];
 
 function parse(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -30,6 +31,29 @@ export function Backdrop({ divisionIndex, globe }: { divisionIndex: number | nul
   const reduce = useReducedMotion();
   const [colors, setColors] = useState<string[] | null>(null);
   const current = useRef<number[][] | null>(null);
+  const [level, setLevel] = useState(0);
+
+  // Sample the first few seconds with the Globe. Leave fast devices alone,
+  // and reduce shader work on slower ones without skipping animation frames.
+  useEffect(() => {
+    if (!globe || reduce || level === meshPixels.length - 1) return;
+    let last = 0, frames = 0, missed = 0;
+    const sample = (now: number) => {
+      const gap = now - last;
+      last = now;
+      if (gap > 20 && gap < 100) missed++;
+      if (++frames % 24 === 0) {
+        if (missed >= 4) {
+          setLevel(level + 1);
+          return;
+        }
+        missed = 0;
+      }
+      if (frames < 120) raf = requestAnimationFrame(sample);
+    };
+    let raf = requestAnimationFrame(sample);
+    return () => cancelAnimationFrame(raf);
+  }, [globe, reduce, level]);
 
   useEffect(() => {
     const stage = themeValue("--color-stage");
@@ -61,7 +85,7 @@ export function Backdrop({ divisionIndex, globe }: { divisionIndex: number | nul
         <MeshGradient
           className="absolute inset-0 size-full"
           colors={colors}
-          maxPixelCount={globe ? 320_000 : undefined}
+          maxPixelCount={globe ? meshPixels[level] : undefined}
           distortion={0.85}
           swirl={0.35}
           grainOverlay={0.12}
