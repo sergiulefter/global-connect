@@ -37,7 +37,8 @@ function mentions(text: string, word: string): boolean {
 
 /**
  * "Live" as a Platform is written with its capital inside a sentence ("pe
- * YouTube și Live"). "un spectacol live" and "Live sessions" are formats.
+ * YouTube și Live"). "un spectacol live" and "Live sessions" are formats,
+ * and "how comedians live" is a verb.
  */
 const namesLive = (text: string) => /(?<=[\p{L}\p{N},]\s)Live(?![\p{L}\p{N}])/u.test(text);
 
@@ -48,7 +49,9 @@ const namesLive = (text: string) => /(?<=[\p{L}\p{N},]\s)Live(?![\p{L}\p{N}])/u.
  */
 export function platformProblems(pitch: Pitch, card: PitchCard, facts: string): string[] {
   const problems: string[] = [];
-  if (card.platforms.length > 0 && !card.platforms.some((platform) => mentions(pitch.text, platform))) {
+  // "how comedians live" names no Platform: Live counts only written as one.
+  const named = (platform: string) => (plain(platform) === "live" ? namesLive(pitch.text) : mentions(pitch.text, platform));
+  if (card.platforms.length > 0 && !card.platforms.some(named)) {
     problems.push(`text names no platform for the idea; name one of: ${card.platforms.join(", ")}`);
   }
   const written = [pitch.title, pitch.text, ...pitch.nextSteps].join(" ");
@@ -61,38 +64,41 @@ export function platformProblems(pitch: Pitch, card: PitchCard, facts: string): 
   return problems;
 }
 
+/** A letter in either case; anything else as it is. */
+const anyCase = (text: string) =>
+  [...text].map((c) => (c.toLowerCase() === c.toUpperCase() ? escaped(c) : `[${escaped(c.toLowerCase())}${escaped(c.toUpperCase())}]`)).join("");
+
 /**
- * One word of a name as a pattern, also declined: Romanian changes the last
- * vowel, so "Antonia" is also "Antoniei" and "Tania" is "Taniei". A short
- * word, or one that ends in a consonant, only as it is.
+ * One word of a name as a pattern. Its first character as the name has it:
+ * a name is written with its capital, a verb that looks like it is not
+ * ("guess who is free" does not name Guess Who). The rest in either case:
+ * "Inna" is INNA. A word that ends in "a" also in the one form Romanian
+ * declines it to: "Antoniei", "Taniei", "Ancăi". No other ending:
+ * "Antonio" is someone else.
  */
-function declinable(word: string): string {
-  const stem = word.replace(/[aeiou]$/i, "");
-  return stem !== word && stem.length >= 4 ? `${escaped(stem)}(?:a|e|i|o|u|ei|ii|ul|ului)` : escaped(word);
+function nameWord(word: string): string {
+  const [first, ...rest] = [...word];
+  const body = rest.join("");
+  if (!/a$/i.test(body)) return `${escaped(first)}${anyCase(body)}`;
+  return `${escaped(first)}${anyCase(body.slice(0, -1))}(?:[aA]|[eE][iI]|[aA][iI])`;
 }
 
 /**
- * Whether the step names the Talent. The whole name always counts. One word
- * of it counts ("Codin") only when it is written as a name: with its capital
- * and not as the first word, where the verb stands. "Connect with the team"
- * does not name Connect-R.
+ * Whether the step names the Talent or the Project: the whole name or title,
+ * every word of it, in order. One word of a longer name is not enough:
+ * "Connect with the team" does not name Connect-R, wherever in the step it
+ * stands, and "talk to their mentors" does not name "Mentorii".
  */
-function namesTalent(step: string, name: string): boolean {
+function names(step: string, name: string): boolean {
   const words = bare(name).match(/[\p{L}\p{N}]+/gu) ?? [];
   if (words.length === 0) return false;
-  const whole = words.map((word) => declinable(word.toLowerCase())).join("[^\\p{L}\\p{N}]+");
-  if (new RegExp(`${START}${whole}${END}`, "u").test(plain(step))) return true;
-  return words
-    .filter((word) => word.length >= 4)
-    .some((word) => [...bare(step).matchAll(new RegExp(`${START}${declinable(word)}${END}`, "gu"))].some((match) => match.index > 0));
+  return new RegExp(`${START}${words.map(nameWord).join("[^\\p{L}\\p{N}]+")}${END}`, "u").test(bare(step));
 }
-
-const namesProject = (step: string, title: string) => new RegExp(`${START}${escaped(plain(title))}${END}`, "u").test(plain(step));
 
 /** Each next step names a Talent or a Project of the facts: "Check availability." tells the reader nothing. */
 export function nextStepProblems(pitch: Pitch, card: PitchCard): { index: number; message: string }[] {
   return pitch.nextSteps.flatMap((step, index) => {
-    const named = card.people.some((name) => namesTalent(step, name)) || card.projects.some((title) => namesProject(step, title));
+    const named = [...card.people, ...card.projects].some((name) => names(step, name));
     return named ? [] : [{ index, message: "names no person and no project of the message; write the full name of the person the step is about" }];
   });
 }

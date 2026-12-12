@@ -203,11 +203,12 @@ to the model once, like any other invalid output: the lengths above; the
 when there are Platforms the idea may name, `text` names at least one of
 them; no name of a Platform (TV and Live included) or of another online
 service that the input does not contain, read as a whole word: "YouTubers"
-is not YouTube; each item of `nextSteps` contains the name of a Talent or
-the title of a Project of the input. A declined name counts ("Antoniei").
-One word of a longer name counts only when it is written as a name: with
-its capital letter and not as the first word of the item, where the verb
-stands.
+is not YouTube, and Live counts only when written as a Platform, with its
+capital letter inside a sentence, not as the word "live"; each item of
+`nextSteps` contains the whole name of a Talent or the whole title of a
+Project of the input. Each word of the name keeps its first letter as the
+name has it; a word that ends in "a" may be declined ("Antoniei", "Taniei
+Popa"). One word of a longer name is not enough.
 
 The prompt must forbid: facts not in the input (the members are real
 people: nothing the model knows about them from elsewhere), numbers not in
