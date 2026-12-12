@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { interpretFromStore } from "./interpret";
@@ -20,7 +20,31 @@ function setup(...answers: (object | string)[]) {
   return { ask, cache, model };
 }
 
-describe("Interpret cache", () => {
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("Interpret with fresh answers", () => {
+  it.each([undefined, "false", "invalid"])("shares only calls in progress when the setting is %s", async (setting) => {
+    vi.stubEnv("INTERPRET_RESPONSE_CACHE", setting);
+    const { ask, model } = setup(fields, { ...fields, goal: "new_audience" });
+    const [one, two] = await Promise.all([ask(), ask()]);
+    expect(two).toEqual(one);
+    expect(model.sent).toHaveLength(1);
+
+    const repeat = await ask();
+    expect(model.sent).toHaveLength(2);
+    expect(model.sent[1]).toEqual(model.sent[0]);
+    expect(repeat.query.goal).toBe("new_audience");
+    expect(repeat).not.toEqual(one);
+  });
+});
+
+describe("Interpret with response caching enabled", () => {
+  beforeEach(() => {
+    vi.stubEnv("INTERPRET_RESPONSE_CACHE", "true");
+  });
+
   it("shares the call and validation retry, then reuses the complete Query and warnings", async () => {
     const { ask, model } = setup({ anchorId: "missing" }, fields);
     const [one, two] = await Promise.all([ask(), ask()]);
