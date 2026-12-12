@@ -1,0 +1,108 @@
+"use client";
+
+/*
+  The one React context of stack.md: language, AI Switch, the current Query
+  and the last three questions, kept in localStorage.
+*/
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { DEFAULT_LANG, isLang, type Lang, type MessageKey } from "@/i18n/messages";
+import { translate, type MessageParams } from "@/i18n/translate";
+import type { Query } from "./ask-fixture";
+
+interface Persisted {
+  lang: Lang;
+  aiOn: boolean;
+  query: Query | null;
+  recentQuestions: string[];
+}
+
+const STORAGE_KEY = "global-connect";
+const DEFAULTS: Persisted = { lang: DEFAULT_LANG, aiOn: true, query: null, recentQuestions: [] };
+
+let cache: Persisted | null = null;
+const listeners = new Set<() => void>();
+
+function readStorage(): Persisted {
+  if (cache) return cache;
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Persisted>;
+    cache = {
+      lang: isLang(raw.lang) ? raw.lang : DEFAULTS.lang,
+      aiOn: typeof raw.aiOn === "boolean" ? raw.aiOn : DEFAULTS.aiOn,
+      query: raw.query ?? null,
+      recentQuestions: Array.isArray(raw.recentQuestions) ? raw.recentQuestions.slice(0, 3) : [],
+    };
+  } catch {
+    cache = DEFAULTS;
+  }
+  return cache;
+}
+
+function writeStorage(patch: Partial<Persisted>) {
+  cache = { ...readStorage(), ...patch };
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+  } catch {
+    // Private mode or full storage: the state still lives for this visit.
+  }
+  listeners.forEach((l) => l());
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const noopSubscribe = () => () => {};
+
+export type Translate = (key: MessageKey, params?: MessageParams) => string;
+
+interface AppState extends Persisted {
+  /** False during the server render and hydration, before localStorage is read. */
+  restored: boolean;
+  t: Translate;
+  setLang: (lang: Lang) => void;
+  setAiOn: (on: boolean) => void;
+  setQuery: (query: Query) => void;
+  addRecentQuestion: (text: string) => void;
+}
+
+const AppContext = createContext<AppState | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const state = useSyncExternalStore(subscribe, readStorage, () => DEFAULTS);
+  const restored = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+
+  useEffect(() => {
+    document.documentElement.lang = state.lang;
+  }, [state.lang]);
+
+  const t = useCallback<Translate>((key, params) => translate(state.lang, key, params), [state.lang]);
+
+  const value = useMemo<AppState>(
+    () => ({
+      ...state,
+      restored,
+      t,
+      setLang: (lang) => writeStorage({ lang }),
+      setAiOn: (aiOn) => writeStorage({ aiOn }),
+      setQuery: (query) => writeStorage({ query }),
+      addRecentQuestion: (text) => {
+        const rest = readStorage().recentQuestions.filter((q) => q !== text);
+        writeStorage({ recentQuestions: [text, ...rest].slice(0, 3) });
+      },
+    }),
+    [state, restored, t],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppState {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp outside AppProvider");
+  return ctx;
+}

@@ -1,1 +1,171 @@
 @import "tailwindcss";
+
+/*
+  Theme: the only place with colour values, font names and type sizes
+  (docs/02-ui/design-system.md). Tailwind's default palette and type scale
+  are removed so no other hue or size can be used by mistake.
+*/
+@property --active-division {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-stage: #121110;
+  --color-panel: #191816;
+  --color-raised: #23211e;
+  --color-scrim: rgb(8 7 6 / 0.45);
+  --color-line: rgb(255 246 230 / 0.08);
+  --color-line-strong: rgb(255 246 230 / 0.15);
+  --color-text: #f3f1ec;
+  --color-text-muted: #beb9b0;
+  --color-text-subtle: #9a958c;
+  --color-text-on-light: #121110;
+  --color-mark: rgb(243 241 236 / 0.08);
+  --color-glass: rgb(24 23 21 / 0.6);
+  --color-glass-strong: rgb(30 29 26 / 0.82);
+  --color-meter-track: rgb(255 246 230 / 0.09);
+  --color-meter-fill: #beb9b0;
+  --color-highlight: rgb(255 246 230 / 0.07);
+  --color-division-1: #5694ff;
+  --color-division-2: #ebb244;
+  --color-division-3: #ff6242;
+  --color-division-4: #45c58f;
+  --color-division-5: #c08bff;
+  --color-division-6: #ff7eb6;
+
+  --font-*: initial;
+  --font-sans: var(--font-switzer), system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-md: 17px;
+  --text-md--line-height: 24px;
+  --text-md--letter-spacing: -0.01em;
+  --text-lg: 20px;
+  --text-lg--line-height: 26px;
+  --text-lg--letter-spacing: -0.015em;
+  --text-xl: 28px;
+  --text-xl--line-height: 32px;
+  --text-xl--letter-spacing: -0.02em;
+  --text-2xl: 44px;
+  --text-2xl--line-height: 44px;
+  --text-2xl--letter-spacing: -0.03em;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 28px 64px -28px rgb(0 0 0 / 0.75);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+/* Values read by code (Backdrop, Disc), not by utilities. */
+:root {
+  --glass-blur: 22px;
+  --duration-fast: 0.16s;
+  --duration-base: 0.24s;
+  --header-height: 56px;
+  --list-width: 380px;
+  --panel-max: 576px;
+  --label-size: 13px;
+  color-scheme: dark;
+}
+@media (width >= 1280px) {
+  :root {
+    --list-width: 460px;
+  }
+}
+
+@utility glass {
+  background-color: var(--color-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 var(--color-highlight),
+    var(--shadow-float);
+  border: 1px solid var(--color-line);
+}
+
+@utility glass-strong {
+  background-color: var(--color-glass-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 var(--color-highlight),
+    var(--shadow-float);
+  border: 1px solid var(--color-line-strong);
+}
+
+/* Glow from one corner in the colour of the active Division (rule 3). */
+@utility glow-corner {
+  background-image: radial-gradient(
+    120% 90% at 0% 0%,
+    color-mix(in srgb, var(--active-division, transparent) 20%, transparent),
+    transparent 62%
+  );
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 1.5px solid var(--color-text-muted);
+    outline-offset: 2px;
+  }
+}
+
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-raised) transparent;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background-color: var(--color-stage);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-text-muted);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

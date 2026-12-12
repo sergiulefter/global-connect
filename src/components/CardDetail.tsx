@@ -1,0 +1,242 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+import type { Answer, Meta, Opportunity, Pitch } from "@/app/ask-fixture";
+import type { Translate } from "@/app/providers";
+import { formatReach } from "@/i18n/format";
+import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
+import { Badge } from "./Badge";
+import { divisionVar } from "./division";
+import { Notice } from "./Notice";
+import { divisionIndexOf } from "./OpportunityCard";
+import { ScoreMark } from "./ScoreMark";
+import { Skeleton } from "./Skeleton";
+
+export type PitchState = { status: "loading" } | { status: "ready"; pitch: Pitch } | { status: "error"; code: string };
+
+function Block({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
+  return (
+    <section id={id} className="border-t border-line py-6">
+      <h3 className="mb-4 text-xs font-medium text-text-subtle">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Title of the panel: members with type, Division, External; the Anchor above. */
+export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity; answer: Answer; meta: Meta; t: Translate; names: Names }) {
+  return (
+    <div>
+      {answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
+      <h2 className="text-xl font-semibold text-balance">{o.members.map((m) => m.name).join(" · ")}</h2>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-muted">
+        {o.members.map((m) => (
+          <span key={m.id} className="inline-flex items-center gap-2">
+            <span className="size-2 rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }} />
+            {o.members.length > 1 && <span className="text-text">{m.name}</span>}
+            <span>{names.enumLabel("talentType", m.type)}</span>
+            <span className="text-text-subtle">{m.divisionName}</span>
+            {m.isExternal && <Badge>{t("card.external")}</Badge>}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function CardDetail({
+  o,
+  aiOn,
+  pitch,
+  t,
+  names,
+}: {
+  o: Opportunity;
+  aiOn: boolean;
+  pitch: PitchState | undefined;
+  t: Translate;
+  names: Names;
+}) {
+  const reduce = useReducedMotion();
+  const nameOf = (id: string) => o.members.find((m) => m.id === id)?.name ?? names.talent(id);
+  const roles = o.reasons.find((r) => r.component === "roles");
+  const skills = o.reasons.find((r) => r.component === "skills");
+  const matchedSkills = (skills?.params.matchedSkillIds as string[] | undefined) ?? [];
+  const missingSkills = (skills?.params.missingSkillIds as string[] | undefined) ?? [];
+  const showRoles = (roles?.applicable ?? false) || (skills?.applicable ?? false);
+  const expansion = o.audienceExpansion.filter((a) => a.segmentIds.length > 0);
+
+  return (
+    <div>
+      <div className="flex items-end justify-between gap-4 pb-6">
+        <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
+        <ScoreMark score={o.score} size="2xl" count />
+      </div>
+
+      {aiOn && (
+        <Block title={t("card.pitch")} id="pitch">
+          <div className="mb-3">
+            <Badge>{t("card.aiLabel")}</Badge>
+          </div>
+          {(!pitch || pitch.status === "loading") && (
+            <div className="flex flex-col gap-2" aria-busy>
+              <Skeleton className="h-6 w-3/4" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
+          )}
+          {pitch?.status === "error" && <Notice kind="error">{t(`errors.${pitch.code}` as "errors.internal")}</Notice>}
+          {pitch?.status === "ready" && (
+            <div>
+              <h4 className="text-lg font-semibold text-balance">{pitch.pitch.title}</h4>
+              <p className="mt-2 text-base text-text-muted">{pitch.pitch.text}</p>
+              {pitch.pitch.nextSteps.length > 0 && (
+                <ol className="mt-4 flex flex-col gap-2">
+                  {pitch.pitch.nextSteps.map((s, i) => (
+                    <li key={i} className="grid grid-cols-[1.5rem_1fr] text-base">
+                      <span className="tabular text-text-subtle">{i + 1}.</span>
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+        </Block>
+      )}
+
+      <Block title={t("card.whyScore")}>
+        <ul className="flex flex-col gap-4">
+          {o.reasons.map((r, i) => (
+            <li key={r.component} className={r.applicable ? "" : "text-text-subtle"}>
+              <div className="flex items-baseline justify-between gap-4 text-xs">
+                <span className={r.applicable ? "text-text-muted" : ""}>{t(`reason.${r.component}.label`)}</span>
+                {r.applicable && (
+                  <span className="tabular text-text-muted">{t("card.points", { points: r.points, maxPoints: r.maxPoints })}</span>
+                )}
+              </div>
+              <p className={`mt-1 text-base ${r.applicable ? "" : "text-text-subtle"}`}>{reasonSentence(r, o, names)}</p>
+              {r.applicable && (
+                <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-meter-track">
+                  <motion.div
+                    className="h-full origin-left bg-meter-fill"
+                    style={{ width: `${(r.points / r.maxPoints) * 100}%` }}
+                    initial={reduce ? false : { scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.24, delay: reduce ? 0 : 0.1 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      {showRoles && (
+        <Block title={t("card.rolesSkills")}>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-base">
+            {o.fitsRoles.length > 0 && (
+              <>
+                <dt className="text-text-subtle">{t("card.fitsLabel")}</dt>
+                <dd>{names.list(o.fitsRoles.map((r) => names.enumLabel("role", r)))}</dd>
+              </>
+            )}
+            {matchedSkills.length > 0 && (
+              <>
+                <dt className="text-text-subtle">{t("card.hasLabel")}</dt>
+                <dd>{names.list(matchedSkills.map(names.skill))}</dd>
+              </>
+            )}
+            {missingSkills.length > 0 && (
+              <>
+                <dt className="text-text-subtle">{t("card.missingLabel")}</dt>
+                <dd className="text-text-muted">{names.list(missingSkills.map(names.skill))}</dd>
+              </>
+            )}
+          </dl>
+        </Block>
+      )}
+
+      {o.connectionPaths.length > 0 && (
+        <Block title={t("card.connected")}>
+          <ul className="flex flex-col gap-3 text-base">
+            {o.connectionPaths.map((p, i) => (
+              <li key={i}>
+                {p.distance === 1 && t("card.pathDirect", { a: nameOf(p.fromId), b: nameOf(p.toId), project: names.project(p.projectIds[0]) })}
+                {p.distance === 2 && (
+                  <>
+                    <span>
+                      {nameOf(p.fromId)} <span className="text-text-subtle">→</span> {names.talent(p.viaTalentId ?? "")}{" "}
+                      <span className="text-text-subtle">→</span> {nameOf(p.toId)}
+                    </span>
+                    <span className="mt-1 block text-xs text-text-subtle">{p.projectIds.map(names.project).join(" · ")}</span>
+                  </>
+                )}
+                {p.distance === null && (
+                  <span className="text-text-muted">
+                    {nameOf(p.fromId)} · {nameOf(p.toId)}: {t("card.pathNone")}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+
+      {expansion.length > 0 && (
+        <Block title={t("card.newAudience")}>
+          <ul className="flex flex-col gap-2 text-base">
+            {expansion.map((a) => (
+              <li key={a.talentId}>{t("card.brings", { name: nameOf(a.talentId), segments: names.list(a.segmentIds.map(names.segment)) })}</li>
+            ))}
+          </ul>
+        </Block>
+      )}
+
+      <Block title={t("card.persona")}>
+        <ul className="flex flex-col gap-2 text-base">
+          {o.members.map((m) => {
+            const parts = [
+              m.energyLevel && names.enumLabel("energyLevel", m.energyLevel),
+              m.energyType && names.enumLabel("energyType", m.energyType),
+              m.communicationStyle && names.enumLabel("communicationStyle", m.communicationStyle),
+              m.reach != null && `${t("card.reach", { reach: formatReach(m.reach, names.lang) })}${m.reachTrend ? `, ${names.enumLabel("trend", m.reachTrend).toLowerCase()}` : ""}`,
+            ].filter(Boolean);
+            return (
+              <li key={m.id}>
+                {o.members.length > 1 && <span className="text-text-subtle">{m.name}: </span>}
+                {parts.join(" · ")}
+              </li>
+            );
+          })}
+        </ul>
+      </Block>
+
+      {o.risks.length > 0 && (
+        <Block title={t("card.risks")}>
+          <div className="flex flex-col gap-2">
+            {o.risks.map((r, i) => (
+              <Notice key={i} kind="risk">
+                {riskSentence(r, names)}
+              </Notice>
+            ))}
+          </div>
+        </Block>
+      )}
+
+      {o.unknowns.length > 0 && (
+        <Block title={t("card.unknowns")}>
+          <div className="flex flex-col gap-2">
+            {o.unknowns.map((u, i) => (
+              <Notice key={i} kind="unknown">
+                {unknownSentence(u, names)}
+              </Notice>
+            ))}
+          </div>
+        </Block>
+      )}
+    </div>
+  );
+}
