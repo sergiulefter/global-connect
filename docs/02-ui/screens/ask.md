@@ -126,6 +126,8 @@ opens the detail panel. A sliding highlight marks the active row.
 | Event | Result |
 |-------|--------|
 | Page opens | Load `/api/meta` and start in Explore. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
+| Centred homepage | Show a non-modal popup at the top right with the GitHub repository and presentation. Available links open in a new tab. Show “Coming soon” in place of the presentation link until its URL is available. Hide the popup while browsing or viewing results. |
+| Close the links popup with X | Keep it closed through navigation, language changes and Reset. A full reload restores it. |
 | Return from results via Explore or Clear all | Clear the Query, selection and question. Return to the centred homepage. Ignore any outstanding answer. |
 | First Composer focus in Explore | Dock the field, fade the greeting and mask, and enable browsing on the same Globe. Reserve space below the Globe for the full dock including examples, progress and notices. Keep keyboard focus. No Query runs. |
 | Browse with AI off | A button under the greeting enables the same interactive Globe without a Composer. |
@@ -177,3 +179,5 @@ earlier answers on the page.
 8. A fresh load and returning to Explore show no highlighted results in either AI Switch state.
 9. Opening the Composer once unlocks the Globe until Reset or a return
    from search. Manual Mode can browse without calling a model.
+10. The links popup leaves Resume, pause and the greeting clear in both
+    languages. Closing it lasts until the next full page load.

@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { FiltersPanel } from "@/components/FiltersPanel";
 import { Header } from "@/components/Header";
+import { HomepageLinks } from "@/components/HomepageLinks";
 import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
@@ -59,7 +60,7 @@ const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as con
 type AskState = { status: "idle"; unknownNames: string[] } | { status: "busy" } | { status: "error"; code: string };
 
 export default function AskPage() {
-  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion, linksDismissed, dismissLinks } = useApp();
   const reduce = useReducedMotion();
   const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
@@ -535,7 +536,9 @@ export default function AskPage() {
             className={`absolute inset-y-0 right-0 transition-[left,opacity] duration-700 ease-out ${exploring ? "left-0 row-[1/2]" : "hidden lg:row-[1/2] lg:left-(--stage-left) lg:block"}`}
           >
             {restored && (
-              <div className="pointer-events-none absolute top-4 right-4 z-10 text-xs text-text-muted">
+              <div className={`pointer-events-none absolute z-10 text-xs text-text-muted ${
+                homepage ? "bottom-16 inset-x-0 flex justify-center md:inset-auto md:top-4 md:left-4" : "top-4 right-4"
+              }`}>
                 {exploring ? resume : (
                   <button className="pointer-events-auto flex h-11 items-center gap-2 hover:text-text" onClick={() => setTilted(!tilted)}>
                     {tilted ? <Globe2 className="size-4" /> : <Disc3 className="size-4" />}
@@ -583,6 +586,8 @@ export default function AskPage() {
             )}
           </section>
         )}
+
+        {homepage && !linksDismissed && <HomepageLinks t={t} onClose={dismissLinks} />}
 
         {exploring && (
           <h1 aria-hidden={!homepage}
