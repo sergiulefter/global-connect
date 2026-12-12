@@ -30,6 +30,10 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
     query.resultType === "groups"
       ? // Ranked and cut before the explanation data is built: see groups.ts.
         groupOpportunities(candidates.ids, target, query, index, today)
-      : rank(peopleOpportunities(candidates.ids, target, query, index, today), query.limit);
+      : rank(
+          peopleOpportunities(candidates.ids, target, query, index, today),
+          query.limit,
+          (opportunity) => opportunity.members[0].reach ?? 0,
+        );
   return { opportunities, hidden: candidates.hidden, warnings: [] };
 }

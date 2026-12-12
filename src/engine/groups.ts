@@ -110,7 +110,9 @@ export function groupOpportunities(
     });
   }
 
-  return rank(scored, query.limit).map((group) =>
+  const reachOf = (group: { memberIds: string[] }) =>
+    group.memberIds.reduce((sum, id) => sum + (index.talent(id).reach ?? 0), 0);
+  return rank(scored, query.limit, reachOf).map((group) =>
     toOpportunity(group, anchorId, table, target, query, index, today),
   );
 }

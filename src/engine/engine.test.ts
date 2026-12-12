@@ -82,6 +82,15 @@ describe("step 6: order and cut", () => {
   };
   const anchor: QueryInput = { anchorType: "project", anchorId: "prj_p" };
 
+  it("with the same score, the larger Reach comes first; an unknown Reach counts as 0; then the id", () => {
+    const reach: Record<string, number | null> = { tal_a: null, tal_b: 500, tal_c: 9000, tal_d: 500, tal_top: null, tal_low: 1_000_000 };
+    const withReach: TestData = { ...data, talents: data.talents?.map((t) => ({ ...t, reach: reach[t.id] })) };
+    const result = run(withReach, anchor);
+    // The score still comes first: tal_top has no Reach, and tal_low has the largest of all.
+    expect(result.opportunities.map((o) => o.id)).toEqual(["tal_top", "tal_c", "tal_b", "tal_d", "tal_a", "tal_low"]);
+    expect(result.opportunities.map((o) => o.score)).toEqual(run(data, anchor).opportunities.map((o) => o.score));
+  });
+
   it("sorts by score descending, then by id ascending", () => {
     const result = run(data, anchor);
     expect(result.opportunities.map((o) => o.id)).toEqual([

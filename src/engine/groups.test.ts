@@ -174,6 +174,20 @@ describe("step 6 with groups: order and cut", () => {
     ]);
   });
 
+  it("with the same score, the group with the larger sum of Reach comes first; an unknown Reach counts as 0", () => {
+    const withReach: TestData = {
+      talents: [{ id: "tal_c", reach: 700 }, { id: "tal_a" }, { id: "tal_x", isExternal: true, reach: 5000 }, { id: "tal_b", reach: 200 }],
+    };
+    expect(run(withReach).opportunities.map((o) => [o.id, o.score])).toEqual([
+      ["tal_b+tal_c", 49],
+      ["tal_a+tal_c", 49],
+      ["tal_a+tal_b", 49],
+      ["tal_c+tal_x", 47],
+      ["tal_b+tal_x", 47],
+      ["tal_a+tal_x", 47],
+    ]);
+  });
+
   it("keeps the first `limit`", () => {
     expect(run(data, { limit: 4 }).opportunities.map((o) => o.id)).toEqual([
       "tal_a+tal_b",
