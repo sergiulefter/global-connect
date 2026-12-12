@@ -111,7 +111,7 @@ function Rail({ background, dashed, delay, duration, reduce, className }: { back
  * Division beside it) and, between two stations, a line in the gradient of
  * their Divisions with the Project title beside it as quiet text.
  */
-function RouteView({
+export function RouteView({
   path,
   delay,
   o,
