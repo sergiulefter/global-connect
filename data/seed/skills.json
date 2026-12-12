@@ -73,5 +73,125 @@
     "id": "skl_freestyle_rap",
     "nameRo": "Freestyle / Rap",
     "nameEn": "Freestyle / Rap"
+  },
+  {
+    "id": "skl_reality_race",
+    "nameRo": "Experiență în concursuri reality de aventură",
+    "nameEn": "Adventure reality competition experience"
+  },
+  {
+    "id": "skl_episode_guest",
+    "nameRo": "Experiență ca invitat în episoade video",
+    "nameEn": "Video episode guest experience"
+  },
+  {
+    "id": "skl_episode_host",
+    "nameRo": "Experiență ca gazdă sau co-gazdă de episoade video",
+    "nameEn": "Video episode hosting or co-hosting experience"
+  },
+  {
+    "id": "skl_film_cast",
+    "nameRo": "Experiență în distribuția unui film",
+    "nameEn": "Film cast experience"
+  },
+  {
+    "id": "skl_film_production",
+    "nameRo": "Producție de film",
+    "nameEn": "Film production"
+  },
+  {
+    "id": "skl_music_video_direction",
+    "nameRo": "Regie de videoclipuri muzicale",
+    "nameEn": "Music video direction"
+  },
+  {
+    "id": "skl_music_feature_credit",
+    "nameRo": "Credit de tip featured pe piesă sau videoclip",
+    "nameEn": "Featured credit on a song or music video"
+  },
+  {
+    "id": "skl_live_rap",
+    "nameRo": "Interpretare rap în set live",
+    "nameEn": "Live rap performance"
+  },
+  {
+    "id": "skl_creator_training",
+    "nameRo": "Formare pentru creatori de conținut",
+    "nameEn": "Creator training"
+  },
+  {
+    "id": "skl_sports_content",
+    "nameRo": "Conținut sportiv",
+    "nameEn": "Sports content"
+  },
+  {
+    "id": "skl_gaming_content",
+    "nameRo": "Conținut de gaming",
+    "nameEn": "Gaming content"
+  },
+  {
+    "id": "skl_streaming_content",
+    "nameRo": "Transmisiuni online",
+    "nameEn": "Online streaming"
+  },
+  {
+    "id": "skl_family_vlogs",
+    "nameRo": "Vloguri de familie",
+    "nameEn": "Family vlogs"
+  },
+  {
+    "id": "skl_food_vlogs",
+    "nameRo": "Vloguri culinare",
+    "nameEn": "Food vlogs"
+  },
+  {
+    "id": "skl_auto_content",
+    "nameRo": "Conținut auto",
+    "nameEn": "Automotive content"
+  },
+  {
+    "id": "skl_standup",
+    "nameRo": "Stand-up comedy",
+    "nameEn": "Stand-up comedy"
+  },
+  {
+    "id": "skl_dance_content",
+    "nameRo": "Clipuri de dans",
+    "nameEn": "Dance videos"
+  },
+  {
+    "id": "skl_voice_acting",
+    "nameRo": "Actorie de voce",
+    "nameEn": "Voice acting"
+  },
+  {
+    "id": "skl_beauty_content",
+    "nameRo": "Conținut beauty",
+    "nameEn": "Beauty content"
+  },
+  {
+    "id": "skl_fashion_content",
+    "nameRo": "Conținut de modă",
+    "nameEn": "Fashion content"
+  },
+  {
+    "id": "skl_lifestyle_content",
+    "nameRo": "Conținut lifestyle",
+    "nameEn": "Lifestyle content"
+  },
+  {
+    "id": "skl_campaign_credit",
+    "nameRo": "Experiență publică în campanii comerciale",
+    "nameEn": "Public brand campaign experience"
+  },
+  {
+    "id": "skl_beauty_campaign",
+    "nameRo": "Experiență în campanii de frumusețe",
+    "nameEn": "Beauty campaign experience"
+  },
+  {
+    "id": "skl_telecom_campaign",
+    "nameRo": "Experiență în campanii telecom",
+    "nameEn": "Telecom campaign experience"
   }
 ]

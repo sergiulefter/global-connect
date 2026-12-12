@@ -10,9 +10,9 @@ projects and brands.
 
 The user types a question in plain language or sets filters by hand. The
 question can start from anything: a person, a project, a brand, a genre or
-an audience. A deterministic Engine ranks Talents. The answer is a list of
-Opportunity Cards, not text. Each card explains itself. Data changes only
-through Proposals that a human approves.
+an audience. The deterministic Engine returns factual Talent cards or ranked
+Opportunity Cards. Each card explains itself. Outside approved Dataset
+imports, data changes only through Proposals that a human approves.
 
 ## 2. Users
 
@@ -53,7 +53,10 @@ Project, a Brand, a Genre or an Audience Segment.
 Done means: each of the five Anchor types returns ranked results, both from
 a typed question and from the Anchor filter.
 
-**F4 Results.** A ranked list of up to 10 Opportunity Cards, highest
+**F3a History.** Search without an Anchor, combine positive and negative criteria, count documented Projects in a period, and inspect supporting credits. Factual answers list all qualifying Talents in pages, without a score or Pitch. Pause on unverifiable criteria. Ranked groups can require different Talents for different Roles.
+Done means the same Query can be expressed in both languages and by hand.
+
+**F4 Ranked results.** A ranked list of up to 10 Opportunity Cards, highest
 Opportunity Score first. A card is one Talent (Result Type `people`) or a
 group of 2 or 3 Talents (Result Type `groups`).
 Done means: each card shows the Talents, their Divisions, the External

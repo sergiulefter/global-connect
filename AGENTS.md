@@ -8,8 +8,8 @@ doing anything.
 Global Connect is a web app for the marketing team of an entertainment group.
 A user asks a question or sets filters; both become one Query, which may
 start from a Talent, a Project, a Brand, a Genre or an Audience Segment.
-A deterministic Engine ranks Talents, alone or in groups, into Opportunities.
-Data changes only through Proposals that a human approves.
+A deterministic Engine lists factual evidence or ranks Talents, alone or in groups, into Opportunities.
+Apart from approved Dataset imports, data changes only through human-approved Proposals.
 The AI does exactly three jobs: Interpret, Extract, Pitch.
 
 ## 2. Read before you write
@@ -77,14 +77,16 @@ these names.
 | Command             | Does                                           |
 |---------------------|------------------------------------------------|
 | `npm run dev`       | Starts the app on http://localhost:3000        |
-| `npm run db:up`     | Starts PostgreSQL with Docker Compose          |
+| `npm run db:up`     | Checks connectivity to Neon                     |
 | `npm run db:push`   | Applies the schema                             |
 | `npm run db:seed`   | Loads `data/seed/*.json` into empty tables     |
-| `npm run db:reset`  | Empties all tables, then seeds                 |
+| `npm run db:reset`  | Refuses destructive resets on Neon              |
 | `npm run typecheck` | TypeScript, no emit                            |
 | `npm run lint`      | ESLint                                         |
 | `npm test`          | Vitest                                         |
 | `npm run build`     | Production build                               |
+
+Use `npm run db:import` to preview a cumulative seed and `npm run db:import -- --apply` after backing up Neon. Never truncate the shared Store.
 
 ## 6. A change is finished only when
 

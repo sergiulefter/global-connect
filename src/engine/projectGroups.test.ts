@@ -11,7 +11,7 @@ const TODAY = "2026-12-13";
 
 const pairsFor = (data: TestData, input: QueryInput = {}) =>
   runEngine(
-    fillQueryDefaults({ anchorType: "project", anchorId: "V0", resultType: "groups", ...input }),
+    fillQueryDefaults({ profile: "baseline", anchorType: "project", anchorId: "V0", resultType: "groups", ...input }),
     testData(data),
     TODAY,
   );
@@ -58,7 +58,7 @@ describe("worked example 3: a pair for a Project", () => {
       { id: "v9", type: "video_series", talents: ["G2"] },
     ],
   });
-  const query = fillQueryDefaults({ anchorType: "project", anchorId: "V0", resultType: "groups" });
+  const query = fillQueryDefaults({ profile: "baseline", anchorType: "project", anchorId: "V0", resultType: "groups" });
   const result = runEngine(query, data, TODAY);
   const [opportunity] = result.opportunities;
 

@@ -13,6 +13,9 @@ import {
   talentTypeSchema,
 } from "@/shared/enums";
 import { collaborationSchema, type Query } from "@/shared/query";
+import { querySchema } from "@/shared/query";
+import { profileSchema } from "@/shared/condition";
+import { Choice, ConditionEditor } from "./ConditionEditor";
 import { Button } from "./Button";
 import { DateRange } from "./DateRange";
 import { Panel } from "./Panel";
@@ -95,9 +98,10 @@ export function FiltersPanel({
   }
   const set = (patch: Partial<Query>) => setDraft((d) => ({ ...d, ...patch }));
   const local = (r: { nameRo: string; nameEn: string }) => (names.lang === "ro" ? r.nameRo : r.nameEn);
+  const valid = querySchema.safeParse(draft).success;
   const reset = () => {
-    const d = defaultQuery(query.anchorType, query.anchorId);
-    setDraft({ ...d, resultType: draft.resultType, groupSize: draft.groupSize, goal: draft.goal, differentDivisions: draft.differentDivisions });
+    const d = defaultQuery(draft.anchorType, draft.anchorId);
+    setDraft({ ...d, intent: draft.intent, resultType: draft.resultType, groupSize: draft.groupSize, goal: draft.goal, differentDivisions: draft.differentDivisions });
   };
 
   return (
@@ -112,6 +116,7 @@ export function FiltersPanel({
             {t("filters.reset")}
           </Button>
           <Button
+            disabled={!valid}
             variant="primary"
             onClick={() => {
               onApply(draft);
@@ -123,6 +128,40 @@ export function FiltersPanel({
         </div>
       }
     >
+      <Group title={t("filters.intent")}>
+        <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
+          options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
+          onChange={(intent) => set(intent === "facts" ? {
+            intent, resultType: "people", anchorType: null, anchorId: null, roleSlots: [], differentDivisions: false,
+            projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
+          } : { intent })} />
+      </Group>
+      {draft.unverified.map((phrase, i) => <div key={i} className="mb-3 text-sm">
+        <p>{t("history.unverified", { text: phrase })}</p>
+        <Button size="sm" onClick={() => set({ unverified: draft.unverified.filter((_, n) => n !== i) })}>{t("history.remove")}</Button>
+      </div>)}
+      <Group title={t("filters.condition")}>
+        <ConditionEditor labels={{ t, names, meta }} node={draft.condition} change={(condition) => set({ condition })} />
+        {!valid && <p role="alert" className="mt-2 text-sm">{t("history.invalid")}</p>}
+      </Group>
+      {draft.intent === "rank" && <>
+      <Group title={t("filters.profile")}>
+        <Toggles single values={profileSchema.options} selected={[draft.profile]} label={(v) => t(`history.${v}`)}
+          onChange={(v) => set({ profile: v[0] ?? "auto" })} />
+      </Group>
+      {draft.resultType === "groups" && <Group title={t("filters.roleSlots")}>
+        <div className="grid gap-2">
+          {Array.from({ length: Math.min(draft.groupSize, draft.roleSlots.length + 1) }, (_, i) =>
+            <Choice key={i} label={t("history.slot", { n: i + 1 })} value={draft.roleSlots[i]}
+              items={[["", t("history.none")], ...roleSchema.options.map((r): [string, string] => [r, names.enumLabel("role", r)])]}
+              change={(value) => {
+                const roleSlots = [...draft.roleSlots];
+                if (value) roleSlots[i] = roleSchema.parse(value);
+                else roleSlots.splice(i, 1);
+                set({ roleSlots });
+              }} />)}
+        </div>
+      </Group>}
       <Group title={t("filters.period")}>
         <DateRange
           start={draft.periodStart}
@@ -145,6 +184,7 @@ export function FiltersPanel({
         />
       </Group>
 
+      </>}
       <Group title={t("filters.includeExternal")}>
         <Switch checked={draft.includeExternal} onChange={(includeExternal) => set({ includeExternal })} label={t("filters.includeExternalLong")} />
       </Group>
@@ -200,6 +240,7 @@ export function FiltersPanel({
         />
       </Group>
 
+      {draft.intent === "rank" && <>
       <Group title={t("filters.projectType")}>
         <Toggles
           single
@@ -222,6 +263,7 @@ export function FiltersPanel({
         />
       </Group>
 
+      </>}
       <Group title={t("filters.excludeTalentIds")}>
         <Select
           label={t("filters.excludeAdd")}

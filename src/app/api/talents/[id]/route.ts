@@ -1,6 +1,7 @@
 import { getDb } from "@/server/db/client";
 import { readStoreWithPending } from "@/server/proposals/store";
 import { failure, routeId } from "../../pageParts";
+import { today } from "@/server/today";
 import { buildTalentPage } from "./talentPage";
 
 // GET /api/talents/{id} (docs/01-architecture/api.md; overview.md, Flow 4).
@@ -13,7 +14,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (id instanceof Response) return id;
   try {
     const { data, pending } = await readStoreWithPending(getDb());
-    const page = buildTalentPage(id, data, pending);
+    const page = buildTalentPage(id, data, pending, today());
     return page === null ? failure("not_found", `Talent ${id} is not in Active Data`) : Response.json(page);
   } catch (error) {
     console.error("[api] GET /api/talents/{id}", error);

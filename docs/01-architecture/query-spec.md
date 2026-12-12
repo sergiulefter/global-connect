@@ -35,13 +35,13 @@ filters edit it, the Engine consumes it. There is no other way to search.
 
 | Field        | Default |
 |--------------|---------|
-| `resultType` | `people` when an Anchor is set; `groups` when not |
+| `resultType` | `people` for facts or with an Anchor, otherwise `groups` |
 | `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`; `balanced` otherwise |
 
 ## Rules
 
 1. `anchorType` and `anchorId` are both null or both set.
-2. `resultType: people` needs an Anchor.
+2. People may be requested without an Anchor. Facts always use people without an Anchor.
 3. `resultType: groups` is allowed when `anchorType` is null, `talent` or
    `project`. With a Talent Anchor, every group includes it. With a Project
    Anchor, a group is 2 or 3 Talents proposed together for the Project.
@@ -106,3 +106,12 @@ never worked together":
 - One function fills the defaults, including the two that depend on the
   Anchor. The three examples above are unit tests of it.
 - Each of rules 1 to 7 has a unit test.
+
+## Historical and contextual fields
+
+- `intent` is `rank` by default, or `facts` for all qualifying Talents. For facts express the subject through filters. No casting period, budget, collaboration or team constraints apply.
+- `profile` defaults to `auto`. Overrides are baseline, music, entertainment or marketing.
+- `roleSlots` defaults to []. A group may require up to groupSize Roles, one Talent per slot including the Talent Anchor. Existing roles still filters each Candidate.
+- `unverified` is a list of excerpts from the question. Any entry pauses results until resolved or cleared.
+- `condition` defaults to null. Combine a field/value test or history test using and/or arrays or unary not, up to 6 levels and 64 nodes. Apply alongside ordinary filters. Profile fields use the list field names and a single value.
+- A history test can specify projectId with scope self, descendants or tree, types, roles, brandId, withTalentId, their Roles, status, link kind, inclusive from/to dates and min/max distinct Project counts. Minimum defaults to one, or zero with a maximum alone. Set max to zero for absence, both bounds to the same value for equality. All conditions on a credit apply to one Project. Only documented history supports a negative answer.

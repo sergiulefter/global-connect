@@ -1090,5 +1090,685 @@
   {
     "talentId": "tal_adrian_elicopter",
     "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_ionut_rusu",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_george_tanase",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_speak",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_puya",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_stefania",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_selly",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_bromania",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_antonia",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_erika_isac",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_andrei_banuta",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_gheboasa",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_costi_max",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_dracea",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_ionut_rusu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_george_tanase",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_iuliana_beregoi",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_daviiidenko",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_cezara_cristescu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_smiley",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_connect_r",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_codin_maticiuc",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_andra_gogan",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_speak",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_selly",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_bromania",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_dracea",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_selly",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_bromania",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_antonia",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_erika_isac",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_costi_max",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_dracea",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_ionut_rusu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_george_tanase",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_cezara_cristescu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_alex_bogdan",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_alexandru_ion",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_smiley",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_codin_maticiuc",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_andra_gogan",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_rares",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_mira",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_imogen",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_gami",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_selly",
+    "skillId": "skl_film_production"
+  },
+  {
+    "talentId": "tal_bromania",
+    "skillId": "skl_film_production"
+  },
+  {
+    "talentId": "tal_bogdan_paun",
+    "skillId": "skl_music_video_direction"
+  },
+  {
+    "talentId": "tal_khaled_mokhtar",
+    "skillId": "skl_music_video_direction"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "skillId": "skl_music_video_direction"
+  },
+  {
+    "talentId": "tal_selly",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_alex_velea",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_inna",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_irina_rimes",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_alina_eremia",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_rava",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_ian",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_oscar",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_nane",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_killa_fonic",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_denis_matros",
+    "skillId": "skl_creator_training"
+  },
+  {
+    "talentId": "tal_denis_matros",
+    "skillId": "skl_video_editing"
+  },
+  {
+    "talentId": "tal_liviu_boca",
+    "skillId": "skl_sports_content"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "skillId": "skl_gaming_content"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "skillId": "skl_gaming_content"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_gaming_content"
+  },
+  {
+    "talentId": "tal_imogen",
+    "skillId": "skl_streaming_content"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_streaming_content"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "skillId": "skl_streaming_content"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "skillId": "skl_family_vlogs"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "skillId": "skl_food_vlogs"
+  },
+  {
+    "talentId": "tal_dracea",
+    "skillId": "skl_food_vlogs"
+  },
+  {
+    "talentId": "tal_zbir",
+    "skillId": "skl_auto_content"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_catalin_bordea",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_george_tanase",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "skillId": "skl_standup"
+  },
+  {
+    "talentId": "tal_anamaria_trotea",
+    "skillId": "skl_dance_content"
+  },
+  {
+    "talentId": "tal_andra_gogan",
+    "skillId": "skl_voice_acting"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_beauty_content"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_fashion_content"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_beauty_content"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_fashion_content"
+  },
+  {
+    "talentId": "tal_cezara_cristescu",
+    "skillId": "skl_beauty_content"
+  },
+  {
+    "talentId": "tal_cezara_cristescu",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_liviu_boca",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_bromania",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_antonia",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_ionut_rusu",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_campaign_credit"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_beauty_campaign"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_beauty_campaign"
+  },
+  {
+    "talentId": "tal_bromania",
+    "skillId": "skl_telecom_campaign"
+  },
+  {
+    "talentId": "tal_antonia",
+    "skillId": "skl_telecom_campaign"
   }
 ]

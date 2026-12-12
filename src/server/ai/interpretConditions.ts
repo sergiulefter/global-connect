@@ -1,0 +1,68 @@
+import { missingCampaignHistory } from "../../engine/conditions";
+import { indexData, type DataIndex } from "../../engine/indexData";
+import type { ActiveData } from "../../shared/activeData";
+import { leaves, type Condition } from "../../shared/condition";
+import type { QueryInput } from "../../shared/query";
+import { plain } from "./interpretEvidence";
+
+/** Interpret knows whether this is a casting request. The manual Query
+ * default of a pair still applies to an empty search and group constraints. */
+export function individualCasting(question: string, fields: QueryInput) {
+  if (fields.anchorType || fields.intent === "facts" || fields.roleSlots?.length ||
+      fields.differentDivisions || fields.groupSize || (fields.collaboration && fields.collaboration !== "any")) return false;
+  const text = plain(question).replace(/\b(?:din grup|from (?:the |our )?group)\b/g, "");
+  if (/\b(?:groups?|teams?|duos?|trios?|pairs?|together|grupuri|grup|echip[ae]|duet|perech[ei]|impreuna)\b/.test(text)) return false;
+  if (/\b(?:two|three|doi|doua|trei|2|3) (?:people|singers|guests|persoane|oameni|interpreti|invitati)\b/.test(text)) return false;
+  if (fields.resultType === "groups" && !fields.talentTypes?.length) return false;
+  return fields.intent === "rank" || !!fields.talentTypes?.length || !!fields.condition ||
+    /\b(?:recommend|recomanda|recomanzi|find|gaseste|who|cine)\b/.test(text);
+}
+
+/** Removing a blocked test must also remove empty groups and their negations.
+ * An unaffected subtree keeps its exact shape, including one-element lists. */
+function omit(node: Condition, blocked: Set<Condition>): Condition | null {
+  if (blocked.has(node)) return null;
+  if ("not" in node) {
+    const child = omit(node.not, blocked);
+    return child === node.not ? node : child && { not: child };
+  }
+  if ("and" in node || "or" in node) {
+    const children = "and" in node ? node.and : node.or;
+    const kept = children.map((child) => omit(child, blocked)).filter((c) => c !== null);
+    if (children.length === kept.length && kept.every((child, i) => child === children[i])) return node;
+    if (kept.length <= 1) return kept[0] ?? null;
+    return "and" in node ? { and: kept } : { or: kept };
+  }
+  return node;
+}
+
+/** Only normalize the condition written this turn. Unknown references are
+ * returned for the same question and catalogue checks as unknownNames. */
+export function separateHistory(
+  condition: Condition, data: ActiveData, today: string | undefined,
+) {
+  const blocked = new Set<Condition>();
+  const names = new Set<string>();
+  let campaign = false;
+  let index: DataIndex | undefined;
+  for (const leaf of leaves(condition)) {
+    if (!("history" in leaf)) continue;
+    const h = leaf.history;
+    const refs = [[h.brandId, data.brands], [h.projectId, data.projects], [h.withTalentId, data.talents]] as const;
+    for (const [id, rows] of refs) {
+      if (id && !rows.some((row) => row.id === id)) {
+        names.add(id);
+        blocked.add(leaf);
+      }
+    }
+    if (blocked.has(leaf)) continue;
+    if (today && h.projectId && (h.brandId || h.types?.includes("brand_campaign"))) {
+      index ??= indexData(data, today);
+      if (missingCampaignHistory(leaf, index)) {
+        campaign = true;
+        blocked.add(leaf);
+      }
+    }
+  }
+  return { condition: omit(condition, blocked), names: [...names], campaign };
+}

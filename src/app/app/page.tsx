@@ -12,6 +12,8 @@ import { seasonName } from "@/components/globe-map";
 import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
+import { resolveProfile } from "@/engine/profiles";
+import { FactList } from "@/components/FactList";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { Header } from "@/components/Header";
 import { HomepageLinks } from "@/components/HomepageLinks";
@@ -39,6 +41,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
+  "condition", "intent", "profile", "roleSlots", "unverified",
   "period",
   "collaboration",
   "includeExternal",
@@ -107,29 +110,44 @@ export default function AskPage() {
 
   const queryKey = query ? JSON.stringify(query) : null;
 
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
   useEffect(() => {
     if (!queryKey) return;
     let alive = true;
     const timer = setTimeout(() => {
       getOpportunities(JSON.parse(queryKey) as Query)
-        .then((data) => alive && setAnswer({ key: queryKey, data }))
-        .catch((e) => alive && setRunError({ key: queryKey, code: e instanceof ApiError ? e.code : "internal" }));
+        .then((data) => {
+          if (!alive) return;
+          setRunError(null);
+          setAnswer({ key: queryKey, data });
+        })
+        .catch((e) => {
+          if (!alive) return;
+          setAnswer(null);
+          setHoverId(null);
+          setPinnedId(null);
+          setOpenId(null);
+          setRunError({ key: queryKey, code: e instanceof ApiError ? e.code : "internal" });
+        });
     }, 150);
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [queryKey]);
+  }, [queryKey, attempt]);
   const loading = queryKey !== null && answer?.key !== queryKey && runError?.key !== queryKey;
-  const data = queryKey ? answer?.data ?? null : null;
+  // Only a pending ranking may preview the previous ranking. Factual totals
+  // and supporting credits must always belong to the current filters.
+  const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank";
+  const data = answer && (answer.key === queryKey || preview) ? answer.data : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
 
   /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
-  const [hoverId, setHoverId] = useState<string | null>(null);
-  const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
   const listPanelRef = useRef<HTMLElement>(null);
   const savedScrollRef = useRef(0);
   const openedIndex = openId ? list.findIndex((o) => o.id === openId) : -1;
@@ -261,7 +279,7 @@ export default function AskPage() {
       .then((r) => {
         if (id !== questionId.current) return;
         // A question about a name no one knows gets no results it did not ask for; the screen stays as it is.
-        if (r.warnings.some((w) => w.code === "unknown_start")) {
+        if (!r.query.unverified.length && r.warnings.some((w) => w.code === "unknown_start")) {
           setAsk({ status: "idle", warnings: r.warnings });
           return;
         }
@@ -333,7 +351,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, intent: "rank", roleSlots: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -354,9 +372,16 @@ export default function AskPage() {
   const anchorName = data && meta && names ? anchorLabel(data.query, meta, names) : "";
   const title = data?.anchor
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
+    : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
+  const effectiveType = data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
+    : data?.anchor?.type === "project" ? meta?.projects.find((p) => p.id === data.anchor?.id)?.type ?? null : null);
+  const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
   const answerLine = data
-    ? data.query.resultType === "people"
+    ? data.query.unverified.length || missingCampaign ? t("history.paused")
+    : data.facts ? t("history.total", { n: data.facts.length })
+    : !data.anchor && data.query.resultType === "people" ? t("history.people", { n: list.length })
+    : data.query.resultType === "people"
       ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
       : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
     : "";
@@ -389,12 +414,12 @@ export default function AskPage() {
           value={resultValue}
           onChange={(v) => {
             if (v === "explore") explore();
-            else if (v === "people") update({ resultType: "people" });
-            else update({ resultType: "groups", groupSize: v === "g3" ? 3 : 2 });
+            else if (v === "people") update({ resultType: "people", roleSlots: [], differentDivisions: false });
+            else update({ intent: "rank", resultType: "groups", groupSize: v === "g3" ? 3 : 2, roleSlots: query?.roleSlots.slice(0, v === "g3" ? 3 : 2) ?? [] });
           }}
           options={[
             { value: "explore", label: t("globe.explore") },
-            { value: "people", label: t("ask.resultPeople"), disabled: !query?.anchorType },
+            { value: "people", label: t("ask.resultPeople") },
             { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed },
             { value: "g3", label: t("ask.resultGroup", { n: 3 }), disabled: !groupsAllowed },
           ]}
@@ -407,7 +432,7 @@ export default function AskPage() {
       </>
     ) : null;
 
-  const dockRow = query && (
+  const dockRow = query && query.intent === "rank" && (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SegmentedControl
         label={t("filters.goal")}
@@ -447,7 +472,12 @@ export default function AskPage() {
     <>
       {metaError && <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>}
 
-      {runError && runError.key === queryKey && <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>}
+      {runError && runError.key === queryKey && (
+        <div className="grid gap-3">
+          <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>
+          <Button onClick={() => { setRunError(null); setAttempt((n) => n + 1); }}>{t("results.retry")}</Button>
+        </div>
+      )}
 
       {!data && loading && (
         <div className="flex flex-col gap-3" aria-hidden>
@@ -467,6 +497,12 @@ export default function AskPage() {
             ) : answerLine}
           </h1>
           <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
+          {data.query.intent === "rank" && !data.query.unverified.length && !missingCampaign && (
+            <p className="mt-1 text-xs text-text-muted">
+              {t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
+              {!data.anchor && data.query.resultType === "people" && !data.query.projectType && <> · {t("history.limited")}</>}
+            </p>
+          )}
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
           )}
@@ -509,7 +545,18 @@ export default function AskPage() {
             </div>
           )}
 
-          {list.length === 0 ? (
+          {data.query.unverified.length > 0 || missingCampaign ? (
+            <div className="mt-4 grid gap-3">
+              {missingCampaign && <Notice kind="info">{t("history.noCoverage")}</Notice>}
+              {data.query.unverified.map((text, i) => <Notice key={i} kind="info">
+                {/nibiru/i.test(text) && /campa/i.test(text) && <p>{t("history.missingCampaign")}</p>}
+                {t("history.unverified", { text })}
+              </Notice>)}
+              <Button onClick={() => setFiltersOpen(true)}>{t("ask.filters")}</Button>
+            </div>
+          ) : data.facts ? (
+            <FactList key={answer?.key} rows={data.facts} names={names} meta={meta} t={t} />
+          ) : list.length === 0 ? (
             <EmptyState
               text={t("results.empty")}
               action={<Button onClick={() => query && setQuery(defaultQuery(query.anchorType, query.anchorId))}>{t("results.clearFilters")}</Button>}
@@ -635,7 +682,7 @@ export default function AskPage() {
           </h1>
         )}
 
-        {restored && (
+        {restored && (exploring || aiOn || dockRow) && (
           <div className={exploring
             ? `pointer-events-none relative z-10 grid w-full min-w-0 max-w-2xl text-center transition-[grid-template-rows] duration-(--duration-base) ease-out ${
               homepage ? "row-start-1 grid-rows-[0fr] pt-6 md:pt-10" : "row-start-2 grid-rows-[1fr]"
@@ -824,7 +871,11 @@ export default function AskPage() {
           onClose={closeFilters}
           query={filtersQuery}
           onApply={(next) => {
-            if (query || chipsFor(next, meta, names, t).length) setQuery(next);
+            if (query || chipsFor(next, meta, names, t).length) {
+              setQuery(next);
+              setOpenId(null);
+              setPinnedId(null);
+            }
           }}
           meta={meta}
           t={t}

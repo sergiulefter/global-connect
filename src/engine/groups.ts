@@ -1,3 +1,5 @@
+import { weights } from "./profiles";
+import type { Role } from "../shared/enums";
 import type { Opportunity } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { connectionPath } from "./connection";
@@ -36,7 +38,25 @@ export function kept(pairs: readonly PairScore[], query: Query): boolean {
   return true;
 }
 
-export type Group = { id: string; score: number; memberIds: string[] };
+export type Group = { id: string; score: number; memberIds: string[]; assignments?: Opportunity["assignments"] };
+
+/** Try each eligible member in id order. A flexible Talent may need to
+ * take the later slot so that a specialist can take the earlier one. */
+function assign(ids: string[], slots: Role[], index: DataIndex) {
+  const assignments: { talentId: string; role: Role }[] = [];
+  function visit(i: number): boolean {
+    if (i === slots.length) return true;
+    const role = slots[i];
+    for (const talentId of ids) {
+      if (!index.rolesOf(talentId).has(role) || assignments.some((a) => a.talentId === talentId)) continue;
+      assignments.push({ talentId, role });
+      if (visit(i + 1)) return true;
+      assignments.pop();
+    }
+    return false;
+  }
+  return visit(0) ? assignments : null;
+}
 
 /** Score every eligible group, retaining at most the Query limit (1 to 10). */
 export function rankGroups(
@@ -54,8 +74,14 @@ export function rankGroups(
     if (last && score < last.item.score) return;
     const reach = memberIds.reduce((sum, id) => sum + (index.talent(id).reach ?? 0), 0);
     if (last && score === last.item.score && reach < last.reach) return;
-    const entry = { item: { id: memberIds.join("+"), memberIds, score }, reach };
+    const item: Group = { id: memberIds.join("+"), memberIds, score };
+    const entry = { item, reach };
     if (last && compareRank(entry, last) >= 0) return;
+    if (query.roleSlots.length) {
+      const assignments = assign(memberIds, query.roleSlots, index);
+      if (!assignments) return;
+      item.assignments = assignments;
+    }
     best.push(entry);
     best.sort(compareRank);
     if (last) best.pop();
@@ -105,6 +131,7 @@ function toOpportunity(
   return {
     id: group.id,
     score: group.score,
+    ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),
     fitsRoles: [],
     reasons: groupReasons(
@@ -146,6 +173,7 @@ export function groupOpportunities(
 ): Opportunity[] {
   const anchorId = query.anchorType === "talent" ? query.anchorId : null;
   const table = pairTable(target, query, index);
-  const groups = rankGroups(candidateIds, query, index, table, (_, pairs) => groupPoints(pairs));
+  const max = weights(query.profile, target.projectType);
+  const groups = rankGroups(candidateIds, query, index, table, (_, pairs) => groupPoints(pairs, max));
   return groups.map((group) => toOpportunity(group, anchorId, table, target, query, index, today));
 }

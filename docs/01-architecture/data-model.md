@@ -105,7 +105,7 @@ It blocks Brands of the same Brand Category other than `brand_id`.
 |-------------|---------------|------|
 | title       | text          | required |
 | type        | ProjectType   | required |
-| parent_id   | projects      | optional; the Parent Project. A Parent Project has no parent itself. Required when type is `episode`. |
+| parent_id   | projects      | optional; the Parent Project. Parent chains must be acyclic and may have multiple levels. Required when type is `episode`. |
 | description | text          | optional, at most 400 characters |
 | status      | ProjectStatus | required |
 | start_date  | date          | required |
@@ -129,7 +129,7 @@ Link tables, each pair unique:
 
 In the Dataset, a Project that is not `proposed` has at least one Talent.
 A series lists its permanent people (for example the host) on the series
-itself. Each episode lists the host again together with its guests, so that
+itself. Each episode includes the hosts of its immediate parent and every ancestor series, even through intermediate seasons, so that
 the host and every guest share a Project. The past guests of a series are
 the Talents on its episodes who are not on the series itself.
 
@@ -157,8 +157,11 @@ may start from any Talent, Project, Brand, Genre or Audience Segment.
    reached from every other record.
 3. Links are stored only when true. A missing link is information: a Talent
    with no link to a Genre is not of that Genre.
-4. Strong and weak links. Two Talents on the same Project have a strong
-   link; this is the only link the Connection Path and the `connection`
+4. Strong and weak links. A shared credit on a finished or active Project started by today gives a strong
+   link except festival lineups and live shows in a festival or live-show programme
+   tree (including NIBIRU). Those give co-participation only. A separate direct
+   credit still counts. Structural graph connectivity uses all links. Only a strong
+   link gives a direct Connection and this is the only link the Connection Path and the `connection`
    score use. Sharing a Genre, Audience Segment, Skill, Platform, Division
    or Brand is a weak link, used for filtering, scoring by overlap and
    moving between pages. Weak links never count as steps of a Connection
@@ -170,11 +173,11 @@ Deleting a Talent also deletes its rows in every talent link table,
 project_talents, restrictions, unavailability and exclusivities. Deleting a
 Project also deletes its rows in every project link table; Projects that
 had it as Parent Project lose their `parent_id` unless they are `episode`,
-in which case they are deleted too.
+in which case they are deleted too. Repeat for each deleted episode. Refuse a removal if detaching a surviving Project would turn a lineup into a direct credit. Remove the dependent programmes first if their credits should also be deleted.
 
 ## Derived, never stored
 
-- Connection: two Talents have a Connection when a Project has both.
+- Connection: two Talents have a Connection when they share a direct credit under rule 4.
 - Collaborated with, shares audience with, shares Skills with, Brands
   worked with, Brand Categories worked in, a Talent's Project history: all
   calculated when a page is opened.

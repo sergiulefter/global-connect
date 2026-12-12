@@ -1,10 +1,9 @@
-import { sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { ACTIVE_DATA_TABLES, type ActiveData } from "../../shared/activeData";
 import type { DbOrTransaction } from "./client";
 import * as schema from "./schema";
 
-// Writing the Dataset into the Store. Only seed and reset use this: every
+// Writing the Dataset into the Store. Only initial seed and approved cumulative imports use this: every
 // other change to Active Data is an approved Proposal.
 
 /** The table of each list of Active Data. The names are the same on both sides. */
@@ -63,19 +62,16 @@ export async function rowCounts(db: DbOrTransaction): Promise<Record<string, num
   return counts;
 }
 
-/** Empties every table: Active Data, the Data Version and the Proposals. */
-export async function emptyStore(db: DbOrTransaction): Promise<void> {
-  const tables = ALL_TABLES.map(([, table]) => table);
-  await db.execute(sql`TRUNCATE TABLE ${sql.join(tables, sql`, `)}`);
-}
-
-/** Writes the Dataset into empty tables and starts the Data Version at 1. */
-export async function fillStore(db: DbOrTransaction, data: ActiveData): Promise<void> {
+/** Called within a transaction for initial seed or verified cumulative additions. */
+export async function insertRows(db: DbOrTransaction, data: ActiveData): Promise<void> {
   for (const name of WRITE_ORDER) {
-    let rows = (data[name] as Row[]).map(forStore);
-    // A Parent Project is written before the Projects that point to it.
-    if (name === "projects") rows = [...rows.filter((r) => r.parentId === null), ...rows.filter((r) => r.parentId !== null)];
+    // All Project rows are inserted in one statement, so recursive references resolve together.
+    const rows = (data[name] as Row[]).map(forStore);
     if (rows.length > 0) await db.insert(TABLE_OF[name]).values(rows);
   }
+}
+
+export async function fillStore(db: DbOrTransaction, data: ActiveData): Promise<void> {
+  await insertRows(db, data);
   await db.insert(schema.meta).values({ id: 1, dataVersion: 1 });
 }

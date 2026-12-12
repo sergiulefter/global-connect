@@ -74,7 +74,7 @@ Written: 7 December 2026.
 | 18 | A result card is one Talent or a group of 2–3, depending on the question (Result Type). | Team decision, 7 Dec. |
 | 19 | Data is three main kinds of record (Talents, Projects, Brands) with a `type` for sub-categories, plus the fields approved by the team: Persona, Skills, Roles, Platforms, Fee, Exclusivity, Trend, External; Project description, status, dates, Platforms, needed Skills, Open Roles, Audience Segments, Budget, Parent Project. | Team decision, 7 Dec. |
 | 20 | Relationship lists (collaborated with, shares audience with, Brands worked with...) are calculated, never stored. Budget is on the Project, not the Brand. Trend is one value, not a history. | Stored copies go stale after each approval; a Brand's budget differs per campaign. |
-| 21 | Everything in the data is linked to something (no orphans, one whole). Only shared Projects are strong links; Genre, Audience, Division and the rest are weak links and never steps of a Connection Path. | Otherwise everyone is two steps from everyone and "unexpected connection" means nothing. |
+| 21 | Everything in the data is linked to something (no orphans, one whole). Only shared direct credits defined in data-model.md are strong links; Genre, Audience, Division and the rest are weak links and never steps of a Connection Path. | Otherwise everyone is two steps from everyone and "unexpected connection" means nothing. |
 | 22 | How new data affects results. Ranking: Skills, Roles, Platform (slightly), External or not (slightly). Blocks: Exclusivity with a competing Brand. Warns: Fees over Budget. Shown and filterable only: Persona. Shown only: Trend, description. | Team decision, 7 Dec; each ranked field costs build time. |
 | 23 | Changes are typed in plain language on a separate Edit screen, not in the Composer. | Team decision, 7 Dec: asking never changes data. |
 | 24 | The model is not given tools to call. Interpret fills a fixed Query; the Engine picks. | Local models are less reliable at tool calling; every extra round trip costs seconds; the lists fit in the prompt. Agent with tools is a roadmap item. |
@@ -92,14 +92,13 @@ Check these; change them through section 6 if you disagree.
 2. Each question is a fresh search. The model does not see the previous
    question, so follow-ups such as "now without X" are done with the
    chips, not by typing.
-3. Engine score: eight components with max points 25/20/15/15/10/5/5/5
+3. Baseline Engine score: eight components with max points 25/20/15/15/10/5/5/5
    (audience, connection, skills, roles, genre, experience, platform,
    home). Reach is no longer scored; it stays on cards and in the
    `reach_gap` Risk. A component the question does not use counts as half
    and is shown as "Not part of this question".
 4. Result Type defaults: `people` when there is an Anchor, `groups` when
-   there is none. `groups` is allowed only with no Anchor or a Talent
-   Anchor. The audience goal defaults to "similar" for a Project, Brand or
+   there is none. People can also be requested without an Anchor. Groups allow a Project, Talent or no Anchor. The audience goal defaults to "similar" for a Project, Brand or
    Segment Anchor and to "balanced" otherwise.
 5. With a Project Anchor, people already on that Project are not proposed;
    the Connection Path is measured to them (for a series: to its host).
@@ -119,10 +118,10 @@ Check these; change them through section 6 if you disagree.
     the Dataset.
 11. Pages exist for Talents, Projects and Brands. A Genre or Audience
     Segment has no page; its name starts a search.
-12. An Opportunity group is 2 or 3 Talents. Results show at most 10 cards.
+12. An Opportunity group is 2 or 3 Talents. Ranked results show at most 10 cards. Factual results include all qualifying Talents with pagination.
 13. Card detail is a side panel on the Ask screen, not a separate page.
-14. Stack: Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL in
-    Docker, Drizzle ORM, Zod, Vitest; no component library; versions are the
+14. Stack: Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL on
+    Neon, Drizzle ORM, Zod, Vitest; no component library; versions are the
     latest stable at install time and are recorded then.
 15. Pages are client components that call the API routes.
 16. Lookup names (genres, audience segments, skills, brand categories)
@@ -222,3 +221,7 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-12 | Pitch, asked by the team lead: the Pitch is a title and a text; `nextSteps` is removed from the output, from the checks and from the card detail | glossary, product, ai, api, card-detail, brief |
 | 2026-12-12 | Groups with a Project Anchor, asked by the team lead: `groups` is allowed with a Project Anchor (rule 3); each member is scored against the Project as with `people` and the members against each other as with `groups`; where a Reason has one list or count, it holds what the Project has in common with at least one member; the card has the paths between the members, then each member's path to the Team, and Fits Roles per member; Interpret gives `groups` for several people asked for together for a Project; no result of a Query that was already allowed changes | query-spec, engine, ai, api, card-detail, test-set, brief |
 | 2026-12-12 | Groups with a Project Anchor, after review: when the members do not fit the same Roles, the card names who fits and the card detail has one Fits line per member | ask, card-detail, brief |
+
+## Cumulative Dataset and historical searches
+
+Local development and the public demo share Neon. Use the Query contract for factual listings, recursive credit history, Boolean filters, distinct Roles and contextual scoring. Every added record must enable a new answer or improve a ranking or its explanation. Never infer personal familiarity from a lineup. A missing source for a required criterion pauses the search.

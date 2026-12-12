@@ -4,7 +4,7 @@ import { restrictionSchema } from "../../shared/records";
 import { restrictions } from "./schema";
 
 describe("the order of the two Talents of a Restriction", () => {
-  // The collation of the Docker database (en_US.utf8) puts `tal_alex_velea`
+  // A locale-sensitive database collation (en_US.utf8) puts `tal_alex_velea`
   // after `tal_alexandru_ion`; JavaScript, and so the Zod schema, puts it before.
   const pair = { talentAId: "tal_alex_velea", talentBId: "tal_alexandru_ion" };
 

@@ -38,7 +38,7 @@ describe("worked example 1: people for a Project", () => {
       { id: "p1", type: "music_video", startDate: "2026-06-01", talents: [["T1", "lead"], ["T3", "featured"]] },
     ],
   });
-  const query = fillQueryDefaults({ anchorType: "project", anchorId: "P0" });
+  const query = fillQueryDefaults({ profile: "baseline", anchorType: "project", anchorId: "P0" });
   const result = runEngine(query, data, TODAY);
   const [opportunity] = result.opportunities;
 

@@ -49,7 +49,7 @@ describe("POST /api/opportunities route", () => {
     expect(parsed.query.resultType).toBe("people");
     expect(parsed.query.goal).toBe("similar_audience");
     expect(parsed.opportunities.length).toBeGreaterThan(0);
-    expect(parsed.opportunities[0].members[0].id).toBe("tal_madalin_cirje");
+    expect(parsed.opportunities[0].members[0].id).toBe("tal_dracea");
   });
 
   it("fills defaults for an empty Query (groups of 2 without an Anchor)", async () => {
@@ -79,7 +79,7 @@ describe("POST /api/opportunities route", () => {
     expect(badEnvelope.status).toBe(400);
     expect(errorBodySchema.parse(await badEnvelope.json()).error.code).toBe("invalid_request");
 
-    const badRule = await POST(jsonRequest({ query: { resultType: "people" } }));
+    const badRule = await POST(jsonRequest({ query: { resultType: "groups", intent: "facts" } }));
     expect(badRule.status).toBe(400);
     expect(errorBodySchema.parse(await badRule.json()).error.code).toBe("invalid_request");
 

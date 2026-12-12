@@ -52,6 +52,7 @@ export function answerQuery(query: Query, store: Pick<StoreContent, "data" | "da
       hidden: result.hidden,
       anchor: anchorOf(query, store.data),
       opportunities: result.opportunities,
+      ...(result.facts ? { facts: result.facts } : {}),
     },
   };
 }

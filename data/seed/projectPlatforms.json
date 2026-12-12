@@ -1626,5 +1626,17 @@
   {
     "projectId": "prj_dracea_vlog_el_torito",
     "platform": "youtube"
+  },
+  {
+    "projectId": "prj_boca_finala_vlog_2018",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_matros_dimineata_2023",
+    "platform": "tv"
+  },
+  {
+    "projectId": "prj_matros_dimineata_2023",
+    "platform": "youtube"
   }
 ]

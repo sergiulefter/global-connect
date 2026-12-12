@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { loadDataset } from "../server/db/seedFiles";
+import { answerSchema } from "../shared/api";
+import { answerQuery, readQuery } from "../app/api/opportunities/answer";
+import type { Condition } from "../shared/condition";
+import { fillQueryDefaults } from "../shared/query";
+import baseline from "./baseline.cases.json";
+import cases from "./catalogue.cases.json";
+import { runEngine } from "./engine";
+import { indexData } from "./indexData";
+
+const data = loadDataset("data/seed");
+const today = "2026-12-13";
+const index = indexData(data, today);
+
+describe("Cumulative Dataset — manual Queries from the 100 independent controls", () => {
+  it.each(cases)("$prompt", ({ query, expected }) => {
+    const input = readQuery({ query });
+    if (!input.ok) throw new Error(input.message);
+    const response = answerQuery(input.value, { data, dataVersion: 2 }, today);
+    if (!response.ok) throw new Error(response.message);
+    const answer = answerSchema.parse(response.value);
+    expect(answer.opportunities).toEqual([]);
+    expect(answer.facts?.map((row) => row.talentId)).toEqual([...expected].sort());
+  });
+});
+
+it("retains NIBIRU credits, without creating strong links between the 85 programme-only pairs", () => {
+  const programmes = index.history.descendants("prj_nibiru");
+  expect(programmes.size).toBe(73);
+  const ids = [...new Set([...programmes].flatMap((key) => [...index.talentsOn(key)]))];
+  expect(ids.length).toBe(35);
+  let count = 0;
+  for (const a of ids) for (const b of ids) {
+    if (a >= b) continue;
+    const shared = [...index.projectsOf(a)].filter((id) => index.projectsOf(b).has(id));
+    if (shared.length && shared.every((id) => programmes.has(id))) {
+      expect(index.sharedProjects(a, b)).toEqual([]);
+      count++;
+    }
+  }
+  expect(count).toBe(85);
+});
+
+const guest = fillQueryDefaults({ anchorType: "project", anchorId: "prj_a_fost_o_gluma",
+  roles: ["guest"], periodStart: "2027-01-01", periodEnd: "2027-01-31" });
+it("reproduces all 42 Demo.csv positions before applying the interface limit", () => {
+  const { opportunities } = runEngine({ ...guest, limit: 105, profile: "baseline" }, data, today);
+  expect(opportunities.map((o) => [o.members[0].name, o.score])).toEqual(baseline);
+});
+it("automatically selects Entertainment for the January demo and respects availability", () => {
+  const { opportunities } = runEngine(guest, data, today);
+  expect(opportunities.slice(0, 5).map((o) => [o.id, o.score])).toEqual([
+    ["tal_dracea", 71], ["tal_bromania", 69], ["tal_madalin_cirje", 69],
+    ["tal_codin_maticiuc", 69], ["tal_george_tanase", 67],
+  ]);
+  const unavailable = { ...data.unavailability[0], talentId: "tal_dracea", startDate: "2027-01-01", endDate: "2027-02-28" };
+  const after = runEngine({ ...guest, includeExternal: false }, { ...data, unavailability: [...data.unavailability, unavailable] }, today);
+  expect(after.opportunities[0].id).toBe("tal_bromania");
+  expect(after.hidden.unavailable).toBe(1);
+});
+
+it("pauses even a manually negated campaign test when the Project lacks commercial history", () => {
+  const result = runEngine(fillQueryDefaults({ intent: "facts", condition: {
+    not: { history: { projectId: "prj_nibiru", types: ["brand_campaign"] } },
+  } }), data, today);
+  expect(result.warnings).toEqual(["campaign_history_unavailable"]);
+  expect(result.facts).toBeUndefined();
+});
+
+it("shows which live skill satisfies a trap OR condition, without duplicating Talents", () => {
+  const skillIds = ["skl_live_rap", "skl_live_singing"];
+  const query = fillQueryDefaults({
+    intent: "facts", genreIds: ["gen_trap"],
+    condition: { or: skillIds.map((value) => ({ field: "skillIds", value })) },
+  });
+  const result = runEngine(query, data, today);
+  const expected = new Set([...cases[92].expected, ...cases[93].expected]);
+  expect(result.facts?.map((row) => row.talentId)).toEqual([...expected].sort());
+  for (const row of result.facts!) {
+    expect(row.skillIds).toEqual(skillIds.filter((id) => index.skillsOf(row.talentId).has(id)));
+  }
+});
+
+it("retains all programme credits through negation and excludes evidence from failed alternatives", () => {
+  const history = { projectId: "prj_nibiru", scope: "descendants" } as const;
+  const facts = (condition: Condition) => runEngine(fillQueryDefaults({ intent: "facts", condition }), data, today).facts!;
+  const expected = facts({ history });
+  expect(expected).toHaveLength(35);
+  expect(expected.flatMap((f) => f.credits)).toHaveLength(142);
+  expect(facts({ not: { not: { history } } })).toEqual(expected);
+  expect(facts({ not: { history: { ...history, max: 0 } } })).toEqual(expected);
+  expect(facts({ or: [{ and: [
+    { field: "skillIds", value: "skl_live_singing" },
+    { history: { types: ["song"] } },
+    { field: "talentId", value: "tal_dracea" },
+  ] }, { history }] })).toEqual(expected);
+  expect(facts({ not: { or: [{ not: { history } }, { history: { ...history, min: 999 } }] } })).toEqual(expected);
+});

@@ -116,7 +116,6 @@ function checkedAfter(input: ChangeInput, recordId: string | null, data: ActiveD
       if (parentId !== null) {
         const parent = data.projects.find((p) => p.id === parentId);
         if (parent === undefined) missing("parentId", parentId);
-        else if (parent.parentId !== null) refuse(`after.parentId: ${parentId} has a Parent Project itself`, true);
       }
       if (brandId !== null && !data.brands.some((b) => b.id === brandId)) missing("brandId", brandId);
       for (const { talentId } of values.talents) if (!isTalent(talentId)) missing("talents", talentId);

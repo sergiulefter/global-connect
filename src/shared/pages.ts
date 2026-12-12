@@ -41,6 +41,7 @@ export const talentPageSchema = z.strictObject({
   projects: z.array(
     projectItemSchema.extend({
       parentId: idSchema.nullable(),
+      lineup: z.boolean().optional(),
       /** What the Talent did on the Project. */
       role: roleSchema,
       brand: linkSchema.nullable(),
@@ -49,7 +50,7 @@ export const talentPageSchema = z.strictObject({
   ),
   /** The Brands of the Talent's Projects, most Projects first. */
   brandsWorkedWith: z.array(z.strictObject({ ...brandWithCategory, projectCount: count })),
-  /** Every Talent who shares a Project with this one, most shared Projects first. */
+  /** Direct collaborators ordered by shared direct credit count. */
   collaborators: z.array(z.strictObject({ id: idSchema, name: z.string(), sharedProjectCount: count })),
   exclusivities: z.array(z.strictObject({ id: idSchema, brand: z.strictObject(brandWithCategory), ...period, ...sourced })),
   /** `talent` is the other Talent of the Restriction. */

@@ -3,6 +3,7 @@
   whose value differs from its default. The Anchor and the Result Type always
   show when an Anchor is set. Removing a chip resets that field.
 */
+import { conditionLabel } from "./condition-labels";
 import type { Translate } from "@/app/providers";
 import { formatDate, formatMoney } from "@/i18n/format";
 import type { Names } from "@/i18n/sentences";
@@ -10,6 +11,7 @@ import { defaultQuery, type Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
 
 export type ChipField =
+  | "intent" | "condition" | "roleSlots" | "profile" | "unverified"
   | "anchor"
   | "resultType"
   | "period"
@@ -72,8 +74,13 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
     return r ? (names.lang === "ro" ? r.nameRo : r.nameEn) : id;
   };
 
+  if (query.intent === "facts") add("intent", t("history.facts"));
+  if (query.condition) add("condition", conditionLabel(query.condition, { t, names, meta }));
+  if (query.unverified.length) add("unverified", names.list(query.unverified));
+  if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
+  if (query.profile !== "auto") add("profile", t(`history.${query.profile}`));
   if (query.anchorType) add("anchor", anchorLabel(query, meta, names));
-  if (query.anchorType || query.resultType !== d.resultType || query.groupSize !== d.groupSize)
+  if (query.intent === "rank" && (query.anchorType || query.resultType !== d.resultType || query.groupSize !== d.groupSize))
     add("resultType", resultTypeLabel(query, t), query.resultType !== d.resultType || query.groupSize !== d.groupSize);
   if (query.periodStart && query.periodEnd)
     add("period", `${formatDate(query.periodStart, names.lang)} – ${formatDate(query.periodEnd, names.lang)}`);
@@ -107,7 +114,7 @@ export function resetField(query: Query, field: ChipField): Query {
   const d = defaultQuery(query.anchorType, query.anchorId);
   switch (field) {
     case "resultType":
-      return { ...query, resultType: d.resultType, groupSize: d.groupSize };
+      return { ...query, resultType: d.resultType, groupSize: d.groupSize, roleSlots: [] };
     case "period":
       return { ...query, periodStart: null, periodEnd: null };
     default:

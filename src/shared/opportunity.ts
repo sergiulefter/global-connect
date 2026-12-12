@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  dateSchema,
   communicationStyleSchema,
   energyLevelSchema,
   energyTypeSchema,
@@ -144,6 +145,7 @@ export const opportunitySchema = z.strictObject({
   score: z.number().int().min(0).max(100),
   members: z.array(memberSchema).min(1).max(3),
   fitsRoles: z.array(roleSchema),
+  assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
   /** Only with `groups` and a Project Anchor: Fits Roles per member. No other Opportunity has the field. */
   memberFitsRoles: z.array(memberFitsRolesSchema).optional(),
   reasons: z.array(reasonSchema).length(COMPONENTS.length),
@@ -161,12 +163,23 @@ export const hiddenSchema = z.strictObject({
 });
 export type Hidden = z.infer<typeof hiddenSchema>;
 
-export const warningCodeSchema = z.enum(["anchor_unavailable"]);
+export const warningCodeSchema = z.enum(["anchor_unavailable", "campaign_history_unavailable"]);
 export type WarningCode = z.infer<typeof warningCodeSchema>;
+
+export const factsSchema = z.array(z.strictObject({
+  talentId: idSchema,
+  skillIds: z.array(idSchema),
+  audienceSegmentIds: z.array(idSchema),
+  credits: z.array(z.strictObject({
+    projectId: idSchema, role: roleSchema, startDate: dateSchema, type: projectTypeSchema, lineup: z.boolean(),
+  })),
+}));
+export type Facts = z.infer<typeof factsSchema>;
 
 /** The Engine's whole answer. The API adds `query`, `dataVersion` and `anchor`. */
 export const engineResultSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
+  facts: factsSchema.optional(),
   hidden: hiddenSchema,
   warnings: z.array(warningCodeSchema),
 });

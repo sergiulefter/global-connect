@@ -43,7 +43,7 @@ synonyms. Allowed values for typed fields are in
 | Budget           | The money available for a Project, as one number.          |
 | Exclusivity      | A period in which a Talent may not work with Brands that   |
 |                  | compete with a named Brand.                                |
-| Connection       | A link between two Talents through a shared Project.       |
+| Connection       | A link between two Talents through a shared direct credit (data-model.md).       |
 | Restriction      | A confirmed rule that two Talents must not be combined.    |
 | Availability     | The periods in which a Talent cannot work.                 |
 | Source           | Where a piece of information came from.                    |
