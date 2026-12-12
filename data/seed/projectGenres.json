@@ -1002,5 +1002,101 @@
   {
     "projectId": "prj_tati_full_time_2025",
     "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_fuccy_zbir_selly",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_fuccy_zbir_selly",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_holy_molly_the_motans_neintentionat",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_acasa_la_maruta",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_fain_si_simplu",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_america_express_drumul_soarelui",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_andra_smiley_doar_vina_ta",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_da_bravo_bobonete",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_da_bravo_bobonete",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_baieti_de_oras",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_baieti_de_oras",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "projectId": "prj_asia_express_drumul_comorilor",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_america_express_drumul_aurului",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_theo_zeciu_vloguri_locuri_bantuite",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_theo_zeciu_vloguri_locuri_bantuite",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_the_motans_emaa_insula",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_smiley_feli_vals",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_rares_olivia_addams_of_corso",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_killa_fonic_nane_haolo",
+    "genreId": "gen_trap"
+  },
+  {
+    "projectId": "prj_killa_fonic_nane_haolo",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_intre_showuri",
+    "genreId": "gen_comedy"
+  },
+  {
+    "projectId": "prj_intre_showuri",
+    "genreId": "gen_podcast_interview"
   }
 ]

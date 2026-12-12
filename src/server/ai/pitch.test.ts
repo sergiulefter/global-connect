@@ -135,13 +135,13 @@ describe("Pitch: what the model wrote is checked", () => {
     expect(await retried({ ...GOOD, text: "A strong fit at a fair fee. He brings a new audience." })).toContain("fee");
     expect(await retried({ ...GOOD, text: "Prețul este mic, costă puțin. Aduce un public nou." })).toContain("pretul");
     // The facts name the Risk "over budget"; the Pitch still may not.
-    const C = cardOf(STEP_1, 2);
+    const C = cardOf(STEP_1, 4);
     expect(C.opportunity.risks.map((r) => r.code)).toContain("over_budget");
     expect(await retried({ ...GOOD, text: "He fits the role. Check that he is within budget." }, C)).toContain("budget");
   });
 
   it("a name is not a word about money: Costi Max stays", async () => {
-    const COSTI = cardOf(STEP_1, 7);
+    const COSTI = cardOf(STEP_1, 8);
     expect(COSTI.opportunity.id).toBe("tal_costi_max");
     const text = { ...GOOD, title: "Costi Max, invitat", text: "Costi Max se potrivește ca invitat. Are improvizația cerută." };
     const model = fakeModel(text);

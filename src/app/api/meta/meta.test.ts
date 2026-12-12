@@ -31,7 +31,7 @@ describe("GET /api/meta", () => {
   });
 
   it("lists every Talent, Project and Brand with only the fields the selects need", () => {
-    expect([meta.talents.length, meta.projects.length, meta.brands.length]).toEqual([60, 146, 10]);
+    expect([meta.talents.length, meta.projects.length, meta.brands.length]).toEqual([103, 163, 10]);
     expect(meta.talents.find((t) => t.id === "tal_codin_maticiuc")).toEqual({
       id: "tal_codin_maticiuc",
       name: "Codin Maticiuc",

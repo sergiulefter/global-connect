@@ -498,5 +498,401 @@
   {
     "talentId": "tal_nicole_cherry",
     "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_zbir",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_zbir",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_speak",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_speak",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_speak",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_delia",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_delia",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "genreId": "gen_folk_indie"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "talentId": "tal_mira",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_mira",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "talentId": "tal_mira",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_rava",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_rava",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_ian",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_ian",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_oscar",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_oscar",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_imogen",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_imogen",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_imogen",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_gami",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_gami",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_gami",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_andra",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_andra",
+    "genreId": "gen_folk_indie"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_babasha",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_babasha",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_puya",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_puya",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_deliric",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_stefania",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_stefania",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_stefania",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_emaa",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_emaa",
+    "genreId": "gen_folk_indie"
+  },
+  {
+    "talentId": "tal_feli",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "talentId": "tal_nane",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_nane",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "genreId": "gen_trap"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "genreId": "gen_podcast_interview"
   }
 ]

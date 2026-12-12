@@ -6,7 +6,7 @@ import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
 // What the model is told about one card, and what it is never told.
 
 const B = cardOf(STEP_1); // Drăcea, first for demo step 1.
-const C = cardOf(STEP_1, 2); // BRomania, third for demo step 1, with the Risk over_budget.
+const C = cardOf(STEP_1, 4); // BRomania, fifth for demo step 1, with the Risk over_budget.
 const facts = pitchFacts(B, data, TODAY);
 const cFacts = pitchFacts(C, data, TODAY);
 const refusalOf = (run: () => unknown) => {
@@ -40,7 +40,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(facts).toMatch(/genres: Comedie/);
     expect(facts).toMatch(/skills: .*Improvizație/);
     expect(facts).toMatch(/persona: Energie ridicată, /);
-    const external = pitchFacts(cardOf(STEP_1, 1), data, TODAY);
+    const external = pitchFacts(cardOf(STEP_1, 3), data, TODAY);
     expect(external).toContain("Codin Maticiuc");
     expect(external).toContain("external, not signed to the group");
   });
