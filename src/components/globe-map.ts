@@ -53,6 +53,9 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
   const white = themeValue("--color-text");
   const stage = themeValue("--color-stage");
   const panel = themeValue("--color-panel");
+  const mark = themeValue("--color-mark");
+  const raised = themeValue("--color-raised");
+  const lineStrong = themeValue("--color-line-strong");
   meta.divisions.forEach((division, d) => {
     const color = divisionValue(d);
     const talents = meta.talents.filter((v) => v.divisionId === division.id);
@@ -89,7 +92,7 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
     });
   });
   const colors = new Map(markers.map((m) => [m.id, m.color]));
-  return { markers, links, colors, white, stage, panel, orbit };
+  return { markers, links, colors, white, stage, panel, raised, mark, lineStrong, orbit };
 }
 export type Catalogue = ReturnType<typeof catalogue>;
 

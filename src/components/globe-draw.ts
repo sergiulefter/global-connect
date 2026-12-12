@@ -1,5 +1,5 @@
-import { clamp, tau, type Catalogue, type GlobeAnswer, type Point, type Projection } from "./globe-map";
-import { drawTalent } from "./globe-portraits";
+import { clamp, tau, type Catalogue, type GlobeAnswer, type Marker, type Point, type Projection } from "./globe-map";
+import { drawTalent, pendingPortrait } from "./globe-portraits";
 import { surface } from "./globe-surface";
 import { network } from "./globe-paths";
 import { overlaps, ranks, rankSelector, type Hit } from "./globe-ranks";
@@ -11,7 +11,10 @@ export type Frame = {
   hero: boolean; decorative?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
 };
 
-export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility): Hit[] {
+export function draw(
+  ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility,
+  requestPortrait: (marker: Marker) => void,
+): Hit[] {
   const { map, dots, answer, activeId, detail, hover, font } = frame;
   const { width, height, zoom, project } = view;
   const list = answer?.opportunities ?? [];
@@ -20,6 +23,11 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   ctx.font = font;
   ctx.textBaseline = "middle";
   const hits: Hit[] = [];
+  // The title still shows a Talent Anchor when the camera is past the Globe.
+  if (answer?.anchor?.type === "talent") {
+    const anchor = map.markers.find((m) => m.id === answer.anchor?.id);
+    if (anchor) requestPortrait(anchor);
+  }
   if (view.pastGlobe) {
     visibility.names.clear();
     if (detail) rankSelector(ctx, map, view, list, active, hits);
@@ -36,10 +44,12 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   // Only the detail rank selector is painted inside the canvas.
   if (detail) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
   const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
+  for (const m of ranked.shown) if (m.on) requestPortrait(m.marker);
+  for (const m of ranked.shown) if (!m.on) requestPortrait(m.marker);
   const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
   const visible: Visible[] = [];
   for (const m of map.markers) {
-    if (ranked.members.has(m.id) || (m.kind === "talent" && !m.portrait)) continue;
+    if (ranked.members.has(m.id)) continue;
     const { x, y, z } = points.get(m.id)!;
     const important = m.id === hover || linked.has(m.id);
     const clarity = view.clarity(z);
@@ -57,7 +67,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   }
   visible.sort((a, b) => b.priority - a.priority);
   // Reserve the hovered name before laying out lower-priority markers.
-  const hot = visible.find((m) => m.id === hover);
+  const hot = visible.find((m) => m.id === hover && !pendingPortrait(m));
   if (hot) labels.place(hot, true);
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;
@@ -66,7 +76,9 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
       !hits.some((b) => b.marker?.id !== m.id && overlaps(b, m.box, gap));
     m.alpha = visibility.show(m.id, m.shown, m === hot);
     if (m.shown) {
-      m.box.inactive = m.alpha < 0.25;
+      // The box points to the catalogue entry, not its temporary projection.
+      if (m.box.marker && pendingPortrait(m)) requestPortrait(m.box.marker);
+      m.box.inactive = m.alpha < 0.25 || pendingPortrait(m);
       hits.push(m.box);
     }
   };
@@ -85,7 +97,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
     for (const m of group) reserve(m);
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
     for (const m of group) {
-      if (m === hot) continue;
+      if (m === hot || pendingPortrait(m)) continue;
       if (frame.decorative && (m.kind !== "talent" || Math.abs(m.y - view.cy) < height * 0.22)) continue;
       const wanted = m.focus || (budget > 0 && m.clarity >= (labels.retained(m) ? 0.58 : 0.66));
       if (m.shown && wanted && labels.place(m) && !m.focus) budget--;
@@ -96,7 +108,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   const paint = (m: Visible) => {
     const { x, y, r, color, kind, clarity } = m;
     ctx.globalAlpha = m.alpha * (m.focus ? 1 : (list.length ? detail ? 0.13 : 0.46 : hover ? 0.48 : 1) * clamp(clarity * 1.2, 0.14, 1));
-    if (kind === "talent") drawTalent(ctx, m, x, y, r);
+    if (kind === "talent") drawTalent(ctx, m, x, y, r, map);
     else if (kind === "project") {
       const light = m.focus ? 1 : clamp((clarity - 0.7) / 0.2, 0, 1);
       const opacity = ctx.globalAlpha;

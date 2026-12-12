@@ -3,35 +3,41 @@ import { clamp, tau, type Catalogue, type Marker } from "./globe-map";
 
 export type Portrait = HTMLCanvasElement;
 
+// Each paint requests the Anchor, ranked Talents and visible catalogue in
+// that order. A completion schedules a new paint, so rotation replaces stale
+// requests waiting for a slot even while the Globe is otherwise still.
 export function loadPortraits(map: Catalogue, redraw: (marker: Marker) => void) {
-  const loading: HTMLImageElement[] = [];
-  for (const marker of map.markers) {
-    if (marker.kind !== "talent") continue;
-    const unavailable = () => {
-      marker.portrait = initials(marker.name, map);
+  const loading = new Map<Marker, HTMLImageElement>();
+  function request(marker: Marker) {
+    if (marker.kind !== "talent" || marker.portrait || loading.has(marker)) return;
+    const finish = (tile: Portrait) => {
+      loading.delete(marker);
+      marker.portrait = tile;
       redraw(marker);
     };
-    if (!Object.hasOwn(sources, marker.id)) {
-      unavailable();
-      continue;
-    }
+    const unavailable = () => finish(initials(marker.name, map));
+    if (!Object.hasOwn(sources, marker.id)) return unavailable();
+    if (loading.size >= 12) return;
     const { focus } = sources[marker.id as keyof typeof sources];
     const image = new Image();
-    image.onload = () => {
-      marker.portrait = preparePortrait(image, focus, marker.color);
-      redraw(marker);
-    };
+    loading.set(marker, image);
+    image.decoding = "async";
+    image.onload = () => finish(preparePortrait(image, focus, marker.color));
     image.onerror = unavailable;
     image.src = `/assets/talents/${marker.id}.webp`;
-    loading.push(image);
   }
-  return () => {
-    for (const image of loading) {
+  function destroy() {
+    for (const image of loading.values()) {
       image.onload = null;
       image.onerror = null;
+      image.removeAttribute("src");
     }
-  };
+    loading.clear();
+  }
+  return { request, destroy };
 }
+
+export const pendingPortrait = (marker: Marker) => marker.kind === "talent" && !marker.portrait;
 
 function initials(name: string, { panel, white }: Catalogue) {
   const tile = document.createElement("canvas");
@@ -77,8 +83,21 @@ function preparePortrait(image: HTMLImageElement, [cx, cy, fraction]: number[], 
   return tile;
 }
 
-export function drawTalent(ctx: CanvasRenderingContext2D, marker: Marker, x: number, y: number, r: number) {
-  if (!marker.portrait) return;
+export function drawTalent(ctx: CanvasRenderingContext2D, marker: Marker, x: number, y: number, r: number, map: Catalogue) {
+  if (!marker.portrait) {
+    // Same footprint as the crop, without a Talent's rim, label or hit target.
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, tau);
+    ctx.fillStyle = map.raised;
+    ctx.fill();
+    // A translucent highlight keeps the skeleton legible behind the Explore mask.
+    ctx.fillStyle = map.mark;
+    ctx.fill();
+    ctx.strokeStyle = map.lineStrong;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    return;
+  }
   const half = r * 1.6;
   ctx.drawImage(marker.portrait, x - half, y - half, 2 * half, 2 * half);
   if (marker.external) {

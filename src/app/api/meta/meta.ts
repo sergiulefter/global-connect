@@ -1,4 +1,4 @@
-import type { StoreContent } from "@/server/db/readStore";
+import type { MetaContent } from "@/server/db/readMeta";
 import type { Meta } from "@/shared/api";
 import { EXTERNAL_DIVISION_ID } from "@/shared/records";
 
@@ -12,7 +12,7 @@ function inMetaOrder<T extends { id: string }>(divisions: T[]): T[] {
 }
 
 /** The answer of `GET /api/meta`: the filters, Anchor select and Globe. */
-export function buildMeta({ data, dataVersion, pendingProposalCount }: StoreContent): Meta {
+export function buildMeta({ data, dataVersion, pendingProposalCount }: MetaContent): Meta {
   const participants = new Map<string, string[]>();
   for (const { projectId, talentId } of data.projectTalents) {
     const ids = participants.get(projectId) ?? [];
