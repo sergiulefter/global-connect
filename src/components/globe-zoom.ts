@@ -3,13 +3,6 @@ import { clamp, initialCamera, projection, type Camera } from "./globe-map";
 // Input is logarithmic so reversing a gesture undoes its change at any depth.
 export const zoomStep = 0.3;
 
-// Sample the rendered zoom so a reversed gesture retraces the same foreground.
-export function keyFade(zoom: number, reduced: boolean) {
-  if (reduced) return zoom > 1 ? 1 : 0;
-  const t = clamp((zoom - 1) / 0.55, 0, 1);
-  return t * t * (3 - 2 * t);
-}
-
 const pinchGain = 1.35;
 export const pinchDistance = (ratio: number) => Math.log(ratio) * pinchGain;
 export function wheelDistance(delta: number, mode: number, pinch: boolean) {

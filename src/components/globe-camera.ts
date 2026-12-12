@@ -1,19 +1,18 @@
 import { clamp, initialCamera, projection, shell } from "./globe-map";
 import { draw, type Frame } from "./globe-draw";
-import { createZoom, keyFade, pinchDistance, wheelDistance } from "./globe-zoom";
+import { createZoom, pinchDistance, wheelDistance } from "./globe-zoom";
 import type { Hit } from "./globe-ranks";
+import { globeViewport } from "./globe-viewport";
 import { createVisibility } from "./globe-visibility";
 
-export type GlobeState = Omit<Frame, "hover" | "font" | "dots" | "progress" | "fade"> & {
-  reduced: boolean; paused: boolean;
+export type GlobeState = Omit<Frame, "hover" | "font" | "dots" | "progress"> & {
+  reduced: boolean; paused: boolean; onResetView?: () => void;
   onHover: (id: string | null) => void; onPin: (id: string) => void;
   onOpen: (id: string) => void; onSelect: (id: string) => void;
 };
 
 export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) {
   const ctx = canvas.getContext("2d")!;
-  const stage = canvas.closest<HTMLElement>(".globe-stage")!;
-  let lastFade = -1;
   const dots = shell();
   const visibility = createVisibility();
   const style = getComputedStyle(canvas);
@@ -22,10 +21,11 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
   const zooming = createZoom(camera);
   let answer = read().answer, start = 0;
   let width = 0, height = 0, raf = 0, last = 0, vx = 0, vy = 0;
-  let resizePending = true;
+  const viewport = globeViewport(canvas, ctx, update);
   let hits: Hit[] = [];
   let hover: Hit | undefined;
-  let animating = false, inside = false, dragged = false, downX = 0, downY = 0;
+  let pressed: Hit | undefined;
+  let animating = false, dragged = false, downX = 0, downY = 0;
   const pointers = new Map<number, PointerEvent>();
   const controller = new AbortController();
   const options = { signal: controller.signal };
@@ -44,26 +44,16 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     const elapsed = now - last;
     const dt = clamp(elapsed / 1000, 0, 0.05);
     last = now;
-    // Resizing clears the canvas. Do it in the same frame as the redraw
-    // so the Globe stays visible while the Composer opens and closes.
-    if (resizePending) {
-      resizePending = false;
-      resize();
-    }
+    ({ width, height } = viewport.frame(state.hero, state.reduced, dt));
     if (!width || !height) return;
     animating = zooming.advance(animating ? Math.min(0.1, elapsed / 1000) : 1 / 60, state.reduced);
     if (animating) update();
-    const fade = state.hero ? keyFade(camera.zoom, state.reduced) : 0;
-    if (fade !== lastFade) {
-      stage.style.setProperty("--globe-key-fade", String(fade));
-      lastFade = fade;
-    }
     if (!animating && !state.reduced && !pointers.size) {
       if (Math.abs(vx) + Math.abs(vy) > 0.01) {
         turn(vx * dt, vy * dt);
         vx *= Math.exp(-7 * dt);
         vy *= Math.exp(-7 * dt);
-      } else if (state.hero && !inside && !state.paused && camera.zoom === 1) turn(dt * 0.038, 0);
+      } else if (state.decorative && !state.paused && camera.zoom === 1) turn(dt * 0.038, 0);
     }
     const view = projection(width, height, camera, state.hero);
     if (answer !== state.answer) {
@@ -75,18 +65,8 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     const progress = state.reduced || !answer || !start ? 1 : 1 - Math.pow(1 - Math.min(1, (now - start) / 660), 3);
     if (progress < 1) update();
     visibility.begin(dt, state.reduced);
-    hits = draw(ctx, view, { ...state, font, dots, progress, fade, hover: hover?.marker?.id }, visibility);
+    hits = draw(ctx, view, { ...state, font, dots, progress, hover: hover?.marker?.id }, visibility);
     if (visibility.finish()) update();
-  }
-  function resize() {
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
-    if (width === canvas.clientWidth && height === canvas.clientHeight &&
-        ctx.getTransform().a === ratio) return;
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
   function pick(e: MouseEvent) {
     const rect = canvas.getBoundingClientRect();
@@ -110,6 +90,10 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     preview();
     update();
   }
+  function resetView() {
+    reset();
+    read().onResetView?.();
+  }
   function pan(dx: number, dy: number) {
     const view = projection(width, height, camera, read().hero);
     zooming.pan(dx, dy, view.radius / camera.zoom);
@@ -126,10 +110,11 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     e.preventDefault();
     zoom(wheelDistance(e.deltaY, e.deltaMode, e.ctrlKey), e.offsetX, e.offsetY);
   }, { ...options, passive: false });
-  canvas.addEventListener("pointerenter", () => { inside = true; }, options);
-  canvas.addEventListener("pointerleave", () => { inside = false; preview(); update(); }, options);
+  canvas.addEventListener("pointerleave", () => preview(), options);
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
+    // Blurring the Composer resizes the Globe before the pointer comes up.
+    if (read().hero) pressed = pick(e);
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, e);
     downX = e.clientX;
@@ -167,7 +152,7 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     canvas.style.cursor = "grab";
     update();
     if (dragged) return;
-    const hit = pick(e);
+    const hit = read().hero ? pressed : pick(e);
     if (hit?.rank) read().onPin(hit.rank);
     else if (hit?.marker) {
       read().onSelect(`${hit.marker.kind}:${hit.marker.id}`);
@@ -177,10 +162,10 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
   canvas.addEventListener("dblclick", (e) => {
     const hit = pick(e);
     if (hit?.rank) read().onOpen(hit.rank);
-    else if (!hit) reset();
+    else if (!hit) resetView();
   }, options);
   window.addEventListener("keydown", (e) => {
-    if (e.key === "0" && !(e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable],[role=dialog]")) reset();
+    if (!read().decorative && e.key === "0" && !(e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable],[role=dialog]")) resetView();
   }, options);
   canvas.addEventListener("keydown", (e) => {
     if (!e.key.startsWith("Arrow")) return;
@@ -192,15 +177,10 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     if (e.shiftKey && zooming.target.zoom > 1) pan(dx * 48, dy * 48);
     else turn(dx * 0.18, dy * 0.18);
   }, options);
-  const observer = new ResizeObserver(() => {
-    resizePending = true;
-    update();
-  });
-  observer.observe(canvas);
   document.fonts.ready.then(() => { if (!controller.signal.aborted) update(); });
-  return { zoom, reset, update, destroy() {
+  return { zoom, reset, resetView, update, destroy() {
     controller.abort();
-    observer.disconnect();
+    viewport.destroy();
     cancelAnimationFrame(raf);
   } };
 }

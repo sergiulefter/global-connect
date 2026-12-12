@@ -174,7 +174,6 @@ export default function EditPage() {
         {isLg && meta && names && (
           <section aria-label={t("globe.label")} className="hidden lg:absolute lg:inset-y-0 lg:right-0 lg:left-[calc(var(--list-width)+var(--spacing)*4)] lg:block">
             <Globe
-              aiOn={aiOn}
               meta={meta}
               names={names}
               t={t}
