@@ -1,4 +1,5 @@
 import type { ActiveData } from "../../shared/activeData";
+import { EXTERNAL_DIVISION_ID } from "../../shared/records";
 
 // The rules of docs/01-architecture/data-model.md that need more than one
 // record: ids that exist, names and pairs that are unique, the shape of
@@ -80,9 +81,6 @@ const UNIQUE: [Table, string[]][] = [
   ["projectSkills", ["projectId", "skillId"]],
   ["projectRoles", ["projectId", "role"]],
 ];
-
-/** The Division of every External Talent (glossary: "Colaboratori externi"). */
-const EXTERNAL_DIVISION_ID = "div_externi";
 
 const rowsOf = (data: ActiveData, table: Table): Row[] => data[table] as Row[];
 

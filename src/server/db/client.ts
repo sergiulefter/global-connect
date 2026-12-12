@@ -22,3 +22,13 @@ export function openDb(): { db: Db; close: () => Promise<void> } {
   const pool = new Pool({ connectionString: databaseUrl() });
   return { db: drizzle(pool, { schema }), close: () => pool.end() };
 }
+
+/**
+ * The one connection pool of the running app. Kept on `globalThis`: in
+ * development Next.js loads this module again after every change, and each
+ * copy would otherwise open a pool of its own.
+ */
+const held = globalThis as { globalConnectDb?: Db };
+export function getDb(): Db {
+  return (held.globalConnectDb ??= openDb().db);
+}

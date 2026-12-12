@@ -1,0 +1,124 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { readSeedFiles } from "@/server/db/seedFiles";
+import { answerSchema, type Answer } from "@/shared/api";
+import { answerQuery, readQuery, type Checked } from "./answer";
+
+// POST /api/opportunities without the Store and the clock, on the real Dataset.
+
+const TODAY = "2026-12-13";
+const store = { data: readSeedFiles(join(process.cwd(), "data", "seed")), dataVersion: 3 };
+
+/** The whole endpoint: the body in, the answer or the refusal out. */
+function post(body: unknown): Checked<Answer> {
+  const query = readQuery(body);
+  return query.ok ? answerQuery(query.value, store, TODAY) : query;
+}
+const answerOf = (body: unknown): Answer => {
+  const result = post(body);
+  if (!result.ok) throw new Error(result.message);
+  return result.value;
+};
+const refusalOf = (body: unknown): string => {
+  const result = post(body);
+  return result.ok ? "accepted" : result.message;
+};
+
+// demo-script.md, step 1: a guest for A fost o Glumă in January 2027.
+const STEP_1 = {
+  anchorType: "project",
+  anchorId: "prj_a_fost_o_gluma",
+  periodStart: "2027-01-01",
+  periodEnd: "2027-01-31",
+  roles: ["guest"],
+};
+
+describe("POST /api/opportunities: the answer", () => {
+  const answer = answerOf({ query: STEP_1 });
+
+  it("has the shape of api.md", () => {
+    expect(answerSchema.safeParse(answer).success).toBe(true);
+    expect(Object.keys(answer)).toEqual(["query", "dataVersion", "warnings", "hidden", "anchor", "opportunities"]);
+  });
+
+  it("returns the complete Query, with the defaults of its Anchor", () => {
+    expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
+    expect(Object.keys(answer.query)).toHaveLength(23);
+  });
+
+  it("carries the Data Version of the data it was calculated from", () => {
+    expect(answer.dataVersion).toBe(3);
+  });
+
+  it("is the Engine's answer for demo step 1: B first, C second, one person a card", () => {
+    expect(answer.opportunities.slice(0, 2).map((o) => [o.id, o.score])).toEqual([
+      ["tal_george_tanase", 71],
+      ["tal_costi_max", 70],
+    ]);
+    expect(answer.opportunities).toHaveLength(10);
+    expect(answer.opportunities.every((o) => o.members.length === 1)).toBe(true);
+    expect(answer.warnings).toEqual([]);
+  });
+
+  it("an empty Query is a valid one: groups of two, no Anchor", () => {
+    const groups = answerOf({ query: {} });
+    expect(groups.anchor).toBeNull();
+    expect(groups.query).toMatchObject({ resultType: "groups", groupSize: 2, goal: "balanced" });
+    expect(groups.opportunities[0].members).toHaveLength(2);
+  });
+});
+
+describe("POST /api/opportunities: the Anchor", () => {
+  const anchorOf = (anchorType: string, anchorId: string) => answerOf({ query: { anchorType, anchorId } }).anchor;
+
+  it("is named by its name or its title", () => {
+    expect(anchorOf("project", "prj_a_fost_o_gluma")).toEqual({
+      type: "project",
+      id: "prj_a_fost_o_gluma",
+      name: store.data.projects.find((p) => p.id === "prj_a_fost_o_gluma")?.title,
+    });
+    expect(anchorOf("talent", "tal_selly")).toEqual({ type: "talent", id: "tal_selly", name: "Selly" });
+    expect(anchorOf("brand", "brd_brizzo_fizz")).toEqual({ type: "brand", id: "brd_brizzo_fizz", name: "Brizzo Fizz" });
+  });
+
+  it("a Genre or an Audience Segment is named by nameRo", () => {
+    const [genre] = store.data.genres;
+    const [segment] = store.data.audienceSegments;
+    expect(anchorOf("genre", genre.id)).toEqual({ type: "genre", id: genre.id, name: genre.nameRo });
+    expect(anchorOf("segment", segment.id)).toEqual({ type: "segment", id: segment.id, name: segment.nameRo });
+  });
+});
+
+describe("POST /api/opportunities: a wrong body is invalid_request", () => {
+  it("a body that is not an object with a query", () => {
+    for (const body of [undefined, null, "text", 7, [], {}, { query: null }, { query: "people" }]) {
+      expect(refusalOf(body)).not.toBe("accepted");
+    }
+    expect(refusalOf({})).toContain("query");
+  });
+
+  it("a field next to query, or a field the Query does not have", () => {
+    expect(refusalOf({ query: {}, language: "ro" })).toContain("language");
+    expect(refusalOf({ query: { anchor: "prj_a_fost_o_gluma" } })).toContain("anchor");
+  });
+
+  it("a value of the wrong kind", () => {
+    expect(refusalOf({ query: { ...STEP_1, roles: ["visitor"] } })).toContain("roles");
+    expect(refusalOf({ query: { ...STEP_1, limit: 11 } })).toContain("limit");
+    expect(refusalOf({ query: { ...STEP_1, periodStart: "January" } })).toContain("periodStart");
+  });
+
+  it("a Query that breaks a rule, named by its number", () => {
+    expect(refusalOf({ query: { anchorType: "project" } })).toContain("rule 1");
+    expect(refusalOf({ query: { resultType: "people" } })).toContain("rule 2");
+    expect(refusalOf({ query: { ...STEP_1, resultType: "groups" } })).toContain("rule 3");
+    expect(refusalOf({ query: { ...STEP_1, periodEnd: "2026-12-31" } })).toContain("rule 4");
+  });
+
+  it("an id that is not in Active Data (rule 7), with the field and the id", () => {
+    expect(refusalOf({ query: { ...STEP_1, anchorId: "prj_none" } })).toContain("anchorId: prj_none");
+    expect(refusalOf({ query: { ...STEP_1, skillIds: ["skl_none"] } })).toContain("skillIds: skl_none");
+    // An id of another kind is not an id of this kind.
+    expect(refusalOf({ query: { anchorType: "brand", anchorId: "prj_a_fost_o_gluma" } })).toContain("rule 7");
+  });
+});
