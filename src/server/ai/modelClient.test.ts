@@ -1,0 +1,264 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { aiStatusSchema } from "../../shared/aiStatus";
+import { AiError, createModelClient, type Job } from "./modelClient";
+
+// No test here touches the network: `fetch` is replaced by a list of answers.
+
+type Sent = {
+  url: string;
+  authorization: string | null;
+  body: { model: string; temperature: number; messages: { role: string; content: string }[] };
+};
+/** A string is the text of the model; a number is an HTTP status; "down" refuses; "silent" never answers. */
+type Reply = string | number | "down" | "silent";
+
+function setup(env: Record<string, string>, replies: Reply[]) {
+  const sent: Sent[] = [];
+  const logs: string[] = [];
+  const queue = [...replies];
+  const fetchFake = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    sent.push({
+      url: String(input),
+      authorization: new Headers(init?.headers).get("Authorization"),
+      body: JSON.parse(String(init?.body)),
+    });
+    const reply = queue.shift() ?? "{}";
+    if (reply === "down") throw new TypeError("fetch failed");
+    if (reply === "silent") {
+      const signal = init?.signal as AbortSignal;
+      return new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    }
+    if (typeof reply === "number") return new Response("no", { status: reply });
+    return Response.json({ choices: [{ message: { role: "assistant", content: reply } }] });
+  }) as typeof fetch;
+  return { ...createModelClient({ env, fetch: fetchFake, log: (line) => logs.push(line) }), sent, logs };
+}
+
+const LOCAL = {
+  MODEL_PROVIDER: "local",
+  LOCAL_BASE_URL: "http://accurate.test/v1",
+  LOCAL_MODEL: "accurate-model",
+  LOCAL_FAST_BASE_URL: "http://fast.test/v1/",
+  LOCAL_FAST_MODEL: "fast-model",
+  LOCAL_API_KEY: "secret-local-key",
+};
+// The local settings stay filled in: switching provider changes one variable.
+const HOSTED = {
+  ...LOCAL,
+  MODEL_PROVIDER: "hosted",
+  HOSTED_BASE_URL: "https://hosted.test/v1",
+  HOSTED_MODEL: "hosted-model",
+  HOSTED_API_KEY: "secret-hosted-key",
+};
+
+const schema = z.strictObject({ ok: z.boolean() });
+const ask = (job: Job) => ({ job, system: "You are a test.", user: "Say ok.", schema });
+const codeOf = async (promise: Promise<unknown>) =>
+  promise.then(
+    () => "no error",
+    (error: unknown) => (error instanceof AiError ? error.code : `not an AiError: ${String(error)}`),
+  );
+
+describe("the model client: which server and model a job uses", () => {
+  it("Interpret uses the accurate model; Pitch and Extract use the fast one", async () => {
+    const client = setup(LOCAL, ['{"ok":true}', '{"ok":true}', '{"ok":true}']);
+    await client.callModel(ask("interpret"));
+    await client.callModel(ask("pitch"));
+    await client.callModel(ask("extract"));
+    expect(client.sent.map((s) => [s.url, s.body.model])).toEqual([
+      ["http://accurate.test/v1/chat/completions", "accurate-model"],
+      ["http://fast.test/v1/chat/completions", "fast-model"],
+      ["http://fast.test/v1/chat/completions", "fast-model"],
+    ]);
+  });
+
+  it("an empty fast setting falls back to the setting of Interpret, each on its own", async () => {
+    const client = setup({ ...LOCAL, LOCAL_FAST_BASE_URL: "", LOCAL_FAST_MODEL: "fast-model" }, ['{"ok":true}']);
+    await client.callModel(ask("pitch"));
+    expect([client.sent[0].url, client.sent[0].body.model]).toEqual([
+      "http://accurate.test/v1/chat/completions",
+      "fast-model",
+    ]);
+    const neither = setup({ MODEL_PROVIDER: "local", LOCAL_BASE_URL: LOCAL.LOCAL_BASE_URL, LOCAL_MODEL: "m" }, ['{"ok":true}']);
+    await neither.callModel(ask("extract"));
+    expect([neither.sent[0].url, neither.sent[0].body.model]).toEqual(["http://accurate.test/v1/chat/completions", "m"]);
+  });
+
+  it("the hosted provider uses one model for all three jobs", async () => {
+    const client = setup(HOSTED, ['{"ok":true}', '{"ok":true}']);
+    await client.callModel(ask("interpret"));
+    await client.callModel(ask("pitch"));
+    expect(client.sent.map((s) => [s.url, s.body.model, s.authorization])).toEqual([
+      ["https://hosted.test/v1/chat/completions", "hosted-model", "Bearer secret-hosted-key"],
+      ["https://hosted.test/v1/chat/completions", "hosted-model", "Bearer secret-hosted-key"],
+    ]);
+  });
+});
+
+describe("the model client: the request", () => {
+  it("sends one system and one user message, and the temperature of the job", async () => {
+    const client = setup(LOCAL, ['{"ok":true}', '{"ok":true}', '{"ok":true}']);
+    for (const job of ["interpret", "extract", "pitch"] as const) await client.callModel(ask(job));
+    expect(client.sent[0].body.messages).toEqual([
+      { role: "system", content: "You are a test." },
+      { role: "user", content: "Say ok." },
+    ]);
+    expect(client.sent.map((s) => s.body.temperature)).toEqual([0, 0, 0.7]);
+  });
+
+  it("sends the bearer key when one is set, and none when it is not", async () => {
+    const withKey = setup(LOCAL, ['{"ok":true}']);
+    await withKey.callModel(ask("interpret"));
+    expect(withKey.sent[0].authorization).toBe("Bearer secret-local-key");
+    const without = setup({ ...LOCAL, LOCAL_API_KEY: "" }, ['{"ok":true}']);
+    await without.callModel(ask("interpret"));
+    expect(without.sent[0].authorization).toBeNull();
+  });
+});
+
+describe("the model client: the answer", () => {
+  it("accepts an answer in a code fence or after a <think> block", async () => {
+    const client = setup(LOCAL, ['```json\n{"ok": true}\n```', '<think>hm {"ok": false}</think>{"ok": true}']);
+    expect(await client.callModel(ask("interpret"))).toEqual({ ok: true });
+    expect(await client.callModel(ask("interpret"))).toEqual({ ok: true });
+  });
+
+  it("asks once more with the validation errors, and takes a good second answer", async () => {
+    const client = setup(LOCAL, ['{"ok": "yes"}', '{"ok": true}']);
+    expect(await client.callModel(ask("interpret"))).toEqual({ ok: true });
+    expect(client.sent).toHaveLength(2);
+    const [, second] = client.sent;
+    expect(second.body.messages[0].content).toBe("You are a test.");
+    expect(second.body.messages[1].content).toMatch(/^Say ok\.\n\n/);
+    expect(second.body.messages[1].content).toContain("- ok: ");
+  });
+
+  it("a second failure is ai_invalid_output, after exactly two calls", async () => {
+    const client = setup(LOCAL, ["not json", '{"ok": 1}', '{"ok": true}']);
+    expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_invalid_output");
+    expect(client.sent).toHaveLength(2);
+  });
+
+  it("an answer with no choices counts as an invalid answer", async () => {
+    const client = setup(LOCAL, []);
+    expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_invalid_output");
+  });
+});
+
+describe("the model client: when the Model Provider does not answer", () => {
+  it("a connection failure is ai_unreachable, with no second call", async () => {
+    const client = setup(LOCAL, ["down"]);
+    expect(await codeOf(client.callModel(ask("interpret")))).toBe("ai_unreachable");
+    expect(client.sent).toHaveLength(1);
+  });
+
+  it("a status that is not 2xx is ai_unreachable", async () => {
+    expect(await codeOf(setup(LOCAL, [500]).callModel(ask("interpret")))).toBe("ai_unreachable");
+    expect(await codeOf(setup(LOCAL, [401]).callModel(ask("interpret")))).toBe("ai_unreachable");
+  });
+
+  it("no answer within AI_TIMEOUT_MS is ai_timeout", async () => {
+    const client = setup({ ...LOCAL, AI_TIMEOUT_MS: "30" }, ["silent"]);
+    const started = performance.now();
+    expect(await codeOf(client.callModel(ask("interpret")))).toBe("ai_timeout");
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+  it("settings that cannot be used are ai_unreachable, and nothing is sent", async () => {
+    const cases = [
+      {},
+      { ...LOCAL, MODEL_PROVIDER: "cloud" },
+      { ...LOCAL, LOCAL_BASE_URL: "", LOCAL_FAST_BASE_URL: "" },
+      { ...LOCAL, LOCAL_MODEL: "", LOCAL_FAST_MODEL: "" },
+      { ...HOSTED, HOSTED_API_KEY: "" },
+      { ...HOSTED, HOSTED_MODEL: "" },
+      { ...LOCAL, AI_TIMEOUT_MS: "soon" },
+    ];
+    for (const env of cases) {
+      const client = setup(env, ['{"ok":true}']);
+      expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_unreachable");
+      expect(client.sent).toHaveLength(0);
+    }
+  });
+});
+
+describe("the model client: the log", () => {
+  it("logs provider, model, job, duration and outcome, and never a key or an address", async () => {
+    const client = setup(LOCAL, ['{"ok":true}', "down", "nope", "nope"]);
+    await client.callModel(ask("interpret"));
+    await codeOf(client.callModel(ask("pitch")));
+    await codeOf(client.callModel(ask("extract")));
+    expect(client.logs).toHaveLength(3);
+    expect(client.logs[0]).toMatch(/^\[ai\] job=interpret provider=local model=accurate-model durationMs=\d+ outcome=ok$/);
+    expect(client.logs[1]).toMatch(/job=pitch provider=local model=fast-model durationMs=\d+ outcome=ai_unreachable$/);
+    expect(client.logs[2]).toMatch(/job=extract .* outcome=ai_invalid_output$/);
+    expect(client.logs.join("\n")).not.toMatch(/secret|\.test/);
+  });
+
+  it("an error message never carries a key", async () => {
+    const client = setup({ ...HOSTED, HOSTED_MODEL: "" }, []);
+    const message = await client.callModel(ask("pitch")).catch((error: Error) => error.message);
+    expect(message).not.toMatch(/secret/);
+  });
+});
+
+describe("modelStatus: GET /api/ai/status", () => {
+  it("makes one minimal call to each model and reports both", async () => {
+    const client = setup(LOCAL, ["ok", "ok"]);
+    const status = aiStatusSchema.parse(await client.modelStatus());
+    expect(status).toMatchObject({
+      provider: "local",
+      model: "accurate-model",
+      reachable: true,
+      fastModel: "fast-model",
+      fastReachable: true,
+    });
+    expect(status.latencyMs).not.toBeNull();
+    expect(status.fastLatencyMs).not.toBeNull();
+    expect(client.sent.map((s) => s.body.model).sort()).toEqual(["accurate-model", "fast-model"]);
+  });
+
+  it("one call when both settings name the same server and model; the fast fields repeat it", async () => {
+    const client = setup({ ...LOCAL, LOCAL_FAST_BASE_URL: "", LOCAL_FAST_MODEL: "" }, ["ok"]);
+    const status = await client.modelStatus();
+    expect(client.sent).toHaveLength(1);
+    expect([status.fastModel, status.fastReachable, status.fastLatencyMs]).toEqual([
+      status.model,
+      status.reachable,
+      status.latencyMs,
+    ]);
+    const hosted = setup(HOSTED, ["ok"]);
+    expect(await hosted.modelStatus()).toMatchObject({ provider: "hosted", model: "hosted-model", fastModel: "hosted-model" });
+    expect(hosted.sent).toHaveLength(1);
+  });
+
+  it("a model that does not answer is not reachable and has no latency; the other is still reported", async () => {
+    // The two calls start together; the accurate model's is sent first.
+    const client = setup(LOCAL, ["down", "ok"]);
+    expect(aiStatusSchema.parse(await client.modelStatus())).toMatchObject({
+      reachable: false,
+      latencyMs: null,
+      fastReachable: true,
+    });
+    const slow = setup({ ...LOCAL, AI_TIMEOUT_MS: "30" }, ["ok", "silent"]);
+    expect(await slow.modelStatus()).toMatchObject({ reachable: true, fastReachable: false, fastLatencyMs: null });
+    const broken = setup(LOCAL, [503, 404]);
+    expect(await broken.modelStatus()).toMatchObject({ reachable: false, fastReachable: false });
+  });
+
+  it("settings without a model show as not reachable; an unknown provider is ai_unreachable", async () => {
+    const client = setup({ MODEL_PROVIDER: "local" }, []);
+    expect(aiStatusSchema.parse(await client.modelStatus())).toEqual({
+      provider: "local",
+      model: "",
+      reachable: false,
+      latencyMs: null,
+      fastModel: "",
+      fastReachable: false,
+      fastLatencyMs: null,
+    });
+    expect(client.sent).toHaveLength(0);
+    expect(await codeOf(setup({}, []).modelStatus())).toBe("ai_unreachable");
+  });
+});
