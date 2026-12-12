@@ -70,10 +70,10 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
     const ctx = portrait.current?.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, 256, 256);
-    drawTalent(ctx, talent, 128, 128, 80, map.white);
+    drawTalent(ctx, talent, 128, 128, 80);
   });
   useEffect(() => { paintPortrait(); }, [talent]);
-  useEffect(() => loadPortraits(map.markers, (marker) => {
+  useEffect(() => loadPortraits(map, (marker) => {
     paintPortrait(marker);
     camera.current?.update();
   }), [map]);

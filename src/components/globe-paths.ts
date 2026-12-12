@@ -24,7 +24,11 @@ export function network(
   const projects = new Set<string>();
   const linked = new Set<string>();
   const selected = new Set(active?.members.map((m) => m.id));
-  const { width, height } = view;
+  const { width, height, interior } = view;
+  // Keep the remaining branches legible as the camera travels past the centre.
+  const magnification = Math.min(3, view.zoom - 1);
+  const opacity = 0.35 + 0.09 * interior + 0.09 * magnification;
+  const weight = 0.96 + 0.18 * interior + 0.63 * magnification;
   if (hover) {
     for (const [a, b] of map.links) if (hover === a || hover === b) projects.add(a);
   }
@@ -35,8 +39,10 @@ export function network(
     const lit = edges.get(a)?.has(b) || projects.has(a);
     if (lit) { linked.add(a); linked.add(b); }
     const depth = (view.clarity(from.z) + view.clarity(to.z)) / 2;
+    // Inside the Globe, separate in-focus branches from distant crossings.
+    const focus = depth * (1 - 0.55 * interior * (1 - depth));
     const intensity = lit ? 1 : detail ? 0.1 : hover ? 0.24 : selected.has(b) ? 0.92 : active ? 0.48 : 0.78;
-    return { from, to, lit, color: map.colors.get(b)!, strength: intensity * (0.12 + 0.88 * depth) };
+    return { from, to, lit, color: map.colors.get(b)!, strength: intensity * (0.12 + 0.88 * focus) };
   });
   for (const { from, to, color, strength, lit } of branches.sort((a, b) => a.strength - b.strength)) {
     if (!lit && strength < 0.06) continue;
@@ -55,8 +61,8 @@ export function network(
     } else {
       ctx.strokeStyle = color;
     }
-    ctx.globalAlpha = view.visibility * (lit ? 0.9 : (0.25 + 0.1 * (view.zoom - 1)) * strength);
-    ctx.lineWidth = lit ? 1.8 : 0.5 + strength * view.zoom * 0.78;
+    ctx.globalAlpha = view.visibility * (lit ? 0.9 : opacity * strength);
+    ctx.lineWidth = lit ? 1.8 + 0.6 * interior : 0.5 + strength * weight;
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.bezierCurveTo(x1, y1, x2, y2, to.x, to.y);

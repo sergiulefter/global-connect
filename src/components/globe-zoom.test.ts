@@ -17,6 +17,26 @@ function setup() {
 }
 
 describe("Globe zoom", () => {
+  it("shifts emphasis from the shell to Project links at the same depths in both directions", () => {
+    const { camera, move, settle } = setup();
+    const interior = () => projection(900, 600, camera, true).interior;
+    expect(interior()).toBe(0);
+    move(zoomStep);
+    settle();
+    const partial = interior();
+    expect(partial).toBeGreaterThan(0);
+    expect(partial).toBeLessThan(1);
+    move(zoomStep);
+    settle();
+    expect(interior()).toBe(1);
+    move(-zoomStep);
+    settle();
+    expect(interior()).toBeCloseTo(partial);
+    move(-zoomStep);
+    settle();
+    expect(interior()).toBe(0);
+  });
+
   it("fades the Explore key at the same depths in both directions", () => {
     const { camera, move, settle } = setup();
     const fade = () => keyFade(camera.zoom, false);

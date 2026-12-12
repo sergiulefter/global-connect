@@ -112,6 +112,9 @@ export function projection(width: number, height: number, camera: Camera, hero: 
   const radius = unit * zoom;
   const cx = width * (hero ? 0.565 : 0.5) + camera.x * unit;
   const cyScreen = height * 0.51 + camera.y * unit;
+  // Crossfade the dotted shell and Project links over the first two zoom steps.
+  const t = clamp((zoom - 1) / 0.8, 0, 1);
+  const interior = t * t * (3 - 2 * t);
   // Move the focal plane through the volume as the camera approaches.
   const travel = Math.min(1, (zoom - 1) / 2);
   const lens = 0.18 + travel * 0.44;
@@ -132,7 +135,7 @@ export function projection(width: number, height: number, camera: Camera, hero: 
   // Beyond the furthest Brand, even the most distant links leave the focal range.
   const visibility = focus < -1 ? clarity(-1) : 1;
   const pastGlobe = focus < -orbitRadius && clarity(-orbitRadius) < 0.055;
-  return { project, clarity, perspective, lens, width, height, radius, cx, cy: cyScreen, zoom, visibility, pastGlobe };
+  return { project, clarity, perspective, lens, width, height, radius, cx, cy: cyScreen, zoom, interior, visibility, pastGlobe };
 }
 export type Projection = ReturnType<typeof projection>;
 

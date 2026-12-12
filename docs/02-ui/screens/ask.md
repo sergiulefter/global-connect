@@ -31,7 +31,7 @@ Regions and widths are in `design-system.md`, "Layout".
 3. **Stage** (right) shows the Globe by default with a switch to the tilted Disc
    for results (`../disc.md`). The title uses the localized Anchor or a group
    template. For a Talent Anchor, show the Globe portrait beside the name
-   above the Globe, with the same Division sphere fallback as the map.
+   above the Globe, with the same loading and initials rules as the map.
    For explicit next-season wording in a submitted Project question,
    use the localized next-season template with the resolved Project title.
    When the question names only the part before a colon in the Project
@@ -41,9 +41,13 @@ Regions and widths are in `design-system.md`, "Layout".
    one line: goal (SegmentedControl) and, for `groups` only, different
    Divisions (Switch).
    - Hidden Composer when the AI Switch is off; goal and Divisions stay.
-   - Open (on focus or typing): grows to three lines and shows, above the
-     field, up to three example questions and the last three questions
-     asked (from `localStorage`). Choosing one fills the field.
+   - On focus or typing, reveal up to three example questions and the
+     last three questions asked (from `localStorage`). Choosing one fills
+     the field. The panel expands above the controls on desktop and below
+     them under 1024 px. Keep the field and controls anchored as it opens
+     and closes. The field grows with the draft up to three visible lines.
+   - Escape closes the Composer and releases focus without submitting
+     or clearing the draft. Focusing the field again reopens it.
    - Submit with Enter or the button. Shift+Enter adds a line. Empty text
      does nothing. After submit it closes and keeps the question text.
 5. **"Filters" side panel:** every other Query field (period, collaboration,

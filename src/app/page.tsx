@@ -609,7 +609,7 @@ export default function AskPage() {
               transition={SPRING}
               className={`lg:pointer-events-auto lg:w-full lg:max-w-2xl ${hero ? "glass-strong rounded-panel p-2" : "glass rounded-panel p-3"}`}
             >
-              {aiOn && (
+              {aiOn ? (
                 <Composer
                   key={composerKey}
                   t={t}
@@ -618,10 +618,11 @@ export default function AskPage() {
                   recent={recentQuestions}
                   onSubmit={submitQuestion}
                   autoFocus={exploring && !hero}
+                  docked={isLg}
+                  controls={dockRow}
                   status={askStatus}
                 />
-              )}
-              {dockRow && <div className={aiOn ? "mt-3" : ""}>{dockRow}</div>}
+              ) : dockRow}
             </motion.div>
             {hero && metaError && (
               <div className="mt-3 w-full max-w-2xl lg:pointer-events-auto">

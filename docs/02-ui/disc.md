@@ -12,13 +12,19 @@ Both read the same API responses and share the active Opportunity.
   Depth is a spatial aid and implies no ranking. Brands orbit as squares.
   Use diamonds for Projects. Talent portraits use Division-coloured rims and
   the Reach scale below, with dotted outlines for External Talents. Use local
-  demo assets only, falling back to the Division sphere if unavailable.
+  demo assets only. Show Talent markers once the portrait is ready. Use
+  neutral initials only if the local image is missing or fails to load.
 - Use perspective throughout. Zoom moves the focus from the near side
   through the centre and beyond the far edge. Zoom has no upper stop.
   Keep the viewing direction, Query and active Opportunity. Once the Globe
   leaves the view, keep the stage clear until the user zooms out or resets.
-  Near points grow and move faster
-  than distant ones. Fade the shell and foreground as the focus passes them.
+  Near points grow and move faster than distant ones. At the starting
+  zoom, emphasize the dotted surface and rim while keeping Project links
+  clearly visible without hover.
+  As the camera moves in, fade the shell and Brand orbit while bringing
+  the branching links at the focal depth into sharper focus. Reverse this balance
+  at the same depths on the way out. Keep hover and Connection Paths clear
+  throughout. Fade the foreground as the focus passes it.
   Reveal more names where they fit. In Explore, the greeting, counts,
   Division key and gesture hints grow and fade as the camera moves in.
   Reverse the effect at the same depths on the way out. Keep the header,
