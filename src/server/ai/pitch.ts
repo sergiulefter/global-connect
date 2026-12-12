@@ -7,6 +7,7 @@ import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
+import { sentenceCount } from "./sentences";
 
 // Job 3, Pitch (docs/01-architecture/ai.md): one Opportunity in, a title, a
 // short text and next steps out. The only model text the Interface shows,
@@ -20,25 +21,6 @@ const MONEY_WORDS =
   /(?<![\p{L}\p{N}])(buget\p{L}*|onorari\p{L}*|tarif\p{L}*|cost|costul|costuri\p{L}*|costa|pret|pretul|preturi\p{L}*|bani|banii|euro|lei|fee|fees|budget\p{L}*|price\p{L}*|costs|money|payment\p{L}*)(?![\p{L}\p{N}])/giu;
 const moneyWordsOf = (text: string): string[] =>
   (text.normalize("NFD").replace(/\p{M}/gu, "").match(MONEY_WORDS) ?? []).map((word) => word.toLowerCase());
-
-/** Abbreviations that are never the end of a sentence, so their full stop is not one either. */
-const ABBREVIATIONS = /(?<![\p{L}\p{N}])(vs|feat|ft|nr|dl|dna|dr|mr|mrs|ms|e\.g|i\.e|de ex)\./giu;
-
-/**
- * How many sentences a text has, as `Intl.Segmenter` cuts it: a closing
- * quotation mark after the full stop still ends the sentence, and a full
- * stop followed by a small letter ("etc. și") does not. What the segmenter
- * cannot know is taken out first. A name is one word, whatever is in it:
- * "IONUT RUSU vs. GEORGE TANASE" does not end a sentence in the middle. A
- * number is one capital letter, so that a sentence may begin with one.
- */
-function sentenceCount(text: string, names: string[], language: Language): number {
-  let plain = text;
-  for (const name of [...names].sort((a, b) => b.length - a.length)) plain = plain.replaceAll(name, "Name");
-  plain = plain.replace(ABBREVIATIONS, "$1").replaceAll("\u2026", ".").replace(/\d+/g, "N");
-  const parts = new Intl.Segmenter(language, { granularity: "sentence" }).segment(plain);
-  return [...parts].filter((part) => /[\p{L}\p{N}]/u.test(part.segment)).length;
-}
 
 /**
  * The schema the model client validates with: the lengths of ai.md, 2 or 3

@@ -79,14 +79,13 @@ const list = (title: string, lines: Line[]) =>
   `${title}\n${lines.map((line) => line.filter((part) => part !== null).join(" | ")).join("\n")}`;
 
 /**
- * The whole system message: the part that never changes, then the lists
+ * What Interpret and Extract both read after their instructions: the lists
  * (they change with an approval), then the date and the period table (they
- * change at midnight). The question is alone in the user message.
+ * change at midnight).
  */
-export function interpretSystemMessage(data: ActiveData, today: string): string {
+export function listsAndDates(data: ActiveData, today: string): string[] {
   const named = (rows: { id: string; nameRo: string; nameEn: string }[]) => rows.map((r) => [r.id, r.nameRo, r.nameEn]);
   return [
-    INTERPRET_INSTRUCTIONS,
     "# Lists",
     list("Talents (id | name):", data.talents.map((t) => [t.id, t.name])),
     list("Projects (id | title | type):", data.projects.map((p) => [p.id, p.title, p.type])),
@@ -97,5 +96,13 @@ export function interpretSystemMessage(data: ActiveData, today: string): string 
     list("Skills (id | Romanian name | English name):", named(data.skills)),
     `# Today\n${today}`,
     list("# Period table (name | start | end)", periodTable(today).map((p) => [p.name, p.start, p.end])),
-  ].join("\n\n");
+  ];
+}
+
+/**
+ * The whole system message: the part that never changes, then the lists and
+ * the dates. The question is alone in the user message.
+ */
+export function interpretSystemMessage(data: ActiveData, today: string): string {
+  return [INTERPRET_INSTRUCTIONS, ...listsAndDates(data, today)].join("\n\n");
 }

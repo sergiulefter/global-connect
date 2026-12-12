@@ -77,13 +77,16 @@ and name, dates), `source`, `updatedAt`.
 Returns `proposals`, newest first. `decided` means approved or rejected.
 
 **POST /api/proposals**
-Body: `action`, `entity`, `recordId`, `after`, `source`, `reason`.
+Body: `action`, `entity`, `recordId`, `after`, `source`, `reason`, and
+optionally `language` (`ro` or `en`, default `ro`): the language of the
+`summary`.
 The server fills `before` from Active Data, writes `summary`, sets
 `origin: form`, `status: pending`. Returns the Proposal.
 
 **POST /api/proposals/{id}/decision**
 Body: `decision` (`approve` or `reject`), optional `after` (the edited
-values, only with `approve`).
+values, only with `approve`), optional `language` as above, for the
+`summary` written again from edited values.
 Returns the Proposal and the new `dataVersion`.
 
 **POST /api/ai/interpret**

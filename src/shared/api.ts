@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { idSchema, projectTypeSchema, talentTypeSchema } from "./enums";
+import { idSchema, projectTypeSchema, proposalActionSchema, proposalEntitySchema, talentTypeSchema } from "./enums";
 import { hiddenSchema, opportunitySchema, warningCodeSchema } from "./opportunity";
+import { proposalSchema, proposalValuesSchema, storedTextSchema } from "./proposal";
 import { anchorTypeSchema, queryInputSchema, querySchema } from "./query";
 import { audienceSegmentSchema, divisionSchema, genreSchema } from "./records";
 
@@ -96,3 +97,54 @@ export type Pitch = z.infer<typeof pitchSchema>;
 
 export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean() });
 export type PitchAnswer = z.infer<typeof pitchAnswerSchema>;
+
+/** `GET /api/proposals?status=`: `decided` means approved or rejected. */
+export const proposalListStatusSchema = z.enum(["pending", "decided"]);
+export type ProposalListStatus = z.infer<typeof proposalListStatusSchema>;
+
+const requiredText = storedTextSchema.trim().min(1);
+
+/**
+ * The body of `POST /api/proposals`. `after` is checked by the server
+ * against the entity (`shared/proposal.ts`); `language` is the language of
+ * the `summary` the server writes.
+ */
+export const proposalBodySchema = z.strictObject({
+  action: proposalActionSchema,
+  entity: proposalEntitySchema,
+  recordId: idSchema.nullable().optional(),
+  after: proposalValuesSchema.nullable().optional(),
+  source: requiredText,
+  reason: requiredText,
+  language: languageSchema.default("ro"),
+});
+export type ProposalBody = z.infer<typeof proposalBodySchema>;
+
+/** The body of `POST /api/proposals/{id}/decision`. `after`: the edited values, only with `approve`. */
+export const decisionBodySchema = z
+  .strictObject({
+    decision: z.enum(["approve", "reject"]),
+    after: proposalValuesSchema.optional(),
+    language: languageSchema.default("ro"),
+  })
+  .refine((body) => body.decision === "approve" || body.after === undefined, {
+    message: "only an approval can carry edited values",
+    path: ["after"],
+  });
+export type DecisionBody = z.infer<typeof decisionBodySchema>;
+
+export const proposalsAnswerSchema = z.strictObject({ proposals: z.array(proposalSchema) });
+export type ProposalsAnswer = z.infer<typeof proposalsAnswerSchema>;
+
+export const proposalAnswerSchema = z.strictObject({ proposal: proposalSchema });
+export type ProposalAnswer = z.infer<typeof proposalAnswerSchema>;
+
+/** The Proposal as decided, and the Data Version after the decision. */
+export const decisionAnswerSchema = z.strictObject({ proposal: proposalSchema, dataVersion: count });
+export type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
+
+/** The body of `POST /api/ai/extract`: the text of the Edit Box. Its answer is `proposalsAnswerSchema`. */
+export const extractBodySchema = z.strictObject({
+  text: z.string().trim().min(1).max(4000),
+  language: languageSchema,
+});

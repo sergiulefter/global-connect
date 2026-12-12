@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { ACTIVE_DATA_TABLES, activeDataSchema, type ActiveData } from "../../shared/activeData";
-import type { Db } from "./client";
+import type { Db, DbOrTransaction } from "./client";
 import * as schema from "./schema";
 
 // Reading the Store for one request: all Active Data, its Data Version and
@@ -30,19 +30,25 @@ const sorted = (rows: Row[]): Row[] => {
   return keyed.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, row]) => row);
 };
 
-/** One read per table, all in one snapshot: an approval that lands meanwhile is seen whole or not at all. */
+/** One read per table. The caller gives the snapshot: a transaction that sees one moment. */
+export async function readActiveData(tx: DbOrTransaction): Promise<ActiveData> {
+  const lists: Record<string, Row[]> = {};
+  for (const name of ACTIVE_DATA_TABLES) {
+    lists[name] = sorted((await tx.select().from(tableOf(name))).map(fromStore));
+  }
+  // Parsed, so that a column the schemas do not know stops here and not inside the Engine.
+  return activeDataSchema.parse(lists);
+}
+
+/** All in one snapshot: an approval that lands meanwhile is seen whole or not at all. */
 export async function readStore(db: Db): Promise<StoreContent> {
   return db.transaction(
     async (tx) => {
-      const lists: Record<string, Row[]> = {};
-      for (const name of ACTIVE_DATA_TABLES) {
-        lists[name] = sorted((await tx.select().from(tableOf(name))).map(fromStore));
-      }
+      const data = await readActiveData(tx);
       const [meta] = await tx.select().from(schema.meta);
       if (meta === undefined) throw new Error("The Store has no Data Version: run `npm run db:seed`.");
       const pendingProposalCount = await tx.$count(schema.proposals, eq(schema.proposals.status, "pending"));
-      // Parsed, so that a column the schemas do not know stops here and not inside the Engine.
-      return { data: activeDataSchema.parse(lists), dataVersion: meta.dataVersion, pendingProposalCount };
+      return { data, dataVersion: meta.dataVersion, pendingProposalCount };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );

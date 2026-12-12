@@ -157,5 +157,30 @@
 
   "unknown.audience_missing": "Audience not known: {name}",
   "unknown.fee_missing": "Fee not known: {name}",
-  "unknown.availability_not_checked": "Availability not checked: the question has no period"
+  "unknown.availability_not_checked": "Availability not checked: the question has no period",
+
+  "proposal.summary.unavailability.add": "Adds an unavailability period for {name}: {start} – {end}.",
+  "proposal.summary.unavailability.remove": "Removes the unavailability period {start} – {end} for {name}.",
+  "proposal.summary.talent.add": "Adds a new person: {name} ({type}, {division}).",
+  "proposal.summary.talent.edit": "Changes {name}: {changes}.",
+  "proposal.summary.talent.remove": "Removes {name} from the data.",
+  "proposal.summary.project.add": "Adds a new project: {title} ({type}).",
+  "proposal.summary.project.remove": "Removes the project {title}.",
+  "proposal.summary.restriction.add": "Adds a restriction: {a} and {b} must not appear together.",
+  "proposal.summary.restriction.remove": "Removes the restriction between {a} and {b}.",
+  "proposal.summary.change": "{field}: {before} → {after}",
+  "proposal.field.name": "Name",
+  "proposal.field.type": "Type",
+  "proposal.field.divisionId": "Division",
+  "proposal.field.isExternal": "External",
+  "proposal.field.reach": "Reach",
+  "proposal.field.reachTrend": "Reach trend",
+  "proposal.field.bio": "Bio",
+  "proposal.field.energyLevel": "Energy level",
+  "proposal.field.energyType": "Energy type",
+  "proposal.field.communicationStyle": "Communication style",
+  "proposal.field.fee": "Fee",
+  "proposal.value.empty": "not known",
+  "proposal.value.yes": "yes",
+  "proposal.value.no": "no"
 }
