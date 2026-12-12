@@ -76,3 +76,23 @@ export const interpretAnswerSchema = z.strictObject({
   warnings: z.array(unknownNameWarningSchema),
 });
 export type InterpretAnswer = z.infer<typeof interpretAnswerSchema>;
+
+/** The body of `POST /api/ai/pitch`: one Opportunity as `/api/opportunities` returned it, and what it was returned for. */
+export const pitchBodySchema = z.strictObject({
+  opportunity: opportunitySchema,
+  query: querySchema,
+  dataVersion: count,
+  language: languageSchema,
+});
+export type PitchBody = z.infer<typeof pitchBodySchema>;
+
+/** The only model text the Interface shows (ai.md, Job 3). */
+export const pitchSchema = z.strictObject({
+  title: z.string().trim().min(1).max(60),
+  text: z.string().trim().min(1).max(400),
+  nextSteps: z.array(z.string().trim().min(1).max(100)).min(1).max(3),
+});
+export type Pitch = z.infer<typeof pitchSchema>;
+
+export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean() });
+export type PitchAnswer = z.infer<typeof pitchAnswerSchema>;
