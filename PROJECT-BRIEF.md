@@ -35,10 +35,13 @@ Written: 7 December 2026.
 3. The venue is open non-stop; the team leaves for the night. Work done
    overnight counts as work during the event, at the venue or from home.
    Build time on site is Saturday 10:00–22:00; hand-in is Sunday
-   10:00–11:00. The plan assumes 12 build hours and does not depend on
-   overnight work.
-4. Jurors watch projects during the build and pick at most 11 teams for a
-   live demo of 4 minutes plus 3 minutes of questions.
+   10:00–11:00. The plan for the preliminaries uses the build hours up to
+   18:30; work after the preliminaries, overnight included, serves only
+   the final.
+4. Preliminaries on Saturday 12 December from 20:00: jurors come to the
+   tables, ask questions and want a short presentation (about 2 minutes;
+   the length is not announced). About 380 teams compete; at most 11 are
+   picked for a live demo of 4 minutes plus 3 minutes of questions.
 5. Scoring: Impact 30%, Functionality 25%, Originality 20%, Applicability
    15%, Presentation 10%.
 6. Using AI is required. AI-generated content must be marked as such.
@@ -75,6 +78,7 @@ Written: 7 December 2026.
 | 22 | How new data affects results. Ranking: Skills, Roles, Platform (slightly), External or not (slightly). Blocks: Exclusivity with a competing Brand. Warns: Fees over Budget. Shown and filterable only: Persona. Shown only: Trend, description. | Team decision, 7 Dec; each ranked field costs build time. |
 | 23 | Changes are typed in plain language on a separate Edit screen, not in the Composer. | Team decision, 7 Dec: asking never changes data. |
 | 24 | The model is not given tools to call. Interpret fills a fixed Query; the Engine picks. | Local models are less reliable at tool calling; every extra round trip costs seconds; the lists fit in the prompt. Agent with tools is a roadmap item. |
+| 25 | The preliminaries at 20:00 are the main deadline: freeze at 18:30, a 2-minute table version of the demo (steps 0, 1, 2, 4 and a closing sentence), scope split into "before 20:00" and "after 20:00" in `plan.md`. The Edit loop comes before `groups`. The backup video stays a last resort. | 380 teams for 11 places, chosen live at the tables: work after 20:00 counts only if selected. The table version is a subset of the full script, so it costs no extra build. The Edit loop closes the core loop and shows the data is live. |
 
 ## 4. Decisions made by the assistant, not explicitly confirmed
 
@@ -198,3 +202,9 @@ Check these; change them through section 6 if you disagree.
 | 2026-12-10 | Interpret writes only the fields the question asks for: `groups` only when groups are asked for (a Talent Anchor alone gives `people`), the Anchor is not repeated in a filter, a named time gives a period, `talentTypes` only when the kind of person is named, `limit` only when a number of results is asked for, an unknown name is never the Anchor | ai, brief |
 | 2026-12-11 | New design, proven in a prototype and agreed by the team: dark studio console, glass, light that follows the selection, colour = Division only, one font (starting choice Switzer); the Disc beside the result list; cards that answer who / why this one / what to check, with "Edge" (the Reason furthest above the list) and "Why first" (first card against the second); Fee estimate on the card; `motion` and `@paper-design/shaders-react` added to the stack; projector and frame-rate risks; the Disc in the build order and the cut order | brief, AGENTS, product, glossary, stack, design-system, disc, ask, card-detail, edit, plan, README, risks |
 | 2026-12-12 | The real Dataset is written (`data/seed/`): 40 Talents, 83 Projects, 3 Divisions with `div_externi` for External Talents, no Restrictions; Demonstration Values for Fee, Budget, unavailability, Exclusivity, proposed Projects and Brands. Demo cast from the Engine's real ranking (S = A fost o Glumă, B = George Tănase, P = Selly, who is not a producer). Test set rewritten on real ids | brief, glossary, demo-script, dataset-template, test-set |
+| 2026-12-12 | Preliminaries at 20:00 at the tables, about 380 teams (section 2, rules 3 and 4; decision 25): table version of the demo, freeze at 18:30, scope split before / after 20:00, checkpoints at 14:00 and 17:00, risks 21–24 with "Before the preliminaries" and "Between jurors", submission checklist before 19:30 | brief, demo-script, plan, risks, submission |
+| 2026-12-12 | Two local models: the more accurate one for Interpret (`LOCAL_MODEL`), a faster one for Pitch and Extract (`LOCAL_FAST_MODEL`, `LOCAL_FAST_BASE_URL`); `/api/ai/status` reports both; Gemma 4 31B and 26B A4B, one server each; warm-up question after a server starts; teammates without access to the Mac reach both through a Tailscale Funnel address with a key | ai, api, models, brief |
+| 2026-12-12 | `experience`: a Project with a Parent Project counts as a Project of the parent's type (an episode of a series, an edition of a festival), except the children of the Anchor Project. Found when the Engine was built: guests are only on episodes, so on the real Dataset the only Candidate with `video_series` experience was a host of another series, who tied B for first place in the step 1 Query | engine, brief |
+| 2026-12-12 | Gaps in `engine.md` closed by the team lead while the Engine was built: an empty part of the Target is not set; the `hidden` counts are 0 with `anchor_unavailable`; with `groups` a Reason is applicable when its component applies to at least one pair; `recent_collaboration` covers `today` minus 365 days to `today`, both included, and no later Project; `brand_category_conflict` once per compared pair and Brand Category; `audience_missing` also for a Talent Anchor with no Audience Segment; `fee_missing` never for a Talent Anchor | engine, brief |
+| 2026-12-12 | `groups`, accepted by the team lead after the Engine was built: `audience`, `genre` and `platform` do not apply to a pair when either Talent of the pair has none; `platform.params.sharedPlatforms` lists the Platforms common to all members | engine, brief |
+| 2026-12-12 | Model client, answered by the team lead while it was built: for a model that does not answer, `/api/ai/status` returns `reachable` false and `latencyMs` null; settings that cannot be used (unknown provider, no base URL, no model, no hosted key, bad timeout) give `ai_unreachable` | api, ai, brief |

@@ -2,12 +2,31 @@
 
 ## Setup
 
-- The model runs at home on the Mac Studio, behind a server that offers the
+- The models run at home on the Mac Studio, behind servers that offer the
   OpenAI-compatible chat completions API (several common local model
-  servers do).
+  servers do). Two servers, one model each, so each keeps its model
+  loaded and its prompt cache: Gemma 4 31B (8-bit) for Interpret, Gemma 4
+  26B A4B (8-bit) for Pitch and Extract, both with thinking off. Chosen on
+  2026-12-10 and 12 from the Interpret test: the 31B got 20 of 20 in about
+  7 s, the 26B 17 of 20 in about 2 s; a Pitch takes about 3.5 s on the 26B
+  and 10 to 16 s on the 31B. If Extract fails its test on the 26B, it moves
+  to the 31B by changing `LOCAL_FAST_MODEL`.
 - The second machine runs the same or another model as a spare.
-- The laptop reaches it through an SSH tunnel, so that
-  `LOCAL_BASE_URL` is `http://localhost:{port}/v1`.
+- The laptop reaches them through an SSH tunnel with one port per server,
+  so that `LOCAL_BASE_URL` and `LOCAL_FAST_BASE_URL` are
+  `http://localhost:{port}/v1`.
+- Teammates without access to the Mac reach both servers through one
+  Tailscale Funnel address on the Mac,
+  `https://admins-mac-studio.tailcacdf9.ts.net:10000/v1`, used for both
+  `LOCAL_BASE_URL` and `LOCAL_FAST_BASE_URL`. Behind it, a small gate
+  accepts only requests with the team's key (`LOCAL_API_KEY`, shared
+  privately, never in the repository) and sends each request to the
+  server of the model it names. Only that port is public; nothing else on
+  the Mac is reachable.
+- After a server starts, one question warms it up: the first question
+  reads the whole prompt (about 18 s on the 31B); later ones reuse the
+  server's prompt cache, which has no time limit and is lost only when the
+  server restarts.
 - The hosted fallback is any provider with an OpenAI-compatible endpoint,
   with a paid key ready in `.env.local`.
 
@@ -60,7 +79,8 @@ pitch says so honestly.
 
 ## At the venue
 
-1. Open the tunnel; check `GET /api/ai/status`.
+1. Open the tunnel; check `GET /api/ai/status` (both models reachable);
+   ask one question to warm up the Interpret model.
 2. If the venue network blocks it, use a phone hotspot for the tunnel.
 3. If the local model is unreachable for more than 5 minutes, set
    `MODEL_PROVIDER=hosted`, restart, continue. Decide once; do not switch

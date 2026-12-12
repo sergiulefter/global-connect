@@ -1,0 +1,164 @@
+import { z } from "zod";
+import {
+  communicationStyleSchema,
+  energyLevelSchema,
+  energyTypeSchema,
+  idSchema,
+  platformSchema,
+  projectTypeSchema,
+  roleSchema,
+  talentTypeSchema,
+  trendSchema,
+} from "./enums";
+import { goalSchema } from "./query";
+
+// What the Engine returns: docs/01-architecture/engine.md step 5 and the
+// `POST /api/opportunities` answer of docs/01-architecture/api.md.
+
+/** The eight components, in the order of the score table. Reasons come in this order. */
+export const COMPONENTS = [
+  "audience",
+  "connection",
+  "skills",
+  "roles",
+  "genre",
+  "experience",
+  "platform",
+  "home",
+] as const;
+export const componentSchema = z.enum(COMPONENTS);
+export type Component = z.infer<typeof componentSchema>;
+
+const count = z.number().int().min(0);
+
+const reason = <C extends Component, P extends z.ZodType>(component: C, params: P) =>
+  z.strictObject({
+    component: z.literal(component),
+    points: count,
+    maxPoints: count,
+    applicable: z.boolean(),
+    params,
+  });
+
+export const reasonSchema = z.discriminatedUnion("component", [
+  reason("audience", z.strictObject({ goal: goalSchema, sharedCount: count, totalCount: count })),
+  reason(
+    "connection",
+    z.strictObject({ directPairs: count, viaPairs: count, unconnectedPairs: count }),
+  ),
+  reason(
+    "skills",
+    z.strictObject({ matchedSkillIds: z.array(idSchema), missingSkillIds: z.array(idSchema) }),
+  ),
+  reason("roles", z.strictObject({ matchedRoles: z.array(roleSchema) })),
+  reason("genre", z.strictObject({ sharedCount: count })),
+  reason(
+    "experience",
+    z.strictObject({
+      projectType: projectTypeSchema.nullable(),
+      withExperience: count,
+      total: count,
+    }),
+  ),
+  reason("platform", z.strictObject({ sharedPlatforms: z.array(platformSchema) })),
+  reason("home", z.strictObject({ internalCount: count, total: count })),
+]);
+export type Reason = z.infer<typeof reasonSchema>;
+export type ReasonOf<C extends Component> = Extract<Reason, { component: C }>;
+
+export const connectionPathSchema = z.strictObject({
+  fromId: idSchema,
+  toId: idSchema,
+  distance: z.union([z.literal(1), z.literal(2), z.null()]),
+  /** Set for distance 2 only. */
+  viaTalentId: idSchema.nullable(),
+  /** The shared Project for distance 1; one Project per side, from first, for distance 2. */
+  projectIds: z.array(idSchema),
+});
+export type ConnectionPath = z.infer<typeof connectionPathSchema>;
+
+/** The Audience Segments one member brings. One item per member, in member order. */
+export const audienceExpansionSchema = z.strictObject({
+  talentId: idSchema,
+  segmentIds: z.array(idSchema),
+});
+export type AudienceExpansion = z.infer<typeof audienceExpansionSchema>;
+
+const coded = <C extends string, P extends z.ZodType>(code: C, params: P) =>
+  z.strictObject({ code: z.literal(code), params });
+
+export const riskSchema = z.discriminatedUnion("code", [
+  coded(
+    "over_budget",
+    z.strictObject({ talentIds: z.array(idSchema), totalFee: count, budget: z.number().int() }),
+  ),
+  coded(
+    "brand_category_conflict",
+    z.strictObject({
+      talentIds: z.array(idSchema),
+      brandIds: z.array(idSchema),
+      categoryId: idSchema,
+    }),
+  ),
+  coded("reach_gap", z.strictObject({ talentIds: z.array(idSchema) })),
+  coded(
+    "recent_collaboration",
+    z.strictObject({ talentIds: z.array(idSchema), projectId: idSchema }),
+  ),
+]);
+export type Risk = z.infer<typeof riskSchema>;
+
+export const unknownSchema = z.discriminatedUnion("code", [
+  coded("audience_missing", z.strictObject({ talentId: idSchema })),
+  coded("fee_missing", z.strictObject({ talentId: idSchema })),
+  coded("availability_not_checked", z.strictObject({})),
+]);
+export type Unknown = z.infer<typeof unknownSchema>;
+
+export const memberSchema = z.strictObject({
+  id: idSchema,
+  name: z.string(),
+  type: talentTypeSchema,
+  divisionId: idSchema,
+  divisionName: z.string(),
+  isExternal: z.boolean(),
+  reach: count.nullable(),
+  reachTrend: trendSchema.nullable(),
+  energyLevel: energyLevelSchema.nullable(),
+  energyType: energyTypeSchema.nullable(),
+  communicationStyle: communicationStyleSchema.nullable(),
+  fee: count.nullable(),
+});
+export type Member = z.infer<typeof memberSchema>;
+
+export const opportunitySchema = z.strictObject({
+  /** `people`: the Talent's id. `groups`: the member ids, ascending, joined with `+`. */
+  id: z.string().min(1),
+  score: z.number().int().min(0).max(100),
+  members: z.array(memberSchema).min(1).max(3),
+  fitsRoles: z.array(roleSchema),
+  reasons: z.array(reasonSchema).length(COMPONENTS.length),
+  connectionPaths: z.array(connectionPathSchema),
+  audienceExpansion: z.array(audienceExpansionSchema),
+  risks: z.array(riskSchema),
+  unknowns: z.array(unknownSchema),
+});
+export type Opportunity = z.infer<typeof opportunitySchema>;
+
+export const hiddenSchema = z.strictObject({
+  unavailable: count,
+  exclusivity: count,
+  restriction: count,
+});
+export type Hidden = z.infer<typeof hiddenSchema>;
+
+export const warningCodeSchema = z.enum(["anchor_unavailable"]);
+export type WarningCode = z.infer<typeof warningCodeSchema>;
+
+/** The Engine's whole answer. The API adds `query`, `dataVersion` and `anchor`. */
+export const engineResultSchema = z.strictObject({
+  opportunities: z.array(opportunitySchema),
+  hidden: hiddenSchema,
+  warnings: z.array(warningCodeSchema),
+});
+export type EngineResult = z.infer<typeof engineResultSchema>;

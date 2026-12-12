@@ -100,7 +100,15 @@ Returns: `pitch` with `title`, `text`, `nextSteps`; and `cached` (boolean).
 
 **GET /api/ai/status**
 Returns `provider` (`local` or `hosted`), `model`, `reachable` (boolean),
-`latencyMs`. Makes one minimal model call.
+`latencyMs` for the model of Interpret, and `fastModel`, `fastReachable`,
+`fastLatencyMs` for the model of Pitch and Extract. Makes one minimal call
+to each model; when both settings name the same server and model, one
+call, and the fast fields repeat it. For a model that does not answer,
+`reachable` is false and `latencyMs` is null; a model whose settings
+cannot be used (`ai.md`, the model client, step 2) counts as one that does
+not answer. Only an unknown `MODEL_PROVIDER` or an unusable
+`AI_TIMEOUT_MS` gives the error `ai_unreachable` instead: there is then no
+provider to name and no call to make.
 
 ## Done means
 

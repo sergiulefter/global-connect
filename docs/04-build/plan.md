@@ -1,27 +1,66 @@
 # Build plan
 
-12 hours on Saturday 12 December (10:00–22:00), about 1 hour on Sunday
-before hand-in.
+Saturday 12 December: build from 10:00, freeze at 18:30, preliminaries
+from 20:00. After the preliminaries: the evening, the night and about 1
+hour on Sunday before hand-in.
 
 There are no written tasks. The team agrees by voice who builds what, and
 each developer tells their agent what to build. This file gives the order,
 the docs to read for each part, and what to cut.
 
-The scope is larger than 12 hours allow with comfort. The cut order at the
-end of this file is part of the plan, not an emergency measure. Decide at
-hour 4 and at hour 7 what to cut.
+## The deadline is 20:00
+
+The preliminaries start on Saturday at 20:00. Jurors come to the tables,
+ask questions and want a short presentation: the table version in
+`00-product/demo-script.md`. About 380 teams compete for 11 places in the
+final. Work done after 20:00 counts only if the team is selected.
+
+So the scope is split in two:
+
+- **Before 20:00:** only what the table version uses, then the extras
+  below, in their order. What is not reached by 18:30 moves after 20:00.
+- **After 20:00:** everything else, for the final (full demo script,
+  `product.md` section 9).
 
 ## Phases and checkpoints
 
-| Hours | Phase | What a juror walking past must be able to see at the end |
-|-------|-------|----------------------------------------------------------|
-| 0–1   | Setup | App shell in the final look, data loaded |
-| 1–4   | Search works | Filters with a Project Anchor produce ranked `people` cards with details (Manual Mode, one Anchor kind) |
-| 4–7   | Loop works | Interpret works; Edit screen: propose, approve, results change; Talent and `groups` results work |
-| 7–9   | Complete | Pitch, the three pages, Brand, Genre and Segment Anchors, both languages |
-| 9–10  | Demo run | Demo script passes on the local model |
-| 10–12 | Harden | Fallback test, phone layout, polish. No new features after hour 10 |
-| Sunday| Hand-in | Backup video, project description, submission |
+| Time | Phase | What must be on screen at the end |
+|------|-------|-----------------------------------|
+| 10:00–11:00 | Setup | App shell in the final look, data loaded |
+| 11:00–14:00 | Search works | Filters with a Project Anchor produce ranked `people` cards; the card detail shows Reasons, Connection Path and Risks (Manual Mode) |
+| 14:00–17:00 | Loop works | Interpret (table step T1); Edit screen with Extract and approval, results change (table step T3) |
+| 17:00–18:30 | Table extras | In this order, as far as time allows: `groups` without an Anchor, the Disc, Pitch, AI Switch |
+| 18:30 | Freeze | No new feature until the preliminaries end. Only fixes to the table version |
+| 18:30–19:30 | Rehearse | Table version three times on the demo laptop, once by the producer alone; provider chosen at 19:00 (`05-ops/risks.md` risk 23) |
+| 19:30–20:00 | Ready | Demo laptop on the frozen commit; "Before the preliminaries" in `05-ops/risks.md` |
+| 20:00–end | Preliminaries | Table version for each juror; "Between jurors" after each one; the demo laptop is not touched |
+| After the preliminaries | Final | The "After 20:00" list, then the full demo script |
+| Sunday | Hand-in | Backup video, project description, submission |
+
+Checkpoints: at 14:00 Search must work, at 17:00 the Loop. If the Loop is
+not working at 17:00, skip the extras and finish it. If the Edit screen
+is not working at 18:30, the table version drops T3 (see the table
+version in `00-product/demo-script.md`).
+
+## Before 20:00, in this order
+
+1. Scaffold, shared schemas, database with seed and reset, theme and base
+   components, translations, model client.
+2. Engine 1, with the Risks, Unknowns and `hidden` of Engine 3 that the
+   table version shows (`over_budget`, "1 person not shown").
+3. Meta and opportunities endpoints, Ask screen, card detail panel.
+4. Composer and Interpret.
+5. Proposals, Edit screen (Pending, History), Edit Box and Extract.
+6. Extras, in this order: `groups` without an Anchor (for step 5), the
+   Disc without its extras, Pitch, AI Switch.
+
+## After 20:00
+
+Talent Anchor and `groups` with a Talent Anchor; Brand, Genre and Segment
+Anchors with the Exclusivity rule; the three pages and the Talent form;
+the English text checked on every screen; phone layout; the run on the
+hosted model; Disc extras; the method demo. The cut order below applies
+to this part.
 
 ## Build order
 
@@ -84,7 +123,7 @@ every "Done means" line in those docs is true.
 | Fallback run | `05-ops/models.md` |
 | Hand-in | `05-ops/submission.md` |
 
-## If time runs out, cut in this order
+## If time runs out before the final, cut in this order
 
 1. Method demo (stretch).
 2. Disc extras: the catalogue on the rim, parallax, ambient motion.
@@ -99,7 +138,8 @@ every "Done means" line in those docs is true.
 9. `groups` with a Talent Anchor (keep `groups` without an Anchor).
 10. English polish.
 
-Never cut anything the demo script uses: a Project Anchor with `people`
+Before 20:00, never cut anything the table version uses. For the final,
+never cut anything the demo script uses: a Project Anchor with `people`
 results, the eight Reasons, the `over_budget` Risk, `includeExternal`, the
 Edit screen with Extract and approval, one `groups` question, the AI
 Switch.

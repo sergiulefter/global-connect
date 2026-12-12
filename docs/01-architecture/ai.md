@@ -8,8 +8,10 @@ the prompt and returns JSON. It is not given tools to call.
 | Variable          | Meaning |
 |-------------------|---------|
 | `MODEL_PROVIDER`  | `local` or `hosted` |
-| `LOCAL_BASE_URL`  | Base URL of the local server, ending in `/v1` |
-| `LOCAL_MODEL`     | Model name as the local server knows it |
+| `LOCAL_BASE_URL`  | Base URL of the local server for Interpret, ending in `/v1` |
+| `LOCAL_MODEL`     | Model for Interpret, as the local server knows it |
+| `LOCAL_FAST_BASE_URL` | Base URL of the local server for Pitch and Extract; empty means `LOCAL_BASE_URL` |
+| `LOCAL_FAST_MODEL` | Model for Pitch and Extract; empty means `LOCAL_MODEL` |
 | `LOCAL_API_KEY`   | Optional |
 | `HOSTED_BASE_URL` | Base URL of the hosted provider's OpenAI-compatible API |
 | `HOSTED_MODEL`    | Model name |
@@ -19,13 +21,22 @@ the prompt and returns JSON. It is not given tools to call.
 Switching provider means changing `MODEL_PROVIDER` and restarting. No code
 depends on which provider is active.
 
+With the local provider, Interpret uses the more accurate model, because a
+question read wrong gives wrong cards; Pitch and Extract use the faster
+one, because their answers are long (`05-ops/models.md`). The hosted
+provider uses one model for all three jobs.
+
 ## The model client
 
 One module, one function. It:
 1. sends `POST {baseUrl}/chat/completions` with `model`, `messages` (one
-   system, one user), `temperature`, and the bearer key if set;
+   system, one user), `temperature`, and the bearer key if set; `baseUrl`
+   and `model` are those of the job (Settings);
 2. aborts after `AI_TIMEOUT_MS` (error `ai_timeout`); a connection failure
-   or a non-2xx status is `ai_unreachable`;
+   or a non-2xx status is `ai_unreachable`, and so are settings that cannot
+   be used: an unknown `MODEL_PROVIDER`, no base URL, no model, no key for
+   the hosted provider, or an `AI_TIMEOUT_MS` that is not a positive whole
+   number;
 3. takes the text of the first choice, removes any `<think>...</think>`
    block and any code fence, and keeps the text from the first `{` to the
    last `}`;
