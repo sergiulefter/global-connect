@@ -6,14 +6,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 3950000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Andrei Șelaru (Selly) este vlogger reprezentat de Global Talent United, inițiator al trupei 5GANG, inclus în Forbes România 30 under 30 (2019) și gazda seriei YouTube TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 4000,
-    "source": "https://globaltalentunited.com/talents/selly/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/selly/; reachTrend: YouTube @Selly (UCtke4StIE5z2EiF85Zeqb-A), 2025-12-12 = 3840000, 2026-12-12 = 3950000; https://playboard.co/en/channel/UCtke4StIE5z2EiF85Zeqb-A/subscribers?start=1765490400&end=1767218399; https://socialblade.com/youtube/handle/selly; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_bromania",
@@ -22,14 +22,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 873000,
-    "reachTrend": null,
+    "reachTrend": "falling",
     "bio": "Matei Dima (BRomania) este regizor, actor, producător și vlogger reprezentat de Global Talent United, cu master în regie la NYFA Los Angeles; a regizat și produs filme Vidra Productions și găzduiește BigBro Podcast.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://globaltalentunited.com/talents/bromania/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/bromania/; reachTrend: YouTube @BRomaniaNOW (UCrHZJ6fddxeK2wwPIh5-O4Q), 2025-12-31 = 874000, 2026-12-12 = 873000; https://vidiq.com/youtube-stats/channel/@bromanianow/; https://socialblade.com/youtube/handle/bromanianow; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_micutzu",
@@ -38,14 +38,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 497000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cosmin Nedelcu (Micutzu) este comediant de stand-up, actor absolvent UNATC și co-proprietar The Fool, reprezentat de Global Talent United; co-găzduiește podcastul A fost o Glumă cu Bordea și Micutzu.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": 1500,
-    "source": "https://globaltalentunited.com/talents/micutzu/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/micutzu/; reachTrend: YouTube @MicutzuStandupOfficial (UCAaqUlKbywt__K4jvlrRdbA), 2025-12-31 = 493000, 2026-12-12 = 497000; https://vidiq.com/youtube-stats/channel/@micutzustandupofficial/; https://socialblade.com/youtube/handle/micutzustandupofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_catalin_bordea",
@@ -54,14 +54,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 213000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cătălin Bordea este comediant de stand-up, actor absolvent UNATC, co-proprietar The Fool și fost co-prezentator TV timp de peste 7 ani, reprezentat de Global Talent United; co-găzduiește podcastul A fost o Glumă.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": 1500,
-    "source": "https://globaltalentunited.com/talents/catalin-bordea/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/catalin-bordea/; reachTrend: YouTube @bordeacatalin (UCwO2NgrXCTE0Y4_KxCCVyoQ), 2025-12-31 = 206000, 2026-12-12 = 213000; https://vidiq.com/youtube-stats/channel/@bordeacatalin/; https://socialblade.com/youtube/handle/bordeacatalin; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_antonia",
@@ -70,14 +70,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 900000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Antonia este cântăreață semnată la Global Records și reprezentată de Global Talent United; a fost invitată în seria YouTube TESTUL POLIGRAF în 2026.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://globalrecords.com/our-artists/antonia/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/antonia/; reachTrend: YouTube @antoniaofficial (UCmDmSSTt_4vMuPM1jk4zUtg), 2025-12-31 = 894000, 2026-12-12 = 900000; https://vidiq.com/youtube-stats/channel/@antoniaofficial/; https://socialblade.com/youtube/handle/antoniaofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_alex_velea",
@@ -86,14 +86,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 373000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Alex Velea este cântăreț român activ în muzică, televiziune și cinema, reprezentat de Global Talent United; a fost invitat în 2026 la A fost o Glumă și TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": 1500,
-    "source": "https://globaltalentunited.com/talents/alex-velea/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/alex-velea/; reachTrend: YouTube @AlexVelea (UCFOWeeFanOlsfwro3hq-SIw), 2025-12-31 = 361000, 2026-12-12 = 373000; https://vidiq.com/youtube-stats/channel/@alexvelea/; https://socialblade.com/youtube/handle/alexvelea; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_erika_isac",
@@ -102,14 +102,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 184000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Erika Isac este cântăreață, compozitoare și dansatoare română, semnată la Global Records și reprezentată de Global Talent United; a fost invitată în seria TESTUL POLIGRAF.",
     "energyLevel": "medium",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": 1500,
-    "source": "https://globalrecords.com/our-artists/erika-isac/; fee: Demonstration value; https://www.youtube.com/@erikaisacmusic",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://globalrecords.com/our-artists/erika-isac/; reachTrend: YouTube @erikaisacmusic (UCuYDs7jdglTrLBNyFgHY7ZA), 2025-12-31 = 174000, 2026-12-12 = 184000; https://vidiq.com/youtube-stats/channel/@erikaisacmusic/; https://socialblade.com/youtube/handle/erikaisacmusic; fee: Demonstration value; https://www.youtube.com/@erikaisacmusic",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_andrei_banuta",
@@ -118,14 +118,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 245000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Andrei Bănuță este cântăreț și compozitor semnat la Global Records și reprezentat de Global Talent United; a fost invitat în seria TESTUL POLIGRAF.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 1500,
-    "source": "https://globalrecords.com/our-artists/andrei-banuta/; fee: Demonstration value; https://www.youtube.com/channel/UCl5EWQcHJJ-6jSfelY9H4jw",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://globalrecords.com/our-artists/andrei-banuta/; reachTrend: YouTube @AndreiBanuta. (UCl5EWQcHJJ-6jSfelY9H4jw), 2025-12-31 = 213000, 2026-12-12 = 245000; https://vidiq.com/youtube-stats/channel/@andreibanuta./; https://socialblade.com/youtube/handle/andreibanuta.; fee: Demonstration value; https://www.youtube.com/channel/UCl5EWQcHJJ-6jSfelY9H4jw",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_gheboasa",
@@ -134,14 +134,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 178000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Gheboasă este artist muzical din noua generație reprezentat de Global Talent United, cu piese distribuite sub Global Records; a fost invitat în seria TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "comic",
     "fee": 800,
-    "source": "https://globaltalentunited.com/talents/gheboasa/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/gheboasa/; reachTrend: YouTube @gheboasa11 (UCWU3EopGdoH9INpfPar6BmQ), 2025-12-31 = 170000, 2026-12-12 = 178000; https://vidiq.com/youtube-stats/channel/@gheboasa11/; https://socialblade.com/youtube/handle/gheboasa11; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_costi_max",
@@ -150,14 +150,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 215000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Costi Max este vlogger și actor reprezentat de Global Talent United, apărut în seria L-a Seral a lui BRomania și în filmul 5GANG; invitat la BigBro Podcast (2026) și TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": 1500,
-    "source": "https://globaltalentunited.com/talents/costi-max/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/costi-max/; reachTrend: YouTube @CostiMax (UCx_B4Oc_4b2VKCu_RzGo7oQ), 2025-12-31 = 189000, 2026-12-12 = 215000; https://vidiq.com/youtube-stats/channel/@costimax/; https://socialblade.com/youtube/handle/costimax; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_dracea",
@@ -166,14 +166,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 120000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Drăcea este comediant, vlogger, gazda emisiunii Window Shopping și prezentator la Radio Pro FM, reprezentat de Global Talent United; a fost invitat la TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/dracea-bodan/; https://www.youtube.com/c/Dr%C4%83cea777",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://globaltalentunited.com/talents/dracea-bodan/; https://www.youtube.com/c/Dr%C4%83cea777; reachTrend: YouTube @Dracea.Adevaratul (UCv21oHsfp-0REmr_DurhcMg), 2025-12-31 = 101000, 2026-12-12 = 120000; https://vidiq.com/youtube-stats/channel/@dracea.adevaratul/; https://socialblade.com/youtube/handle/dracea.adevaratul",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_ionut_rusu",
@@ -182,14 +182,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 840000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Ionuț Rusu este creator de conținut, comediant și prezentator de matinal la KissFM, reprezentat de Global Talent United; a debutat la iUmor și a fost invitat la TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": 2500,
-    "source": "https://globaltalentunited.com/talents/ionut-rusu/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/ionut-rusu/; reachTrend: YouTube @ionutrusu (UCFNRjNWYjtahdVoxMzaXKNw), 2025-12-31 = 825000, 2026-12-12 = 840000; https://vidiq.com/youtube-stats/channel/@ionutrusu/; https://socialblade.com/youtube/handle/ionutrusu; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_george_tanase",
@@ -198,14 +198,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 836000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "George Tănase este comediant de stand-up, actor și creator de parodii și sketch-uri pe YouTube, reprezentat de Global Talent United; a fost invitat în seria TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": 2500,
-    "source": "https://globaltalentunited.com/talents/george-tanase/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/george-tanase/; reachTrend: YouTube @GeorgeTanase (UCzUgPCQouYKkapyL9qlPKSA), 2025-12-31 = 835000, 2026-12-12 = 836000; https://vidiq.com/youtube-stats/channel/@georgetanase/; https://socialblade.com/youtube/handle/georgetanase; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_iuliana_beregoi",
@@ -214,14 +214,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 1180000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Iuliana Beregoi este vlogger, cântăreață și creatoare de conținut reprezentată de Global Talent United în categoriile Vloggers, Artists și TikTok; invitată la TESTUL POLIGRAF.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 600,
-    "source": "https://globaltalentunited.com/talents/iuliana-beregoi/; fee: Demonstration value; https://www.youtube.com/@iulianaberegoi-music",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://globaltalentunited.com/talents/iuliana-beregoi/; reachTrend: YouTube @iulianaberegoi-music (UCOCFz_qXw2gpFyWrXVudHkQ), 2025-12-31 = 1150000, 2026-12-12 = 1180000; https://vidiq.com/youtube-stats/channel/@iulianaberegoi-music/; https://socialblade.com/youtube/handle/iulianaberegoi-music; fee: Demonstration value; https://www.youtube.com/@iulianaberegoi-music",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_daviiidenko",
@@ -230,14 +230,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 113000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "David-Andrei Iancu (Daviiidenko), cunoscut anterior drept „șoferul lui Selly”, este creator de conținut listat pe Global Talent United la TikTok și Vloggers; invitat la TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": 600,
-    "source": "https://globaltalentunited.com/talents/daviiidenko/; fee: Demonstration value; https://www.youtube.com/@davidenko0910",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://globaltalentunited.com/talents/daviiidenko/; reachTrend: YouTube @davidenko0910 (UCHO6x_AVM0S-KhqEOXo9-rA), 2025-12-31 = 96300, 2026-12-12 = 113000; https://vidiq.com/youtube-stats/channel/@davidenko0910/; https://socialblade.com/youtube/handle/davidenko0910; fee: Demonstration value; https://www.youtube.com/@davidenko0910",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_cezara_cristescu",
@@ -246,14 +246,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 210000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cezara Cristescu este creatoare de conținut de lifestyle și beauty listată pe Global Talent United în categoriile TikTok și Entertainment; a fost invitată la TESTUL POLIGRAF.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 1500,
-    "source": "https://globaltalentunited.com/talents/cezara-cristescu/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/cezara-cristescu/; reachTrend: YouTube @CezaraCristescu (UCGZcOzbFOyVPIQ7Db_JUfMQ), 2025-12-31 = 206000, 2026-12-12 = 210000; https://vidiq.com/youtube-stats/channel/@cezaracristescu/; https://socialblade.com/youtube/handle/cezaracristescu; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_sickotoy",
@@ -262,14 +262,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 131000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Alex Cotoi (SICKOTOY) este producător muzical și artist semnat la Global Records, parte din echipa de producție muzicală a casei de discuri.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 800,
-    "source": "https://globalrecords.com/our-artists/sickotoy/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/sickotoy/; reachTrend: YouTube @SICKOTOYofficial (UCnJbTThZaqYjJW1jT-fxrXQ), 2025-12-31 = 130000, 2026-12-12 = 131000; https://vidiq.com/youtube-stats/channel/@sickotoyofficial/; https://socialblade.com/youtube/handle/sickotoyofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_marcel_botezan",
@@ -278,14 +278,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 30400,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Marcel Botezan este producător muzical și compozitor, membru al duo-ului Marco & Seba (Gran Error), parte din echipa de producție muzicală a Global Records.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 400,
-    "source": "https://www.iqads.ro/articol/45831/portofoliul-global-records-se-mareste-cu-nume-sonore-din-industria-muzicala; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://www.iqads.ro/articol/45831/portofoliul-global-records-se-mareste-cu-nume-sonore-din-industria-muzicala; reachTrend: YouTube @granerror (UCU17ccXgoLiV1UR2-gv5X7A), 2025-12-31 = 29200, 2026-12-12 = 30400; https://vidiq.com/youtube-stats/channel/@granerror/; https://socialblade.com/youtube/handle/granerror; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_sebastian_barac",
@@ -294,14 +294,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 30400,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Sebastian Barac este producător muzical și compozitor, membru al duo-ului Marco & Seba (Gran Error), parte din echipa de producție muzicală a Global Records.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 400,
-    "source": "https://www.iqads.ro/articol/45831/portofoliul-global-records-se-mareste-cu-nume-sonore-din-industria-muzicala; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://www.iqads.ro/articol/45831/portofoliul-global-records-se-mareste-cu-nume-sonore-din-industria-muzicala; reachTrend: YouTube @granerror (UCU17ccXgoLiV1UR2-gv5X7A), 2025-12-31 = 29200, 2026-12-12 = 30400; https://vidiq.com/youtube-stats/channel/@granerror/; https://socialblade.com/youtube/handle/granerror; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_domino",
@@ -326,14 +326,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 77000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "David Ciente este producător muzical și compozitor asociat casei de discuri Global Records, inclus în echipa de producție muzicală a labelului.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 1500,
-    "source": "https://ro.wikipedia.org/wiki/David_Ciente; fee: Demonstration value; https://www.youtube.com/@davidcienteofficial",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://ro.wikipedia.org/wiki/David_Ciente; reachTrend: YouTube @davidcienteofficial (UCNam6odkGFkWjQiYMHh8xKQ), 2025-12-31 = 70600, 2026-12-12 = 76500; https://vidiq.com/youtube-stats/channel/@davidcienteofficial/; https://socialblade.com/youtube/handle/davidcienteofficial; fee: Demonstration value; https://www.youtube.com/@davidcienteofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_inna",
@@ -342,14 +342,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 8410000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "INNA este cântăreață pop și dance semnată la Global Records și reprezentată de Global Talent United, cu videoclipuri regizate de Bogdan Păun și Khaled Mokhtar.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 8000,
-    "source": "https://globalrecords.com/our-artists/inna/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/inna/; reachTrend: YouTube @INNA (UCr8RbU-D7iSvpy0ZO-AasoQ), 2025-12-31 = 8300000, 2026-12-12 = 8410000; https://vidiq.com/youtube-stats/channel/@inna/; https://socialblade.com/youtube/handle/inna; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_irina_rimes",
@@ -358,14 +358,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 930000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Irina Rimes este cântăreață și compozitoare semnată la Global Records și reprezentată de Global Talent United.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://globalrecords.com/our-artists/irina-rimes/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/irina-rimes/; reachTrend: YouTube @irinarimesofficial (UC__X_iXX_aLcfNnFEZs1AZg), 2025-12-31 = 901000, 2026-12-12 = 930000; https://vidiq.com/youtube-stats/channel/@irinarimesofficial/; https://socialblade.com/youtube/handle/irinarimesofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_minelli",
@@ -374,14 +374,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 762000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Minelli este cântăreață și compozitoare română semnată la Global Records și reprezentată de Global Talent United, fostă membră a trupei Wassabi.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://globalrecords.com/our-artists/minelli/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/minelli/; reachTrend: YouTube @Minelliofficial (UCsWV6xMRN2Xx9LL3S4MRbEw), 2025-12-31 = 754000, 2026-12-12 = 762000; https://vidiq.com/youtube-stats/channel/@minelliofficial/; https://socialblade.com/youtube/handle/minelliofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_alina_eremia",
@@ -390,14 +390,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 510000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Alina Eremia este cântăreață mainstream din România, semnată la Global Records și reprezentată de Global Talent United.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://globalrecords.com/our-artists/alina-eremia/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/alina-eremia/; reachTrend: YouTube @alinaeremiaofficial (UCfuFmKmtny4iQmDK6wREP4w), 2025-12-31 = 501000, 2026-12-12 = 510000; https://vidiq.com/youtube-stats/channel/@alinaeremiaofficial/; https://socialblade.com/youtube/handle/alinaeremiaofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_killa_fonic",
@@ -406,14 +406,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 398000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Killa Fonic este artist urban și trap semnat la Global Records și reprezentat de Global Talent United, cu albume distribuite sub KHK și Global Records.",
     "energyLevel": "medium",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": 1500,
-    "source": "https://globalrecords.com/our-artists/killa-fonic/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/killa-fonic/; reachTrend: YouTube @killafonicofficial (UCLV9oJFU9W_OX6pYsDlSwCA), 2025-12-31 = 394000, 2026-12-12 = 398000; https://vidiq.com/youtube-stats/channel/@killafonicofficial/; https://socialblade.com/youtube/handle/killafonicofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_adrian_pov",
@@ -422,14 +422,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 758000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Adrian Pov este vlogger de familie și lifestyle reprezentat de Global Talent United, cunoscut pentru vlogurile cu viața de familie.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/adrian-pov/",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/adrian-pov/; reachTrend: YouTube @AdrianPOV (UCVXS6-dHi_m8SLCIvULhbow), 2025-12-31 = 757000, 2026-12-12 = 758000; https://vidiq.com/youtube-stats/channel/@adrianpov/; https://socialblade.com/youtube/handle/adrianpov",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_irina_deaconescu",
@@ -438,14 +438,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 604000,
-    "reachTrend": null,
+    "reachTrend": "falling",
     "bio": "Irina Deaconescu este vlogger și model reprezentată de Global Talent United, premiată în top trei la E! People's Choice Awards 2019.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://globaltalentunited.com/talents/irina-deaconescu/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/irina-deaconescu/; reachTrend: YouTube @IrinaDeaconescu (UCns4JA_Ap2qV39pSYm7Mdyg), 2025-12-31 = 606000, 2026-12-12 = 604000; https://vidiq.com/youtube-stats/channel/@irinadeaconescu/; https://socialblade.com/youtube/handle/irinadeaconescu; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_denis_matros",
@@ -470,14 +470,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 29800,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Liviu Boca este creator de conținut sportiv și de lifestyle reprezentat de Global Talent United la categoria TikTok, pasionat de snowboarding.",
     "energyLevel": "high",
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/liviu-boca/",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/liviu-boca/; reachTrend: YouTube @LiviuBocaLifeStyle (UCsZKL6D5isYuZvb601CSPHQ), 2025-12-31 = 29700, 2026-12-12 = 29800; https://vidiq.com/youtube-stats/channel/@liviubocalifestyle/; https://socialblade.com/youtube/handle/liviubocalifestyle",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_anamaria_trotea",
@@ -486,14 +486,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 39000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Anamaria Trotea este creatoare de conținut listată pe Global Talent United la categoria TikTok, cunoscută pentru clipurile de dans.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": null,
     "fee": 400,
-    "source": "https://globaltalentunited.com/talents/anamaria-trotea/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/anamaria-trotea/; reachTrend: YouTube @nanamariatrotea (UCYU4FkRXIlo1OGDwuUzLu-Q), 2025-12-31 = 32900, 2026-12-12 = 39000; https://vidiq.com/youtube-stats/channel/@nanamariatrotea/; https://socialblade.com/youtube/handle/nanamariatrotea; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_delia_degan",
@@ -502,14 +502,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 181000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Delia Degan este creatoare de conținut pe TikTok, Instagram și YouTube, absolventă de jurnalism, fostă co-prezentatoare la Prima TV, reprezentată de Global Talent United.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": null,
     "fee": 800,
-    "source": "https://globaltalentunited.com/talents/delia-degan/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/delia-degan/; reachTrend: YouTube @deliaaaaa (UCdTlVQ7kZO6qneYnUehMpRQ), 2025-12-31 = 178000, 2026-12-12 = 181000; https://vidiq.com/youtube-stats/channel/@deliaaaaa/; https://socialblade.com/youtube/handle/deliaaaaa; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_alex_bogdan",
@@ -582,14 +582,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 1110000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Andrei Tiberiu Maria (Smiley) este cântăreț, compozitor, producător, prezentator și actor român nesemnat la Global; a apărut alături de Selly și Alex Velea în TESTUL POLIGRAF (2026).",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 4000,
-    "source": "https://ro.wikipedia.org/wiki/Smiley; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://ro.wikipedia.org/wiki/Smiley; reachTrend: YouTube @Smiley (UCk6bTmj5Uc5rFA5HzAzHy4Q), 2025-12-31 = 1080000, 2026-12-12 = 1110000; https://vidiq.com/youtube-stats/channel/@smiley/; https://socialblade.com/youtube/handle/smiley; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_connect_r",
@@ -598,14 +598,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 666000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Ștefan Mihalache (Connect-R) este cântăreț de hip hop, dance, pop și actor român nesemnat la Global; a apărut alături de Selly și Alex Velea în TESTUL POLIGRAF (2026).",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 2500,
-    "source": "https://ro.wikipedia.org/wiki/Connect-R; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://ro.wikipedia.org/wiki/Connect-R; reachTrend: YouTube @Connect-R. (UCHzHMCrmkjXyVTkGGrlesfQ), 2025-12-31 = 630000, 2026-12-12 = 666000; https://vidiq.com/youtube-stats/channel/@connect-r./; https://socialblade.com/youtube/handle/connect-r.; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_codin_maticiuc",
@@ -614,14 +614,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 157000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Codin Maticiuc este om de afaceri, producător, actor și autor român nesemnat la Global Talent United; a apărut alături de BRomania și Selly în TESTUL POLIGRAF (ediția Miami Bici 2).",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 800,
-    "source": "https://www.cinemagia.ro/actori/codin-maticiuc-532853/; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://www.cinemagia.ro/actori/codin-maticiuc-532853/; reachTrend: YouTube @CodinMaticiucOfficial (UCIP8-fj8jkqb6RT1f_T8KYg), 2025-12-31 = 151000, 2026-12-12 = 157000; https://vidiq.com/youtube-stats/channel/@codinmaticiucofficial/; https://socialblade.com/youtube/handle/codinmaticiucofficial; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_andra_gogan",
@@ -630,14 +630,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 6450000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Andra Gogan (Alexandra Gabriela Valentina Gogan) este cântăreață, vlogger și actriță de voce română nesemnată la Global Talent United; a apărut la Selly în TESTUL POLIGRAF.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": 8000,
-    "source": "https://ro.wikipedia.org/wiki/Andra_Gogan; fee: Demonstration value",
-    "updatedAt": "2026-12-01T00:00:00Z"
+    "source": "https://ro.wikipedia.org/wiki/Andra_Gogan; reachTrend: YouTube @AndraGoganRo (UCaB0MvywChk1D11vAzkOJ_Q), 2025-12-31 = 6380000, 2026-12-12 = 6450000; https://vidiq.com/youtube-stats/channel/@andragoganro/; https://socialblade.com/youtube/handle/andragoganro; fee: Demonstration value",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_dan_badea",
@@ -646,14 +646,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 36800,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Actor și comediant de stand-up, prezentator la iUmor.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/dan-badea/; https://www.youtube.com/watch?v=ber7fFkDQVM; https://www.youtube.com/channel/UCJfEnkc33yKLSAXd0JQjp7w",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/dan-badea/; https://www.youtube.com/watch?v=ber7fFkDQVM; https://www.youtube.com/channel/UCJfEnkc33yKLSAXd0JQjp7w; reachTrend: YouTube @danbadeastandupcomedyofficial (UCJfEnkc33yKLSAXd0JQjp7w), 2025-12-31 = 20300, 2026-12-12 = 36900; https://vidiq.com/youtube-stats/channel/@danbadeastandupcomedyofficial/; https://socialblade.com/youtube/handle/danbadeastandupcomedyofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_laura_giurcanu",
@@ -662,14 +662,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 377000,
-    "reachTrend": null,
+    "reachTrend": "falling",
     "bio": "Creatoare de conținut online și invitată în primul episod BigBro Podcast.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://www.aroc.ro/ro/global-records/; https://www.youtube.com/@LauraGiurcanu; https://www.youtube.com/watch?v=qVZLvU6HQy0",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://www.aroc.ro/ro/global-records/; https://www.youtube.com/@LauraGiurcanu; https://www.youtube.com/watch?v=qVZLvU6HQy0; reachTrend: YouTube @LauraGiurcanu (UCER96UmPFPlel4OsJz_ejSw), 2025-12-31 = 379000, 2026-12-12 = 377000; https://vidiq.com/youtube-stats/channel/@lauragiurcanu/; https://socialblade.com/youtube/handle/lauragiurcanu",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_the_motans",
@@ -678,14 +678,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 613000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Proiectul muzical al lui Denis Roabeș. Printre colaborările publicate sunt piese cu INNA și Irina Rimes.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/the-motans/; https://www.youtube.com/watch?v=tBMG7RzEai4; https://www.youtube.com/channel/UCVH4CfUtEZ6A0q2fJkOuCjw",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/the-motans/; https://www.youtube.com/watch?v=tBMG7RzEai4; https://www.youtube.com/channel/UCVH4CfUtEZ6A0q2fJkOuCjw; reachTrend: YouTube @themotansofficial (UCVH4CfUtEZ6A0q2fJkOuCjw), 2025-12-31 = 608000, 2026-12-12 = 613000; https://vidiq.com/youtube-stats/channel/@themotansofficial/; https://socialblade.com/youtube/handle/themotansofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_ruxit",
@@ -694,14 +694,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 79500,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Interpretă și autoare de piese, cu un rol creditat în serialul Salariații.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/ruxit/; https://linktr.ee/ruxit; https://www.youtube.com/watch?v=OebB6wGILjo; https://www.youtube.com/channel/UCP93TWQAavJc8maewr2PAew",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/ruxit/; https://linktr.ee/ruxit; https://www.youtube.com/watch?v=OebB6wGILjo; https://www.youtube.com/channel/UCP93TWQAavJc8maewr2PAew; reachTrend: YouTube @Ruxit (UCP93TWQAavJc8maewr2PAew), 2025-12-31 = 77200, 2026-12-12 = 79500; https://vidiq.com/youtube-stats/channel/@ruxit/; https://socialblade.com/youtube/handle/ruxit",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_eva_timush",
@@ -710,14 +710,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 45900,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Artistă inclusă în catalogul Global Records, cu proiecte în muzica dance.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/eva-timush/; https://www.youtube.com/watch?v=UzM7w_xFnfg; https://www.youtube.com/watch?v=iMcGzBeAp3U",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/eva-timush/; https://www.youtube.com/watch?v=UzM7w_xFnfg; https://www.youtube.com/watch?v=iMcGzBeAp3U; reachTrend: YouTube @evatimushofficial (UCl-lGbcQVp2Iu9PSINGxIfA), 2025-12-31 = 44200, 2026-12-12 = 46200; https://vidiq.com/youtube-stats/channel/@evatimushofficial/; https://socialblade.com/youtube/handle/evatimushofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_nicole_cherry",
@@ -726,14 +726,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 306000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Artistă inclusă în catalogul Global Records; interpretă în proiectul Din cauza ta.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/; https://www.youtube.com/watch?v=cLuL1MSjh0Q; https://www.youtube.com/channel/UCAQSE0ps8htNtmO_vR8dmDw",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/; https://www.youtube.com/watch?v=cLuL1MSjh0Q; https://www.youtube.com/channel/UCAQSE0ps8htNtmO_vR8dmDw; reachTrend: YouTube @Nicole-Cherry (UCAQSE0ps8htNtmO_vR8dmDw), 2025-12-31 = 297000, 2026-12-12 = 306000; https://vidiq.com/youtube-stats/channel/@nicole-cherry/; https://socialblade.com/youtube/handle/nicole-cherry",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_carlas_dreams",
@@ -742,14 +742,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 1910000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Proiect muzical inclus în catalogul Global Records; interpret în Din cauza ta.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/; https://www.youtube.com/watch?v=cLuL1MSjh0Q; https://www.youtube.com/channel/UCiaRvjs_KZL_5jS0tl5PEoQ",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/; https://www.youtube.com/watch?v=cLuL1MSjh0Q; https://www.youtube.com/channel/UCiaRvjs_KZL_5jS0tl5PEoQ; reachTrend: YouTube @CarlasDreamsOfficial (UCiaRvjs_KZL_5jS0tl5PEoQ), 2025-12-31 = 1910000, 2026-12-12 = 1910000; https://vidiq.com/youtube-stats/channel/@carlasdreamsofficial/; https://socialblade.com/youtube/handle/carlasdreamsofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_mariciu",
@@ -758,14 +758,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 191000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Gazda Podcast Nefiltrat; creator video.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=Fb63JDvoHAo; https://www.podcasts-online.org/podcast-nefiltrat-1497289350; https://www.youtube.com/channel/UC5NaP-782FrNXoMbvzMBsPw",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://www.youtube.com/watch?v=Fb63JDvoHAo; https://www.podcasts-online.org/podcast-nefiltrat-1497289350; https://www.youtube.com/channel/UC5NaP-782FrNXoMbvzMBsPw; reachTrend: YouTube @Mariciu (UC5NaP-782FrNXoMbvzMBsPw), 2025-12-31 = 189000, 2026-12-12 = 191000; https://vidiq.com/youtube-stats/channel/@mariciu/; https://socialblade.com/youtube/handle/mariciu",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_andi_moisescu",
@@ -774,14 +774,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 281000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Prezentator și gazdă BT Talks, documentat în ediția cu Bogdan Drăcea.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://blog.bancatransilvania.ro/podcast/bt-talks-bt-talks-despre-bogdan-dracea-comediant-radio-host-si-prezentator; https://www.youtube.com/channel/UCshY1YWOCEwNW7ILWLdMPRA",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://blog.bancatransilvania.ro/podcast/bt-talks-bt-talks-despre-bogdan-dracea-comediant-radio-host-si-prezentator; https://www.youtube.com/channel/UCshY1YWOCEwNW7ILWLdMPRA; reachTrend: YouTube @andimoisescu (UCshY1YWOCEwNW7ILWLdMPRA), 2025-12-31 = 277000, 2026-12-12 = 282000; https://vidiq.com/youtube-stats/channel/@andimoisescu/; https://socialblade.com/youtube/handle/andimoisescu",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_radu_bucalae",
@@ -790,14 +790,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 54700,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Actor, comediant și prezentator TV.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://a1.ro/power-couple/stiri/cine-este-radu-bucalae-de-la-power-couple-romania-cu-ce-se-ocupa-inainte-sa-devina-prezentator-la-neatza-id1124166.html; https://headliners.ro/artisti/; https://www.youtube.com/watch?v=d43QmQViiwg; https://www.youtube.com/watch?v=XR_khvO2kc0",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://a1.ro/power-couple/stiri/cine-este-radu-bucalae-de-la-power-couple-romania-cu-ce-se-ocupa-inainte-sa-devina-prezentator-la-neatza-id1124166.html; https://headliners.ro/artisti/; https://www.youtube.com/watch?v=d43QmQViiwg; https://www.youtube.com/watch?v=XR_khvO2kc0; reachTrend: YouTube @radubucalae (UCPMKM28UBLjsQcurpkcHqMg), 2025-12-31 = 54200, 2026-12-12 = 54600; https://vidiq.com/youtube-stats/channel/@radubucalae/; https://socialblade.com/youtube/handle/radubucalae",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_nelu_cortea",
@@ -806,14 +806,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 137000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Actor, comediant de stand-up și prezentator TV.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://a1.ro/the-ticket/stiri/care-este-numele-din-buletin-al-lui-nelu-cortea-prezentatorul-the-ticket-putini-stiu-acest-lucru-despre-el-id1142845.html; https://www.youtube.com/watch?v=sD_h56uT9Ss; https://headliners.ro/artisti/; https://www.youtube.com/channel/UCIgXbAsZp1wi89b4fV3TLPg",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://a1.ro/the-ticket/stiri/care-este-numele-din-buletin-al-lui-nelu-cortea-prezentatorul-the-ticket-putini-stiu-acest-lucru-despre-el-id1142845.html; https://www.youtube.com/watch?v=sD_h56uT9Ss; https://headliners.ro/artisti/; https://www.youtube.com/channel/UCIgXbAsZp1wi89b4fV3TLPg; reachTrend: YouTube @nelucortea (UCIgXbAsZp1wi89b4fV3TLPg), 2025-12-31 = 137000, 2026-12-12 = 137000; https://vidiq.com/youtube-stats/channel/@nelucortea/; https://socialblade.com/youtube/handle/nelucortea",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_adrian_nicolae",
@@ -838,14 +838,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 4000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Comediant și coprezentator al formatelor Stai Puțin și Prin Canale.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://www.iabilet.ro/bilete-the-fool-stai-putin-show-de-comedie-110105/; https://www.youtube.com/watch?v=qC1PkIwVhw0; https://www.youtube.com/watch?v=aasuvxCQIPE; https://www.youtube.com/@danfrinculescu",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://www.iabilet.ro/bilete-the-fool-stai-putin-show-de-comedie-110105/; https://www.youtube.com/watch?v=qC1PkIwVhw0; https://www.youtube.com/watch?v=aasuvxCQIPE; https://www.youtube.com/@danfrinculescu; reachTrend: YouTube @danfrinculescu (UC2dTxxajTzVRG-hCSQ8NGfQ), 2025-12-31 = 225, 2026-12-12 = 4170; https://vidiq.com/youtube-stats/channel/@danfrinculescu/; https://socialblade.com/youtube/handle/danfrinculescu",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_madalin_cirje",
@@ -854,14 +854,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 163000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Comediant și coprezentator al podcastului Desafio Club.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://www.paginademedia.ro/stiri-media/desafio-club-podcastul-care-dezvaluie-culisele-reality-show-ului-de-la-pro-tv-cu-dracea-22308658; https://headliners.ro/artisti/; https://www.youtube.com/watch?v=0Dh2xlXDAOk; https://www.youtube.com/watch?v=qRVRZPu09EQ; https://podtail.se/podcast/micutzu-standup/m-c-n-podcast-episodul-2-dac-nu-e-ti-cuminte-te-da/; https://www.youtube.com/channel/UCUk_DGg-wgXG_9yyOJ2MqrQ",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://www.paginademedia.ro/stiri-media/desafio-club-podcastul-care-dezvaluie-culisele-reality-show-ului-de-la-pro-tv-cu-dracea-22308658; https://headliners.ro/artisti/; https://www.youtube.com/watch?v=0Dh2xlXDAOk; https://www.youtube.com/watch?v=qRVRZPu09EQ; https://podtail.se/podcast/micutzu-standup/m-c-n-podcast-episodul-2-dac-nu-e-ti-cuminte-te-da/; https://www.youtube.com/channel/UCUk_DGg-wgXG_9yyOJ2MqrQ; reachTrend: YouTube @CRJEEE (UCUk_DGg-wgXG_9yyOJ2MqrQ), 2025-12-31 = 160000, 2026-12-12 = 163000; https://vidiq.com/youtube-stats/channel/UCUk_DGg-wgXG_9yyOJ2MqrQ/; https://socialblade.com/youtube/handle/crjeee",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_tania_popa",
@@ -886,14 +886,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 553000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Interpret muzical; publică sub numele Mario. Profil GTU disponibil, de confirmat reprezentarea curentă.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/mario-fresh/; https://www.youtube.com/channel/UC7KDvRFC5UgxDv3jFGxdjsw; https://www.youtube.com/watch?v=2Wg1Ah35DQg",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globaltalentunited.com/talents/mario-fresh/; https://www.youtube.com/channel/UC7KDvRFC5UgxDv3jFGxdjsw; https://www.youtube.com/watch?v=2Wg1Ah35DQg; reachTrend: YouTube @MarioFresh. (UC7KDvRFC5UgxDv3jFGxdjsw), 2025-12-31 = 547000, 2026-12-12 = 553000; https://vidiq.com/youtube-stats/channel/@mariofresh./; https://socialblade.com/youtube/handle/mariofresh.",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_alexia_eram",
@@ -902,14 +902,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 191000,
-    "reachTrend": null,
+    "reachTrend": "falling",
     "bio": "Creatoare de conținut online; publică vloguri și conținut lifestyle.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://www.alistmagazine.ro/cele-mai-citite-articole/alexia-eram-influenta-reala-nu-e-despre-perfectiune-ci-despre-conexiune/; https://www.youtube.com/watch?v=2Wg1Ah35DQg; https://www.youtube.com/channel/UCoVS8SFOpGlgP9qQrnZyIBw",
-    "updatedAt": "2026-12-12T16:30:00Z"
+    "source": "https://www.alistmagazine.ro/cele-mai-citite-articole/alexia-eram-influenta-reala-nu-e-despre-perfectiune-ci-despre-conexiune/; https://www.youtube.com/watch?v=2Wg1Ah35DQg; https://www.youtube.com/channel/UCoVS8SFOpGlgP9qQrnZyIBw; reachTrend: YouTube @alexiaeram893 (UCoVS8SFOpGlgP9qQrnZyIBw), 2025-12-31 = 192000, 2026-12-12 = 191000; https://vidiq.com/youtube-stats/channel/UCoVS8SFOpGlgP9qQrnZyIBw/; https://socialblade.com/youtube/handle/alexiaeram893",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_rares",
@@ -918,14 +918,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 201000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Interpret și compozitor; listat în portofoliul Global Records, protagonist al filmului Romina VTM.",
     "energyLevel": null,
     "energyType": null,
     "communicationStyle": null,
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/rares/; https://www.youtube.com/watch?v=0elWGVJGXj0; https://www.infomusic.ro/videoclip/nicole-cherry-rares-alo-alo/; https://www.youtube.com/watch?v=L4xWIt5l8ZI",
-    "updatedAt": "2026-12-12T00:00:00Z"
+    "source": "https://globalrecords.com/our-artists/rares/; https://www.youtube.com/watch?v=0elWGVJGXj0; https://www.infomusic.ro/videoclip/nicole-cherry-rares-alo-alo/; https://www.youtube.com/watch?v=L4xWIt5l8ZI; reachTrend: YouTube @raresmaris (UC0fFhAcvNI5cRgZODXN_29Q), 2025-12-31 = 175000, 2026-12-12 = 201000; https://vidiq.com/youtube-stats/channel/@raresmaris/; https://socialblade.com/youtube/handle/raresmaris",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_paul_iorga",
@@ -966,14 +966,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 2190000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Creator de conținut cunoscut pentru vloguri, gaming, transmisiuni live și provocări pe YouTube. Joacă alături de Selly în Buzz House: The Movie 2.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.netflix.com/ro/title/81950983; https://nexus-media.ro/influencer/theo-zeciu/; https://www.youtube.com/watch?v=n6NG5twUdlA; https://www.youtube.com/channel/UCWqGogE346kgF_RinYKtCtw",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.netflix.com/ro/title/81950983; https://nexus-media.ro/influencer/theo-zeciu/; https://www.youtube.com/watch?v=n6NG5twUdlA; https://www.youtube.com/channel/UCWqGogE346kgF_RinYKtCtw; reachTrend: YouTube @TheoZeciu (UCWqGogE346kgF_RinYKtCtw), 2025-12-31 = 2020000, 2026-12-12 = 2190000; https://vidiq.com/youtube-stats/channel/@theozeciu/; https://socialblade.com/youtube/handle/theozeciu",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_dorian_popa",
@@ -982,14 +982,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 2450000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Creator de vloguri, cântăreț și actor. Apare ca el însuși în 5Gang: Un altfel de Crăciun și îl joacă pe Flex Barbarul în Mentorii.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.cinemagia.ro/filme/5gang-un-altfel-de-craciun-2820407/distributie/; https://www.cinemagia.ro/filme/mentorii-3315249/distributie/; https://www.protv.ro/articol/61120-dorian-popa-lanseaza-single-ul-zsuta-la-suta-featuring-selly; https://www.youtube.com/watch?v=OPgPaRVxaJM; https://www.youtube.com/watch?v=nEg5nCWpR1s; https://www.youtube.com/channel/UCSmrKgWDGSlTypALaD-tWhA",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.cinemagia.ro/filme/5gang-un-altfel-de-craciun-2820407/distributie/; https://www.cinemagia.ro/filme/mentorii-3315249/distributie/; https://www.protv.ro/articol/61120-dorian-popa-lanseaza-single-ul-zsuta-la-suta-featuring-selly; https://www.youtube.com/watch?v=OPgPaRVxaJM; https://www.youtube.com/watch?v=nEg5nCWpR1s; https://www.youtube.com/channel/UCSmrKgWDGSlTypALaD-tWhA; reachTrend: YouTube @DorianPopaHatz (UCSmrKgWDGSlTypALaD-tWhA), 2025-12-31 = 2400000, 2026-12-12 = 2450000; https://vidiq.com/youtube-stats/channel/@dorianpopahatz/; https://socialblade.com/youtube/handle/dorianpopahatz",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_zbir",
@@ -998,14 +998,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 1670000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Andrei Zbirnoaia publică vloguri, clipuri cu mașini și provocări pe YouTube. A realizat cu Selly piesa «FUCCY» și a apărut cu acesta în clipul «Hide and Seek într-o casă imensă».",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=z9ciU5v4rdU; https://www.dor.ro/selly-supreme/; https://www.youtube.com/watch?v=UicZE7Jggto; https://www.youtube.com/watch?v=zHhQyiZIOQQ; https://www.youtube.com/watch?v=fFrCcyfOW8c; https://famouswhy.ro/zbir; https://www.youtube.com/channel/UC__aueA0HtGtCU5VTanVigA",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.youtube.com/watch?v=z9ciU5v4rdU; https://www.dor.ro/selly-supreme/; https://www.youtube.com/watch?v=UicZE7Jggto; https://www.youtube.com/watch?v=zHhQyiZIOQQ; https://www.youtube.com/watch?v=fFrCcyfOW8c; https://famouswhy.ro/zbir; https://www.youtube.com/channel/UC__aueA0HtGtCU5VTanVigA; reachTrend: YouTube @zbir (UC__aueA0HtGtCU5VTanVigA), 2025-12-31 = 1550000, 2026-12-12 = 1680000; https://vidiq.com/youtube-stats/channel/@zbir/; https://socialblade.com/youtube/handle/zbir",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_speak",
@@ -1014,14 +1014,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 554000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Artist și creator de conținut, finalist la Asia Express, sezonul 3. Realizează interviuri în seria «DE SPEAK Firu-n Patru» și a fost invitat la Testul Poligraf al lui Selly.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=_n262dnoR2U; https://www.youtube.com/watch?v=6WxzOQNo3TE; https://www.youtube.com/watch?v=dmDj3A58VkA; https://antenaplay.ro/we-speak-asian; https://a1.ro/asia-express/stiri/care-este-numele-complet-al-lui-speak-de-la-asia-express-id984940.html; https://www.youtube.com/@speakofficial",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.youtube.com/watch?v=_n262dnoR2U; https://www.youtube.com/watch?v=6WxzOQNo3TE; https://www.youtube.com/watch?v=dmDj3A58VkA; https://antenaplay.ro/we-speak-asian; https://a1.ro/asia-express/stiri/care-este-numele-complet-al-lui-speak-de-la-asia-express-id984940.html; https://www.youtube.com/@speakofficial; reachTrend: YouTube @SPEAKofficial (UC4WYEanGAwI8PmxFiabAWew), 2025-12-31 = 551000, 2026-12-12 = 554000; https://vidiq.com/youtube-stats/channel/@speakofficial/; https://socialblade.com/youtube/handle/speakofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_delia",
@@ -1030,14 +1030,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 729000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Delia Matache este cântăreață pop și a făcut parte din juriul iUmor. A lansat «Ratat» cu Erika Isac și o versiune simfonică a piesei «Analog».",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=EUneo4XHBLo; https://www.youtube.com/watch?v=rRfzYsvNKgc; https://a1.ro/iumor/stiri/catalin-bordea-nelu-cortea-delia-si-cheloo-sunt-juratii-celui-deal-14-lea-sezon-iumor-la-antena-1-cu-premiera-pe-11-februarie-id1087626.html; https://www.youtube.com/channel/UCnwuVNhrwtxnGEbwkxuK6Sw",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.youtube.com/watch?v=EUneo4XHBLo; https://www.youtube.com/watch?v=rRfzYsvNKgc; https://a1.ro/iumor/stiri/catalin-bordea-nelu-cortea-delia-si-cheloo-sunt-juratii-celui-deal-14-lea-sezon-iumor-la-antena-1-cu-premiera-pe-11-februarie-id1087626.html; https://www.youtube.com/channel/UCnwuVNhrwtxnGEbwkxuK6Sw; reachTrend: YouTube @Delia (UCnwuVNhrwtxnGEbwkxuK6Sw), 2025-12-31 = 716000, 2026-12-12 = 729000; https://vidiq.com/youtube-stats/channel/@delia/; https://socialblade.com/youtube/handle/delia",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_theo_rose",
@@ -1046,14 +1046,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 1150000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Cântăreață și antrenoare la Vocea României. A lansat «Nu ajung acasă» cu DOMINO și a cântat cu David Ciente în «Party cu baba», o piesă cu influențe folclorice, pop și dance.",
     "energyLevel": "high",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=SEGKNaFaGow; https://www.youtube.com/watch?v=uP0T9Wxxvws; https://www.protv.ro/emisiuni/vocea-romaniei; https://www.protv.ro/articol/129774-reactiile-publicului-la-party-cu-baba-piesa-lui-theo-rose-realizata-cu-inteligenta-artificiala; https://www.youtube.com/channel/UCm8wnlLQgmzgMtnYfWqx2xw",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.youtube.com/watch?v=SEGKNaFaGow; https://www.youtube.com/watch?v=uP0T9Wxxvws; https://www.protv.ro/emisiuni/vocea-romaniei; https://www.protv.ro/articol/129774-reactiile-publicului-la-party-cu-baba-piesa-lui-theo-rose-realizata-cu-inteligenta-artificiala; https://www.youtube.com/channel/UCm8wnlLQgmzgMtnYfWqx2xw; reachTrend: YouTube @TheoRose (UCm8wnlLQgmzgMtnYfWqx2xw), 2025-12-31 = 1090000, 2026-12-12 = 1150000; https://vidiq.com/youtube-stats/channel/@theorose/; https://socialblade.com/youtube/handle/theorose",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_holy_molly",
@@ -1062,14 +1062,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 143000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Cântăreață și compozitoare din portofoliul Global Records. A lansat «Plouă» cu Tata Vlad, «Neintenționat» cu The Motans și single-ul în engleză «Shot a Friend».",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/holy-molly/; https://www.youtube.com/watch?v=afdz6xjQY68; https://www.youtube.com/watch?v=JtmTIiWPrbs; https://www.youtube.com/watch?v=1OtOu6hS9Q4; https://linktr.ee/holymolly.guacamolly; https://www.youtube.com/@holymollymusic",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://globalrecords.com/our-artists/holy-molly/; https://www.youtube.com/watch?v=afdz6xjQY68; https://www.youtube.com/watch?v=JtmTIiWPrbs; https://www.youtube.com/watch?v=1OtOu6hS9Q4; https://linktr.ee/holymolly.guacamolly; https://www.youtube.com/@holymollymusic; reachTrend: YouTube @HolyMollyMusic (UCzdJryaKfOpxiH3kYLNmAQQ), 2025-12-31 = 129000, 2026-12-12 = 143000; https://vidiq.com/youtube-stats/channel/@holymollymusic/; https://socialblade.com/youtube/handle/holymollymusic",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_mira",
@@ -1078,14 +1078,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 763000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Artistă pop cunoscută pentru «Fete din Balcani» și «Străzile din București». În comedia Mentorii o interpretează pe Magda Baltă.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://forward.ro/talents/mira/; https://www.cinemagia.ro/filme/mentorii-3315249/distributie/; https://www.youtube.com/watch?v=dnBTYxiLg2k; https://www.youtube.com/watch?v=XBKgCcYuNyw; https://www.youtube.com/channel/UCxJ8uD2cDmFzQMKHDfXQWAg",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://forward.ro/talents/mira/; https://www.cinemagia.ro/filme/mentorii-3315249/distributie/; https://www.youtube.com/watch?v=dnBTYxiLg2k; https://www.youtube.com/watch?v=XBKgCcYuNyw; https://www.youtube.com/channel/UCxJ8uD2cDmFzQMKHDfXQWAg; reachTrend: YouTube @MIRA... (UCxJ8uD2cDmFzQMKHDfXQWAg), 2025-12-31 = 698000, 2026-12-12 = 768000; https://vidiq.com/youtube-stats/channel/@mira.../; https://socialblade.com/youtube/handle/mira...",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_albert_nbn",
@@ -1094,14 +1094,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 651000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Rapper român cu un set publicat integral de Beach, Please! 2025. Apare în Buzz House: The Movie 2 și în seria Testul Poligraf a lui Selly.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=qsmiQeyl-Bs; https://www.netflix.com/ro/title/81950983; https://www.paginademedia.ro/stiri-media/buzz-house-the-movie-2-selly-21978222; https://www.youtube.com/watch?v=_n262dnoR2U; https://www.youtube.com/watch?v=n74W980egtU; https://www.youtube.com/channel/UC7PnD6AsoWiahw4bV0bPS7A",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.youtube.com/watch?v=qsmiQeyl-Bs; https://www.netflix.com/ro/title/81950983; https://www.paginademedia.ro/stiri-media/buzz-house-the-movie-2-selly-21978222; https://www.youtube.com/watch?v=_n262dnoR2U; https://www.youtube.com/watch?v=n74W980egtU; https://www.youtube.com/channel/UC7PnD6AsoWiahw4bV0bPS7A; reachTrend: YouTube @AlbertNbn (UC7PnD6AsoWiahw4bV0bPS7A), 2025-12-31 = 611000, 2026-12-12 = 657000; https://vidiq.com/youtube-stats/channel/@albertnbn/; https://socialblade.com/youtube/handle/albertnbn",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_rava",
@@ -1110,14 +1110,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 180000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Rapper român cunoscut pentru piese de trap, între care «NOSE CANDY». A colaborat cu Killa Fonic la «Frasileira» și a cântat la Beach, Please! 2025.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=O5agDgGSygs; https://www.youtube.com/watch?v=A6Wh6LkSmwo; https://www.youtube.com/watch?v=n74W980egtU; https://globalrecords.com/portfolio-item/killa-fonic-x-rava-frasileira/; https://www.youtube.com/channel/UCX_-KueJjeXwavoogNKVEDg",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.youtube.com/watch?v=O5agDgGSygs; https://www.youtube.com/watch?v=A6Wh6LkSmwo; https://www.youtube.com/watch?v=n74W980egtU; https://globalrecords.com/portfolio-item/killa-fonic-x-rava-frasileira/; https://www.youtube.com/channel/UCX_-KueJjeXwavoogNKVEDg; reachTrend: YouTube @RAVA4226 (UCX_-KueJjeXwavoogNKVEDg), 2025-12-31 = 168000, 2026-12-12 = 181000; https://vidiq.com/youtube-stats/channel/@rava4226/; https://socialblade.com/youtube/handle/rava4226",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_ian",
@@ -1126,14 +1126,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 244000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper român cu apariții la Beach, Please! și colaborări cu OSCAR, printre care «Oare» și «Antetokounmpo». Este creditat ca interpret și autor pentru «Oare».",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.euronews.ro/articole/beach-please-2025-bilete-line-up-program-pe-zile-check-in-plata-reguli; https://ucmr-ada.ro/neidentificate/download.php?cod=2025-369#page=19; https://www.youtube.com/watch?v=spUOIQSTWKQ; https://www.youtube.com/watch?v=UzA8DlNsuV8; https://www.youtube.com/channel/UCXEsaxE4BOzgDKa2kG48koA",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.euronews.ro/articole/beach-please-2025-bilete-line-up-program-pe-zile-check-in-plata-reguli; https://ucmr-ada.ro/neidentificate/download.php?cod=2025-369#page=19; https://www.youtube.com/watch?v=spUOIQSTWKQ; https://www.youtube.com/watch?v=UzA8DlNsuV8; https://www.youtube.com/channel/UCXEsaxE4BOzgDKa2kG48koA; reachTrend: YouTube @nusuntian (UCXEsaxE4BOzgDKa2kG48koA), 2025-12-31 = 241000, 2026-12-12 = 244000; https://vidiq.com/youtube-stats/channel/@nusuntian/; https://socialblade.com/youtube/handle/nusuntian",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_oscar",
@@ -1142,14 +1142,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 195000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper român care a lansat «Toxic» și a colaborat cu Ian la «Antetokounmpo». A cântat pe scena Essence la Beach, Please! 2025.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.euronews.ro/articole/beach-please-2025-bilete-line-up-program-pe-zile-check-in-plata-reguli; https://www.unsitedefestival.ro/2025/07/ziua-3-beach-please-2025-poze.html?m=1; https://www.youtube.com/watch?v=HZaNEtdMVmY; https://www.youtube.com/watch?v=UzA8DlNsuV8; https://www.youtube.com/channel/UCUTU-EtF2jkIILm6e2TYhZQ",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://www.euronews.ro/articole/beach-please-2025-bilete-line-up-program-pe-zile-check-in-plata-reguli; https://www.unsitedefestival.ro/2025/07/ziua-3-beach-please-2025-poze.html?m=1; https://www.youtube.com/watch?v=HZaNEtdMVmY; https://www.youtube.com/watch?v=UzA8DlNsuV8; https://www.youtube.com/channel/UCUTU-EtF2jkIILm6e2TYhZQ; reachTrend: YouTube @oskyrecords (UCUTU-EtF2jkIILm6e2TYhZQ), 2025-12-31 = 192000, 2026-12-12 = 195000; https://vidiq.com/youtube-stats/channel/@oskyrecords/; https://socialblade.com/youtube/handle/oskyrecords",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_anca_dinicu",
@@ -1174,14 +1174,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 183000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Comediant de stand-up, actor și performer de improvizație. A făcut parte din juriul iUmor, sezonul 13, și joacă în comedia Tati part-time.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": null,
-    "source": "https://dynamicticket.ro/ro/artist/costel; https://a1.ro/iumor/stiri/incepand-din-cea-dea-sasea-editie-a-showului-de-la-antena-1-costel-bojog-se-alatura-juriului-iumor-id1080483.html; https://www.g4media.ro/noul-val-de-filme-comerciale-romanesti-tati-part-time-in-cinematografe-din-2-ianuarie-actorul-alex-bogdan-este-cel-mai-american-film-romanesc-joaca-alaturi-d.html; https://www.youtube.com/watch?v=Y_h-V5ghZ58; https://www.youtube.com/channel/UCNPn3cj8Lu1F6_a-zjhYVIg",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://dynamicticket.ro/ro/artist/costel; https://a1.ro/iumor/stiri/incepand-din-cea-dea-sasea-editie-a-showului-de-la-antena-1-costel-bojog-se-alatura-juriului-iumor-id1080483.html; https://www.g4media.ro/noul-val-de-filme-comerciale-romanesti-tati-part-time-in-cinematografe-din-2-ianuarie-actorul-alex-bogdan-este-cel-mai-american-film-romanesc-joaca-alaturi-d.html; https://www.youtube.com/watch?v=Y_h-V5ghZ58; https://www.youtube.com/channel/UCNPn3cj8Lu1F6_a-zjhYVIg; reachTrend: YouTube @ConstantinBojog (UCNPn3cj8Lu1F6_a-zjhYVIg), 2025-12-31 = 169000, 2026-12-12 = 185000; https://vidiq.com/youtube-stats/channel/@constantinbojog/; https://socialblade.com/youtube/handle/constantinbojog",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_pavel_bartos",
@@ -1190,14 +1190,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 102000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Actor și prezentator la Vocea României. Are rolul titular în comedia Ramon, film la care a lucrat și ca producător și co-scenarist.",
     "energyLevel": "high",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://voyo.protv.ro/landing-page/3099-ramon; https://www.protv.ro/emisiuni/vocea-romaniei/articol/58334-pavel-bartos-2; https://www.paginademedia.ro/stiri-media/filmul-ramon-a-intrat-pe-voyo-21536664; https://www.youtube.com/watch?v=sOwQ0kss4CI; https://www.youtube.com/channel/UClYhOVEOp8OnY0k85oNm6IQ",
-    "updatedAt": "2026-12-12T15:03:36Z"
+    "source": "https://voyo.protv.ro/landing-page/3099-ramon; https://www.protv.ro/emisiuni/vocea-romaniei/articol/58334-pavel-bartos-2; https://www.paginademedia.ro/stiri-media/filmul-ramon-a-intrat-pe-voyo-21536664; https://www.youtube.com/watch?v=sOwQ0kss4CI; https://www.youtube.com/channel/UClYhOVEOp8OnY0k85oNm6IQ; reachTrend: YouTube @PavelBartosOnline (UClYhOVEOp8OnY0k85oNm6IQ), 2025-12-31 = 99600, 2026-12-12 = 102000; https://vidiq.com/youtube-stats/channel/@pavelbartosonline/; https://socialblade.com/youtube/handle/pavelbartosonline",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_catalin_maruta",
@@ -1254,14 +1254,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 1620000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Andrei Gavril, cunoscut ca Gami, publică vloguri, provocări și formate de divertisment pe YouTube. A făcut parte din 5GANG și apare în «5Gang: Un altfel de Crăciun».",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://nexus-media.ro/influencer/andrei-gavril-gami/; https://www.cinemagia.ro/filme/5gang-un-altfel-de-craciun-2820407/distributie/; https://socialblade.com/youtube/handle/gami; https://www.youtube.com/watch?v=UicZE7Jggto; https://www.youtube.com/channel/UCnKuzfMBRasBL_b-iKG4FPA",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://nexus-media.ro/influencer/andrei-gavril-gami/; https://www.cinemagia.ro/filme/5gang-un-altfel-de-craciun-2820407/distributie/; https://socialblade.com/youtube/handle/gami; https://www.youtube.com/watch?v=UicZE7Jggto; https://www.youtube.com/channel/UCnKuzfMBRasBL_b-iKG4FPA; reachTrend: YouTube @gami (UCnKuzfMBRasBL_b-iKG4FPA), 2025-12-31 = 1580000, 2026-12-12 = 1620000; https://vidiq.com/youtube-stats/channel/@gami/",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_sanziana_negru",
@@ -1286,14 +1286,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 2150000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cântăreață cunoscută pentru repertoriul pop și proiectul de concerte «Tradițional». A lansat «Doar vina ta» cu Smiley și «Semne» cu Connect-R.",
     "energyLevel": "high",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://agerpres.ro/cultura-media/2022/10/13/video-andra-si-smiley-au-lansat-joi-melodia-doar-vina-ta--995858; https://www.youtube.com/watch?v=h8YH3T7MYz4; https://www.youtube.com/watch?v=7SlttelgHtc; https://www.youtube.com/watch?v=W9Oi4Fm728s; https://www.youtube.com/channel/UC-j_qmx-JdJWjwVIetg1vHQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://agerpres.ro/cultura-media/2022/10/13/video-andra-si-smiley-au-lansat-joi-melodia-doar-vina-ta--995858; https://www.youtube.com/watch?v=h8YH3T7MYz4; https://www.youtube.com/watch?v=7SlttelgHtc; https://www.youtube.com/watch?v=W9Oi4Fm728s; https://www.youtube.com/channel/UC-j_qmx-JdJWjwVIetg1vHQ; reachTrend: YouTube @Andra (UC-j_qmx-JdJWjwVIetg1vHQ), 2025-12-31 = 2110000, 2026-12-12 = 2150000; https://vidiq.com/youtube-stats/channel/@andra/; https://socialblade.com/youtube/handle/andra",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_loredana_groza",
@@ -1302,14 +1302,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 90000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cântăreață și actriță. În comedia «Mentorii» o interpretează pe Sandra Senzorial, alături de Cătălin Bordea și Dorian Popa.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.cinemagia.ro/filme/mentorii-3315249/distributie/; https://www.netflix.com/ro-en/title/83073053; https://www.youtube.com/watch?v=_a2ZKFGlyaI; https://www.youtube.com/watch?v=4Q7fKRo0UJI; https://www.youtube.com/channel/UC4qone5Lub0ibzXl7anelzQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.cinemagia.ro/filme/mentorii-3315249/distributie/; https://www.netflix.com/ro-en/title/83073053; https://www.youtube.com/watch?v=_a2ZKFGlyaI; https://www.youtube.com/watch?v=4Q7fKRo0UJI; https://www.youtube.com/channel/UC4qone5Lub0ibzXl7anelzQ; reachTrend: YouTube @LoredanaGroza (UC4qone5Lub0ibzXl7anelzQ), 2025-12-31 = 86500, 2026-12-12 = 90300; https://vidiq.com/youtube-stats/channel/@loredanagroza/; https://socialblade.com/youtube/handle/loredanagroza",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_babasha",
@@ -1318,14 +1318,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 502000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Artist din portofoliul Global Talent United, cunoscut pentru repertoriul pop-oriental. A lansat «Semiluna» și are un set integral publicat de Beach, Please! 2026.",
     "energyLevel": "high",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/babasha/; https://www.youtube.com/watch?v=NUmlzPZSn1A; https://www.youtube.com/watch?v=ycG4SedGbDs; https://www.alaxia.site/b-a-b-a-s-h-a/; https://www.youtube.com/channel/UCLXWteEFKJovIFwpJ72W3Sw",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://globaltalentunited.com/talents/babasha/; https://www.youtube.com/watch?v=NUmlzPZSn1A; https://www.youtube.com/watch?v=ycG4SedGbDs; https://www.alaxia.site/b-a-b-a-s-h-a/; https://www.youtube.com/channel/UCLXWteEFKJovIFwpJ72W3Sw; reachTrend: YouTube @babashaofficial (UCLXWteEFKJovIFwpJ72W3Sw), 2025-12-31 = 455000, 2026-12-12 = 502000; https://vidiq.com/youtube-stats/channel/@babashaofficial/; https://socialblade.com/youtube/handle/babashaofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_puya",
@@ -1334,14 +1334,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 475000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper român, membru al trupei La Familia. A concurat la «America Express – Drumul Aurului» și a cântat la Beach, Please! 2026.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://tvrinfo.ro/continua-distractia-la-festivalul-beach-please-peste-50-000-de-tineri-au-infruntat-ploaia-pentru-artistii-preferati/; https://sales.antenagroup.ro/p/antena-1-a-inceput-anul-ca-lider; https://www.youtube.com/watch?v=fgMOLyiaPY4; https://globaltalentunited.com/talents/puya/; https://www.youtube.com/channel/UC-vb-BSn9CUgoDS8mav1b-Q",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://tvrinfo.ro/continua-distractia-la-festivalul-beach-please-peste-50-000-de-tineri-au-infruntat-ploaia-pentru-artistii-preferati/; https://sales.antenagroup.ro/p/antena-1-a-inceput-anul-ca-lider; https://www.youtube.com/watch?v=fgMOLyiaPY4; https://globaltalentunited.com/talents/puya/; https://www.youtube.com/channel/UC-vb-BSn9CUgoDS8mav1b-Q; reachTrend: YouTube @PUYA (UC-vb-BSn9CUgoDS8mav1b-Q), 2025-12-31 = 458000, 2026-12-12 = 475000; https://vidiq.com/youtube-stats/channel/@puya/; https://socialblade.com/youtube/handle/puya",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_deliric",
@@ -1350,14 +1350,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 69000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Rapper român. A cântat alături de INNA la Beach, Please! 2025 și a revenit la ediția din 2026, unde a figurat în program cu Silent Strike.",
     "energyLevel": "medium",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.protv.ro/articol/114485-ziua-3-la-beach-please-155-000-de-participanti-si-un-show-memorabil-facut-de-a-ap-rocky; https://tvrinfo.ro/beach-please-se-incheie-cu-o-ultima-noapte-de-spectacol-inna-b-u-g-mafia-si-future-au-electrizat-publicul/; https://www.youtube.com/watch?v=tdl_Qm60Ssc; https://www.alaxia.site/deliric/; https://www.euronews.ro/articole/beach-please-2026-bilete-line-up-program-pe-zile-check-in-reguli; https://www.youtube.com/channel/UCYFKood3gc07PZalk4UAyAg",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.protv.ro/articol/114485-ziua-3-la-beach-please-155-000-de-participanti-si-un-show-memorabil-facut-de-a-ap-rocky; https://tvrinfo.ro/beach-please-se-incheie-cu-o-ultima-noapte-de-spectacol-inna-b-u-g-mafia-si-future-au-electrizat-publicul/; https://www.youtube.com/watch?v=tdl_Qm60Ssc; https://www.alaxia.site/deliric/; https://www.euronews.ro/articole/beach-please-2026-bilete-line-up-program-pe-zile-check-in-reguli; https://www.youtube.com/channel/UCYFKood3gc07PZalk4UAyAg; reachTrend: YouTube @deliricofficial (UCYFKood3gc07PZalk4UAyAg), 2025-12-31 = 55600, 2026-12-12 = 69800; https://vidiq.com/youtube-stats/channel/@deliricofficial/; https://socialblade.com/youtube/handle/deliricofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_petre_stefan",
@@ -1366,14 +1366,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 195000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Rapper român care a lansat «Swagu României». Are un set live publicat de Beach, Please! 2025 și a fost invitat la «Testul Poligraf» al lui Selly.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=CP3Vyw3fZ7I; https://www.youtube.com/watch?v=0wsHk8iUq5s; https://www.youtube.com/watch?v=_QIFhJBlq3Y; https://www.youtube.com/channel/UCSZuxIzKqO-InKQRCXzyXvQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.youtube.com/watch?v=CP3Vyw3fZ7I; https://www.youtube.com/watch?v=0wsHk8iUq5s; https://www.youtube.com/watch?v=_QIFhJBlq3Y; https://www.youtube.com/channel/UCSZuxIzKqO-InKQRCXzyXvQ; reachTrend: YouTube @PetreStefan11 (UCSZuxIzKqO-InKQRCXzyXvQ), 2025-12-31 = 179000, 2026-12-12 = 196000; https://vidiq.com/youtube-stats/channel/@petrestefan11/; https://socialblade.com/youtube/handle/petrestefan11",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_mihai_bobonete",
@@ -1382,14 +1382,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 636000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Actor în serialul «Las Fierbinți», comediant de stand-up și gazda podcastului «Da Bravo!», în care l-a avut invitat pe Micutzu.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": null,
-    "source": "https://www.protv.ro/articol/71032-mihai-bobonete-lanseaza-propriul-podcast-cand-poate-fi-urmarit-primul-episod; https://www.youtube.com/watch?v=DvLbkYZkiz4; https://www.youtube.com/watch?v=XRcnHliPJjQ; https://www.youtube.com/watch?v=jSnyKtC6FZ0; https://www.youtube.com/channel/UCF0WTIjRThqdekNZxPFSS6A",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.protv.ro/articol/71032-mihai-bobonete-lanseaza-propriul-podcast-cand-poate-fi-urmarit-primul-episod; https://www.youtube.com/watch?v=DvLbkYZkiz4; https://www.youtube.com/watch?v=XRcnHliPJjQ; https://www.youtube.com/watch?v=jSnyKtC6FZ0; https://www.youtube.com/channel/UCF0WTIjRThqdekNZxPFSS6A; reachTrend: YouTube @DABRAVO (UCF0WTIjRThqdekNZxPFSS6A), 2025-12-31 = 633000, 2026-12-12 = 636000; https://vidiq.com/youtube-stats/channel/@dabravo/; https://socialblade.com/youtube/handle/dabravo",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_mihai_bendeac",
@@ -1398,14 +1398,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 231000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Actor de comedie cunoscut pentru «În puii mei» și pentru rolul Roby Roberto din «Băieți de oraș», serial în care apar și Anca Dinicu și Micutzu.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": null,
-    "source": "https://www.cinemagia.ro/filme/baieti-de-oras-3025217/; https://a1.ro/in-puii-mei/stiri/din-5-octombrie-de-la-2030-mihai-bendeac-revine-la-antena-1-cu-un-nou-sezon-in-puii-mei-si-serialul-de-comedie-baieti-de-oras-id593946.html; https://www.youtube.com/watch?v=bSVs4W_pxoI; https://socialblade.com/youtube/c/mihaibendeac; https://www.youtube.com/c/MihaiBendeac",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.cinemagia.ro/filme/baieti-de-oras-3025217/; https://a1.ro/in-puii-mei/stiri/din-5-octombrie-de-la-2030-mihai-bendeac-revine-la-antena-1-cu-un-nou-sezon-in-puii-mei-si-serialul-de-comedie-baieti-de-oras-id593946.html; https://www.youtube.com/watch?v=bSVs4W_pxoI; https://socialblade.com/youtube/c/mihaibendeac; https://www.youtube.com/c/MihaiBendeac; reachTrend: YouTube @bendeac (UCFzOpAMVI3zfsxDrFeT7fZg), 2025-12-31 = 231000, 2026-12-12 = 231000; https://vidiq.com/youtube-stats/channel/@bendeac/; https://socialblade.com/youtube/handle/bendeac",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_doina_teodoru",
@@ -1430,14 +1430,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 129000,
-    "reachTrend": null,
+    "reachTrend": "falling",
     "bio": "Creatoare de conținut de modă și lifestyle, reprezentată de Global Talent United. A concurat la «Asia Express – Drumul Comorilor» în echipă cu Carmen Grebenișan.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/alina-ceusan/; https://a1.ro/asia-express/stiri/prin-ce-chinuri-au-trecut-vedetele-din-asia-express-sezonul-3-imagini-in-premiera-id957774.html; https://vidiq.com/youtube-stats/channel/%40aceusan/videos/; https://www.youtube.com/channel/UCa8ozD5V531ZiRl66l3K_NQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://globaltalentunited.com/talents/alina-ceusan/; https://a1.ro/asia-express/stiri/prin-ce-chinuri-au-trecut-vedetele-din-asia-express-sezonul-3-imagini-in-premiera-id957774.html; https://vidiq.com/youtube-stats/channel/%40aceusan/videos/; https://www.youtube.com/channel/UCa8ozD5V531ZiRl66l3K_NQ; reachTrend: YouTube @aceusan (UCa8ozD5V531ZiRl66l3K_NQ), 2025-12-31 = 130000, 2026-12-12 = 129000; https://vidiq.com/youtube-stats/channel/@aceusan/; https://socialblade.com/youtube/handle/aceusan",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_carmen_grebenisan",
@@ -1462,14 +1462,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 496000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cântăreață, dansatoare și creatoare de conținut din portofoliul Global Records. A fost finalistă la «Asia Express» cu Speak și a lansat «Atât de tare» cu Andrei Bănuță.",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/stefania/; https://a1.ro/asia-express/stiri/marea-finala-asia-express-sezonul-3-in-aceasta-seara-la-antena-1-id983447.html; https://www.youtube.com/watch?v=_otqd6JlYb8; https://www.youtube.com/watch?v=5gbvOBS4_zo; https://www.youtube.com/channel/UCGpH20G7dnADk7AgUE5YNoA",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://globalrecords.com/our-artists/stefania/; https://a1.ro/asia-express/stiri/marea-finala-asia-express-sezonul-3-in-aceasta-seara-la-antena-1-id983447.html; https://www.youtube.com/watch?v=_otqd6JlYb8; https://www.youtube.com/watch?v=5gbvOBS4_zo; https://www.youtube.com/channel/UCGpH20G7dnADk7AgUE5YNoA; reachTrend: YouTube @STEFANIAonline (UCGpH20G7dnADk7AgUE5YNoA), 2025-12-31 = 495000, 2026-12-12 = 496000; https://vidiq.com/youtube-stats/channel/@stefaniaonline/; https://socialblade.com/youtube/handle/stefaniaonline",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_bie_adam",
@@ -1478,14 +1478,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 1800000,
-    "reachTrend": null,
+    "reachTrend": "falling",
     "bio": "Bianca Adam, cunoscută ca Bie Adam sau Tequila, publică vloguri și provocări pe YouTube. A participat cu mama sa la «America Express – Drumul Aurului».",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://sales.antenagroup.ro/p/antena-1-a-inceput-anul-ca-lider; https://www.libertatea.ro/entertainment/cine-este-bie-adam-biografie-4409819; https://socialblade.com/youtube/handle/biancaadam; https://www.youtube.com/channel/UCqWx8kI1kpMdTD6-l3wMPfw",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://sales.antenagroup.ro/p/antena-1-a-inceput-anul-ca-lider; https://www.libertatea.ro/entertainment/cine-este-bie-adam-biografie-4409819; https://socialblade.com/youtube/handle/biancaadam; https://www.youtube.com/channel/UCqWx8kI1kpMdTD6-l3wMPfw; reachTrend: YouTube @BiancaAdam (UCqWx8kI1kpMdTD6-l3wMPfw), 2025-12-31 = 1810000, 2026-12-12 = 1800000; https://vidiq.com/youtube-stats/channel/@biancaadam/",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_iraffael",
@@ -1494,14 +1494,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 2740000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Creator român de conținut de gaming. Și-a redenumit canalul din iRaphahell în iRaffael și apare alături de Theo Zeciu în vlogul «Noaptea într-o casă bântuită».",
     "energyLevel": "high",
     "energyType": "playful",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=0hNJi43JIas; https://www.youtube.com/watch?v=3pYGjkF0ArI; https://www.youtube.com/watch?v=ydhZqwn3tiM; https://www.youtube.com/channel/UCtn4sFXvAW1il1MKDja11YA",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.youtube.com/watch?v=0hNJi43JIas; https://www.youtube.com/watch?v=3pYGjkF0ArI; https://www.youtube.com/watch?v=ydhZqwn3tiM; https://www.youtube.com/channel/UCtn4sFXvAW1il1MKDja11YA; reachTrend: YouTube @iRaffael (UCtn4sFXvAW1il1MKDja11YA), 2025-12-31 = 2710000, 2026-12-12 = 2750000; https://vidiq.com/youtube-stats/channel/@iraffael/; https://socialblade.com/youtube/handle/iraffael",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_emaa",
@@ -1510,14 +1510,14 @@
     "divisionId": "div_global_records",
     "isExternal": false,
     "reach": 95000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Cântăreață și autoare de piese din portofoliul Global Records. A colaborat cu The Motans la balada «Insula» și a lansat piesa «Noaptea».",
     "energyLevel": "medium",
     "energyType": "calm",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://globalrecords.com/our-artists/em44/; https://www.youtube.com/watch?v=oSLUjGqDZqE; https://www.youtube.com/watch?v=XtSGIjm9CL8; https://www.infomusic.ro/videoclip/the-motans-x-emaa-insula/; https://www.youtube.com/channel/UCPm1DeaST-B6akwduEuJVyQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://globalrecords.com/our-artists/em44/; https://www.youtube.com/watch?v=oSLUjGqDZqE; https://www.youtube.com/watch?v=XtSGIjm9CL8; https://www.infomusic.ro/videoclip/the-motans-x-emaa-insula/; https://www.youtube.com/channel/UCPm1DeaST-B6akwduEuJVyQ; reachTrend: YouTube @emaasunt (UCPm1DeaST-B6akwduEuJVyQ), 2025-12-31 = 87900, 2026-12-12 = 95200; https://vidiq.com/youtube-stats/channel/@emaasunt/; https://socialblade.com/youtube/handle/emaasunt",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_feli",
@@ -1526,14 +1526,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 211000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Cântăreață și compozitoare. A lansat duetul «Vals» cu Smiley și piesa «Îmbrățișare», pe care a scris-o împreună cu Smiley, Șerban Cazan și Vizi Imre.",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=oJ18op-kVF0; https://www.youtube.com/watch?v=ywySuFotBMA; https://www.youtube.com/watch?v=jNFX_LZFpRs; https://www.infomusic.ro/videoclip/feli-imbratisare/; https://www.youtube.com/@FeliOfficial",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.youtube.com/watch?v=oJ18op-kVF0; https://www.youtube.com/watch?v=ywySuFotBMA; https://www.youtube.com/watch?v=jNFX_LZFpRs; https://www.infomusic.ro/videoclip/feli-imbratisare/; https://www.youtube.com/@FeliOfficial; reachTrend: YouTube @FeliOfficial (UCBp2LmrZOwtp_EBD_-DX78g), 2025-12-31 = 202000, 2026-12-12 = 213000; https://vidiq.com/youtube-stats/channel/@feliofficial/; https://socialblade.com/youtube/handle/feliofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_olivia_addams",
@@ -1542,14 +1542,14 @@
     "divisionId": "div_global_talent_united",
     "isExternal": false,
     "reach": 230000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Cântăreață și compozitoare din portofoliul Global Talent United. Are lansări în engleză și a colaborat cu rareș la «Of Corso» și «Buchet de trandafiri».",
     "energyLevel": "medium",
     "energyType": "warm",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://globaltalentunited.com/talents/olivia-addams/; https://www.youtube.com/watch?v=nhZDk3W36Pc; https://www.youtube.com/watch?v=D7yVPdtv6LU; https://www.youtube.com/watch?v=P0lne2w2Anw; https://linktr.ee/oliviaaddams; https://www.youtube.com/channel/UCITKUFviQQWOeBKkfN2_XKA",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://globaltalentunited.com/talents/olivia-addams/; https://www.youtube.com/watch?v=nhZDk3W36Pc; https://www.youtube.com/watch?v=D7yVPdtv6LU; https://www.youtube.com/watch?v=P0lne2w2Anw; https://linktr.ee/oliviaaddams; https://www.youtube.com/channel/UCITKUFviQQWOeBKkfN2_XKA; reachTrend: YouTube @OliviaAddamsOfficial (UCITKUFviQQWOeBKkfN2_XKA), 2025-12-31 = 229000, 2026-12-12 = 232000; https://vidiq.com/youtube-stats/channel/@oliviaaddamsofficial/; https://socialblade.com/youtube/handle/oliviaaddamsofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_nane",
@@ -1558,14 +1558,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 1020000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper român cu lansări solo precum «Rece» și «Chill Guy». Este coautor și interpret pe «HAOLO», în colaborare cu Killa Fonic.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=Vp7UPh4l6_Q; https://www.youtube.com/watch?v=yHwdYR-96MI; https://www.youtube.com/watch?v=2E97sjlNs5E; https://www.protv.ro/articol/61248-killa-fonic-colaborare-neasteptata-cu-nane-pentru-piesa-zhaolo; https://www.youtube.com/channel/UCdUI7rjrdibqUXriX-B2vvQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.youtube.com/watch?v=Vp7UPh4l6_Q; https://www.youtube.com/watch?v=yHwdYR-96MI; https://www.youtube.com/watch?v=2E97sjlNs5E; https://www.protv.ro/articol/61248-killa-fonic-colaborare-neasteptata-cu-nane-pentru-piesa-zhaolo; https://www.youtube.com/channel/UCdUI7rjrdibqUXriX-B2vvQ; reachTrend: YouTube @NANEmernic (UCdUI7rjrdibqUXriX-B2vvQ), 2025-12-31 = 1020000, 2026-12-12 = 1020000; https://vidiq.com/youtube-stats/channel/@nanemernic/; https://socialblade.com/youtube/handle/nanemernic",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_marko_glass",
@@ -1574,14 +1574,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 345000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper român. A lansat «Neînlocuibilă» și a susținut seturi comune cu Bvcovia la Beach, Please! 2025 și 2026.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=BGSWhKOaZyk; https://www.youtube.com/watch?v=QJkQPh20szg; https://www.youtube.com/watch?v=eSb9gu7h50w; https://www.youtube.com/watch?v=ZO_aD8XXkZE; https://www.youtube.com/channel/UC148PFodgzsr9BjoRbzhFPA",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.youtube.com/watch?v=BGSWhKOaZyk; https://www.youtube.com/watch?v=QJkQPh20szg; https://www.youtube.com/watch?v=eSb9gu7h50w; https://www.youtube.com/watch?v=ZO_aD8XXkZE; https://www.youtube.com/channel/UC148PFodgzsr9BjoRbzhFPA; reachTrend: YouTube @MARKOGLASS (UC148PFodgzsr9BjoRbzhFPA), 2025-12-31 = 342000, 2026-12-12 = 346000; https://vidiq.com/youtube-stats/channel/@markoglass/; https://socialblade.com/youtube/handle/markoglass",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_bvcovia",
@@ -1590,14 +1590,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 480000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper român. A lansat «PRAF 3» cu Marko Glass și Ian și a susținut seturi comune cu Marko Glass la Beach, Please! în 2025 și 2026.",
     "energyLevel": "high",
     "energyType": "intense",
     "communicationStyle": "serious",
     "fee": null,
-    "source": "https://www.youtube.com/watch?v=BGSWhKOaZyk; https://www.youtube.com/watch?v=QJkQPh20szg; https://www.youtube.com/watch?v=ZO_aD8XXkZE; https://www.youtube.com/watch?v=bVKPKHp9_Cs; https://www.youtube.com/channel/UCZXaKKUHmQwtN6-5E7uO0Hg",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.youtube.com/watch?v=BGSWhKOaZyk; https://www.youtube.com/watch?v=QJkQPh20szg; https://www.youtube.com/watch?v=ZO_aD8XXkZE; https://www.youtube.com/watch?v=bVKPKHp9_Cs; https://www.youtube.com/channel/UCZXaKKUHmQwtN6-5E7uO0Hg; reachTrend: YouTube @bvcoviaofficial (UCZXaKKUHmQwtN6-5E7uO0Hg), 2025-12-31 = 476000, 2026-12-12 = 480000; https://vidiq.com/youtube-stats/channel/@bvcoviaofficial/; https://socialblade.com/youtube/handle/bvcoviaofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_cheloo",
@@ -1606,14 +1606,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 706000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Rapper și membru al trupei Paraziții. A făcut parte din juriul «iUmor», sezonul 14, alături de Delia, Cătălin Bordea și Nelu Cortea.",
     "energyLevel": "medium",
     "energyType": "intense",
     "communicationStyle": "mixed",
     "fee": null,
-    "source": "https://a1.ro/iumor/stiri/catalin-bordea-nelu-cortea-delia-si-cheloo-sunt-juratii-celui-deal-14-lea-sezon-iumor-la-antena-1-cu-premiera-pe-11-februarie-id1087626.html; https://www.youtube.com/watch?v=sVahyhRjEak; https://antenaplay.ro/iumor-sezonul-14; https://www.youtube.com/channel/UC12VtiJbDpqWbTxl52HFg-g",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://a1.ro/iumor/stiri/catalin-bordea-nelu-cortea-delia-si-cheloo-sunt-juratii-celui-deal-14-lea-sezon-iumor-la-antena-1-cu-premiera-pe-11-februarie-id1087626.html; https://www.youtube.com/watch?v=sVahyhRjEak; https://antenaplay.ro/iumor-sezonul-14; https://www.youtube.com/channel/UC12VtiJbDpqWbTxl52HFg-g; reachTrend: YouTube @Cheloo16Hz (UC12VtiJbDpqWbTxl52HFg-g), 2025-12-31 = 699000, 2026-12-12 = 707000; https://vidiq.com/youtube-stats/channel/@cheloo16hz/; https://socialblade.com/youtube/handle/cheloo16hz",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_teo_teohari",
@@ -1622,14 +1622,14 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 110000,
-    "reachTrend": null,
+    "reachTrend": "stable",
     "bio": "Comediant de stand-up, cunoscut ca Teo. Realizează «Între Show-uri» cu Vio și Costel și publică materiale de stand-up pe canalul său.",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": null,
-    "source": "https://www.comedybox.ro/comedianti; https://www.brat.ro/podcast/catalog/intre-showuri.html?lang=ro; https://www.ubook.com/audiobook/1042498/?page=18; https://www.youtube.com/watch?v=DE2ZAkUoOx4; https://www.youtube.com/watch?v=R2_ir6ytstw; https://www.youtube.com/channel/UCRVErQvx7U8AmvINWa1JuNw",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.comedybox.ro/comedianti; https://www.brat.ro/podcast/catalog/intre-showuri.html?lang=ro; https://www.ubook.com/audiobook/1042498/?page=18; https://www.youtube.com/watch?v=DE2ZAkUoOx4; https://www.youtube.com/watch?v=R2_ir6ytstw; https://www.youtube.com/channel/UCRVErQvx7U8AmvINWa1JuNw; reachTrend: YouTube @TeoStandUpComedyOfficial (UCRVErQvx7U8AmvINWa1JuNw), 2025-12-31 = 105000, 2026-12-12 = 110000; https://vidiq.com/youtube-stats/channel/@teostandupcomedyofficial/; https://socialblade.com/youtube/handle/teostandupcomedyofficial",
+    "updatedAt": "2026-12-12T17:36:20Z"
   },
   {
     "id": "tal_vio_dragu",
@@ -1638,13 +1638,13 @@
     "divisionId": "div_externi",
     "isExternal": true,
     "reach": 7000,
-    "reachTrend": null,
+    "reachTrend": "rising",
     "bio": "Comediant de stand-up și gazdă a podcastului «Între Show-uri» cu Teo și Costel. Printre specialurile lui se numără «Toate la timpul lor» și «Young Money».",
     "energyLevel": "medium",
     "energyType": "playful",
     "communicationStyle": "comic",
     "fee": null,
-    "source": "https://www.comedybox.ro/comedianti; https://www.brat.ro/podcast/catalog/intre-showuri.html?lang=ro; https://www.ubook.com/audiobook/1042498/?page=18; https://www.youtube.com/watch?v=DE2ZAkUoOx4; https://www.youtube.com/watch?v=-RkKmry424k; https://www.startickets.ro/en/artist/vio; https://www.youtube.com/channel/UCL409k_nxTgwqWUxubHDREQ",
-    "updatedAt": "2026-12-12T15:21:52Z"
+    "source": "https://www.comedybox.ro/comedianti; https://www.brat.ro/podcast/catalog/intre-showuri.html?lang=ro; https://www.ubook.com/audiobook/1042498/?page=18; https://www.youtube.com/watch?v=DE2ZAkUoOx4; https://www.youtube.com/watch?v=-RkKmry424k; https://www.startickets.ro/en/artist/vio; https://www.youtube.com/channel/UCL409k_nxTgwqWUxubHDREQ; reachTrend: YouTube @viodragu (UCL409k_nxTgwqWUxubHDREQ), 2025-12-31 = 5020, 2026-12-12 = 6730; https://vidiq.com/youtube-stats/channel/@viodragu/; https://socialblade.com/youtube/handle/viodragu",
+    "updatedAt": "2026-12-12T17:36:20Z"
   }
 ]
