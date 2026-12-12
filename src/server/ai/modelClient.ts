@@ -147,10 +147,10 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
   }
 
   /** Step 6. Never the key, never the address. */
-  function log(job: string, target: Target | null, started: number, outcome: string) {
+  function log(job: string, target: Target | null, started: number, outcome: string, validation = "") {
     const durationMs = Math.round(performance.now() - started);
     deps.log(
-      `[ai] job=${job} provider=${target?.provider ?? "?"} model=${target?.model ?? "?"} durationMs=${durationMs} outcome=${outcome}`,
+      `[ai] job=${job} provider=${target?.provider ?? "?"} model=${target?.model ?? "?"} durationMs=${durationMs} outcome=${outcome}${validation}`,
     );
   }
 
@@ -159,6 +159,7 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
     const started = performance.now();
     let target: Target | null = null;
     let outcome = "ok";
+    let validation = "";
     try {
       const settings = readSettings(deps.env, providers.get());
       target = targetOf(request.job, settings);
@@ -167,6 +168,7 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
         const text = await chat(target, request.system, user, TEMPERATURE[request.job], settings.AI_TIMEOUT_MS);
         const answer = readAnswer(text, request.schema);
         if (answer.ok) return answer.data;
+        if (request.job === "pitch") validation += ` attempt${attempt}=${answer.rules.join(",")}`;
         if (attempt === 2) {
           throw new AiError("ai_invalid_output", `The model's answer failed validation twice:\n${answer.problems}`);
         }
@@ -177,7 +179,7 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
       outcome = error instanceof AiError ? error.code : "internal";
       throw error;
     } finally {
-      log(request.job, target, started, outcome);
+      log(request.job, target, started, outcome, validation);
     }
   }
 

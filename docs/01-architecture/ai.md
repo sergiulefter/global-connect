@@ -44,7 +44,10 @@ One module, one function. It:
 4. parses it as JSON and validates it with the Zod schema given by the job;
 5. on failure, calls once more, adding the validation errors to the user
    message; a second failure is `ai_invalid_output`;
-6. logs provider, model, job name, duration and outcome. Never logs keys.
+6. logs provider, model, job name, duration and outcome. For Pitch, log
+   the validation rules that failed on each rejected attempt, even if the
+   retry succeeds. Use fixed labels only. Never log keys, request text,
+   model answers or validation messages.
 
 Temperature: 0 for Interpret and Extract, 0.7 for Pitch.
 
@@ -260,15 +263,15 @@ Talent with only a planned one is given as on a planned one. For the Risk
 `recent_collaboration` on a planned Project the two Talents are given as
 both on it, not as having worked together.
 
-Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
-400 characters: why these people, then one concrete idea, a format and one
-of the Platforms the idea may name, or no Platform when there is none).
-Nothing else: the Pitch has no next steps, and the text ends with the
-idea.
+The output contains only `title` (at most 60 characters) and `text`
+(2 to 5 sentences, at most 700 characters). The idea gives a concrete
+format, what the members do and one of the Platforms the idea may name,
+or no Platform when there is none. The Pitch ends with the idea and has
+no next steps.
 
 Checked before a Pitch is returned or kept; an answer that fails goes back
 to the model once, like any other invalid output: the lengths above; the
-2 or 3 sentences; no number that is not in the input; no word about money;
+2 to 5 sentences; no number that is not in the input; no word about money;
 when there are Platforms the idea may name, `text` names at least one of
 them; no name of a Platform (TV and Live included) or of another online
 service that the input does not contain, read as a whole word: "YouTubers"
@@ -281,8 +284,9 @@ people: nothing the model knows about them from elsewhere), numbers not in
 the input, Fees and Budgets, promises of success, names of people or brands
 that are not in the input.
 
-Cache: in memory, keyed by Opportunity id + the Query as text + Data
-Version + language.
+The in-memory cache uses Opportunity id, the Query as text, Data Version
+and language. Concurrent requests share the same call. Keep only successful
+answers. A failed request can be retried by reopening the card.
 
 ### Revising the idea
 
