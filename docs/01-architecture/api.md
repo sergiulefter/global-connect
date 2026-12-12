@@ -34,6 +34,8 @@ type, parentId); `brands` (id, name, categoryId); `divisions` (id, name);
 `genres`, `skills` and `brandCategories` (id, nameRo, nameEn);
 `audienceSegments` (id, nameRo, nameEn, ageBand, geography, interestRo,
 interestEn); `pendingProposalCount`.
+`divisions` come in the order of their ids, with `div_externi` last; the
+Interface gives sectors and Division colours in this order.
 
 **POST /api/opportunities**
 Body: `query` (may omit fields that have defaults).
@@ -41,6 +43,8 @@ Returns: `query` (complete, after defaults), `dataVersion`, `warnings`
 (list of codes; only `anchor_unavailable` exists), `hidden` (`unavailable`,
 `exclusivity`, `restriction`: three counts), `anchor` (null, or `type`,
 `id`, `name`), `opportunities`.
+`anchor.name` is the name of the Talent or the Brand, the title of the
+Project, and `nameRo` for a Genre or Audience Segment Anchor.
 Each Opportunity: `id`, `score`, `members`, `fitsRoles`, `reasons`,
 `connectionPaths`, `audienceExpansion`, `risks`, `unknowns`, as defined in
 `engine.md` step 5. With Result Type `people`, `members` has one item.

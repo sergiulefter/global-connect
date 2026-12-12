@@ -32,6 +32,8 @@ const endNotBeforeStart = {
 };
 
 export const divisionSchema = z.strictObject({ id: idSchema, name: z.string().min(1) });
+/** The Division of every External Talent (glossary: "Colaboratori externi"). */
+export const EXTERNAL_DIVISION_ID = "div_externi";
 export const genreSchema = z.strictObject(named);
 export const skillSchema = z.strictObject(named);
 export const brandCategorySchema = z.strictObject(named);

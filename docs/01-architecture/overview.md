@@ -35,7 +35,8 @@ Nothing else. The Interface never calls the Model Provider or the Store.
 
 1. Interface sends the Query to `POST /api/opportunities`.
 2. API reads Active Data from the Store, calls the Engine with the Query,
-   the data and today's date.
+   the data and today's date. Today's date is the local date of the
+   machine that runs the app, read once per request through one function.
 3. API returns ranked Opportunities, the `hidden` counts and the Data
    Version.
 
