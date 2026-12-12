@@ -53,6 +53,7 @@ chart or graph library, no 3D library, no animation library other than
     messages/ro.json
     messages/en.json
     docker-compose.yml
+    dev-cloud.mjs              run local Next.js against the public Store
     open-next.config.ts        Next.js adapter for the public demo
     wrangler.jsonc             Worker, assets and custom domain
     .open-next/                generated Worker build, ignored
@@ -122,7 +123,8 @@ secrets out of the build environment and the repository.
 - `npm run dev` uses the Docker database in `.env.local` by default.
 - For a local app connected to the public Store, put only the hosted
   runtime `DATABASE_URL` in `.env.cloud.local` and run `npm run dev:cloud`
-  with Node 24 and no exported `DATABASE_URL`. Approvals affect the public
+  with Node 24. This command overrides `DATABASE_URL` for the development
+  server process only. Approvals affect the public
   demo. Restart with `npm run dev` to return to Docker.
 - Keep the administrator URL separate. Check the target before using any
   database script. Use `npm run db:reset` only with the local database.
