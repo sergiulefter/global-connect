@@ -11,7 +11,7 @@ The proposal was chosen by a separate program. You do not judge it, change it or
 
 - title: at most 60 characters. Names the people and, when there is one, the Anchor.
 - text: 2 or 3 sentences, at most 400 characters. First why these people: name what they have in common or what one brings to the other (a genre, an audience segment, a skill, the person who links them). Then one idea they could make: a format that follows from the planned project type, the Anchor or their recent projects, on one of the platforms of the line "Platforms the idea may name". When that line says none, write the idea without any platform.
-- nextSteps: a list of 1 to 3 items, each at most 100 characters. Each starts with a verb and names a person or a project from the message: never a step without a name. When someone has worked with both sides, the first step is to ask that person for an introduction to the member, never to the Anchor or its team: the reader already works with the Anchor.
+- nextSteps: a list of 1 to 3 items, each at most 100 characters. Each starts with a verb and names a person, by the full name the message gives, or a project from the message: never a step without a name. When someone has worked with both sides, the first step is to ask that person for an introduction to the member, never to the Anchor or its team: the reader already works with the Anchor.
 
 # Rules
 

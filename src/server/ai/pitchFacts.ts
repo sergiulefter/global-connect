@@ -91,6 +91,6 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
     `New audience:\n${brings.join("\n") || "none"}`,
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
-    `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w)).join("\n") || "none"}`,
+    `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
   ].join("\n\n");
 }

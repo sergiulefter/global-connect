@@ -148,6 +148,28 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(facts).not.toContain("planned");
   });
 
+  it("a planned Project is no experience, no past collaboration Risk, and stays in an indirect path", () => {
+    // Before every Project of the Dataset, all of them are still ahead.
+    const EARLY = "1990-01-01";
+    expect(B.opportunity.reasons.find((r) => r.component === "experience")).toMatchObject({ params: { withExperience: 1 } });
+    expect(facts).toContain("- experience: has done a project of type Serie video");
+    expect(pitchFacts(B, data, EARLY)).toContain("- experience: has not done a project of type Serie video yet; is on a planned one, which has not happened yet");
+    expect(pitchFacts(B, data, EARLY)).not.toMatch(/has done|have worked together,|has worked with/);
+
+    const risk = C.opportunity.risks.find((r) => r.code === "recent_collaboration");
+    expect(risk).toBeDefined();
+    expect(cFacts).toMatch(/^- worked together within the last year: /m);
+    expect(pitchFacts(C, data, EARLY)).toMatch(/^- already both on the planned project "[^"]+", which has not happened yet: /m);
+    expect(pitchFacts(C, data, EARLY)).not.toContain("worked together within the last year");
+
+    // E reaches Micutzu through BRomania on Miami Bici 2; with that one only proposed it is still named, as planned.
+    const proposed = { ...data, projects: data.projects.map((p) => (p.title === "Miami Bici 2" ? { ...p, status: "proposed" as const } : p)) };
+    const path = pitchFacts(cardOf(STEP_1, 1), proposed, TODAY);
+    expect(path).toContain('BRomania links them: BRomania ');
+    expect(path).toContain('is on the planned project "Miami Bici 2" with Codin Maticiuc, which has not happened yet; BRomania has worked with Micutzu on "Teambuilding 2"');
+    expect(path).not.toContain('with Codin Maticiuc on "Miami Bici 2"');
+  });
+
   it("each member's three most recent Projects, with type and Role, and never the Anchor Project", () => {
     const external = pitchFacts(cardOf(STEP_1, 1), data, TODAY);
     expect(external).toMatch(/recent projects: "Miami Bici 2" \(Film, Principal\), "[^\n]+" \(Episod, Invitat\), "[^\n]+" \(Episod, Invitat\)\n/);

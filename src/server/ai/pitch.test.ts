@@ -4,7 +4,7 @@ import { fakeModel } from "./fakeModel";
 import { AiError } from "./modelClient";
 import { clearPitchCache, pitch, pitchOutputSchema } from "./pitch";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
-import { nextStepProblems } from "./pitchChecks";
+import { nextStepProblems, platformProblems } from "./pitchChecks";
 import { ideaPlatformNames } from "./pitchPlatforms";
 
 // Pitch without the network: the model is a list of answers. The real fast
@@ -171,6 +171,35 @@ describe("Pitch: what the model wrote is checked", () => {
     expect(nextStepProblems({ ...GOOD, nextSteps: steps }, card).map((p) => p.index)).toEqual([3]);
     // "Antonia" is not named by a word that only begins like it.
     expect(nextStepProblems({ ...GOOD, nextSteps: ["Caută un antonim"] }, card)).toHaveLength(1);
+  });
+
+  it("a verb is not a name: Connect with the team does not name Connect-R", () => {
+    const card = { platforms: [], people: ["Connect-R", "Codin Maticiuc"], projects: [] };
+    const problems = (step: string) => nextStepProblems({ ...GOOD, nextSteps: [step] }, card).length;
+    expect(problems("Connect with the team.")).toBe(1);
+    expect(problems("Ask the team to connect soon")).toBe(1);
+    expect(problems("Ask Connect-R for a demo")).toBe(0);
+    expect(problems("Cere-i lui Connect-R o piesă")).toBe(0);
+    // One word of a longer name, written as a name after the verb.
+    expect(problems("Sună-l pe Codin")).toBe(0);
+    expect(problems("Verifică disponibilitatea lui Codin Maticiuc")).toBe(0);
+  });
+
+  it("a Platform is a whole word: YouTubers is not YouTube, and TV or Live must be in the facts", () => {
+    const card = { platforms: ["Instagram"], people: [], projects: [] };
+    const given = "- Sam Example: YouTuber\n  platforms: Instagram\nPlatforms the idea may name: Instagram";
+    const problems = (text: string, on = card, facts = given) => platformProblems({ ...GOOD, text }, on, facts);
+    expect(problems("They could premiere the song on Instagram.")).toEqual([]);
+    expect(problems("They could premiere the song on Instagram and TV.").join()).toContain('"TV" is not in the message');
+    expect(problems("Ideea: o serie pe Instagram și Live.").join()).toContain('"Live" is not in the message');
+    // A live show is a format, and the article does not hide the Platform.
+    expect(problems("Ideea: un spectacol live, anunțat pe Instagramul artistei.")).toEqual([]);
+    // "YouTuber" in the facts does not put YouTube there; "YouTubers" in the text does not name it.
+    expect(problems("Ideea: o serie pe Instagram și pe YouTube.").join()).toContain('"YouTube" is not in the message');
+    const youtube = { ...card, platforms: ["YouTube"] };
+    const facts = "platforms: YouTube\nPlatforms the idea may name: YouTube";
+    expect(problems("They could film an episode for YouTubers.", youtube, facts).join()).toContain("name one of: YouTube");
+    expect(problems("Ideea: un episod pentru YouTube-ul emisiunii.", youtube, facts)).toEqual([]);
   });
 
   it("twice wrong is ai_invalid_output", async () => {

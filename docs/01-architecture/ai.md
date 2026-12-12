@@ -184,7 +184,12 @@ input never gives it as work done. Among a member's recent Projects it is
 marked as planned. In a Connection Path the two Talents "have worked
 together" only on a Project that is not planned: when the Project of the
 path is planned, the input names their most recent shared Project that is
-not planned, if they have one, and gives the planned one as planned.
+not planned, if they have one, and gives the planned one as planned, at
+distance 1 and at distance 2. For the `experience` Reason a Talent "has
+done" a Project of the type only through a Project that is not planned; a
+Talent with only a planned one is given as on a planned one. For the Risk
+`recent_collaboration` on a planned Project the two Talents are given as
+both on it, not as having worked together.
 
 Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
 400 characters: why these people, then one concrete idea, a format and one
@@ -196,10 +201,13 @@ Checked before a Pitch is returned or kept; an answer that fails goes back
 to the model once, like any other invalid output: the lengths above; the
 2 or 3 sentences; no number that is not in the input; no word about money;
 when there are Platforms the idea may name, `text` names at least one of
-them; no name of a Platform or of another online service that the input
-does not contain; each item of `nextSteps` contains the name of a Talent
-or the title of a Project of the input (a declined name counts:
-"Antoniei").
+them; no name of a Platform (TV and Live included) or of another online
+service that the input does not contain, read as a whole word: "YouTubers"
+is not YouTube; each item of `nextSteps` contains the name of a Talent or
+the title of a Project of the input. A declined name counts ("Antoniei").
+One word of a longer name counts only when it is written as a name: with
+its capital letter and not as the first word of the item, where the verb
+stands.
 
 The prompt must forbid: facts not in the input (the members are real
 people: nothing the model knows about them from elsewhere), numbers not in
