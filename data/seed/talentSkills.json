@@ -1070,5 +1070,13 @@
   {
     "talentId": "tal_vio_dragu",
     "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "skillId": "skl_challenges"
   }
 ]

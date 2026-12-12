@@ -1,11 +1,11 @@
 import type { Query } from "../shared/query";
 import { connectionDistance } from "./connection";
 import { hasExperience } from "./experience";
-import { fraction, type Fraction } from "./fraction";
+import { fraction, ZERO, type Fraction } from "./fraction";
 import type { DataIndex } from "./indexData";
 import { jaccard, overlap } from "./sets";
 import type { Target } from "./target";
-import { audienceValue, connectionValue, genreValueBetweenTalents, platformValue } from "./values";
+import { audienceValue, connectionValue, genreValueBetweenTalents, MAX_POINTS, platformValue } from "./values";
 
 // With Result Type `groups` every component is computed for each pair of
 // Talents and the group takes the mean (docs/01-architecture/engine.md,
@@ -34,6 +34,29 @@ export type PairScore = {
   sameDivision: boolean;
 };
 
+/** For a Project, repeated work in a small cast is stronger evidence of interaction. */
+function projectConnectionValue(
+  a: string,
+  b: string,
+  distance: PairScore["distance"],
+  anchorId: string,
+  index: DataIndex,
+): Fraction {
+  const max = MAX_POINTS.connection;
+  if (distance === null) return ZERO;
+  if (distance === 2) return fraction(4, max);
+
+  const shared = index.sharedProjects(a, b);
+  // A host can be credited on both a series and each of its episodes.
+  const parents = new Set(shared.map((id) => index.project(id).parentId));
+  let points = 6;
+  for (const id of shared) {
+    if (parents.has(id) || id === anchorId || index.project(id).parentId === anchorId) continue;
+    points += index.talentsOn(id).size <= 3 ? 6 : 1;
+  }
+  return fraction(Math.min(points, max), max);
+}
+
 export function scorePair(a: string, b: string, target: Target, query: Query, index: DataIndex): PairScore {
   const ids = a < b ? ([a, b] as const) : ([b, a] as const);
   const [first, second] = ids.map((id) => index.talent(id));
@@ -45,7 +68,7 @@ export function scorePair(a: string, b: string, target: Target, query: Query, in
   const platforms = both(index.platformsOf);
   const distance = connectionDistance(a, b, index);
   const { projectType } = target;
-  // There is no Anchor Project with `groups`, so every Project of that type counts.
+  // Project groups compute experience separately for each member.
   const experienced =
     projectType === null ? 0 : ids.filter((id) => hasExperience(id, projectType, null, index)).length;
   const internal = [first, second].filter((talent) => !talent.isExternal).length;
@@ -53,7 +76,9 @@ export function scorePair(a: string, b: string, target: Target, query: Query, in
   return {
     ids,
     audience: segments === null ? null : audienceValue(query.goal, jaccard(...segments)),
-    connection: connectionValue(distance),
+    connection: query.anchorType === "project" && query.anchorId !== null && query.resultType === "groups"
+      ? projectConnectionValue(a, b, distance, query.anchorId, index)
+      : connectionValue(distance),
     genre: genres === null ? null : genreValueBetweenTalents(jaccard(...genres)),
     experience: projectType === null ? null : fraction(experienced, 2),
     platform: platforms === null ? null : platformValue(overlap(...platforms).shared),

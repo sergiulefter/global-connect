@@ -1206,5 +1206,9 @@
   {
     "talentId": "tal_vio_dragu",
     "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "segmentId": "seg_teens_tiktok_gaming"
   }
 ]
