@@ -1098,5 +1098,29 @@
   {
     "projectId": "prj_intre_showuri",
     "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_theo_zeciu_casa_bantuita",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_xslayder_iraffael_bgw_2024",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_iraffael_jocuri_cu_xslayder",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_romania",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_europa",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
+    "genreId": "gen_gaming_challenge"
   }
 ]

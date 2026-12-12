@@ -2100,11 +2100,6 @@
     "role": "lead"
   },
   {
-    "projectId": "prj_theo_zeciu_vloguri_locuri_bantuite",
-    "talentId": "tal_iraffael",
-    "role": "guest"
-  },
-  {
     "projectId": "prj_the_motans_emaa_insula",
     "talentId": "tal_emaa",
     "role": "lead"
@@ -2227,6 +2222,66 @@
   {
     "projectId": "prj_intre_showuri",
     "talentId": "tal_micutzu",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_theo_zeciu_casa_bantuita",
+    "talentId": "tal_theo_zeciu",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_theo_zeciu_casa_bantuita",
+    "talentId": "tal_iraffael",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_theo_zeciu_casa_bantuita",
+    "talentId": "tal_xslayder",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_xslayder_iraffael_bgw_2024",
+    "talentId": "tal_xslayder",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_xslayder_iraffael_bgw_2024",
+    "talentId": "tal_iraffael",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_iraffael_jocuri_cu_xslayder",
+    "talentId": "tal_iraffael",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_romania",
+    "talentId": "tal_iraffael",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_romania",
+    "talentId": "tal_xslayder",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_europa",
+    "talentId": "tal_iraffael",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_europa",
+    "talentId": "tal_xslayder",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
+    "talentId": "tal_iraffael",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
+    "talentId": "tal_xslayder",
     "role": "guest"
   }
 ]

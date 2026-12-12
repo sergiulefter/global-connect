@@ -11,15 +11,15 @@ describe("readSeedFiles", () => {
   it("loads the Dataset in data/seed with the sizes of dataset-template.md", () => {
     const data = readSeedFiles(SEED_DIR);
     expect(data.divisions).toHaveLength(3);
-    expect(data.talents).toHaveLength(103);
+    expect(data.talents).toHaveLength(104);
     expect(data.genres).toHaveLength(12);
     expect(data.audienceSegments).toHaveLength(12);
     expect(data.skills).toHaveLength(15);
     expect(data.brandCategories).toHaveLength(5);
     expect(data.brands).toHaveLength(10);
-    expect(data.projects).toHaveLength(163);
+    expect(data.projects).toHaveLength(169);
     expect(data.projects.filter((project) => project.status === "proposed")).toHaveLength(5);
-    expect(data.projectTalents).toHaveLength(446);
+    expect(data.projectTalents).toHaveLength(457);
     expect(data.talents.filter((talent) => talent.fee !== null)).toHaveLength(36);
     expect(data.restrictions).toHaveLength(0);
     expect(data.unavailability).toHaveLength(5);
@@ -51,7 +51,7 @@ describe("loadDataset: what `npm run db:seed` refuses", () => {
   }
 
   it("accepts the real Dataset", () => {
-    expect(loadDataset(SEED_DIR).talents).toHaveLength(103);
+    expect(loadDataset(SEED_DIR).talents).toHaveLength(104);
   });
 
   it("a record that breaks a rule of its own, naming the file and the field", () => {

@@ -1006,5 +1006,17 @@
   {
     "talentId": "tal_vio_dragu",
     "platform": "live"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "platform": "youtube"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "platform": "instagram"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "platform": "tiktok"
   }
 ]

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Disc3, Globe2, History, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Circle, Diamond, Disc3, Globe2, History, SlidersHorizontal, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { Button } from "@/components/Button";
@@ -197,6 +197,7 @@ export default function AskPage() {
   }, [opened, isLg, prevOpp, nextOpp, openDetail]);
 
   /* ---------- asking ---------- */
+  const [browsing, setBrowsing] = useState(false);
   const [tilted, setTilted] = useState(false);
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: "idle", unknownNames: [] });
@@ -223,11 +224,16 @@ export default function AskPage() {
       });
   };
 
-  const explore = () => {
+  const resetBrowsing = () => {
+    setBrowsing(false);
     questionId.current++;
+    setAsk({ status: "idle", unknownNames: [] });
+  };
+  const explore = () => {
+    if (!query) return;
+    resetBrowsing();
     setComposerKey((k) => k + 1);
     setRunError(null);
-    setAsk({ status: "idle", unknownNames: [] });
     setOpenId(null);
     setPinnedId(null);
     setHoverId(null);
@@ -304,8 +310,8 @@ export default function AskPage() {
 
   const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
   const exploring = restored && !query;
+  const homepage = exploring && !browsing;
   const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
-  const hero = isLg && exploring;
 
   /* ---------- render ---------- */
   const center =
@@ -377,21 +383,13 @@ export default function AskPage() {
     ) : null;
 
   const resume = exploring && savedQuery && (
-    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto">
+    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto bg-glass">
       <History aria-hidden className="size-4" />{t("globe.resume")}
     </Button>
   );
 
   const listContent = (
     <>
-      {exploring && !hero && (
-        <div className="py-2">
-          <h1 className="text-xl font-semibold text-balance">{t("ask.greeting")}</h1>
-          <p className="mt-3 text-base text-text-muted">{t("ask.greetingSub")}</p>
-          {resume && <div className="mt-4">{resume}</div>}
-        </div>
-      )}
-
       {metaError && <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>}
 
       {runError && runError.key === queryKey && <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>}
@@ -521,22 +519,24 @@ export default function AskPage() {
 
   return (
     <div
-      className="min-h-dvh lg:h-dvh lg:overflow-hidden"
+      className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden"
       style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
     >
-      <Backdrop divisionIndex={activeDivision} globe={isLg && (hero || !tilted)} />
+      <Backdrop divisionIndex={activeDivision} globe={exploring || (isLg && !tilted)} />
       <Header t={t} lang={lang} onLang={setLang} aiOn={aiOn} onAi={setAiOn} pendingCount={meta?.pendingProposalCount ?? 0} current="ask" center={center} />
 
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:grid lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-0 lg:p-0 lg:[--stage-left:calc(var(--list-width)+var(--spacing)*4)]">
-        {/* Explore fills the stage. In search the second row reserves the dock's actual height. */}
-        {isLg && meta && names && (
+      <main className={exploring
+        ? "explore relative grid flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] place-items-center px-4 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0"
+        : "flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:grid lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-0 lg:p-0 lg:[--stage-left:calc(var(--list-width)+var(--spacing)*4)]"}>
+        {/* Only the homepage overlays the Globe. The second row reserves the full dock while browsing and in search. */}
+        {(exploring || isLg) && meta && names && (
           <section
-            aria-label={t(tilted && !hero ? "disc.label" : "globe.label")}
-            className={`hidden transition-[left,opacity] duration-700 ease-out lg:absolute lg:inset-y-0 lg:right-0 lg:block ${hero ? "lg:left-0" : "lg:row-[1/2] lg:left-(--stage-left)"}`}
+            aria-label={homepage ? undefined : t(tilted && !exploring ? "disc.label" : "globe.label")}
+            className={`absolute inset-y-0 right-0 transition-[left,opacity] duration-700 ease-out ${exploring ? "left-0 row-[1/2]" : "hidden lg:row-[1/2] lg:left-(--stage-left) lg:block"}`}
           >
             {restored && (
               <div className="pointer-events-none absolute top-4 right-4 z-10 text-xs text-text-muted">
-                {hero ? resume : (
+                {exploring ? resume : (
                   <button className="pointer-events-auto flex h-11 items-center gap-2 hover:text-text" onClick={() => setTilted(!tilted)}>
                     {tilted ? <Globe2 className="size-4" /> : <Disc3 className="size-4" />}
                     {tilted ? t("globe.globe") : t("globe.disc")}
@@ -544,7 +544,7 @@ export default function AskPage() {
                 )}
               </div>
             )}
-            {tilted && !hero ? (
+            {tilted && !exploring ? (
               <div className="absolute inset-x-0 top-12 bottom-0">
                 <Disc
                   meta={meta}
@@ -552,7 +552,7 @@ export default function AskPage() {
                   activeId={active?.id ?? null}
                   turnToId={turnTo?.id ?? null}
                   detailOpen={!!opened}
-                  hero={hero}
+                  hero={exploring}
                   pinned={pinned}
                   onHover={(id) => !opened && setHoverId(id)}
                   onPin={(id) => (opened ? openDetail(id) : pin(id))}
@@ -564,12 +564,13 @@ export default function AskPage() {
               </div>
             ) : (
               <Globe
-                aiOn={aiOn}
                 meta={meta}
                 names={names}
                 t={t}
                 title={title}
-                hero={hero}
+                hero={exploring}
+                decorative={homepage}
+                onResetView={exploring ? resetBrowsing : undefined}
                 answer={data}
                 detail={!!opened}
                 activeId={active?.id ?? null}
@@ -583,46 +584,79 @@ export default function AskPage() {
           </section>
         )}
 
-        {hero && !aiOn && metaError && <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>}
+        {exploring && (
+          <h1 aria-hidden={!homepage}
+            className={`globe-heading pointer-events-none absolute inset-x-4 bottom-1/2 pb-14 text-center font-semibold text-balance transition-opacity duration-(--duration-base) md:pb-12 ${homepage ? "opacity-100" : "opacity-0"}`}>
+            {t("ask.greeting")}
+          </h1>
+        )}
 
-        {/* Composer: below the Globe; in the flow below 1024 px */}
-        {(aiOn || query) && (
-          <div
-            className={`order-1 lg:pointer-events-none lg:row-start-2 lg:z-20 lg:flex lg:flex-col lg:items-center lg:justify-end lg:px-6 ${
-              hero ? "lg:pb-8" : "lg:ml-(--stage-left) lg:pt-3 lg:pb-6"
-            }`}
-          >
-            <motion.div
-              layout={reduce ? false : "position"}
-              transition={SPRING}
-              className={`lg:pointer-events-auto lg:w-full lg:max-w-2xl ${hero ? "glass-strong rounded-panel p-2" : "glass rounded-panel p-3"}`}
-            >
-              {aiOn ? (
-                <Composer
-                  key={composerKey}
-                  t={t}
-                  busy={ask.status === "busy"}
-                  examples={examples}
-                  recent={recentQuestions}
-                  onSubmit={submitQuestion}
-                  autoFocus={exploring && !hero}
-                  docked={isLg}
-                  controls={dockRow}
-                  status={askStatus}
-                />
-              ) : dockRow}
-            </motion.div>
-            {hero && metaError && (
-              <div className="mt-3 w-full max-w-2xl lg:pointer-events-auto">
-                <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>
-              </div>
-            )}
+        {restored && (
+          <div className={exploring
+            ? `pointer-events-none relative z-10 grid w-full min-w-0 max-w-2xl text-center transition-[grid-template-rows] duration-(--duration-base) ease-out ${
+              homepage ? "row-start-1 grid-rows-[0fr] pt-6 md:pt-10" : "row-start-2 grid-rows-[1fr]"
+            }`
+            : "order-1 lg:pointer-events-none lg:row-start-2 lg:z-20 lg:ml-(--stage-left) lg:flex lg:flex-col lg:items-center lg:justify-end lg:px-6 lg:pt-3 lg:pb-6"
+          }>
+            <div className={exploring ? `flex min-h-0 flex-col ${homepage ? "justify-center" : "justify-end"}` : "contents"}>
+              {exploring && !aiOn ? (
+                homepage && (
+                  <Button className="pointer-events-auto self-center bg-glass" disabled={!meta} onClick={() => setBrowsing(true)}>
+                    <Globe2 aria-hidden className="size-4" />{t("globe.browse")}
+                  </Button>
+                )
+              ) : (
+                <motion.div
+                  layout={reduce ? false : "position"}
+                  transition={SPRING}
+                  className={exploring
+                    ? `pointer-events-auto relative shrink-0 text-left ${homepage ? "" : "pb-4 md:pb-6"}`
+                    : "glass rounded-panel p-3 lg:pointer-events-auto lg:w-full lg:max-w-2xl"
+                  }
+                >
+                  {aiOn ? (
+                    <Composer
+                      key={composerKey}
+                      t={t}
+                      busy={ask.status === "busy"}
+                      examples={examples}
+                      recent={recentQuestions}
+                      onSubmit={submitQuestion}
+                      placement={exploring ? "explore" : isLg ? "bottom" : "inline"}
+                      onActivate={homepage ? () => setBrowsing(true) : undefined}
+                      controls={dockRow}
+                      status={askStatus}
+                    />
+                  ) : dockRow}
+                </motion.div>
+              )}
+              {exploring && metaError && (
+                <div className="mt-3 shrink-0 text-left">
+                  <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>
+                </div>
+              )}
+            </div>
           </div>
+        )}
+
+        {homepage && meta && (
+          <dl className="absolute bottom-4 left-1/2 flex h-11 -translate-x-1/2 items-center gap-3 text-xs whitespace-nowrap text-text-muted md:left-[5%] md:translate-x-0 md:gap-6 lg:bottom-6">
+            {[
+              { icon: Circle, label: t("ask.groupTalent"), n: meta.talents.length },
+              { icon: Diamond, label: t("ask.groupProject"), n: meta.projects.length },
+              { icon: Square, label: t("ask.groupBrand"), n: meta.brands.length },
+            ].map(({ icon: Icon, label, n }) => (
+              <div key={label} className="flex items-center gap-1 md:gap-2">
+                <dt className="flex items-center gap-2"><Icon aria-hidden className="hidden size-3 md:block" />{label}</dt>
+                <dd className="tabular font-medium text-text">{n}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
         {/* Left panel: the result list, or the detail of one Opportunity in its place */}
         <AnimatePresence>
-          {restored && !hero && (
+          {restored && !exploring && (
             <motion.section
               ref={listPanelRef}
               key="list-panel"

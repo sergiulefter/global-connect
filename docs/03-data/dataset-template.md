@@ -1,7 +1,7 @@
 # Dataset template
 
 The Dataset is prepared before the event and is written: `data/seed/`
-(December 2026, V7.2 — 103 Talents). The tables below say what it contains. Talents and Projects are real
+(December 2026, 104 Talents). The tables below say what it contains. Talents and Projects are real
 and come only from public information (allowed in writing by the organiser
 on 8 December 2026). Brands are fictional. Fields that are not public are
 empty or Demonstration Values. It is described in the project description
@@ -29,13 +29,13 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 | Table | Count | Notes |
 |-------|-------|-------|
 | divisions | 3 | Global Records and Global Talent United, the units that publicly have Talents; plus `div_externi` ("Colaboratori externi"), the Division of every External Talent |
-| talents | 103 | Real Talents in the catalog: 30 in Global Talent United, 21 in Global Records, 52 External |
+| talents | 104 | Real Talents in the catalog: 30 in Global Talent United, 21 in Global Records, 53 External |
 | genres | 12 | Real genre words are fine (pop, trap, folk, comedy...) |
 | audienceSegments | 12 | E.g. "Gen Z, urban": age band 18_24, geography urban, interest "music and gaming" |
 | skills | 15 | E.g. interviewing, improvisation, singing live, dancing, acting, editing, hosting, challenges, comedy writing |
 | brandCategories | 5 | E.g. soft drinks, telecom, fashion, banking, snacks |
 | brands | 10 | Fictional names (rule 1); 2 Brands in each category |
-| projects | 163 | 148 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
+| projects | 169 | 154 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
 | restrictions | 0 | None: an invented Restriction between real people suggests a real conflict between them |
 | unavailability | 5 | Demonstration Values. None touching January 2027 for a Talent who can play guest |
 | exclusivities | 4 | Demonstration Values, held by fictional Brands. Each still running on 13 December 2026 |
@@ -44,13 +44,26 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 
 | What | Count | Notes |
 |------|-------|-------|
-| video_series | 20 | 8 active, 12 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
-| episode | 53 | Finished; each links to its parent and includes every Talent credited as a host on that parent. One BT Talks episode is held for host verification. |
-| festival and live_show | 3 | Beach, Please! and its two editions. |
+| video_series | 21 | 8 active, 13 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
+| episode | 57 | Each links to its parent and includes every Talent credited as a host on that parent. One BT Talks episode is held for host verification. |
+| festival and live_show | 4 | Beach, Please! and its two editions, plus the 2024 Bucharest Gaming Week broadcast. |
 | brand_campaign | 10 | One per fictional Brand. Each has one Talent and Demonstration Values. |
 | song, music_video, film | 72 | Finished: 11 songs, 43 music videos and 18 films. |
 | proposed Projects | 5 | Dated 2027, with Open Roles, required Skills and a Budget. Demonstration Values. |
-| Total | 163 | 446 Project–Talent credits. |
+| Total | 169 | 457 Project–Talent credits. |
+
+For the next Testul Poligraf casting, Returning Guests is off. Exclude
+each Talent already credited on an episode from both single and group
+results, even with a new partner. Keep the historical credits intact.
+This is a casting preference for the demo. A fost o Glumă continues to
+allow Returning Guests.
+
+xSlayder and iRaffael share five public credits. They appear together in
+one episode of Theo Zeciu's haunted locations series, a Bucharest Gaming
+Week livestream and three videos on iRaffael's channel. Those three videos
+are grouped as a series for the catalog. Only the host is on the series,
+with both Talents credited on each episode. Each appearance has its own
+source and publication date.
 
 ## Per Talent
 
@@ -59,13 +72,13 @@ which there is evidence. Use the producer's brief for the intended
 audience, Skills and Open Roles of a Project. A historical credit
 belongs in `projectTalents`.
 
-All 103 Talents have Audience Segments; 67 are without a Fee (36 hold demo Fees).
+All 104 Talents have Audience Segments. 68 are without a Fee (36 hold demo Fees).
 Reach is the rounded public subscriber count of the Talent's own
-YouTube channel. It is populated for 92 Talents. Trend needs comparable
-observations of the same channel and is currently empty for all Talents.
+YouTube channel. It is populated for 93 Talents. Trend is populated for
+87 Talents with comparable observations of the same channel.
 
 The producer defines `calm`, `playful`, `intense` and `warm` consistently
-and fills the three Persona fields from representative samples. 77 of 103
+and fills the three Persona fields from representative samples. 77 of 104
 Talents currently have Persona populated (43 new Talents proposed for review).
 
 ## Rules

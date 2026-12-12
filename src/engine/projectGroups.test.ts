@@ -253,9 +253,9 @@ describe("step 4: the mean over the members", () => {
         { id: "x2", talents: ["B", "H"] },
       ],
     };
-    // A and B never shared a Project, and H links them: distance 2, the full 20 points.
+    // H links A and B, but they have never shared a Project.
     expect(reasonOf(data, "connection")).toMatchObject({
-      points: 20,
+      points: 4,
       params: { directPairs: 0, viaPairs: 1, unconnectedPairs: 0 },
     });
   });

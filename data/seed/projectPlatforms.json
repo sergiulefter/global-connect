@@ -1238,5 +1238,33 @@
   {
     "projectId": "prj_intre_showuri",
     "platform": "youtube"
+  },
+  {
+    "projectId": "prj_theo_zeciu_casa_bantuita",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_xslayder_iraffael_bgw_2024",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_xslayder_iraffael_bgw_2024",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_iraffael_jocuri_cu_xslayder",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_romania",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_europa",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
+    "platform": "youtube"
   }
 ]

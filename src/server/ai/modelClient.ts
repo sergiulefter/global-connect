@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { AiStatus } from "../../shared/aiStatus";
 import type { AiErrorCode } from "../../shared/errors";
@@ -224,7 +225,14 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
     return provider;
   }
 
-  return { callModel, modelStatus, currentProvider, chooseProvider };
+  // Keep the address and credentials inside the client, even when settings change at runtime.
+  function interpretModelIdentity() {
+    const settings = readSettings(deps.env, providers.get());
+    const identity = [targetOf("interpret", settings), TEMPERATURE.interpret, settings.AI_TIMEOUT_MS];
+    return createHash("sha256").update(JSON.stringify(identity)).digest("hex");
+  }
+
+  return { callModel, modelStatus, currentProvider, chooseProvider, interpretModelIdentity };
 }
 
 const client = createModelClient({
@@ -233,4 +241,4 @@ const client = createModelClient({
   log: (line) => console.info(line),
   providers: globalStore,
 });
-export const { callModel, modelStatus, currentProvider, chooseProvider } = client;
+export const { callModel, modelStatus, currentProvider, chooseProvider, interpretModelIdentity } = client;

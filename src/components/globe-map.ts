@@ -116,10 +116,10 @@ const roll = -0.34;
 export function projection(width: number, height: number, camera: Camera, hero: boolean) {
   const { yaw, pitch, zoom } = camera;
   const [sy, cy, sp, cp, sr, cr] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
-  const unit = Math.max(1, Math.min(width * (hero ? 0.26 : 0.34), height * 0.424));
+  const unit = Math.max(1, hero ? Math.min(width * 0.52, height * 0.46) : Math.min(width * 0.34, height * 0.424));
   const radius = unit * zoom;
-  const cx = width * (hero ? 0.565 : 0.5) + camera.x * unit;
-  const cyScreen = height * 0.51 + camera.y * unit;
+  const cx = width * 0.5 + camera.x * unit;
+  const cyScreen = height * (hero ? 0.5 : 0.51) + camera.y * unit;
   // Crossfade the dotted shell and Project links over the first two zoom steps.
   const t = clamp((zoom - 1) / 0.8, 0, 1);
   const interior = t * t * (3 - 2 * t);

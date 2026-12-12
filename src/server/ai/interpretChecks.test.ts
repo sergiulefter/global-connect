@@ -4,6 +4,7 @@ import type { ActiveData } from "../../shared/activeData";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { interpret, interpretFromStore } from "./interpret";
+import { InterpretCache } from "./interpretCache";
 import { INTERPRET_INSTRUCTIONS } from "./interpretPrompt";
 import { AiError } from "./modelClient";
 
@@ -120,6 +121,8 @@ describe("Interpret: a Brand Anchor and the Project Type", () => {
 });
 
 describe("Interpret: an approval while the model was reading", () => {
+  const clientOf = (model: ReturnType<typeof fakeModel>) =>
+    [model.callModel, new InterpretCache(model.interpretModelIdentity)] as const;
   const SHOW = { anchorType: "project", anchorId: "prj_bigbro_podcast" };
   const without = (id: string): ActiveData => ({ ...data, projects: data.projects.filter((p) => p.id !== id) });
   /** The Store as it is at each read, with Data Versions 1, 2, 3...; the last one for every later read. */
@@ -134,7 +137,7 @@ describe("Interpret: an approval while the model was reading", () => {
   it("asks again, with the new lists, when the Query names a record that is gone", async () => {
     const model = fakeModel(SHOW, { unknownNames: ["BigBro Podcast"] });
     const read = storeOf(data, without("prj_bigbro_podcast"));
-    const answer = await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, model.callModel);
+    const answer = await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, ...clientOf(model));
     expect(model.sent).toHaveLength(2);
     expect(model.sent[0].system).toContain("prj_bigbro_podcast |");
     expect(model.sent[1].system).not.toContain("prj_bigbro_podcast |");
@@ -145,13 +148,13 @@ describe("Interpret: an approval while the model was reading", () => {
   it("keeps the answer when the approval did not touch what the Query names", async () => {
     const model = fakeModel(SHOW);
     const read = storeOf(data, without("prj_testul_poligraf"));
-    expect((await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, model.callModel)).query).toMatchObject(SHOW);
+    expect((await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, ...clientOf(model))).query).toMatchObject(SHOW);
     expect(model.sent).toHaveLength(1);
   });
 
   it("asks once when nothing was approved meanwhile", async () => {
     const model = fakeModel(SHOW);
-    await interpretFromStore("Who fits BigBro Podcast?", storeOf(data), TODAY, model.callModel);
+    await interpretFromStore("Who fits BigBro Podcast?", storeOf(data), TODAY, ...clientOf(model));
     expect(model.sent).toHaveLength(1);
   });
 
@@ -160,7 +163,7 @@ describe("Interpret: an approval while the model was reading", () => {
     const noShow = without("prj_bigbro_podcast");
     const neither = { ...noShow, projects: noShow.projects.filter((p) => p.id !== OTHER.anchorId) };
     const model = fakeModel(SHOW, OTHER, {});
-    const answer = await interpretFromStore("Who fits the show?", storeOf(data, noShow, neither), TODAY, model.callModel);
+    const answer = await interpretFromStore("Who fits the show?", storeOf(data, noShow, neither), TODAY, ...clientOf(model));
     expect(model.sent).toHaveLength(3);
     expect(model.sent[2].system).not.toContain("prj_testul_poligraf |");
     expect(answer.query.anchorId).toBeNull();
@@ -171,7 +174,7 @@ describe("Interpret: an approval while the model was reading", () => {
     const ids = ["prj_bigbro_podcast", "prj_testul_poligraf", "prj_a_fost_o_gluma"];
     const states = [0, 1, 2, 3].map((n): ActiveData => ({ ...data, projects: data.projects.filter((p) => !ids.slice(0, n).includes(p.id)) }));
     const model = fakeModel(...ids.map((anchorId) => ({ anchorType: "project", anchorId })));
-    const error = await interpretFromStore("Who fits?", storeOf(...states), TODAY, model.callModel).catch((e: unknown) => e);
+    const error = await interpretFromStore("Who fits?", storeOf(...states), TODAY, ...clientOf(model)).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(AiError);
     expect(model.sent).toHaveLength(3);

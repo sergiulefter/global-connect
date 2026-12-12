@@ -196,8 +196,22 @@ not count.
   member with no Audience Segment counts 0.5 and gets the Unknown
   `audience_missing`, as with `people`.
 - `home`: as `groups`, the share of the members that are not External.
-- `connection`: as `groups`, the mean over the pairs of members. The Team
-  does not change it.
+- `connection` rewards evidence of working together when casting a group
+  for a Project. Score each pair of members independently of the Team.
+  No path earns 0 points and a common collaborator alone earns 4.
+  A pair with shared Projects starts at 6 points. Add 6 for each shared
+  Project with two or three credited Talents, or 1 for each with a larger
+  cast, up to 20 points in total. Skip a shared Parent Project when the
+  pair also shares a child of that Project. Each shared episode counts
+  separately. As with experience, the Anchor Project and its children
+  earn no additional points. A pair that has only appeared together on
+  that show keeps the 6 points for a direct link. This avoids rewarding
+  a repeat booking on the same show.
+  Divide by 20 for the pair value, then take the mean across
+  pairs before rounding. Distance and the collaboration filters stay the same.
+
+A small cast gives stronger evidence of direct interaction than a large
+ensemble. Credits cannot establish how close two Talents are in private.
 
 Persona, Trend and Reach never change the score.
 

@@ -8,7 +8,7 @@ import type { Visibility } from "./globe-visibility";
 
 export type Frame = {
   map: Catalogue; dots: Point[]; answer: GlobeAnswer | null; activeId: string | null;
-  hero: boolean; progress: number; fade: number; detail: boolean; hover: string | undefined; font: string;
+  hero: boolean; decorative?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
 };
 
 export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility): Hit[] {
@@ -30,15 +30,9 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
   surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1);
   const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail);
 
-  hits.push({ x: width - 78, y: height / 2 - 144, w: 78, h: 248 });
-  if (frame.hero && frame.fade < 0.8) {
-    // Keep portrait labels clear of the expanding greeting, counts and hints.
-    const extra = 48 * frame.fade;
-    hits.push({ x: 0, y: 0, w: width * (0.28 + 0.07 * frame.fade), h: height * 0.42 },
-      { x: 0, y: height * 0.42, w: width * 0.05 + 202 + extra, h: height * 0.58 },
-      { x: width - 210 - extra, y: height - 90, w: 210 + extra, h: 90 });
+  if (!frame.decorative && (!frame.hero || width >= 1024)) {
+    hits.push({ x: width - 78, y: height / 2 - 144, w: 78, h: 248 });
   }
-  if (frame.hero && frame.fade >= 0.8) hits.push({ x: 0, y: height - 68, w: 240, h: 68 });
   // Only the detail rank selector is painted inside the canvas.
   if (detail) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
   const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
@@ -84,13 +78,15 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
     else if (!m.focus && m.kind === "project") projects.push(m);
     else primary.push(m);
   }
-  let budget = detail ? 0 : Math.round((list.length ? 0 : 8) + (zoom - 1) * 9);
+  // Keep the decorative catalogue quiet around the Composer.
+  let budget = frame.decorative ? (width < 768 ? 0 : 3) : detail ? 0 : Math.round((list.length ? 0 : 8) + (zoom - 1) * 9);
   for (const group of [portraits, primary, projects]) {
     if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
     for (const m of group) reserve(m);
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
     for (const m of group) {
       if (m === hot) continue;
+      if (frame.decorative && (m.kind !== "talent" || Math.abs(m.y - view.cy) < height * 0.22)) continue;
       const wanted = m.focus || (budget > 0 && m.clarity >= (labels.retained(m) ? 0.58 : 0.66));
       if (m.shown && wanted && labels.place(m) && !m.focus) budget--;
     }

@@ -276,3 +276,25 @@ describe("demo step 5: three people from different Divisions who never worked to
     }
   });
 });
+
+describe("Testul Poligraf casting", () => {
+  const anchor = { anchorType: "project", anchorId: "prj_testul_poligraf", roles: ["guest"] } satisfies QueryInput;
+  const episodes = new Set(data.projects.filter((p) => p.parentId === anchor.anchorId).map((p) => p.id));
+  const past = new Set(data.projectTalents.filter((r) => episodes.has(r.projectId)).map((r) => r.talentId));
+
+  it.each(["people", "groups"] as const)("excludes past guests from %s even with a new partner", (resultType) => {
+    const { opportunities } = run({ ...anchor, resultType });
+    expect(past.has("tal_costi_max")).toBe(true);
+    expect(opportunities.length).toBeGreaterThan(0);
+    for (const { members } of opportunities) {
+      expect(members.every((m) => !past.has(m.id))).toBe(true);
+    }
+  });
+
+  it("puts a pair with repeated direct collaborations first", () => {
+    const [first] = run({ ...anchor, resultType: "groups", groupSize: 2 }).opportunities;
+    expect(first.id).toBe("tal_iraffael+tal_xslayder");
+    expect(first.connectionPaths[0]).toMatchObject({ distance: 1, viaTalentId: null });
+    expect(first.reasons.find((r) => r.component === "connection")?.points).toBe(20);
+  });
+});

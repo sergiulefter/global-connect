@@ -878,5 +878,13 @@
   {
     "talentId": "tal_vio_dragu",
     "role": "comedian"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "role": "host"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "role": "guest"
   }
 ]

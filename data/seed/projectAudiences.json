@@ -1074,5 +1074,29 @@
   {
     "projectId": "prj_intre_showuri",
     "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "projectId": "prj_theo_zeciu_casa_bantuita",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_xslayder_iraffael_bgw_2024",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_iraffael_jocuri_cu_xslayder",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_romania",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_iraffael_geoguessr_europa",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
+    "segmentId": "seg_teens_tiktok_gaming"
   }
 ]
