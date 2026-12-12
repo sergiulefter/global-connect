@@ -101,6 +101,10 @@ list is a valid answer.
 Body: `opportunity` (as returned by `/api/opportunities`), `query`,
 `dataVersion`, `language`.
 Returns: `pitch` with `title`, `text`, `nextSteps`; and `cached` (boolean).
+A `dataVersion` that is not the current Data Version is refused with
+`invalid_request`: the Pitch is written from the Reasons and Risks of the
+Opportunity sent, so the Interface runs the Query again first. A member of
+the Opportunity that is no longer a Talent in Active Data is `not_found`.
 
 **GET /api/ai/status**
 Returns `provider` (`local` or `hosted`), `model`, `reachable` (boolean),
