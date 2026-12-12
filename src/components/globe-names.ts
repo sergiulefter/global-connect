@@ -3,11 +3,38 @@ import type { Hit } from "./globe-ranks";
 
 type Box = Hit & { text: string };
 type LabelPoint = Pick<Point, "x" | "y"> & { id: string };
+type TextTile = { canvas: HTMLCanvasElement; text: string; font: string; color: string; scale: number; width: number };
 type Name = {
   box: Box; slot: number; anchor: LabelPoint; shift: number;
   shown: boolean; alpha: number; hot: boolean; active: boolean;
   extension?: { text: string; width: number; left: boolean };
+  title?: TextTile; typeTile?: TextTile;
 };
+
+// Canvas can snap fillText to whole pixels. Rasterize once at the stage's
+// pixel density so drawImage can interpolate the same glyphs as the Globe turns.
+function paintText(
+  ctx: CanvasRenderingContext2D, tile: TextTile | undefined, text: string, width: number,
+  x: number, y: number, color: string, scale: number,
+) {
+  const font = ctx.font;
+  if (!tile || tile.text !== text || tile.font !== font || tile.color !== color ||
+      tile.scale !== scale || tile.width !== width) {
+    const canvas = ctx.canvas.ownerDocument.createElement("canvas");
+    canvas.width = Math.ceil((width + 4) * scale);
+    canvas.height = Math.ceil(26 * scale);
+    const ink = canvas.getContext("2d")!;
+    ink.scale(scale, scale);
+    ink.font = font;
+    ink.textBaseline = "middle";
+    ink.fillStyle = color;
+    ink.fillText(text, 2, 13);
+    tile = { canvas, text, font, color, scale, width };
+  }
+  const { canvas } = tile;
+  ctx.drawImage(canvas, x - 2, y - 13, canvas.width / scale, canvas.height / scale);
+  return tile;
+}
 
 export function createNames() {
   const names = new Map<string, Name>();
@@ -46,10 +73,20 @@ export function createNames() {
     if (!fits(shifted(shift))) {
       if (!keep) return false;
       let found = false;
-      for (let d = 2; d <= 2 * limit && !found; d += 2) {
-        for (const next of [shift - d, shift + d]) {
-          if (Math.abs(next) > limit || !fits(shifted(next))) continue;
+      for (let d = 0; d < 2 * limit && !found; d += 2) {
+        for (const direction of [-1, 1]) {
+          let blocked = shift + direction * d;
+          if (direction * blocked >= limit) continue;
+          const next = clamp(blocked + direction * 2, -limit, limit);
+          if (!fits(shifted(next))) continue;
+          // Refine the coarse search so a slowly approaching neighbour
+          // nudges the name by a fraction of a pixel instead of two at once.
           shift = next;
+          while (Math.abs(shift - blocked) > 1 / 64) {
+            const mid = (blocked + shift) / 2;
+            if (fits(shifted(mid))) shift = mid;
+            else blocked = mid;
+          }
           found = true;
           break;
         }
@@ -69,13 +106,17 @@ export function createNames() {
     }
     const alpha = Math.min(1, (old?.alpha ?? 0) + step);
     const point = { id: anchor.id, x: anchor.x, y: anchor.y };
-    names.set(id, { box: next, slot, anchor: point, shift, shown: true, alpha, hot, active });
+    names.set(id, {
+      box: next, slot, anchor: point, shift, shown: true, alpha, hot, active,
+      title: old?.title, typeTile: old?.typeTile,
+    });
     hits.push({ ...next, inactive: alpha < 0.25 });
     if (alpha < 1) moving = true;
     return true;
   }
 
   function paint(ctx: CanvasRenderingContext2D, ranked: boolean, white: string, background: string) {
+    const scale = ctx.getTransform().a;
     // Keep outgoing text below the label taking its place.
     const entries = [...names].sort((a, b) => Number(a[1].shown) - Number(b[1].shown));
     for (const [id, name] of entries) {
@@ -100,9 +141,13 @@ export function createNames() {
       ctx.lineWidth = 1;
       ctx.strokeStyle = lit ? white : white + (ranked ? "55" : "35");
       ctx.stroke();
-      ctx.fillStyle = lit ? background : white;
-      ctx.fillText(text, x + (ranked ? 9 : 10), y + h / 2);
-      if (extra) ctx.fillText(extra.text, extra.left ? left + 10 : x + w - 10, y + h / 2);
+      const color = lit ? background : white;
+      const inset = ranked ? 9 : 10;
+      name.title = paintText(ctx, name.title, text, w - 2 * inset, x + inset, y + h / 2, color, scale);
+      if (extra) {
+        const start = extra.left ? left + inset : x + w - inset;
+        name.typeTile = paintText(ctx, name.typeTile, extra.text, extra.width, start, y + h / 2, color, scale);
+      }
     }
     ctx.globalAlpha = 1;
   }
