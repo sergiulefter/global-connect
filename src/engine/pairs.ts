@@ -57,37 +57,46 @@ function projectConnectionValue(
   return fraction(Math.min(points, max), max);
 }
 
-export function scorePair(a: string, b: string, target: Target, query: Query, index: DataIndex): PairScore {
-  const ids = a < b ? ([a, b] as const) : ([b, a] as const);
-  const [first, second] = ids.map((id) => index.talent(id));
-  const both = <T>(of: (id: string) => ReadonlySet<T>) =>
-    of(a).size > 0 && of(b).size > 0 ? ([of(a), of(b)] as const) : null;
-
-  const segments = both(index.segmentsOf);
-  const genres = both(index.genresOf);
-  const platforms = both(index.platformsOf);
-  const distance = connectionDistance(a, b, index);
-  const { projectType } = target;
-  // Project groups compute experience separately for each member.
-  const experienced =
-    projectType === null ? 0 : ids.filter((id) => hasExperience(id, projectType, null, index)).length;
-  const internal = [first, second].filter((talent) => !talent.isExternal).length;
-
+/** These inputs depend on the Talent and the Query, never on the other Talent. */
+function pairMember(id: string, target: Target, index: DataIndex) {
   return {
-    ids,
-    audience: segments === null ? null : audienceValue(query.goal, jaccard(...segments)),
+    talent: index.talent(id),
+    segments: index.segmentsOf(id),
+    genres: index.genresOf(id),
+    platforms: index.platformsOf(id),
+    experienced: target.projectType === null ? null : hasExperience(id, target.projectType, null, index),
+  };
+}
+
+type PairMember = ReturnType<typeof pairMember>;
+
+function compareMembers(first: PairMember, second: PairMember, query: Query, index: DataIndex): PairScore {
+  const a = first.talent.id;
+  const b = second.talent.id;
+  const distance = connectionDistance(a, b, index);
+  const internal = Number(!first.talent.isExternal) + Number(!second.talent.isExternal);
+  return {
+    ids: [a, b],
+    audience: first.segments.size && second.segments.size
+      ? audienceValue(query.goal, jaccard(first.segments, second.segments)) : null,
     connection: query.anchorType === "project" && query.anchorId !== null && query.resultType === "groups"
       ? projectConnectionValue(a, b, distance, query.anchorId, index)
       : connectionValue(distance),
-    genre: genres === null ? null : genreValueBetweenTalents(jaccard(...genres)),
-    experience: projectType === null ? null : fraction(experienced, 2),
-    platform: platforms === null ? null : platformValue(overlap(...platforms).shared),
+    genre: first.genres.size && second.genres.size
+      ? genreValueBetweenTalents(jaccard(first.genres, second.genres)) : null,
+    experience: first.experienced === null ? null : fraction(Number(first.experienced) + Number(second.experienced), 2),
+    platform: first.platforms.size && second.platforms.size
+      ? platformValue(overlap(first.platforms, second.platforms).shared) : null,
     home: fraction(internal, 2),
     distance,
     workedTogether: distance === 1,
     restricted: index.restricted(a, b),
-    sameDivision: first.divisionId === second.divisionId,
+    sameDivision: first.talent.divisionId === second.talent.divisionId,
   };
+}
+
+export function scorePair(a: string, b: string, target: Target, query: Query, index: DataIndex): PairScore {
+  return pairTable(target, query, index)(a, b);
 }
 
 /** Looks a pair up, in either order of the two Talents. */
@@ -95,13 +104,19 @@ export type PairTable = (a: string, b: string) => PairScore;
 
 /** Scores each pair the first time it is asked for and keeps it for the rest of the run. */
 export function pairTable(target: Target, query: Query, index: DataIndex): PairTable {
+  const members = new Map<string, PairMember>();
+  const member = (id: string) => {
+    let value = members.get(id);
+    if (value === undefined) members.set(id, (value = pairMember(id, target, index)));
+    return value;
+  };
   const table = new Map<string, Map<string, PairScore>>();
   return (a, b) => {
     const [first, second] = a < b ? [a, b] : [b, a];
     let row = table.get(first);
     if (row === undefined) table.set(first, (row = new Map()));
     let pair = row.get(second);
-    if (pair === undefined) row.set(second, (pair = scorePair(first, second, target, query, index)));
+    if (pair === undefined) row.set(second, (pair = compareMembers(member(first), member(second), query, index)));
     return pair;
   };
 }

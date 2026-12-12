@@ -1,7 +1,7 @@
 import { COMPONENTS, type Component, type Reason, type ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { hasExperience } from "./experience";
-import { HALF, mean, toPoints, type Fraction } from "./fraction";
+import { HALF, meanPoints, toPoints, type Fraction } from "./fraction";
 import type { DataIndex } from "./indexData";
 import type { PairScore } from "./pairs";
 import { sharedByAll, unionSize } from "./sets";
@@ -15,20 +15,27 @@ import { MAX_POINTS } from "./values";
 const NEVER = toPoints(MAX_POINTS.skills, HALF);
 
 /** A pair the component does not apply to counts 0.5 in the mean. */
-export const points = (component: Component, values: readonly (Fraction | null)[]): number =>
-  toPoints(MAX_POINTS[component], mean(values.map((value) => value ?? HALF)));
+export function points(
+  component: Component,
+  a: Fraction | null,
+  b?: Fraction | null,
+  c?: Fraction | null,
+): number {
+  return meanPoints(MAX_POINTS[component], a ?? HALF, b === null ? HALF : b, c === null ? HALF : c);
+}
 
 /** The points of the eight components, in table order, from the group's pairs alone. */
 export function groupPoints(pairs: readonly PairScore[]): number[] {
+  const [a, b, c] = pairs;
   return [
-    points("audience", pairs.map((p) => p.audience)),
-    points("connection", pairs.map((p) => p.connection)),
+    points("audience", a.audience, b?.audience, c?.audience),
+    points("connection", a.connection, b?.connection, c?.connection),
     NEVER,
     NEVER,
-    points("genre", pairs.map((p) => p.genre)),
-    points("experience", pairs.map((p) => p.experience)),
-    points("platform", pairs.map((p) => p.platform)),
-    points("home", pairs.map((p) => p.home)),
+    points("genre", a.genre, b?.genre, c?.genre),
+    points("experience", a.experience, b?.experience, c?.experience),
+    points("platform", a.platform, b?.platform, c?.platform),
+    points("home", a.home, b?.home, c?.home),
   ];
 }
 

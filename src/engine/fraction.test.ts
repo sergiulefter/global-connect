@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { complement, equals, fraction, HALF, mean, ONE, toPoints, ZERO } from "./fraction";
+import { complement, equals, fraction, HALF, mean, meanPoints, ONE, toPoints, ZERO } from "./fraction";
 
 describe("fraction", () => {
   it("is kept in lowest terms", () => {
@@ -67,5 +67,27 @@ describe("toPoints: round half up", () => {
         }
       }
     }
+  });
+});
+
+describe("meanPoints for groups", () => {
+  it("agrees with the reduced mean for one, two and three values, including half points", () => {
+    const values = [ZERO, fraction(1, 3), HALF, fraction(3, 5), fraction(2, 3), ONE];
+    for (const max of [5, 10, 15, 20, 25]) {
+      for (const a of values) {
+        expect(meanPoints(max, a)).toBe(toPoints(max, a));
+        for (const b of values) {
+          expect(meanPoints(max, a, b)).toBe(toPoints(max, mean([a, b])));
+          for (const c of values) {
+            expect(meanPoints(max, a, b, c)).toBe(toPoints(max, mean([a, b, c])));
+          }
+        }
+      }
+    }
+  });
+
+  it("reduces intermediate sums when the denominator product would lose precision", () => {
+    const a = fraction(123457, 1000000);
+    expect(meanPoints(25, a, a, a)).toBe(toPoints(25, a));
   });
 });

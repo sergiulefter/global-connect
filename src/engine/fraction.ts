@@ -38,3 +38,21 @@ export function toPoints(maxPoints: number, value: Fraction): number {
   const denominator = 2 * value.d;
   return (numerator - (numerator % denominator)) / denominator;
 }
+
+/** The mean is used only once, for rounding. Skip reducing intermediate
+ * fractions while every integer in the calculation fits exactly. */
+export function meanPoints(max: number, a: Fraction, b?: Fraction, c?: Fraction): number {
+  if (b === undefined) return toPoints(max, a);
+  let n = a.n * b.d + b.n * a.d;
+  let d = a.d * b.d;
+  if (c !== undefined) {
+    n = n * c.d + c.n * d;
+    d *= c.d;
+  }
+  d *= c === undefined ? 2 : 3;
+  // Values are at most 1, so d bounds n too, including before rounding.
+  if (!Number.isSafeInteger((2 * max + 1) * d)) {
+    return toPoints(max, mean(c === undefined ? [a, b] : [a, b, c]));
+  }
+  return toPoints(max, { n, d });
+}
