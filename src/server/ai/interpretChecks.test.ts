@@ -48,14 +48,19 @@ describe("Interpret: an unknown name is shown to the user, so it must be the use
     expect(model.sent[1].user).toContain('"A fost o Glumă" is "A fost o Glumă cu Bordea și Micutzu", which your answer already uses');
   });
 
-  it("the same for a Talent the Query leaves out, and for a name longer than the one in the lists", async () => {
-    const asked = "Who fits the singer Antonia Iacobescu, but not Bordea?";
+  it("the same for a piece of the name of a Talent the Query leaves out", async () => {
     const fields = { ...ANTONIA, excludeTalentIds: ["tal_catalin_bordea"] };
-    for (const name of ["Bordea", "Antonia Iacobescu"]) {
-      const model = fakeModel({ ...fields, unknownNames: [name] }, fields);
-      await interpret(asked, data, TODAY, model.callModel);
-      expect(model.sent[1].user).toContain(`"${name}" is "`);
-    }
+    const model = fakeModel({ ...fields, unknownNames: ["Bordea"] }, fields);
+    await interpret("Who fits Antonia, but not Bordea?", data, TODAY, model.callModel);
+    expect(model.sent[1].user).toContain('"Bordea" is "Cătălin Bordea", which your answer already uses');
+  });
+
+  it("a longer name that contains the Anchor's is another person: Antonia Bennett is not Antonia", async () => {
+    const model = fakeModel({ ...ANTONIA, unknownNames: ["Antonia Bennett"] });
+    const answer = await interpret("Who should Antonia work with, but not Antonia Bennett?", data, TODAY, model.callModel);
+    expect(answer.warnings).toEqual([{ code: "unknown_name", params: { name: "Antonia Bennett" } }]);
+    expect(answer.query.anchorId).toBe("tal_antonia");
+    expect(model.sent).toHaveLength(1);
   });
 
   it("a name the Query does not use stays a warning next to an Anchor", async () => {

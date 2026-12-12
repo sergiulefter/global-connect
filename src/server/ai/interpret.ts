@@ -57,7 +57,8 @@ function unknownNameProblems(names: string[], question: string, query: Query, da
     const words = plain(name);
     if (!hasWords(asked, words)) return [`unknownNames: "${name}" is not written in the question; list only names copied from the question`];
     if (known.has(words)) return [`unknownNames: "${name}" is a name of the lists; use its id instead`];
-    const sameAs = used.find((usedName) => hasWords(plain(usedName), words) || hasWords(words, plain(usedName)));
+    // Only a piece of a used name. A longer name is another person: "Antonia Bennett" is not Antonia.
+    const sameAs = used.find((usedName) => hasWords(plain(usedName), words));
     if (sameAs !== undefined) return [`unknownNames: "${name}" is "${sameAs}", which your answer already uses; it is not unknown`];
     return [];
   });
