@@ -100,16 +100,18 @@ export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; en
         )}
       </div>
       {end}
-      {/* Measures every chip at its natural width, out of sight. */}
-      <div ref={mirrorRef} aria-hidden inert className="pointer-events-none invisible absolute top-0 left-0 flex w-max">
-        {items.map((it) => (
-          <div key={it.key} className="flex shrink-0">
-            {it.chip}
-          </div>
-        ))}
-        <span className="tabular min-h-11 shrink-0 rounded-full px-3 text-xs font-medium lg:min-h-7">
-          {t("results.moreChips", { n: Math.max(items.length, 9) })}
-        </span>
+      {/* Measures every chip at its natural width, out of sight; the zero-size box keeps it from widening the panel. */}
+      <div aria-hidden className="pointer-events-none invisible absolute top-0 left-0 size-0 overflow-hidden">
+        <div ref={mirrorRef} inert className="flex w-max">
+          {items.map((it) => (
+            <div key={it.key} className="flex shrink-0">
+              {it.chip}
+            </div>
+          ))}
+          <span className="tabular min-h-11 shrink-0 rounded-full px-3 text-xs font-medium lg:min-h-7">
+            {t("results.moreChips", { n: Math.max(items.length, 9) })}
+          </span>
+        </div>
       </div>
     </div>
   );

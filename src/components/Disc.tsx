@@ -22,8 +22,11 @@ import { memberNames } from "./OpportunityCard";
 /* Starting values (disc.md), tuned here: rings moved out so three spheres fit on the first ring. */
 const P = 1200;
 const RINGS = [0.42, 0.64, 0.86];
-/** Where the catalogue spheres stand, as a fraction of the radius. */
-const CAT_AT = 0.965;
+/** The background (the rest of the catalogue): size against an answer sphere, opacity, candidates per sphere. */
+const CAT_SCALE = 0.55;
+const CAT_OP = 0.32;
+const CAT_TRIES = 24;
+const OP_INACTIVE = 0.8;
 const GAP_RINGS = 40;
 const GAP_SECTOR = 4;
 /** `top` applies before the first answer; with an answer the free area starts 16 px under the scene legend. */
@@ -40,7 +43,7 @@ const sizeScale = (R: number) => Math.min(1, Math.max(0.6, R / SIZE_REF_R));
 const ZOOM_MAX = 3;
 const SEM_FROM = 1.2;
 const SEM_TO = 1.5;
-const LIFT_CAT = 16;
+const LIFT_CAT = 8;
 const DRAG_MIN = 4;
 /** Fastest inertia after a throw, in radians per second. */
 const VEL_MAX = 3;
@@ -49,6 +52,21 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const rad = (d: number) => (d * Math.PI) / 180;
 const pol = (r: number, deg: number): [number, number] => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
 const ease = (x: number) => 1 - Math.pow(1 - x, 3);
+/** A small seeded random generator (mulberry32) and a string hash, so the background is the same for the same answer. */
+function seeded(seed: number) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 /** A sector name at the back is raised above the lifted spheres in front of it. */
@@ -254,20 +272,38 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
     });
   }
 
-  // the rim: everyone else, a tick per Talent spread evenly over its Division's sector; length = Reach
+  // the background: everyone else, spread evenly but at random over its Division's sector (best of a few random candidates)
+  const taken: { x: number; y: number; r: number }[] = [
+    { x: 0, y: 0, r: 0.2 * R },
+    ...items.map((it) => ({ x: it.px, y: it.py, r: it.r * 1.6 + 8 })),
+  ];
+  const rMin = 0.24 * R;
+  const rMax = 0.95 * R;
   for (const sec of secs) {
     const rest = meta.talents
       .filter((t) => divOf.get(t.divisionId) === sec.div && !best.has(t.id) && t.id !== anchorTalent)
       .sort((a, b) => a.name.localeCompare(b.name));
-    const n = rest.length;
-    const gap = n > 1 ? Math.min(9, (sec.width - 8) / (n - 1)) : 0;
-    rest.forEach((t, k) => {
-      const ang = sec.mid + (k - (n - 1) / 2) * gap;
-      const [px, py] = pol(CAT_AT * R, ang);
-      // size by Reach, but never touching its neighbours on the rim: .26 of the arc, since the tilt squeezes the rim at the sides
-      const cap = n > 1 ? 0.26 * R * rad(gap) : Infinity;
-      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: Math.min(sphereRadius(t.reach) * sc, cap), place: 99, ang, len: 0 });
-    });
+    const rand = seeded(hash(meta.divisions[sec.div]?.id ?? String(sec.div)));
+    for (const t of rest) {
+      const r = sphereRadius(t.reach) * CAT_SCALE * sc;
+      let pick: [number, number] = [0, 0];
+      let pickAng = sec.mid;
+      let bestGap = -Infinity;
+      for (let k = 0; k < CAT_TRIES; k++) {
+        const ang = sec.start + 3 + rand() * (sec.width - 6);
+        // uniform over the area of the sector, not over the radius
+        const rr = Math.sqrt(rMin * rMin + rand() * (rMax * rMax - rMin * rMin));
+        const [x, y] = pol(rr, ang);
+        const gap = Math.min(...taken.map((o) => Math.hypot(o.x - x, o.y - y) - o.r - r));
+        if (gap > bestGap) {
+          bestGap = gap;
+          pick = [x, y];
+          pickAng = ang;
+        }
+      }
+      taken.push({ x: pick[0], y: pick[1], r: r + 4 });
+      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px: pick[0], py: pick[1], r, place: 99, ang: pickAng, len: 0 });
+    }
   }
   return { secs, items, best };
 }
@@ -457,7 +493,7 @@ export function Disc(props: Props) {
     // a change of the active Opportunity eases in: per-sphere lift, opacity and light; per-sector light; the path draws again
     let lastActId: string | null | undefined = undefined;
     let actT = 0;
-    const anim = new Map<string, { lift: number; op: number; pool: number; grow: number }>();
+    const anim = new Map<string, { lift: number; op: number; pool: number; grow: number; x: number; y: number }>();
     const secGlow = new Map<number, number>();
     let hoverCat: string | null = null;
     let hits: { kind: "ans" | "cat"; id: string; x: number; y: number; r: number; z: number }[] = [];
@@ -599,8 +635,8 @@ export function Disc(props: Props) {
       // about .24 s to settle (design-system.md, motion "base")
       const ks = reduce ? 1 : 1 - Math.exp(-dt / 0.07);
       const smooth = (from: number, to: number) => from + (to - from) * ks;
-      const prog = reduce ? 1 : Math.min(1, (now - answerT) / 600);
-      const pe = ease(prog);
+      // positions settle in about .6 s
+      const kp = reduce ? 1 : 1 - Math.exp(-dt / 0.16);
       // a new answer: the path draws after the spheres arrive; a new active Opportunity: it draws at once, faster
       const pathRaw = actT - answerT > 300 ? (now - actT) / 350 : (now - answerT - 780) / 600;
       const pathProg = reduce ? 1 : Math.min(1, Math.max(0, pathRaw));
@@ -677,21 +713,27 @@ export function Disc(props: Props) {
         const host = hostIds.has(it.id);
         const onPath = bridge || host;
         const hov = hoverCat === it.id;
-        // the catalogue stands low and dim on the rim; a rim Talent on an active path rises as high as the answer
+        // the background stands low, small and dim; a background Talent on an active path rises to full size, as high as the answer
         const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : LIFT_CAT * sc;
-        const opTo = it.kind === "ans" ? (!act || isAct || onPath ? 1 : focus ? 0.24 : 0.55) : onPath || hov ? 1 : focus ? 0.3 : 0.7;
-        const growTo = 1;
+        const opTo = it.kind === "ans" ? (!act || isAct || onPath ? 1 : focus ? 0.24 : OP_INACTIVE) : onPath || hov ? 1 : focus ? 0.15 : CAT_OP;
+        const growTo = it.kind === "cat" && onPath ? 1 / CAT_SCALE : 1;
         const prev = anim.get(it.id);
+        // a new answer: every sphere glides from where it was (a chosen Talent leaves the background for its ring); a new one flies in from the centre
         const a = prev
-          ? { lift: smooth(prev.lift, liftTo), op: smooth(prev.op, opTo), pool: smooth(prev.pool, isAct ? 1 : 0), grow: smooth(prev.grow, growTo) }
-          : { lift: liftTo, op: opTo, pool: isAct ? 1 : 0, grow: growTo };
+          ? {
+              lift: smooth(prev.lift, liftTo),
+              op: smooth(prev.op, opTo),
+              pool: smooth(prev.pool, isAct ? 1 : 0),
+              grow: smooth(prev.grow, growTo),
+              x: prev.x + (px - prev.x) * kp,
+              y: prev.y + (py - prev.y) * kp,
+            }
+          : { lift: liftTo, op: opTo, pool: isAct ? 1 : 0, grow: growTo, x: it.kind === "ans" && !reduce ? 0 : px, y: it.kind === "ans" && !reduce ? 0 : py };
         anim.set(it.id, a);
         h = a.lift;
-        if (it.kind === "ans") {
-          px *= pe;
-          py *= pe;
-          if (!reduce) h += 2 * Math.sin((ts * 2 * Math.PI) / 3.2 + idx);
-        }
+        px = a.x;
+        py = a.y;
+        if (it.kind === "ans" && !reduce) h += 2 * Math.sin((ts * 2 * Math.PI) / 3.2 + idx);
         const r = it.kind === "cat" ? it.r * a.grow : it.r;
         const ground = proj(px, py, 0);
         const top = proj(px, py, h);
@@ -845,7 +887,7 @@ export function Disc(props: Props) {
       for (const s of drawn) {
         const sp = s.s;
         if (!sp) obstacles.push(socleBox);
-        else if (sp.isAct || sp.hov || sp.onPath || (!focus && sp.it.kind === "ans") || (sp.it.kind === "cat" && sp.grow > 0.5))
+        else if (sp.isAct || sp.hov || sp.onPath || (!focus && sp.it.kind === "ans") || (sp.it.kind === "cat" && sem > 0.4))
           obstacles.push({ x0: sp.top.x - sp.R - 3, x1: sp.top.x + sp.R + 3, y0: sp.top.y - sp.R - 3, y1: sp.top.y + sp.R + 3 });
         else if (focus && sp.it.kind === "ans")
           softObstacles.push({ x0: sp.top.x - sp.R - 2, x1: sp.top.x + sp.R + 2, y0: sp.top.y - sp.R - 2, y1: sp.top.y + sp.R + 2 });

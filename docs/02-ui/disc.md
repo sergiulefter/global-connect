@@ -24,18 +24,20 @@ The Disc is read at a glance, like a map with fixed directions.
   the Talent icon is a generic head-and-shoulders mark, never a likeness.
   The socle carries no name and no colour: the Anchor's kind and name are
   written in the scene legend (below). So only Talents appear as spheres. Before the first answer the socle is empty.
-- **Rim = the rest of the catalogue.** Every Talent that is not in the
-  answer and is not the Anchor is a small sphere standing low on the outer
-  band of its Division's sector, with the same shading and stem as the
-  spheres of the answer, dimmer. They are spread evenly over the sector, in
-  name order. **Size = Reach** on the same fixed log scale as the answer,
-  capped at .26 of the arc between two neighbours, so they never touch,
-  also where the tilt squeezes the rim. No label at zoom 1; on hover the
-  sphere lights up and "{name} · {type}" shows above everything. So the
-  whole catalogue is always on the Disc: the rim shows what the Engine
-  chose from.
+- **Background = the rest of the catalogue.** Every Talent that is not in
+  the answer and is not the Anchor is a small, dim sphere standing low in
+  its Division's sector, spread evenly but at random over the whole sector
+  (from just outside the socle to the rim): each takes, among a few random
+  candidates, the one farthest from the spheres already placed (the
+  answer first), so they never clump and never touch. The random draw has
+  a fixed seed per Division, so the same answer always gives the same
+  picture. **Size = Reach** on the same fixed log scale, at .55 of the
+  size of an answer sphere; .32 opacity (.15 while the card detail is
+  open). No label at zoom 1; on hover the sphere lights up and
+  "{name} · {type}" shows above everything. So the whole catalogue is
+  always on the Disc, in the background, and the answer stands out.
 - A one-line key above the Disc says this in words (sector, ring, size,
-  rim).
+  background).
 
 Each Talent appears once, even when it is in several groups: in its own
 Division's sector, on the ring of its best place. Inside a sector and ring,
@@ -56,8 +58,7 @@ the best place sits nearest the sector's centre line.
   ring.
 - An External Talent has a dotted ring outside its sphere.
 - The name label sits next to the sphere.
-- Not active: spheres at .55 opacity (solid enough that the Disc does not
-  show through). Active: full opacity, lifted, with a light pool under it.
+- Not active: spheres at .8 opacity, well above the background. Active: full opacity, lifted, with a light pool under it.
   While the card detail is open (focus mode): spheres outside the active
   Opportunity and its Connection Paths dim to .24 opacity and hide their
   labels, so the active path and its Project pills stay unobstructed.
@@ -72,8 +73,9 @@ that lifts off the Disc between the two Talents:
   outline around its sphere;
 - none: a dotted line that fades in.
 
-A Talent of an active path that is on the rim (not in the answer) rises
-from its low place to the height of the answer, at full opacity; when the
+A Talent of an active path that is in the background (not in the answer)
+rises from its low place to the height of the answer, at full size and
+opacity; when the
 path is no longer active it sinks back, in the same .24 s as the other
 spheres.
 
@@ -109,6 +111,8 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 
 ## Nothing overlaps (`design-system.md`, rule 6)
 
+- **Background spheres** are not obstacles for labels at zoom 1 (a label
+  may pass over the dim background); from the semantic zoom on they are.
 - **Spheres:** inside a sector the angle between neighbours grows in steps
   of 2° until projected spheres are at least two radii plus 10 px apart
   (perspective squeezes distances at the back).
@@ -130,7 +134,7 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 | Double-click a sphere or a row | Opens the card detail panel |
 | "Open detail" next to the pinned Opportunity | Opens the card detail panel |
 | Hover a catalogue sphere | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
-| New answer | New spheres fly in from the centre; the path draws after .18 s |
+| New answer | Every sphere glides from where it was to its new place (about .6 s): a Talent chosen from the background rises and moves to its ring, one that leaves the answer sinks back into the background; a sphere that was not on the Disc flies in from the centre; the path draws after .18 s |
 | Drag on the Disc (from 4 px of movement; not a click) | Turns the camera (yaw) with the pointer; on release it keeps turning and slows down (inertia, about .6 s). Under "reduce motion": no inertia |
 | Mouse wheel (or pinch) over the stage | Zoom from 1 to 3 times, about 28 % per wheel step, towards the pointer: the point under the pointer stays under it |
 | "Reset view" button, the 0 key (outside a text field) or a double-click on an empty spot | Zoom 1, no pan, the camera turns back to the active sector |
@@ -175,7 +179,7 @@ in px at scale 1.
 | Room for labels outside the rim | 16 |
 | Rim beyond the outer ring | 26; sector names 36 outside the outer ring |
 | Rings, as a fraction of the radius | .36 (places 1–3), .60 (4–6), .82 (7–10) |
-| Catalogue spheres | centre at .965 of the radius; spread over the sector less 4° at each end, at most 9° between two; radius as the answer, capped at .26 of the arc between two; height 16; opacity .7 (.3 while the card detail is open), full on hover or on a path |
+| Background spheres | radius .55 of an answer sphere; height 8; opacity .32 (.15 while the card detail is open), full on hover or on a path; placed between .24 and .95 of the radius, 3° inside the sector edges; best of 24 random candidates; kept 1.6 × the two radii + 8 from answer spheres (the tilt squeezes depth) |
 | Socle | radius .13 of the radius (22 to 34), height 9; top face `raised` to `panel`, edge `line-strong`; icon `text-muted`, engraved with a `stage` line .8 px under it |
 | Spread inside a sector | 108° in all, at most 40° between two spheres, then grown until they do not touch |
 | Sphere radius | base 18 (× .8 to × 1.3 by Reach, log10 of Reach from 4 to 7) |
@@ -187,7 +191,7 @@ in px at scale 1.
 | Arcs | rise = min(110, .45 × distance); 2.25 px line with a 7 px blurred glow under it; dotted "none" line 1.5 px, dash 4 6; travelling pulse a 3.2 px dot |
 | Light pool | Division colour at .42, soft radial |
 | Camera | perspective 1200; tilt 54° (wide) to 38° (narrow); parallax 7° yaw, 4° tilt; follow speed 7 per second |
-| Inactive spheres | .55 opacity |
+| Inactive spheres of the answer | .8 opacity |
 
 ## Done means
 
