@@ -22,3 +22,14 @@ export function openDb(): { db: Db; close: () => Promise<void> } {
   const pool = new Pool({ connectionString: databaseUrl() });
   return { db: drizzle(pool, { schema }), close: () => pool.end() };
 }
+
+const globalForDb = globalThis as typeof globalThis & { __globalConnectDb?: Db };
+
+/** Shared connection pool for Next.js route handlers; cached across dev HMR reloads. */
+export function getDb(): Db {
+  if (!globalForDb.__globalConnectDb) {
+    const pool = new Pool({ connectionString: databaseUrl() });
+    globalForDb.__globalConnectDb = drizzle(pool, { schema });
+  }
+  return globalForDb.__globalConnectDb;
+}
