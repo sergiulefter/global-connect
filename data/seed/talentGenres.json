@@ -894,5 +894,13 @@
   {
     "talentId": "tal_vio_dragu",
     "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_xslayder",
+    "genreId": "gen_vlog_lifestyle"
   }
 ]

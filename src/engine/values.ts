@@ -2,9 +2,8 @@ import type { Component } from "../shared/opportunity";
 import type { Goal } from "../shared/query";
 import { complement, equals, fraction, ONE, ZERO, type Fraction } from "./fraction";
 
-// Step 4 of docs/01-architecture/engine.md: the numbers of the score. Each
-// function is one rule of that file and knows nothing about Talents, so
-// `people` and `groups` use the same rules.
+// Step 4 of docs/01-architecture/engine.md. Project groups score their
+// members' shared Projects separately in pairs.ts.
 
 export const MAX_POINTS: Record<Component, number> = {
   audience: 25,
@@ -30,7 +29,7 @@ export function audienceValue(goal: Goal, j: Fraction): Fraction {
   }
 }
 
-/** connection: a common collaborator is worth more than having worked together already. */
+/** Discovery for people and groups without a Project Anchor favours a common collaborator. */
 export function connectionValue(distance: 1 | 2 | null): Fraction {
   if (distance === 1) return fraction(3, 5);
   if (distance === 2) return ONE;

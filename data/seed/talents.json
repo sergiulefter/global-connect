@@ -1646,5 +1646,21 @@
     "fee": null,
     "source": "https://www.comedybox.ro/comedianti; https://www.brat.ro/podcast/catalog/intre-showuri.html?lang=ro; https://www.ubook.com/audiobook/1042498/?page=18; https://www.youtube.com/watch?v=DE2ZAkUoOx4; https://www.youtube.com/watch?v=-RkKmry424k; https://www.startickets.ro/en/artist/vio; https://www.youtube.com/channel/UCL409k_nxTgwqWUxubHDREQ; reachTrend: YouTube @viodragu (UCL409k_nxTgwqWUxubHDREQ), 2025-12-31 = 5020, 2026-12-12 = 6730; https://vidiq.com/youtube-stats/channel/@viodragu/; https://socialblade.com/youtube/handle/viodragu",
     "updatedAt": "2026-12-12T17:36:20Z"
+  },
+  {
+    "id": "tal_xslayder",
+    "name": "xSlayder",
+    "type": "youtuber",
+    "divisionId": "div_externi",
+    "isExternal": true,
+    "reach": 1540000,
+    "reachTrend": "stable",
+    "bio": "Creator român de conținut de gaming. A jucat GeoGuessr cu iRaffael și a transmis alături de el de la Bucharest Gaming Week 2024.",
+    "energyLevel": null,
+    "energyType": null,
+    "communicationStyle": null,
+    "fee": null,
+    "source": "https://nexus-media.ro/influencer/xslayder/; https://www.youtube.com/channel/UCCc2PfgpXDHXIokoOQ6QGZg; https://www.youtube.com/watch?v=uPRbPV1X1gA; https://www.youtube.com/watch?v=0hNJi43JIas; https://www.youtube.com/watch?v=8aLMUf1SITI; https://www.youtube.com/watch?v=ULyajhRASBM; https://www.youtube.com/watch?v=uXkrk0SAQII; reachTrend: YouTube @xSlayder (UCCc2PfgpXDHXIokoOQ6QGZg), 2025-12-31 = 1520000, 2026-12-12 = 1540000; https://vidiq.com/youtube-stats/channel/@xslayder/; https://socialblade.com/youtube/handle/xslayder",
+    "updatedAt": "2026-12-12T17:47:02Z"
   }
 ]
