@@ -90,6 +90,11 @@ export function Composer({
   return (
     <div
       ref={root}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open || e.nativeEvent.isComposing) return;
+        e.stopPropagation();
+        if (e.target instanceof HTMLElement) e.target.blur();
+      }}
       onBlur={(e) => {
         if (!root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
@@ -116,8 +121,6 @@ export function Composer({
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
               submit();
-            } else if (e.key === "Escape") {
-              setOpen(false);
             }
           }}
           className={`min-h-7 min-w-0 flex-1 resize-none bg-transparent py-0.5 text-md text-text outline-none placeholder:text-text-subtle ${open ? "" : "overflow-hidden text-ellipsis whitespace-nowrap"}`}

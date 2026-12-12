@@ -44,6 +44,8 @@ Regions and widths are in `design-system.md`, "Layout".
    - Open (on focus or typing): grows to three lines and shows, above the
      field, up to three example questions and the last three questions
      asked (from `localStorage`). Choosing one fills the field.
+   - Escape closes the Composer and releases focus without submitting
+     or clearing the draft. Focusing the field again reopens it.
    - Submit with Enter or the button. Shift+Enter adds a line. Empty text
      does nothing. After submit it closes and keeps the question text.
 5. **"Filters" side panel:** every other Query field (period, collaboration,
