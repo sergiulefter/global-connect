@@ -159,14 +159,22 @@ Examples (entered on 2026-12-13):
 ## Job 3: Pitch
 
 Input to the model: the Result Type; the members (name, type, division,
-genres, audience segments, skills, Persona fields, External or not); the
-Anchor when there is one (kind, name, and for a Project its type,
-description and Open Roles); the Fits Roles; the Reasons with points; the
+genres, audience segments, skills, Persona fields, External or not, and
+their three most recent Projects: title, type and Role); the Anchor when
+there is one (kind, name; for a Talent the same fields as a member, without
+the Projects; for a Project its type, description and Open Roles); the Fits
+Roles; the Reasons that apply, without points, in two lists, each strongest
+first: those with at least half of their points and those with fewer; the
 audience expansion; the Risks; the Query's goal and projectType; and the
-language to write in.
+language to write in. A Reason gives names, not counts: the Genres,
+Audience Segments and Platforms in common, and for `connection` the
+Connection Path with the names of its Talents and the titles of its
+Projects. No bio, Reach, Fee or Budget is given.
 
 Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
-400 characters), `nextSteps` (1 to 3 items, each at most 100 characters).
+400 characters: why these people, then one concrete idea, a format and a
+Platform taken from the input), `nextSteps` (1 to 3 items, each at most 100
+characters, each naming a person or a Project of the input).
 
 The prompt must forbid: facts not in the input (the members are real
 people: nothing the model knows about them from elsewhere), numbers not in

@@ -47,8 +47,9 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
       [68, B],
       [67, E],
       [66, C],
-      [64, "tal_dan_badea"],
+      // The same score: the larger Reach first (engine.md, step 6).
       [64, "tal_madalin_cirje"],
+      [64, "tal_dan_badea"],
       [63, "tal_george_tanase"],
     ]);
   });
@@ -73,8 +74,8 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
     );
     expect(withoutFee).toEqual([
       { opportunityId: B, talentId: B },
-      { opportunityId: "tal_dan_badea", talentId: "tal_dan_badea" },
       { opportunityId: "tal_madalin_cirje", talentId: "tal_madalin_cirje" },
+      { opportunityId: "tal_dan_badea", talentId: "tal_dan_badea" },
     ]);
   });
 
@@ -221,8 +222,9 @@ describe("every Anchor kind returns a ranked list (F3)", () => {
   ])("%s", (_kind, input) => {
     const { opportunities } = run(input);
     expect(opportunities.length).toBeGreaterThan(0);
-    const order = opportunities.map((o) => [o.score, o.id] as const);
-    const sortedOrder = [...order].sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
+    // Step 6: score, then Reach (unknown counts as 0), then id.
+    const order = opportunities.map((o) => [o.score, o.members[0].reach ?? 0, o.id] as const);
+    const sortedOrder = [...order].sort((a, b) => b[0] - a[0] || b[1] - a[1] || (a[2] < b[2] ? -1 : 1));
     expect(order).toEqual(sortedOrder);
     for (const opportunity of opportunities) {
       expect(opportunity.score).toBe(opportunity.reasons.reduce((sum, r) => sum + r.points, 0));

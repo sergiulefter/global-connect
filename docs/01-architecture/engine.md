@@ -244,7 +244,9 @@ period.
 
 Opportunity id: with `people`, the Candidate's id; with `groups`, the
 member ids sorted ascending, joined with `+`.
-Sort by score descending, then by id ascending. Keep the first `limit`.
+Sort by score descending, then by the sum of the members' Reach descending
+(an unknown Reach counts as 0), then by id ascending. Keep the first
+`limit`. Reach decides only the order of Opportunities with the same score.
 
 ## Worked example 1: people for a Project (must be a unit test)
 
