@@ -74,7 +74,9 @@ new Talents await Persona and Audience Segment review.
    link between them (who was on which Project, in which Role) must be
    checkable in public information. Never invent a public fact. Brands are
    fictional: search every Brand name online; if it matches a real company,
-   change it. No images, voices or music.
+   change it. No images, voices or music in seed data. The team confirmed
+   permission for public Talent portraits on the Globe for this demo.
+   Keep the assets and their source references separate from Active Data.
 2. Ids are lower case, prefix + short slug: `tal_george_tanase`.
 3. The Dataset must satisfy "What the Dataset must contain" in
    `00-product/demo-script.md`. Write the real cast names into that file.

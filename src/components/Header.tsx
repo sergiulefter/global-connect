@@ -35,7 +35,7 @@ export function Header({
     <Link
       href={href}
       aria-current={on ? "page" : undefined}
-      className={`inline-flex h-11 items-center gap-2 rounded-control px-3 text-xs font-medium transition-colors duration-150 lg:h-9 ${
+      className={`inline-flex h-11 items-center gap-2 rounded-control px-2 text-xs font-medium transition-colors duration-150 lg:h-9 ${
         on ? "bg-raised text-text" : "text-text-muted hover:text-text"
       }`}
     >
@@ -46,9 +46,19 @@ export function Header({
 
   return (
     <header className="glass relative z-30 border-x-0 border-t-0 lg:fixed lg:inset-x-0 lg:top-0">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-2 lg:h-14 lg:flex-nowrap lg:py-0">
-        <div className="flex items-center gap-4">
-          <span className="text-base font-semibold tracking-tight">{t("nav.product")}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 xl:gap-x-6 px-4 py-2 lg:h-14 lg:flex-nowrap lg:py-0">
+        <div className="flex shrink-0 items-center gap-2 xl:gap-4">
+          <span className="flex items-center gap-2 text-base font-semibold tracking-tight">
+            <svg aria-hidden viewBox="0 0 36 36" className="size-8 -rotate-[28deg]" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="18" cy="18" r="13" />
+              <ellipse cx="18" cy="18" rx="6" ry="13" />
+              <ellipse cx="18" cy="18" rx="17" ry="5" />
+              <circle cx="18" cy="18" r="2" fill="currentColor" />
+            </svg>
+            <span className={current === "ask" ? "lg:max-xl:sr-only" : undefined}>
+              {t("nav.product")}
+            </span>
+          </span>
           <nav className="flex items-center gap-1" aria-label={t("nav.label")}>
             {navItem("/", current === "ask", t("nav.ask"))}
             {navItem(

@@ -48,6 +48,7 @@ chart or graph library, no 3D library, no animation library other than
     .claude/                   settings.json: Claude Code settings shared by the team
     docs/
     data/seed/                 the Dataset as JSON files
+    public/assets/talents/     demo portraits keyed by Talent id and sources.json
     messages/ro.json
     messages/en.json
     docker-compose.yml

@@ -10,7 +10,7 @@ import { divisionValue, themeValue } from "./division";
   Division of the active Opportunity, changing over 700 ms; neutral graphite
   when there is none. Starting values from the design system.
 */
-const MIX = [0.03, 0.42, 0.16, 0.07];
+const MIX = [0.01, 0.22, 0.08, 0.03];
 
 function parse(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -26,7 +26,7 @@ function palette(stage: string, accent: string | null): number[][] {
   return MIX.map((k) => mix(s, a, k));
 }
 
-export function Backdrop({ divisionIndex }: { divisionIndex: number | null }) {
+export function Backdrop({ divisionIndex, globe }: { divisionIndex: number | null; globe?: boolean }) {
   const reduce = useReducedMotion();
   const [colors, setColors] = useState<string[] | null>(null);
   const current = useRef<number[][] | null>(null);
@@ -61,6 +61,7 @@ export function Backdrop({ divisionIndex }: { divisionIndex: number | null }) {
         <MeshGradient
           className="absolute inset-0 size-full"
           colors={colors}
+          maxPixelCount={globe ? 320_000 : undefined}
           distortion={0.85}
           swirl={0.35}
           grainOverlay={0.12}

@@ -18,7 +18,6 @@ export function Composer({
   onSubmit,
   autoFocus,
   status,
-  hero = false,
 }: {
   t: Translate;
   busy: boolean;
@@ -27,12 +26,10 @@ export function Composer({
   onSubmit: (text: string) => void;
   autoFocus: boolean;
   status?: ReactNode;
-  /** In the middle of the stage before the first answer: suggestions stay open, below the field. */
-  hero?: boolean;
 }) {
   const [text, setText] = useState("");
   const [focusOpen, setOpen] = useState(false);
-  const open = hero || focusOpen;
+  const open = focusOpen;
   const ref = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
 
@@ -49,7 +46,7 @@ export function Composer({
   };
 
   const suggestions = (
-      <AnimatePresence initial={false}>
+    <AnimatePresence initial={false}>
       {open && (examples.length > 0 || recent.length > 0) && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
@@ -97,8 +94,8 @@ export function Composer({
         if (!root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      {!hero && suggestions}
-      <div className="flex items-end gap-2 rounded-control bg-raised py-2 pr-2 pl-4 ring-line-strong transition-shadow duration-150 focus-within:ring-1">
+      {suggestions}
+      <div className="flex items-center gap-2 rounded-control bg-raised py-2 pr-2 pl-4 ring-line-strong transition-shadow duration-150 focus-within:ring-1">
         <label htmlFor="composer" className="sr-only">
           {t("ask.composerLabel")}
         </label>
@@ -123,20 +120,19 @@ export function Composer({
               setOpen(false);
             }
           }}
-          className={`min-h-7 flex-1 resize-none bg-transparent py-0.5 text-md text-text outline-none placeholder:text-text-subtle ${open ? "" : "overflow-hidden text-ellipsis whitespace-nowrap"}`} 
+          className={`min-h-7 min-w-0 flex-1 resize-none bg-transparent py-0.5 text-md text-text outline-none placeholder:text-text-subtle ${open ? "" : "overflow-hidden text-ellipsis whitespace-nowrap"}`}
         />
         <button
           type="button"
           onClick={submit}
           disabled={!text.trim() || busy}
           aria-label={t("ask.submit")}
-          className="grid size-11 shrink-0 place-items-center rounded-control bg-text text-text-on-light transition-opacity duration-150 hover:bg-text-muted disabled:opacity-30 lg:size-9"
+          className="grid size-11 shrink-0 place-items-center rounded-control bg-text text-text-on-light transition-opacity duration-150 hover:bg-text-muted disabled:opacity-70 lg:size-9"
         >
           <ArrowUp aria-hidden className="size-4" strokeWidth={2.25} />
         </button>
       </div>
       {status}
-      {hero && <div className="mt-3">{suggestions}</div>}
     </div>
   );
 }

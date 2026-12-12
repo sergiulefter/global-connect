@@ -99,8 +99,9 @@ synonyms. Allowed values for typed fields are in
 | Unknown           | Information the Engine needed and did not have.          |
 | Opportunity Card  | The visual form of one Opportunity.                      |
 | Disc              | The view beside the result list that places the answer   |
-|                   | on a tilted disc: sector = Division, ring = place in the |
-|                   | list, centre = Anchor. Defined in `02-ui/disc.md`.       |
+|                   | in space. The tilted view uses sectors and rank rings.  |
+| Globe             | Default spherical projection of the Disc on Ask. See    |
+|                   | `02-ui/disc.md` for catalogue and rank positions.         |
 | Pitch             | The AI-written title, short pitch and next steps.        |
 
 ## AI

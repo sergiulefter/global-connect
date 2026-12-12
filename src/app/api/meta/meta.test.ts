@@ -30,7 +30,7 @@ describe("GET /api/meta", () => {
     expect([meta.dataVersion, meta.pendingProposalCount]).toEqual([4, 2]);
   });
 
-  it("lists every Talent, Project and Brand with only the fields the selects need", () => {
+  it("lists every Talent, Project and Brand with only the fields the selects and Globe need", () => {
     expect([meta.talents.length, meta.projects.length, meta.brands.length]).toEqual([60, 146, 10]);
     expect(meta.talents.find((t) => t.id === "tal_codin_maticiuc")).toEqual({
       id: "tal_codin_maticiuc",
@@ -40,8 +40,15 @@ describe("GET /api/meta", () => {
       isExternal: true,
       reach: data.talents.find((t) => t.id === "tal_codin_maticiuc")?.reach ?? null,
     });
-    expect(Object.keys(meta.projects[0])).toEqual(["id", "title", "type", "parentId"]);
+    expect(Object.keys(meta.projects[0])).toEqual(["id", "title", "type", "parentId", "brandId", "talentIds"]);
     expect(Object.keys(meta.brands[0])).toEqual(["id", "name", "categoryId"]);
+  });
+
+  it("shows exactly the Project links in the current snapshot", () => {
+    for (const project of meta.projects) {
+      expect(project.brandId).toBe(data.projects.find((p) => p.id === project.id)?.brandId);
+      expect(project.talentIds).toEqual(data.projectTalents.filter((p) => p.projectId === project.id).map((p) => p.talentId));
+    }
   });
 
   it("gives the Divisions by id with the externals last, in whatever order the Store has them", () => {

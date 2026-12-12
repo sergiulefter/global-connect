@@ -3,7 +3,7 @@
 On the Ask screen. No route of its own. Feature: F5.
 
 From 1024 px the detail takes the place of the result list, in the same
-left panel, so the Disc stays in view with this Opportunity active and its
+left panel, so the selected Disc projection stays in view with this Opportunity active and its
 Connection Paths drawn: the speaker can point at the path on the Disc. A
 "Back to the list" control and previous/next controls (`{n} / {total}`) at
 the top return to the list or step directly to an adjacent Opportunity.
@@ -65,7 +65,7 @@ Division colour of its first member.
 ## Behaviour
 
 - Opens from a card and pins its Opportunity, resetting the panel scroll to
-  the top; while it is open, the Disc shows this Opportunity in focus mode
+  the top; while it is open, the selected projection shows this Opportunity in focus mode
   whatever the pointer hovers, and clicking another sphere or using
   previous/next (or Left/Right arrow keys) steps to that Opportunity.
 - Closes with "Back to the list", the close button or Escape; below
