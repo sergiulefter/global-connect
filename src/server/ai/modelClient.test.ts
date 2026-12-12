@@ -10,8 +10,11 @@ type Sent = {
   authorization: string | null;
   body: { model: string; temperature: number; messages: { role: string; content: string }[] };
 };
-/** A string is the text of the model; a number is an HTTP status; "down" refuses; "silent" never answers. */
-type Reply = string | number | "down" | "silent";
+/**
+ * A string is the text of the model; a number is an HTTP status; "down" refuses; "silent" never answers.
+ * An object is a raw answer: its status and its body, where "stalled" is a body that never arrives.
+ */
+type Reply = string | number | "down" | "silent" | { status: number; body: string | null | "stalled" };
 
 function setup(env: Record<string, string>, replies: Reply[]) {
   const sent: Sent[] = [];
@@ -30,6 +33,12 @@ function setup(env: Record<string, string>, replies: Reply[]) {
       return new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
     }
     if (typeof reply === "number") return new Response("no", { status: reply });
+    if (typeof reply === "object") {
+      if (reply.body !== "stalled") return new Response(reply.body, { status: reply.status });
+      const signal = init?.signal as AbortSignal;
+      const never = new ReadableStream({ start: (c) => signal.addEventListener("abort", () => c.error(signal.reason)) });
+      return new Response(never, { status: reply.status });
+    }
     return Response.json({ choices: [{ message: { role: "assistant", content: reply } }] });
   }) as typeof fetch;
   return { ...createModelClient({ env, fetch: fetchFake, log: (line) => logs.push(line) }), sent, logs };
@@ -158,6 +167,11 @@ describe("the model client: when the Model Provider does not answer", () => {
     expect(await codeOf(setup(LOCAL, [401]).callModel(ask("interpret")))).toBe("ai_unreachable");
   });
 
+  it("a status that is not 2xx is ai_unreachable even when its body never arrives", async () => {
+    const client = setup({ ...LOCAL, AI_TIMEOUT_MS: "30" }, [{ status: 502, body: "stalled" }]);
+    expect(await codeOf(client.callModel(ask("interpret")))).toBe("ai_unreachable");
+  });
+
   it("no answer within AI_TIMEOUT_MS is ai_timeout", async () => {
     const client = setup({ ...LOCAL, AI_TIMEOUT_MS: "30" }, ["silent"]);
     const started = performance.now();
@@ -245,6 +259,28 @@ describe("modelStatus: GET /api/ai/status", () => {
     expect(await slow.modelStatus()).toMatchObject({ reachable: true, fastReachable: false, fastLatencyMs: null });
     const broken = setup(LOCAL, [503, 404]);
     expect(await broken.modelStatus()).toMatchObject({ reachable: false, fastReachable: false });
+  });
+
+  it("an answer that is not a completion is not a model answering, whatever its status", async () => {
+    const notModels: Reply[] = [
+      { status: 200, body: "<html>Sign in to the network</html>" },
+      { status: 200, body: '{"choices":[]}' },
+      { status: 204, body: null },
+      "",
+      "  \n",
+    ];
+    for (const reply of notModels) {
+      const client = setup(LOCAL, [reply, "ok"]);
+      expect(await client.modelStatus()).toMatchObject({ reachable: false, latencyMs: null, fastReachable: true });
+      expect(client.logs.find((line) => line.includes("model=accurate-model"))).toContain("outcome=ai_unreachable");
+    }
+  });
+
+  it("one address written with and without a final slash is one server: one call", async () => {
+    const env = { ...LOCAL, LOCAL_BASE_URL: "http://one.test/v1", LOCAL_FAST_BASE_URL: "http://one.test/v1/", LOCAL_FAST_MODEL: "" };
+    const client = setup(env, ["ok"]);
+    expect(await client.modelStatus()).toMatchObject({ reachable: true, fastReachable: true });
+    expect(client.sent.map((s) => s.url)).toEqual(["http://one.test/v1/chat/completions"]);
   });
 
   it("settings without a model show as not reachable; an unknown provider is ai_unreachable", async () => {

@@ -56,15 +56,19 @@ type Target = {
   apiKey: string | undefined;
 };
 
+/** `/v1` and `/v1/` are one server: the same address must compare equal. */
+const withoutEndSlash = (url: string | undefined) => url?.replace(/\/+$/, "");
+
 /** The server and model of a job: Interpret has the accurate model, Pitch and Extract the fast one. */
 function targetOf(job: Job, s: Settings): Target {
   if (s.MODEL_PROVIDER === "hosted") {
-    return { provider: "hosted", baseUrl: s.HOSTED_BASE_URL, model: s.HOSTED_MODEL, apiKey: s.HOSTED_API_KEY };
+    const baseUrl = withoutEndSlash(s.HOSTED_BASE_URL);
+    return { provider: "hosted", baseUrl, model: s.HOSTED_MODEL, apiKey: s.HOSTED_API_KEY };
   }
   const fast = job !== "interpret";
   return {
     provider: "local",
-    baseUrl: (fast ? s.LOCAL_FAST_BASE_URL : undefined) ?? s.LOCAL_BASE_URL,
+    baseUrl: withoutEndSlash((fast ? s.LOCAL_FAST_BASE_URL : undefined) ?? s.LOCAL_BASE_URL),
     model: (fast ? s.LOCAL_FAST_MODEL : undefined) ?? s.LOCAL_MODEL,
     apiKey: s.LOCAL_API_KEY,
   };
@@ -83,10 +87,9 @@ export function createModelClient(deps: ModelClientDeps) {
     if (!baseUrl || !model || (provider === "hosted" && !apiKey)) {
       throw new AiError("ai_unreachable", `The ${provider} provider needs a base URL, a model and, when hosted, a key`);
     }
-    let response: Response;
     let body: string;
     try {
-      response = await deps.fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+      const response = await deps.fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
@@ -99,16 +102,18 @@ export function createModelClient(deps: ModelClientDeps) {
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
+      // Before the body is read: an error page that never finishes is a refusal, not a timeout.
+      if (!response.ok) {
+        throw new AiError("ai_unreachable", `The Model Provider answered with status ${response.status}`);
+      }
       body = await response.text();
     } catch (error) {
+      if (error instanceof AiError) throw error;
       const name = (error as { name?: string } | null)?.name;
       if (name === "TimeoutError" || name === "AbortError") {
         throw new AiError("ai_timeout", `No answer from the Model Provider within ${timeoutMs} ms`);
       }
       throw new AiError("ai_unreachable", "The Model Provider could not be reached");
-    }
-    if (!response.ok) {
-      throw new AiError("ai_unreachable", `The Model Provider answered with status ${response.status}`);
     }
     try {
       return completionSchema.parse(JSON.parse(body)).choices[0].message.content;
@@ -161,7 +166,9 @@ export function createModelClient(deps: ModelClientDeps) {
     const check = async (target: Target) => {
       const started = performance.now();
       try {
-        await chat(target, "Answer with the single word: ok", "ok", 0, settings.AI_TIMEOUT_MS);
+        const text = await chat(target, "Answer with the single word: ok", "ok", 0, settings.AI_TIMEOUT_MS);
+        // A login page or an empty body also comes with status 200; only a completion is a model answering.
+        if (text.trim() === "") throw new AiError("ai_unreachable", "The Model Provider answered without a completion");
         log("status", target, started, "ok");
         return { reachable: true, latencyMs: Math.round(performance.now() - started) };
       } catch (error) {
