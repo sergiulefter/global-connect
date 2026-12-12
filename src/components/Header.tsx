@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Lang } from "@/i18n/messages";
 import type { Translate } from "@/app/providers";
+import { ModelProviderControl } from "./ModelProviderControl";
 import { SegmentedControl } from "./SegmentedControl";
 import { Switch } from "./Switch";
 
@@ -31,6 +32,9 @@ export function Header({
   current: "ask" | "edit";
   center?: ReactNode;
 }) {
+  // Alt + click on the AI Switch shows the choice of model provider, for the team, not for the demo.
+  const [showModel, setShowModel] = useState(false);
+
   const navItem = (href: string, on: boolean, label: string, extra?: ReactNode) => (
     <Link
       href={href}
@@ -75,7 +79,18 @@ export function Header({
         </div>
 
         <div className="ml-auto flex items-center gap-4 lg:order-last">
-          <Switch checked={aiOn} onChange={onAi} label={t("nav.aiSwitch")} />
+          <span
+            className="contents"
+            onClickCapture={(event) => {
+              if (!event.altKey) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setShowModel((shown) => !shown);
+            }}
+          >
+            <Switch checked={aiOn} onChange={onAi} label={t("nav.aiSwitch")} />
+          </span>
+          {showModel && <ModelProviderControl t={t} />}
           <SegmentedControl
             label={t("nav.language")}
             value={lang}

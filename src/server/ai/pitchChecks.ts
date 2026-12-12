@@ -43,6 +43,11 @@ function mentions(text: string, word: string): boolean {
   return new RegExp(`${START}${escaped(plain(word))}(?:-?(?:ul|ului))?${END}`, "u").test(plain(text));
 }
 
+/** The Platforms and online services a text names, as SERVICES spells them: those a request to revise the idea asks for. */
+export function servicesNamed(text: string): string[] {
+  return SERVICES.filter((service) => mentions(text, service));
+}
+
 /**
  * "Live" as a Platform is written with its capital inside a sentence ("pe
  * YouTube și Live"). "un spectacol live" and "Live sessions" are formats,

@@ -14,6 +14,13 @@ export { PitchRefusal };
 /** How many of a member's Projects the model is told: enough to name a format, not a career. */
 const RECENT_PROJECTS = 3;
 
+/** Project types that are a format of their own: what a new idea must not repeat. */
+const FORMAT_TYPES = new Set(["video_series", "live_show", "festival", "film"]);
+/** Characters of a format's description the model is told. */
+const FORMAT_DESCRIPTION = 70;
+/** Names of the people already on a format the model is told. */
+const FORMAT_PEOPLE = 6;
+
 export function pitchFacts(body: PitchBody, data: ActiveData, today: string): string {
   const { opportunity, query, language } = body;
   const groups = query.resultType === "groups";
@@ -89,6 +96,22 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     .map((item) => `- ${w.talent(item.talentId).name} brings: ${w.listed(item.segmentIds.map(w.segment))}`);
   const reasons = reasonLines(body, data, w, today);
 
+  // The formats the catalogue already has, with who has been on each: the
+  // idea may place the members in one they have not been on, or be a new
+  // one. Series, shows, festivals and films, not their episodes or editions;
+  // the description is cut to its first words.
+  const formats = data.projects
+    .filter((p) => FORMAT_TYPES.has(p.type) && p.parentId === null)
+    .map((p) => {
+      const about = (p.description ?? "").replace(/\s+/g, " ").trim();
+      const short = about.length > FORMAT_DESCRIPTION ? `${about.slice(0, FORMAT_DESCRIPTION).replace(/\s\S*$/, "")}…` : about;
+      const parts = new Set([p.id, ...data.projects.filter((c) => c.parentId === p.id).map((c) => c.id)]);
+      const onIt = [...new Set(data.projectTalents.filter((l) => parts.has(l.projectId)).map((l) => w.talent(l.talentId).name))];
+      const shown = onIt.length > FORMAT_PEOPLE ? `${onIt.slice(0, FORMAT_PEOPLE).join(", ")} and others` : onIt.join(", ");
+      const kind = `${w.word("projectType", p.type)}${isPlanned(p, today) ? ", proposed, not made yet" : ""}`;
+      return `- "${p.title}" (${kind})${short ? `: ${short}` : ""}${shown ? ` People already on it: ${shown}.` : ""}`;
+    });
+
   return [
     `Language to write in: ${language === "ro" ? "Romanian" : "English"}`,
     `Today: ${today}`,
@@ -103,5 +126,6 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `New audience:\n${brings.join("\n") || "none"}`,
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
+    `Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`,
   ].join("\n\n");
 }

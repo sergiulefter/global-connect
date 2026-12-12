@@ -26,7 +26,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { Switch } from "@/components/Switch";
 import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
-import { defaultQuery, type Answer, type Meta } from "@/shared/api";
+import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/shared/api";
 import { anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "./api-client";
 import { useApp } from "./providers";
@@ -57,7 +57,8 @@ const subscribeLg = (cb: () => void) => {
 };
 const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
-type AskState = { status: "idle"; unknownNames: string[] } | { status: "busy" } | { status: "error"; code: string };
+type AskWarning = InterpretAnswer["warnings"][number];
+type AskState = { status: "idle"; warnings: AskWarning[] } | { status: "busy" } | { status: "error"; code: string };
 
 export default function AskPage() {
   const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion, linksDismissed, dismissLinks } = useApp();
@@ -146,12 +147,36 @@ export default function AskPage() {
     if (pitches[k] || pitchInFlightRef.current.has(k)) return;
     pitchInFlightRef.current.add(k);
     getPitch(opened, data.query, data.dataVersion, lang)
-      .then((pitch) => setPitches((p) => ({ ...p, [k]: { status: "ready", pitch } })))
+      .then((pitch) => setPitches((p) => ({ ...p, [k]: { status: "ready", versions: [pitch], shown: 0, revising: false, reviseError: null } })))
       .catch((e) => setPitches((p) => ({ ...p, [k]: { status: "error", code: e instanceof ApiError ? e.code : "internal" } })))
       .finally(() => {
         pitchInFlightRef.current.delete(k);
       });
   }, [aiOn, opened, data, dataQueryKey, lang, pitches]);
+  // Revising the idea (ai.md): a new version from the one shown, added after the others.
+  const revisePitch = (request: string) => {
+    if (!opened || !data) return;
+    const k = pitchKey(opened.id);
+    const state = pitches[k];
+    if (state?.status !== "ready" || state.revising) return;
+    const update = (change: (s: Extract<PitchState, { status: "ready" }>) => PitchState) =>
+      setPitches((p) => {
+        const s = p[k];
+        return s?.status === "ready" ? { ...p, [k]: change(s) } : p;
+      });
+    update((s) => ({ ...s, revising: true, reviseError: null }));
+    getPitch(opened, data.query, data.dataVersion, lang, { idea: state.versions[state.shown], request })
+      .then((pitch) => update((s) => ({ ...s, versions: [...s.versions, pitch], shown: s.versions.length, revising: false })))
+      .catch((e) => update((s) => ({ ...s, revising: false, reviseError: e instanceof ApiError ? e.code : "internal" })));
+  };
+  const showPitchVersion = (index: number) => {
+    if (!opened) return;
+    const k = pitchKey(opened.id);
+    setPitches((p) => {
+      const s = p[k];
+      return s?.status === "ready" ? { ...p, [k]: { ...s, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
+    });
+  };
   const openDetail = useCallback(
     (id: string, atPitch = false) => {
       if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
@@ -201,16 +226,22 @@ export default function AskPage() {
   const [browsing, setBrowsing] = useState(false);
   const [tilted, setTilted] = useState(false);
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
-  const [ask, setAsk] = useState<AskState>({ status: "idle", unknownNames: [] });
+  const [ask, setAsk] = useState<AskState>({ status: "idle", warnings: [] });
   const questionId = useRef(0);
   const [composerKey, setComposerKey] = useState(0);
   const submitQuestion = (text: string) => {
     const id = ++questionId.current;
     addRecentQuestion(text);
     setAsk({ status: "busy" });
-    interpret(text, lang)
+    // With results on screen, the question may refine them (ai.md): the conversation is the Query on screen.
+    interpret(text, lang, query ?? undefined)
       .then((r) => {
         if (id !== questionId.current) return;
+        // A question about a name no one knows gets no results it did not ask for; the screen stays as it is.
+        if (r.warnings.some((w) => w.code === "unknown_start")) {
+          setAsk({ status: "idle", warnings: r.warnings });
+          return;
+        }
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
@@ -218,7 +249,7 @@ export default function AskPage() {
         setOpenId(null);
         setTilted(false);
         setPinnedId(null);
-        setAsk({ status: "idle", unknownNames: r.warnings.filter((w) => w.code === "unknown_name").map((w) => w.params.name) });
+        setAsk({ status: "idle", warnings: r.warnings });
       })
       .catch((e) => {
         if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
@@ -228,7 +259,7 @@ export default function AskPage() {
   const resetBrowsing = () => {
     setBrowsing(false);
     questionId.current++;
-    setAsk({ status: "idle", unknownNames: [] });
+    setAsk({ status: "idle", warnings: [] });
   };
   const explore = () => {
     if (!query) return;
@@ -373,11 +404,11 @@ export default function AskPage() {
       <div className="mt-2">
         <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
       </div>
-    ) : ask.status === "idle" && ask.unknownNames.length > 0 ? (
+    ) : ask.status === "idle" && ask.warnings.length > 0 ? (
       <div className="mt-2 flex flex-col gap-1">
-        {ask.unknownNames.map((n) => (
-          <Notice key={n} kind="info">
-            {t("warnings.unknown_name", { name: n })}
+        {ask.warnings.map((w) => (
+          <Notice key={`${w.code}|${w.params.name}`} kind="info">
+            {t(`warnings.${w.code}`, { name: w.params.name })}
           </Notice>
         ))}
       </div>
@@ -718,7 +749,7 @@ export default function AskPage() {
                     </div>
                     <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                     <div className="mt-6">
-                      <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
+                      <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                     </div>
                   </motion.div>
                 ) : (
@@ -775,7 +806,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
+          <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
-import { pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
+import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
-import { nextStepsProblems, platformProblems } from "./pitchChecks";
+import { nextStepsProblems, platformProblems, servicesNamed } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -17,6 +17,18 @@ import { sentenceCount } from "./sentences";
 
 /** Every number of a text, as its digits: "12.500" and "12 500" both give 12 and 500. */
 const numbersOf = (text: string): string[] => text.match(/\d+/g) ?? [];
+
+/**
+ * The numbers of a text that could be a fact: above 100 or a percentage.
+ * A small count describes the idea itself ("3 episoade", "24 de ore") and
+ * is allowed; an audience size or a share is never written unless given.
+ */
+const factNumbersOf = (text: string): string[] =>
+  [...text.matchAll(/\d+(?:[.,\s]\d{3})*(\s*%)?/g)].flatMap((m) => {
+    const digits = m[0].match(/\d+/g) ?? [];
+    const whole = Number(digits.join(""));
+    return m[1] !== undefined || whole > 100 || digits.length > 1 ? digits : [];
+  });
 
 /** Words about money, Romanian and English, without diacritics. Whole words: "cost" is not in "Costi". */
 const MONEY_WORDS =
@@ -42,13 +54,14 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
     }
     for (const message of nextStepsProblems(pitch)) ctx.addIssue({ code: "custom", path: ["text"], message });
     const sentences = sentenceCount(pitch.text, names, language);
-    if (sentences < 2 || sentences > 3) {
-      ctx.addIssue({ code: "custom", path: ["text"], message: `${sentences} sentences; write 2 or 3 sentences` });
+    if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {
+      const message = `${sentences} sentences; write ${PITCH_SENTENCES.min} to ${PITCH_SENTENCES.max} sentences`;
+      ctx.addIssue({ code: "custom", path: ["text"], message });
     }
     const written = `${pitch.title} ${pitch.text}`;
-    const numbers = [...new Set(numbersOf(written).filter((n) => !givenNumbers.has(n)))];
+    const numbers = [...new Set(factNumbersOf(written).filter((n) => !givenNumbers.has(n)))];
     if (numbers.length > 0) {
-      ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no number that is not there` });
+      ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no audience size, share or other figure that is not there` });
     }
     const money = [...new Set(moneyWordsOf(written))];
     if (money.length > 0) {
@@ -107,13 +120,15 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   // Before the cache: a request that would be refused is refused also when its Pitch is known.
   const opportunity = engineOpportunity(body, store.data, today);
   const facts = pitchFacts({ ...body, opportunity }, store.data, today);
+  const { talents, projects, brands } = store.data;
+  const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
+
+  if (body.revise !== undefined) return { pitch: await revised(body, facts, names, store.data, call), cached: false };
 
   const key = JSON.stringify([opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
   if (known !== undefined && known.facts === facts) return { pitch: await known.asked, cached: true };
 
-  const { talents, projects, brands } = store.data;
-  const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
   const platforms = ideaPlatformNames({ ...body, opportunity }, store.data);
   // The promise is kept, not the Pitch: two requests for one card make one model call.
   const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms) });
@@ -127,4 +142,17 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     if (cache.get(key)?.asked === asked) cache.delete(key);
     throw error;
   }
+}
+
+/**
+ * ai.md, revising the idea: the same facts, then the idea on screen and what
+ * the team asks. A Platform the request names is the one the idea names.
+ * Never cached: asking again is asking for another version.
+ */
+function revised(body: PitchBody, facts: string, names: string[], data: ActiveData, call: typeof callModel): Promise<Pitch> {
+  const { idea, request } = body.revise!;
+  const message = `${facts}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}\n\n# What the team asks\n${request}`;
+  const asked = servicesNamed(request);
+  const platforms = asked.length > 0 ? asked : ideaPlatformNames(body, data);
+  return call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message, schema: pitchOutputSchema(message, body.language, names, platforms) });
 }

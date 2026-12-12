@@ -1,4 +1,4 @@
-import { interpretFromStore } from "@/server/ai/interpret";
+import { InterpretRefusal, interpretFromStore } from "@/server/ai/interpret";
 import { InterpretCache } from "@/server/ai/interpretCache";
 import { AiError, callModel, interpretModelIdentity } from "@/server/ai/modelClient";
 import { getDb } from "@/server/db/client";
@@ -22,9 +22,9 @@ export async function POST(request: Request) {
     return failure("invalid_request", issues.join("; "));
   }
   try {
-    return Response.json(await interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel, cache));
+    return Response.json(await interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel, cache, body.data.current));
   } catch (error) {
-    if (error instanceof AiError) return failure(error.code, error.message);
+    if (error instanceof AiError || error instanceof InterpretRefusal) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/interpret", error);
     return failure("internal", "The question could not be interpreted");
   }

@@ -103,31 +103,35 @@ describe("Pitch: what the model wrote is checked", () => {
     return model.sent[1].user;
   };
 
-  it("the lengths of ai.md: title 60, text 400, and no other field", async () => {
+  it("the lengths: title 60, text 700, and no other field", async () => {
     expect(await retried({ ...GOOD, title: "x".repeat(61) })).toContain("title");
-    expect(await retried({ ...GOOD, text: "x".repeat(401) })).toContain("text");
+    expect(await retried({ ...GOOD, text: "x".repeat(701) })).toContain("text");
     // The Pitch has no next steps: the field is refused like any other that is not title or text.
     expect(await retried({ ...GOOD, nextSteps: ["Verifică disponibilitatea lui Drăcea"] })).toContain("nextSteps");
     expect(await retried({ ...GOOD, note: "extra" })).toContain("note");
   });
 
-  it("the text has 2 or 3 sentences, in Romanian and in English", async () => {
-    const ro = ["George Tănase se potrivește ca invitat.", "Are improvizația cerută.", "Aduce un public nou!", "Este legat de echipă.", "Merită o discuție?"];
-    const en = ["George Tănase fits as a guest.", "He has the improvisation the format needs.", "He brings a new audience!", "He is linked to the team."];
-    expect(await retried({ ...GOOD, text: ro[0] })).toContain("1 sentences; write 2 or 3 sentences");
-    expect(await retried({ ...GOOD, text: ro.slice(0, 4).join(" ") })).toContain("4 sentences");
+  it("the text has 2 to 5 sentences, in Romanian and in English", async () => {
+    const ro = ["George Tănase se potrivește ca invitat.", "Are improvizația cerută.", "Aduce un public nou!", "Este legat de echipă.", "Merită o discuție?", "Are energie."];
+    const en = ["George Tănase fits as a guest.", "He has the improvisation the format needs.", "He brings a new audience!", "He is linked to the team.", "He improvises.", "He has energy."];
+    expect(await retried({ ...GOOD, text: ro[0] })).toContain("1 sentences; write 2 to 5 sentences");
+    expect(await retried({ ...GOOD, text: ro.join(" ") })).toContain("6 sentences");
     expect(await retried({ ...GOOD, text: en[0] })).toContain("1 sentences");
-    expect(await retried({ ...GOOD, text: en.join(" ") })).toContain("4 sentences");
-    for (const text of [ro.slice(0, 2), ro.slice(0, 3)]) {
+    expect(await retried({ ...GOOD, text: en.join(" ") })).toContain("6 sentences");
+    for (const text of [ro.slice(0, 2), ro.slice(0, 5)]) {
       expect(pitchOutputSchema("", "ro").safeParse({ ...GOOD, text: text.join(" ") }).success).toBe(true);
     }
-    for (const text of [en.slice(0, 2), en.slice(0, 3)]) {
+    for (const text of [en.slice(0, 2), en.slice(0, 5)]) {
       expect(pitchOutputSchema("", "en").safeParse({ ...GOOD, text: text.join(" ") }).success).toBe(true);
     }
   });
 
-  it("a number that is not among the facts goes back to the model", async () => {
+  it("a number that is not among the facts goes back to the model; a small count of the idea does not", async () => {
     expect(await retried({ ...GOOD, text: "Are 850000 de urmăritori. Are și un public fidel." })).toContain("850000");
+    expect(await retried({ ...GOOD, text: "Are 850.000 de urmăritori. Are și un public fidel." })).toContain("850");
+    expect(await retried({ ...GOOD, text: "Ajunge la 40% din public. Are și un public fidel." })).toContain("40");
+    const small = { ...GOOD, text: "Trei episoade de 24 de ore pe YouTube. Fiecare are 3 provocări." };
+    expect(pitchOutputSchema("", "ro").safeParse(small).success).toBe(true);
   });
 
   it("a word about money goes back to the model, in either language", async () => {

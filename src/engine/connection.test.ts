@@ -56,13 +56,14 @@ describe("connectionPath", () => {
     expect(connectionPath("tal_b", "tal_a", index).projectIds).toEqual(["prj_b_side", "prj_a_side"]);
   });
 
-  it("distance 2: of several Talents in the middle, the one sharing the most Projects in total", () => {
+  it("distance 2: of several Talents in the middle, the one with the smallest circle", () => {
     const index = indexData(
       testData({
-        talents: ids("tal_a", "tal_b", "tal_mid_1", "tal_mid_2"),
+        talents: ids("tal_a", "tal_b", "tal_mid_1", "tal_mid_2", "tal_x", "tal_y"),
         projects: [
-          { id: "prj_1", talents: ["tal_a", "tal_mid_1"] },
-          { id: "prj_2", talents: ["tal_mid_1", "tal_b"] },
+          // tal_mid_1 has worked with four Talents, tal_mid_2 with two.
+          { id: "prj_1", talents: ["tal_a", "tal_mid_1", "tal_x"] },
+          { id: "prj_2", talents: ["tal_mid_1", "tal_b", "tal_y"] },
           { id: "prj_3", talents: ["tal_a", "tal_mid_2"] },
           { id: "prj_4", startDate: "2025-01-01", talents: ["tal_a", "tal_mid_2"] },
           { id: "prj_5", talents: ["tal_mid_2", "tal_b"] },
@@ -74,7 +75,7 @@ describe("connectionPath", () => {
     expect(path.projectIds).toEqual(["prj_4", "prj_5"]);
   });
 
-  it("distance 2: equal totals go to the smallest id", () => {
+  it("distance 2: equal circles go to the smallest id", () => {
     const index = indexData(
       testData({
         talents: ids("tal_a", "tal_b", "tal_mid_2", "tal_mid_1"),

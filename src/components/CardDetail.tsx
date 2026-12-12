@@ -1,13 +1,15 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
-import type { Answer, Meta, Pitch } from "@/shared/api";
+import { ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { PITCH_REQUEST_MAX, type Answer, type Meta, type Pitch } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
 import { Badge } from "./Badge";
+import { Button } from "./Button";
 import { differingFits } from "./compare";
 import { divisionVar } from "./division";
 import { Notice } from "./Notice";
@@ -15,7 +17,53 @@ import { divisionIndexOf } from "./OpportunityCard";
 import { ScoreMark } from "./ScoreMark";
 import { Skeleton } from "./Skeleton";
 
-export type PitchState = { status: "loading" } | { status: "ready"; pitch: Pitch } | { status: "error"; code: string };
+/** The Pitch of a card: its versions in the order they were written, the one shown, and a revision on its way. */
+export type PitchState =
+  | { status: "loading" }
+  | { status: "ready"; versions: Pitch[]; shown: number; revising: boolean; reviseError: string | null }
+  | { status: "error"; code: string };
+
+/** Revising the idea (ai.md): three ready requests and one typed in. */
+function PitchRequests({ t, disabled, onRevise }: { t: Translate; disabled: boolean; onRevise: (request: string) => void }) {
+  const [text, setText] = useState("");
+  const ready = ["card.pitchAnother", "card.pitchBolder", "card.pitchExisting"] as const;
+  const send = () => {
+    const request = text.trim();
+    if (!request || disabled) return;
+    onRevise(request);
+    setText("");
+  };
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        {ready.map((key) => (
+          <Button key={key} size="sm" disabled={disabled} onClick={() => onRevise(t(key))}>
+            {t(key)}
+          </Button>
+        ))}
+      </div>
+      <form
+        className="flex items-center gap-2 rounded-control bg-raised pl-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+      >
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={PITCH_REQUEST_MAX}
+          aria-label={t("card.pitchRequestLabel")}
+          placeholder={t("card.pitchRequestPlaceholder")}
+          className="h-11 min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-text-subtle lg:h-9"
+        />
+        <Button type="submit" variant="ghost" size="sm" disabled={disabled || !text.trim()} aria-label={t("card.pitchSend")}>
+          <ArrowUp aria-hidden className="size-4" />
+        </Button>
+      </form>
+    </div>
+  );
+}
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 /** Timing of one hop of the metro line: half-line out, line, half-line in, next station. */
@@ -213,6 +261,8 @@ export function CardDetail({
   pitch,
   t,
   names,
+  onRevise,
+  onShowVersion,
 }: {
   o: Opportunity;
   meta: Meta;
@@ -220,6 +270,8 @@ export function CardDetail({
   pitch: PitchState | undefined;
   t: Translate;
   names: Names;
+  onRevise: (request: string) => void;
+  onShowVersion: (index: number) => void;
 }) {
   const reduce = useReducedMotion();
   const nameOf = (id: string) => o.members.find((m) => m.id === id)?.name ?? names.talent(id);
@@ -253,8 +305,25 @@ export function CardDetail({
 
       {aiOn && (
         <Block title={t("card.pitch")} id="pitch">
-          <div className="mb-3">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <Badge>{t("card.aiLabel")}</Badge>
+            {pitch?.status === "ready" && pitch.versions.length > 1 && (
+              <div className="flex items-center gap-1 text-xs text-text-muted">
+                <Button variant="ghost" size="sm" aria-label={t("card.pitchPrevious")} disabled={pitch.shown === 0} onClick={() => onShowVersion(pitch.shown - 1)}>
+                  <ChevronLeft aria-hidden className="size-4" />
+                </Button>
+                <span className="tabular">{t("card.pitchVersion", { n: pitch.shown + 1, total: pitch.versions.length })}</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t("card.pitchNext")}
+                  disabled={pitch.shown === pitch.versions.length - 1}
+                  onClick={() => onShowVersion(pitch.shown + 1)}
+                >
+                  <ChevronRight aria-hidden className="size-4" />
+                </Button>
+              </div>
+            )}
           </div>
           {(!pitch || pitch.status === "loading") && (
             <div className="flex flex-col gap-2" aria-busy>
@@ -267,8 +336,24 @@ export function CardDetail({
           {pitch?.status === "error" && <Notice kind="error">{t(`errors.${pitch.code}` as "errors.internal")}</Notice>}
           {pitch?.status === "ready" && (
             <div>
-              <h4 className="text-lg font-semibold text-balance">{pitch.pitch.title}</h4>
-              <p className="mt-2 text-base text-text-muted">{pitch.pitch.text}</p>
+              <div className={`transition-opacity duration-(--duration-base) ${pitch.revising ? "opacity-50" : ""}`} aria-busy={pitch.revising}>
+                <h4 className="text-lg font-semibold text-balance">{pitch.versions[pitch.shown].title}</h4>
+                <p className="mt-2 text-base text-text-muted">{pitch.versions[pitch.shown].text}</p>
+              </div>
+              {pitch.revising && (
+                <div className="mt-3 flex items-center gap-3 text-xs font-medium text-text-muted">
+                  <span>{t("card.pitchWriting")}</span>
+                  <span className="h-0.5 flex-1 overflow-hidden rounded-full bg-meter-track">
+                    <span className="composer-sweep block h-full w-1/2" />
+                  </span>
+                </div>
+              )}
+              {pitch.reviseError && (
+                <div className="mt-3">
+                  <Notice kind="error">{t(`errors.${pitch.reviseError}` as "errors.internal")}</Notice>
+                </div>
+              )}
+              <PitchRequests t={t} disabled={pitch.revising} onRevise={onRevise} />
             </div>
           )}
         </Block>

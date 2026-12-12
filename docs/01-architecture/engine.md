@@ -258,11 +258,14 @@ Roles that member can play; `fitsRoles` is again the same list as
 
 **Connection Paths.** One per compared pair with `groups`. With `people`,
 one path only: from the Candidate to the Team member at the smallest
-distance (ties to the smallest id); none when the Team is empty. Each path:
-`fromId`, `toId`, `distance` (1, 2 or null), `viaTalentId` (distance 2
-only), `projectIds`. For distance 2, if several Talents qualify, choose the
-one sharing the most Projects with the pair in total; ties go to the
-smallest id. `projectIds` holds the shared Project for distance 1, or one
+distance; at distance 2, the one whose Talent in the middle has the
+smallest circle; ties to the smallest id; none when the Team is empty.
+Each path: `fromId`, `toId`, `distance` (1, 2 or null), `viaTalentId`
+(distance 2 only), `projectIds`. For distance 2, if several Talents
+qualify, choose the one with the smallest circle: the fewest Talents it
+shares a Project with. A link through a Talent who has worked with half
+the catalogue says little; the path shows the most telling introduction.
+Ties go to the smallest id. `projectIds` holds the shared Project for distance 1, or one
 Project per side for distance 2; when several exist, the most recent, ties
 to the smallest id.
 

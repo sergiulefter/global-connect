@@ -136,13 +136,16 @@ opens the detail panel. A sliding highlight marks the active row.
 | Enter search from Explore | Return the Globe to 1× zoom and clear pan while keeping its orientation, for every way of starting a Query. |
 | Any filter changes | Run the Query after 150 ms of no change; no AI call |
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
-| Question submitted | Progress line in the dock; on success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name |
+| Question submitted | Progress line in the dock; with results on screen, send the current Query with the question (`ai.md`, refining). On success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name; on `stand_in` show a Notice that the Anchor stands in for the name and was chosen by the AI |
+| Answer with `unknown_start` | Do not run the Query and keep what is on screen; show a Notice that the name is not in the data and the AI does not know it, asking for the public or the genre |
 | AI error | Notice with `errors.{code}`; filters and results stay usable |
 | New answer | Rows enter one after another, the first score counts up, the Disc updates (`../disc.md`) |
 | Returning to this screen | Keep an active Query during in-app navigation and run it again with current data |
 
-Each question is a fresh search. There are no chat bubbles and no list of
-earlier answers on the page.
+With results on screen, a question refines the current search unless it
+starts a new one (`ai.md`); the Composer placeholder says so
+(`ask.refinePlaceholder`). The conversation is the Filter Chips: there are
+no chat bubbles and no list of earlier questions or answers on the page.
 
 ## States
 

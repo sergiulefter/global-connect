@@ -10,11 +10,25 @@ import type { callModel } from "./modelClient";
 // out. The model only fills in fields; whether they make a Query is decided
 // here, and the Engine alone chooses Talents.
 
-/** What the model may write: any subset of the Query fields, and the names it could not match. */
-const modelOutputSchema = queryInputSchema.extend({ unknownNames: z.array(z.string().trim().min(1)).optional() });
+/**
+ * What the model may write: any subset of the Query fields, the names it
+ * could not match, the one of them the question starts from, and, with a
+ * current search, whether the question refines it.
+ */
+const modelOutputSchema = queryInputSchema.extend({
+  unknownNames: z.array(z.string().trim().min(1)).optional(),
+  unknownStart: z.string().trim().min(1).optional(),
+  mode: z.enum(["new", "refine"]).optional(),
+});
 type ModelOutput = z.infer<typeof modelOutputSchema>;
+type QueryFields = Omit<ModelOutput, "unknownNames" | "unknownStart" | "mode">;
 
-export type Interpreted = { query: Query; unknownNames: string[] };
+export type Interpreted = { query: Query; unknownNames: string[]; unknownStart: string | null };
+
+/** A request Interpret refuses before any model call: a current search that names a removed record. */
+export class InterpretRefusal extends Error {
+  readonly code = "invalid_request" as const;
+}
 
 /** Text as people compare it: no case, no diacritics, one kind of apostrophe, single spaces. */
 const plain = (text: string) =>
@@ -66,7 +80,7 @@ function unknownNameProblems(names: string[], question: string, query: Query, da
 }
 
 /** ai.md: the Anchor is not repeated in a filter. There it would widen the filter to everything the Anchor already has. */
-function withoutRepeatedAnchor(fields: Omit<ModelOutput, "unknownNames">): typeof fields {
+function withoutRepeatedAnchor(fields: QueryFields): QueryFields {
   const { anchorType, anchorId } = fields;
   const without = (ids: string[] | undefined) => ids?.filter((id) => id !== anchorId);
   if (anchorType === "genre") return { ...fields, genreIds: without(fields.genreIds) };
@@ -75,17 +89,63 @@ function withoutRepeatedAnchor(fields: Omit<ModelOutput, "unknownNames">): typeo
 }
 
 /**
+ * ai.md, refining: the changes the model wrote, on top of the current
+ * search. A field written replaces the current one, a list the whole list.
+ * A new Anchor brings back the defaults of Result Type and goal unless the
+ * model wrote them (query-spec.md rule 9).
+ */
+function refined(current: Query, changes: QueryFields): QueryFields {
+  const base: QueryFields = { ...current };
+  const anchorType = changes.anchorType === undefined ? current.anchorType : changes.anchorType;
+  const anchorId = changes.anchorId === undefined ? current.anchorId : changes.anchorId;
+  if (anchorType !== current.anchorType || anchorId !== current.anchorId) {
+    delete base.resultType;
+    delete base.goal;
+  }
+  return { ...base, ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)) };
+}
+
+/** The fields of a Query that differ from their defaults for its Anchor: the current search as the model reads it. */
+export function currentSearchFields(query: Query): Partial<Query> {
+  // The defaults of Result Type and goal depend on the Anchor; the Anchor itself is always written when there is one.
+  const defaults = { ...fillQueryDefaults({ anchorType: query.anchorType }), anchorType: null };
+  return Object.fromEntries(
+    Object.entries(query).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(defaults[key as keyof Query])),
+  ) as Partial<Query>;
+}
+
+/** The user message: the question alone, or after the current search it follows. */
+export function interpretUserMessage(question: string, current?: Query): string {
+  return current === undefined ? question : `Current search: ${JSON.stringify(currentSearchFields(current))}\nQuestion: ${question}`;
+}
+
+/** ai.md, a name the data does not have: it stands in only through a Segment or a Genre Anchor. */
+function unknownStartProblems(start: string | undefined, names: string[], query: Query): string[] {
+  if (start === undefined) return [];
+  if (!names.some((name) => plain(name) === plain(start))) return [`unknownStart: "${start}" is not in unknownNames; write it there too`];
+  if (query.anchorType !== null && query.anchorType !== "segment" && query.anchorType !== "genre") {
+    return [`unknownStart: for "${start}" the Anchor is the Audience Segment of its public or a Genre, or there is no Anchor`];
+  }
+  return [];
+}
+
+/**
  * The schema the model client validates with. Defaults, the rules of
  * query-spec.md, "every id exists" and "an unknown name comes from the
  * question" are part of it, so an answer that breaks one goes back to the
  * model once, with the rule that failed.
  */
-export function interpretedSchema(data: ActiveData, question: string) {
+export function interpretedSchema(data: ActiveData, question: string, current?: Query) {
   return modelOutputSchema.transform((output, ctx): Interpreted => {
-    const { unknownNames = [], ...fields } = output;
+    const { unknownNames = [], unknownStart, mode, ...fields } = output;
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
+    if (current !== undefined && mode === undefined) {
+      problem("mode: the message gives a current search; write mode new or refine");
+      return z.NEVER;
+    }
 
-    const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(fields)));
+    const asked = current !== undefined && mode === "refine" ? refined(current, fields) : fields;
+    const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
       return z.NEVER;
@@ -93,12 +153,13 @@ export function interpretedSchema(data: ActiveData, question: string) {
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
+      ...unknownStartProblems(unknownStart, unknownNames, complete.data),
     ];
     if (problems.length > 0) {
       problems.forEach(problem);
       return z.NEVER;
     }
-    return { query: complete.data, unknownNames: [...new Set(unknownNames)] };
+    return { query: complete.data, unknownNames: [...new Set(unknownNames)], unknownStart: unknownStart ?? null };
   });
 }
 
@@ -112,14 +173,18 @@ export async function interpret(
   today: string,
   call: typeof callModel,
   system = interpretSystemMessage(data, today),
+  current?: Query,
 ): Promise<InterpretAnswer> {
-  const { query, unknownNames } = await call({
+  const { query, unknownNames, unknownStart } = await call({
     job: "interpret",
     system,
-    user: question,
-    schema: interpretedSchema(data, question),
+    user: interpretUserMessage(question, current),
+    schema: interpretedSchema(data, question, current),
   });
-  return { query, warnings: unknownNames.map((name) => ({ code: "unknown_name", params: { name } })) };
+  const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
+  const warnings: InterpretAnswer["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
+  if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null ? "unknown_start" : "stand_in", params: { name: unknownStart } });
+  return { query, warnings };
 }
 
 type Lists = { data: ActiveData; dataVersion: number };
@@ -139,13 +204,17 @@ export async function interpretFromStore(
   today: string,
   call: typeof callModel,
   cache: InterpretCache,
+  current?: Query,
 ): Promise<InterpretAnswer> {
   let lists = await read();
   for (let asks = 1; asks <= MAX_ASKS; asks++) {
     const { data, dataVersion } = lists;
+    const removed = current === undefined ? [] : findUnknownQueryIds(current, data);
+    if (removed.length > 0) throw new InterpretRefusal(`current: rule 7: not in Active Data: ${removed.join(", ")}`);
     const system = interpretSystemMessage(data, today);
-    const answer = await cache.get({ question, today, dataVersion, system }, () =>
-      interpret(question, data, today, call, system),
+    const user = interpretUserMessage(question, current);
+    const answer = await cache.get({ question: user, today, dataVersion, system }, () =>
+      interpret(question, data, today, call, system, current),
     );
     const now = await read();
     if (now.dataVersion === lists.dataVersion || findUnknownQueryIds(answer.query, now.data).length === 0) return answer;

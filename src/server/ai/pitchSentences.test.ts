@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Language } from "../../shared/api";
 import { pitchOutputSchema } from "./pitch";
 
-// The text of a Pitch has 2 or 3 sentences (ai.md). What counts as one
+// The text of a Pitch has 2 to 5 sentences. What counts as one
 // sentence, where a full stop alone does not say.
 
 const NAMES = ["George Tănase", "A fost o Glumă cu Bordea și Micutzu", "IONUT RUSU vs. GEORGE TANASE", "Dr. Oetker Show"];
@@ -10,7 +10,7 @@ const NAMES = ["George Tănase", "A fost o Glumă cu Bordea și Micutzu", "IONUT
 const FACTS = "2 3 5 7";
 const PITCH = { title: "George Tănase, invitat" };
 
-/** How many sentences the check counts in a text: 2 and 3 pass, anything else is named in the problem. */
+/** How many sentences the check counts in a text: 2 to 5 pass, anything else is named in the problem. */
 function sentences(text: string, language: Language): number {
   const result = pitchOutputSchema(FACTS, language, NAMES).safeParse({ ...PITCH, text });
   if (result.success) return -1;
@@ -26,9 +26,9 @@ describe("Pitch sentences: quotation marks", () => {
     expect(passes("Se potrivește (are improvizație.) Este legat de echipă.", "ro")).toBe(true);
   });
 
-  it("four sentences are four, also when one ends inside a quotation", () => {
-    expect(sentences("George Tănase se potrivește. Formatul este „A fost o Glumă.” Este legat de echipă. Aduce public nou.", "ro")).toBe(4);
-    expect(sentences("He fits. The format is “A fost o Glumă.” He is linked. He brings a new audience.", "en")).toBe(4);
+  it("six sentences are six, also when one ends inside a quotation", () => {
+    expect(sentences("George Tănase se potrivește. Formatul este „A fost o Glumă.” Este legat de echipă. Aduce public nou. Are improvizație. Are energie.", "ro")).toBe(6);
+    expect(sentences("He fits. The format is “A fost o Glumă.” He is linked. He brings a new audience. He improvises. He has energy.", "en")).toBe(6);
   });
 });
 

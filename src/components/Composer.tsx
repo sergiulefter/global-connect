@@ -141,7 +141,7 @@ export function Composer({
           value={text}
           rows={1}
           maxLength={500}
-          placeholder={t(explore ? "ask.homePlaceholder" : "ask.placeholder")}
+          placeholder={t(explore ? "ask.homePlaceholder" : "ask.refinePlaceholder")}
           onFocus={() => {
             onActivate?.();
             setOpen(true);

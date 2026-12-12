@@ -101,10 +101,16 @@ values, only with `approve`), optional `language` as above, for the
 Returns the Proposal and the new `dataVersion`.
 
 **POST /api/ai/interpret**
-Body: `text` (1 to 500 characters), `language` (`ro` or `en`).
-Returns: `query` (complete), `warnings`: list of `code: unknown_name` with
-`params.name` for names the model could not match to a Talent, Project or
-Brand.
+Body: `text` (1 to 500 characters), `language` (`ro` or `en`), and
+optionally `current`: the complete Query on screen, which the question may
+refine (`ai.md`). A `current` naming an id not in Active Data is refused
+with `invalid_request`.
+Returns: `query` (complete), `warnings`: a list, each with `params.name`:
+`code: unknown_name` for names the model could not match to a Talent,
+Project or Brand; `code: stand_in` when the Anchor stands in for the name
+the question starts from; `code: unknown_start` when the question starts
+from a name the model does not know (the Interface then does not run the
+Query).
 
 **POST /api/ai/extract**
 Body: `text` (1 to 4000 characters), `language`.
@@ -113,7 +119,10 @@ list is a valid answer.
 
 **POST /api/ai/pitch**
 Body: `opportunity` (as returned by `/api/opportunities`), `query`,
-`dataVersion`, `language`.
+`dataVersion`, `language`, and optionally `revise`: `idea` (the `title`
+and `text` on screen) and `request` (1 to 200 characters) for a new
+version of the idea (`ai.md`, revising the idea); a revision is never
+cached.
 Returns: `pitch` with `title` and `text`; and `cached` (boolean).
 A `dataVersion` that is not the current Data Version is refused with
 `invalid_request`: the Pitch is written from the Reasons and Risks of the

@@ -141,8 +141,9 @@ Mobile app, login and accounts, user roles and a separate artist view,
 free-form graph views, a full 3D scene, scraping inside the app, the group's private data,
 feedback and rating of
 Opportunities, translation step before the model, a light theme, any AI job
-not listed in section 5, tool calling by the model, follow-up questions
-that depend on the previous one, Proposals about Exclusivity, Skills,
+not listed in section 5, tool calling by the model, a free chat about the
+results (a follow-up only refines the search on screen or revises the
+Pitch of a card, `ai.md`), Proposals about Exclusivity, Skills,
 Genres or Audience Segments.
 
 ## 9. The product is done when
