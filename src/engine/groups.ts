@@ -2,7 +2,7 @@ import type { Opportunity } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { connectionPath } from "./connection";
 import type { DataIndex } from "./indexData";
-import { rank } from "./order";
+import { compareRank } from "./order";
 import { pairTable, type PairScore, type PairTable } from "./pairs";
 import { toMember } from "./people";
 import { opportunityRisks, type Pair } from "./risks";
@@ -36,9 +36,60 @@ export function kept(pairs: readonly PairScore[], query: Query): boolean {
   return true;
 }
 
+export type Group = { id: string; score: number; memberIds: string[] };
+
+/** Score every eligible group, retaining at most the Query limit (1 to 10). */
+export function rankGroups(
+  ids: readonly string[],
+  query: Query,
+  index: DataIndex,
+  table: PairTable,
+  pointsOf: (members: string[], pairs: PairScore[]) => number[],
+): Group[] {
+  const best: { item: Group; reach: number }[] = [];
+  function consider(memberIds: string[], pairs: PairScore[]) {
+    if (!kept(pairs, query)) return;
+    const score = pointsOf(memberIds, pairs).reduce((sum, points) => sum + points, 0);
+    const last = best[query.limit - 1];
+    if (last && score < last.item.score) return;
+    const reach = memberIds.reduce((sum, id) => sum + (index.talent(id).reach ?? 0), 0);
+    if (last && score === last.item.score && reach < last.reach) return;
+    const entry = { item: { id: memberIds.join("+"), memberIds, score }, reach };
+    if (last && compareRank(entry, last) >= 0) return;
+    best.push(entry);
+    best.sort(compareRank);
+    if (last) best.pop();
+  }
+
+  if (query.anchorType === "talent" && query.anchorId !== null) {
+    // At most two Candidates here, and the Anchor may sort between them.
+    for (const choice of combinations(ids, query.groupSize - 1)) {
+      const members = sorted([query.anchorId, ...choice]);
+      consider(members, pairsOf(members).map(([a, b]) => table(a, b)));
+    }
+  } else if (ids.length >= query.groupSize) {
+    // Each pair occurs in many triples. Look it up once, then walk the
+    // lower triangle in id order without building the list of triples.
+    const rows = ids.map((b, j) => ids.slice(0, j).map((a) => table(a, b)));
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const ab = rows[j][i];
+        if (query.groupSize === 2) {
+          consider([ids[i], ids[j]], [ab]);
+          continue;
+        }
+        for (let k = j + 1; k < ids.length; k++) {
+          consider([ids[i], ids[j], ids[k]], [ab, rows[k][i], rows[k][j]]);
+        }
+      }
+    }
+  }
+  return best.map(({ item }) => item);
+}
+
 /** Step 5 for one group. */
 function toOpportunity(
-  group: { id: string; score: number; memberIds: readonly string[] },
+  group: Group,
   anchorId: string | null,
   table: PairTable,
   target: Target,
@@ -95,24 +146,6 @@ export function groupOpportunities(
 ): Opportunity[] {
   const anchorId = query.anchorType === "talent" ? query.anchorId : null;
   const table = pairTable(target, query, index);
-  const scored: { id: string; score: number; memberIds: string[] }[] = [];
-
-  // With a Talent Anchor every group is the Anchor plus groupSize - 1 Candidates.
-  const picked = anchorId === null ? query.groupSize : query.groupSize - 1;
-  for (const combination of combinations(candidateIds, picked)) {
-    const memberIds = anchorId === null ? combination : sorted([anchorId, ...combination]);
-    const pairs = pairsOf(memberIds).map(([a, b]) => table(a, b));
-    if (!kept(pairs, query)) continue;
-    scored.push({
-      id: memberIds.join("+"),
-      score: groupPoints(pairs).reduce((sum, points) => sum + points, 0),
-      memberIds,
-    });
-  }
-
-  const reachOf = (group: { memberIds: string[] }) =>
-    group.memberIds.reduce((sum, id) => sum + (index.talent(id).reach ?? 0), 0);
-  return rank(scored, query.limit, reachOf).map((group) =>
-    toOpportunity(group, anchorId, table, target, query, index, today),
-  );
+  const groups = rankGroups(candidateIds, query, index, table, (_, pairs) => groupPoints(pairs));
+  return groups.map((group) => toOpportunity(group, anchorId, table, target, query, index, today));
 }

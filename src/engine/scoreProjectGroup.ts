@@ -18,17 +18,16 @@ import { MAX_POINTS } from "./values";
  * members' `people` values, where a member it does not apply to counts 0.5.
  */
 export function projectGroupPoints(members: readonly PersonParts[], pairs: readonly PairScore[]): number[] {
-  const overMembers = (component: Exclude<Component, "connection">) =>
-    points(component, members.map((parts) => parts[component].value));
+  const [a, b, c] = members;
   return [
-    overMembers("audience"),
-    points("connection", pairs.map((pair) => pair.connection)),
-    overMembers("skills"),
-    overMembers("roles"),
-    overMembers("genre"),
-    overMembers("experience"),
-    overMembers("platform"),
-    overMembers("home"),
+    points("audience", a.audience.value, b.audience.value, c?.audience.value),
+    points("connection", pairs[0].connection, pairs[1]?.connection, pairs[2]?.connection),
+    points("skills", a.skills.value, b.skills.value, c?.skills.value),
+    points("roles", a.roles.value, b.roles.value, c?.roles.value),
+    points("genre", a.genre.value, b.genre.value, c?.genre.value),
+    points("experience", a.experience.value, b.experience.value, c?.experience.value),
+    points("platform", a.platform.value, b.platform.value, c?.platform.value),
+    points("home", a.home.value, b.home.value, c?.home.value),
   ];
 }
 

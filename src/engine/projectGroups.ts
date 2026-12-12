@@ -1,9 +1,8 @@
 import type { ConnectionPath, Opportunity, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { connectionPath, pathToTeam } from "./connection";
-import { combinations, kept, pairsOf } from "./groups";
+import { pairsOf, rankGroups, type Group } from "./groups";
 import type { DataIndex } from "./indexData";
-import { rank } from "./order";
 import { pairTable, type PairTable } from "./pairs";
 import { toMember } from "./people";
 import { overBudget, pairBrandConflicts, reachGap, recentCollaboration, targetBrandConflict } from "./risks";
@@ -18,8 +17,6 @@ import { opportunityUnknowns } from "./unknowns";
 // is compared with the Project as with `people`; the compared pairs are the
 // pairs of members, as with every group, and the Team is not part of them.
 // As in groups.ts, every group is scored and only the kept ones are explained.
-
-type Group = { id: string; score: number; memberIds: string[] };
 
 /** Step 5 for one group. */
 function toOpportunity(
@@ -105,20 +102,8 @@ export function projectGroupOpportunities(
     return parts;
   };
 
-  const scored: Group[] = [];
-  for (const memberIds of combinations(candidateIds, query.groupSize)) {
-    const pairs = pairsOf(memberIds).map(([a, b]) => table(a, b));
-    // The drop rules of `groups`: Restriction, collaboration, differentDivisions.
-    if (!kept(pairs, query)) continue;
-    scored.push({
-      id: memberIds.join("+"),
-      score: projectGroupPoints(memberIds.map(partsOf), pairs).reduce((sum, points) => sum + points, 0),
-      memberIds,
-    });
-  }
-
-  const reachOf = (group: Group) => group.memberIds.reduce((sum, id) => sum + (index.talent(id).reach ?? 0), 0);
-  return rank(scored, query.limit, reachOf).map((group) =>
-    toOpportunity(group, partsOf, table, target, query, index, today),
+  const groups = rankGroups(candidateIds, query, index, table, (members, pairs) =>
+    projectGroupPoints(members.map(partsOf), pairs),
   );
+  return groups.map((group) => toOpportunity(group, partsOf, table, target, query, index, today));
 }
