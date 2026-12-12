@@ -2,9 +2,11 @@ import type { Member, Opportunity, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { pathToTeam } from "./connection";
 import type { DataIndex } from "./indexData";
+import { opportunityRisks } from "./risks";
 import { scorePerson } from "./scorePerson";
 import { without } from "./sets";
 import type { Target } from "./target";
+import { audienceMissingForPerson, opportunityUnknowns } from "./unknowns";
 
 // Steps 3 to 5 of docs/01-architecture/engine.md for Result Type `people`:
 // one Opportunity per Candidate.
@@ -41,6 +43,7 @@ export function peopleOpportunities(
   target: Target,
   query: Query,
   index: DataIndex,
+  today: string,
 ): Opportunity[] {
   const opportunities: Opportunity[] = [];
 
@@ -66,9 +69,26 @@ export function peopleOpportunities(
             target.segments === null ? [] : without(index.segmentsOf(candidateId), target.segments),
         },
       ],
-      // Risks and Unknowns are the next part of the build (engine.md step 5).
-      risks: [],
-      unknowns: [],
+      risks: opportunityRisks(
+        {
+          payableIds: [candidateId],
+          // The compared pairs: the Candidate with each Talent of the Team.
+          pairs: target.team.map((memberId) => [candidateId, memberId] as const),
+          budget: target.budget,
+          targetCase: { candidateId, brandId: target.brandId },
+          today,
+        },
+        index,
+      ),
+      unknowns: opportunityUnknowns(
+        {
+          audienceMissingIds: audienceMissingForPerson(candidateId, target.segments !== null, query, index),
+          payableIds: [candidateId],
+          budget: target.budget,
+        },
+        query,
+        index,
+      ),
     });
   }
   return opportunities;

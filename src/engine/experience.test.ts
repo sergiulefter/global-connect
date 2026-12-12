@@ -39,9 +39,21 @@ describe("hasExperience", () => {
     expect(hasExperience("tal_guest_elsewhere", "episode", null, index)).toBe(true);
   });
 
-  it("only an episode takes its parent's type: a festival edition is a live_show", () => {
+  it("any child counts as its parent: an edition of a festival is festival experience", () => {
+    expect(hasExperience("tal_edition_act", "festival", null, index)).toBe(true);
     expect(hasExperience("tal_edition_act", "live_show", null, index)).toBe(true);
-    expect(hasExperience("tal_edition_act", "festival", null, index)).toBe(false);
+    expect(hasExperience("tal_edition_act", "video_series", null, index)).toBe(false);
+  });
+
+  it("a child of the Anchor Project is the Anchor Project: an edition of the Anchor festival does not count", () => {
+    expect(hasExperience("tal_edition_act", "festival", "prj_festival", index)).toBe(false);
+    expect(hasExperience("tal_edition_act", "live_show", "prj_festival", index)).toBe(false);
+  });
+
+  it("the parent of an Anchor that is a child still counts: only the Anchor and its children are left out", () => {
+    // The Anchor is one episode; the guest's other work on that series is elsewhere.
+    expect(hasExperience("tal_guest_here", "episode", "prj_other_ep", index)).toBe(true);
+    expect(hasExperience("tal_guest_elsewhere", "episode", "prj_other_ep", index)).toBe(false);
   });
 
   it("the Anchor Project does not count", () => {

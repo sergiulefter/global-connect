@@ -12,7 +12,9 @@ database, no clock.
 - **Compared pairs**: with Result Type `groups`, every pair of Talents in
   the group. With `people`, the Candidate paired with each Talent of the
   Team.
-- **Not set**: a part of the Target that the Anchor does not provide.
+- **Not set**: a part of the Target that the Anchor does not provide. A
+  part with nothing in it is also not set: a Talent Anchor with no Audience
+  Segment, a Project that needs no Skill.
 - **Check period**: the Query's period when set; otherwise the single day
   `today`.
 
@@ -69,7 +71,8 @@ Count the Talents removed by rules 6, 7 and 8 and return the three counts as
 `hidden` (`unavailable`, `exclusivity`, `restriction`).
 
 If a Talent Anchor is itself unavailable in the period, return no
-Opportunities and the warning `anchor_unavailable`.
+Opportunities and the warning `anchor_unavailable`. The three `hidden`
+counts are then 0.
 
 ## Step 3: Opportunities
 
@@ -106,7 +109,9 @@ value for every compared pair and take the mean. Then:
 | `home`       | 5  |
 
 A component marked **not applicable** below has value 0.5 and its Reason
-carries `applicable: false`.
+carries `applicable: false`. With `groups`, a pair the component does not
+apply to counts 0.5 in the mean, and the Reason carries `applicable: true`
+when the component applies to at least one pair.
 
 J(X, Y) means: size of the intersection divided by size of the union of two
 sets; 0 when the union is empty. "The other side" is the Target, or the
@@ -118,7 +123,9 @@ other Talent of a compared pair.
 - goal `similar_audience`: value = J
 - goal `balanced`: value = 1 - |2J - 1|
 - the Talent has no Audience Segment: value = 0.5 and add Unknown
-  `audience_missing` for that Talent.
+  `audience_missing` for that Talent
+- a Talent Anchor with no Audience Segment (so not applicable): add
+  Unknown `audience_missing` for the Anchor.
 
 **connection.** Distance counts shared Projects only (strong links).
 - `people` with an empty Team: not applicable
@@ -144,12 +151,14 @@ else 0.
 - other side is not a Talent: value = share of the Target's Genres that the
   Candidate has.
 
-**experience.** An `episode` also counts as a Project of its Parent
-Project's type: a guest on an episode of a series has `video_series`
-experience.
+**experience.** A Project with a Parent Project also counts as a Project
+of the parent's type: a guest on an episode of a series has `video_series`
+experience, an act at an edition of a festival has `festival` experience.
+A child of the Anchor Project is treated as the Anchor Project and does
+not count.
 - Target `projectType` not set: not applicable
 - `people`: value = 1 when the Candidate has at least one Project of that
-  type other than the Anchor Project and its episodes, else 0
+  type other than the Anchor Project, else 0
 - `groups`: the share of the pair (0, 0.5 or 1) that has at least one
   Project of that type.
 
@@ -212,19 +221,22 @@ are not set.
 | `over_budget` | The Target has a budget and the sum of the Fees of the Opportunity's Talents, without a Talent Anchor, is larger. A missing Fee counts as 0. | talentIds, totalFee, budget |
 | `brand_category_conflict` | The two Talents of a compared pair each have a `brand_campaign` Project with different Brands of the same Brand Category; or the Target has a `brandId` and the Candidate has a `brand_campaign` Project with a different Brand of the same Brand Category | talentIds, brandIds, categoryId. For a pair: both Talents and the Brands in conflict. For the Target case: the Candidate only, then the Target's Brand followed by the Candidate's conflicting Brands |
 | `reach_gap` | For a compared pair: both Reach known and smaller / larger < 0.1 | talentIds |
-| `recent_collaboration` | A compared pair shares a Project dated within 365 days before `today` | talentIds, projectId |
+| `recent_collaboration` | A compared pair shares a Project dated within 365 days before `today`: from `today` minus 365 days to `today`, both included. A Project dated after `today` does not count | talentIds, projectId |
 
 Each Risk code appears at most once per compared pair (for `over_budget`,
-once per Opportunity; for the Target case of `brand_category_conflict`,
-once per Candidate and Brand Category). When several Projects or Brands
+once per Opportunity; for `brand_category_conflict`, once per compared pair
+and Brand Category, and in the Target case once per Candidate and Brand
+Category). When several Projects or Brands
 qualify, `recent_collaboration` takes the most recent shared Project, ties
 to the smallest id, and `brandIds` lists every Brand in conflict, sorted by
 id.
 
 **Unknowns.** `audience_missing` (params: talentId), at most once per
-Talent; `fee_missing` (params: talentId) when the Target has a budget and
-the Talent has no Fee; `availability_not_checked` (no params) when the
-Query has no period.
+Talent, and only when `audience` needed that Talent's Audience Segments
+(step 4); `fee_missing` (params: talentId) when the Target has a budget and
+the Talent has no Fee, never for a Talent Anchor, whose Fee is not part of
+the sum; `availability_not_checked` (no params) when the Query has no
+period.
 
 ## Step 6: order and cut
 
@@ -256,7 +268,7 @@ Query: `anchorType: project`, `anchorId: P0`, defaults (so `people`, goal
 | skills     | 1 of 2 | 0.5 | round(7.5) = 8 |
 | roles      | can play guest | 1 | 15 |
 | genre      | 1 of the Project's 2 Genres | 0.5 | 5 |
-| experience | no other video_series, no episode of one | 0 | 0 |
+| experience | no other video_series, no child of one | 0 | 0 |
 | platform   | shares youtube | 1 | 5 |
 | home       | not External | 1 | 5 |
 

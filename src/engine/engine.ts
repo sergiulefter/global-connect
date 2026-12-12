@@ -31,7 +31,7 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
     throw new Error("Result Type groups is not built yet (Engine 2 of the build plan)");
   }
 
-  const opportunities = peopleOpportunities(candidates.ids, target, query, index)
+  const opportunities = peopleOpportunities(candidates.ids, target, query, index, today)
     .sort(byScoreThenId)
     .slice(0, query.limit);
   return { opportunities, hidden: candidates.hidden, warnings: [] };

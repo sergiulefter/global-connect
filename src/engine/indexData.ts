@@ -24,6 +24,8 @@ export type DataIndex = {
   platformsOf: Lookup<Platform>;
   /** The Projects a Talent is on. */
   projectsOf: Lookup<string>;
+  /** The Brands of the `brand_campaign` Projects a Talent is on. */
+  campaignBrandsOf: Lookup<string>;
   unavailabilityOf: Rows<Unavailability>;
   exclusivitiesOf: Rows<Exclusivity>;
 
@@ -99,6 +101,11 @@ export function indexData(data: ActiveData): DataIndex {
       }
     }
   }
+  const campaignBrand = new Map(
+    data.projects.flatMap((p) =>
+      p.type === "brand_campaign" && p.brandId !== null ? [[p.id, p.brandId] as const] : [],
+    ),
+  );
   const restrictedPairs = new Set(data.restrictions.map((r) => pairKey(r.talentAId, r.talentBId)));
 
   return {
@@ -114,6 +121,11 @@ export function indexData(data: ActiveData): DataIndex {
     rolesOf: sets(data.talentRoles, (r) => r.talentId, (r) => r.role),
     platformsOf: sets(data.talentPlatforms, (r) => r.talentId, (r) => r.platform),
     projectsOf: sets(data.projectTalents, (r) => r.talentId, (r) => r.projectId),
+    campaignBrandsOf: sets(
+      data.projectTalents.filter((r) => campaignBrand.has(r.projectId)),
+      (r) => r.talentId,
+      (r) => campaignBrand.get(r.projectId) as string,
+    ),
     unavailabilityOf: rowsBy(data.unavailability, (r) => r.talentId),
     exclusivitiesOf: rowsBy(data.exclusivities, (r) => r.talentId),
 
