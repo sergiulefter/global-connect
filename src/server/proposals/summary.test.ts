@@ -22,16 +22,16 @@ describe("Proposal summary", () => {
   });
 
   it("an edited Talent: each field with its label, the value before and the value after", () => {
-    const input: ChangeInput = { action: "edit", entity: "talent", recordId: "tal_costi_max", after: { fee: 8000, divisionId: "div_global_records", isExternal: true, type: "actor" } };
-    expect(en(input)).toBe("Changes Costi Max: Type: YouTuber → Actor; Division: Global Talent United → Global Records; External: no → yes; Fee: €1,500 → €8,000.");
+    const input: ChangeInput = { action: "edit", entity: "talent", recordId: "tal_costi_max", after: { fee: 8000, divisionId: "div_externi", isExternal: true, type: "actor" } };
+    expect(en(input)).toBe("Changes Costi Max: Type: YouTuber → Actor; Division: Global Talent United → Colaboratori externi; External: no → yes; Fee: €1,500 → €8,000.");
     expect(ro({ ...input, after: { fee: null } })).toContain("Onorariu: 1.500 € → necunoscut");
   });
 
   it("a Talent, a Project and a Restriction, added and removed", () => {
     const talent = { name: "Persoană Nouă", type: "singer", divisionId: "div_externi", isExternal: true };
     expect(en({ action: "add", entity: "talent", after: talent })).toBe("Adds a new person: Persoană Nouă (Singer, Colaboratori externi).");
-    expect(ro({ action: "remove", entity: "talent", recordId: "tal_antonia" })).toBe("Se șterge Antonia din date.");
-    const project = { title: "Serial nou", type: "video_series", status: "proposed", startDate: "2027-03-01" };
+    expect(ro({ action: "remove", entity: "talent", recordId: "tal_costi_max" })).toBe("Se șterge Costi Max din date.");
+    const project = { title: "Serial nou", type: "video_series", status: "proposed", startDate: "2027-03-01", talents: [{ talentId: "tal_antonia", role: "host" }] };
     expect(ro({ action: "add", entity: "project", after: project })).toBe("Se adaugă un proiect nou: Serial nou (Serie video).");
     expect(en({ action: "remove", entity: "project", recordId: "prj_a_fost_o_gluma" })).toBe("Removes the project A fost o Glumă cu Bordea și Micutzu.");
     const restriction = { talentAId: "tal_smiley", talentBId: "tal_antonia", reason: "dispute" };

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { asc, desc, eq, ne, sql } from "drizzle-orm";
 import type { ActiveData } from "../../shared/activeData";
 import type { DecisionAnswer, DecisionBody, Language, ProposalBody, ProposalListStatus } from "../../shared/api";
@@ -7,6 +8,7 @@ import type { Db } from "../db/client";
 import { readActiveData } from "../db/readStore";
 import * as schema from "../db/schema";
 import { applyChange, newId } from "./apply";
+import { newProblems } from "./result";
 import { ProposalRefusal, readChange, type Change } from "./change";
 import { summaryOf } from "./summary";
 
@@ -100,13 +102,23 @@ export async function decide(db: Db, id: string, body: DecisionBody, now: Date):
     const data = await readActiveData(tx);
     const change = changeToApply(row, body.after, data);
     await applyChange(tx, change, row.source, now);
-    // Edited values are the Proposal from now on: History shows what was approved.
-    const edited = body.after === undefined ? {} : rewritten(change, data, body.language);
-    const [approved] = await saved({ status: "approved", ...decided, ...edited });
+    // What was written is checked too, not only what was meant to be: nothing is kept if a rule broke.
+    const broken = newProblems(data, await readActiveData(tx)).filter((problem) => !isNewTalentAlone(change, problem));
+    if (broken.length > 0) throw new Error(`Proposal ${id} left Active Data outside the Dataset rules: ${broken.join("; ")}`);
+    // History shows what was approved: the edited values, and the values
+    // the change really replaced, which another approval may have changed
+    // since the Proposal was written.
+    const sameAsWritten = body.after === undefined && isDeepStrictEqual(change.before, row.before);
+    const shown = sameAsWritten ? {} : rewritten(change, data, body.language);
+    const [approved] = await saved({ status: "approved", ...decided, ...shown });
     const [next] = await tx.update(schema.meta).set({ dataVersion: sql`${schema.meta.dataVersion} + 1` }).returning();
     return { proposal: toProposal(approved), dataVersion: next.dataVersion };
   });
 }
+
+/** data-model.md: a Talent added by a Proposal may have no Genre, Audience Segment or Project yet. */
+const isNewTalentAlone = (change: Change, problem: string) =>
+  change.action === "add" && change.entity === "talent" && problem.includes("has no Genre, no Audience Segment and no Project");
 
 const rewritten = (change: Change, data: ActiveData, language: Language) => ({
   before: change.before,

@@ -2,12 +2,13 @@ import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { Language } from "../../shared/api";
 import { dateSchema, idSchema, talentTypeSchema } from "../../shared/enums";
-import { projectValuesSchema, talentFieldSchema } from "../../shared/proposal";
+import { projectValuesSchema, storedTextSchema, talentFieldSchema } from "../../shared/proposal";
 import { ProposalRefusal, readChange, type ChangeInput } from "../proposals/change";
 import type { Draft } from "../proposals/store";
 import { summaryOf } from "../proposals/summary";
 import { extractSystemMessage, extractUserMessage } from "./extractPrompt";
 import type { callModel } from "./modelClient";
+import { sentenceCount } from "./sentences";
 
 // Job 2, Extract (docs/01-architecture/ai.md): the text of the Edit Box in,
 // Proposals out. The model only names changes; whether each one can be a
@@ -17,8 +18,8 @@ import type { callModel } from "./modelClient";
 /** The `source` of every Proposal that Extract makes. */
 export const AI_SOURCE = "AI, from text entered by the marketing team";
 
-const text = z.string().trim().min(1);
-const note = z.string().nullable().optional();
+const text = storedTextSchema.trim().min(1);
+const note = storedTextSchema.nullable().optional();
 const change = <K extends string, S extends z.ZodRawShape>(kind: K, fields: S) =>
   z.strictObject({ kind: z.literal(kind), reason: text, ...fields });
 
@@ -76,15 +77,21 @@ function inputsOf(change: ModelChange, data: ActiveData, today: string): ChangeI
 
 /**
  * The schema the model client validates with. A change that is not well
- * formed (a value of the wrong kind, an end before the start) goes back to
- * the model once. A well formed change that Active Data does not allow is
+ * formed (a value of the wrong kind, an end before the start, a reason of
+ * several sentences) goes back to the model once. A well formed change that Active Data does not allow is
  * dropped, as ai.md says: an id that is in no list, nothing to remove, a
  * value that is already set.
  */
 export function extractedSchema(data: ActiveData, today: string, language: Language) {
+  const names = [...data.talents.map((t) => t.name), ...data.projects.map((p) => p.title), ...data.brands.map((b) => b.name)];
   return modelOutputSchema.transform((output, ctx): Draft[] => {
     const drafts: Draft[] = [];
     output.changes.forEach((modelChange, index) => {
+      // ai.md: the reason is one sentence. It is shown on the card and kept in History.
+      const sentences = sentenceCount(modelChange.reason, names, language);
+      if (sentences !== 1) {
+        ctx.issues.push({ code: "custom", message: `changes.${index}.reason: ${sentences} sentences; write one sentence`, input: modelChange });
+      }
       for (const input of inputsOf(modelChange, data, today)) {
         try {
           const checked = readChange(input, data);
@@ -112,5 +119,37 @@ export function extract(text: string, language: Language, data: ActiveData, toda
     system: extractSystemMessage(data, today),
     user: extractUserMessage(text, language),
     schema: extractedSchema(data, today, language),
+  });
+}
+
+type Lists = { data: ActiveData; dataVersion: number };
+
+/**
+ * Extract on the Store as it is when the answer leaves. The model takes
+ * seconds; an approval in that time may remove a record a change points
+ * to, and the Proposal would be stale before anyone saw it. When Active
+ * Data changed meanwhile, each change is checked again on what is there
+ * now, with `before` and `summary` written from it; what no longer holds
+ * is dropped.
+ */
+export async function extractFromStore(
+  text: string,
+  language: Language,
+  read: () => Promise<Lists>,
+  today: string,
+  call: typeof callModel,
+): Promise<Draft[]> {
+  const asked = await read();
+  const drafts = await extract(text, language, asked.data, today, call);
+  const now = await read();
+  if (now.dataVersion === asked.dataVersion) return drafts;
+  return drafts.flatMap((draft): Draft[] => {
+    try {
+      const checked = readChange(draft, now.data);
+      return [{ ...draft, ...checked, summary: summaryOf(checked, now.data, language) }];
+    } catch (error) {
+      if (error instanceof ProposalRefusal) return [];
+      throw error;
+    }
   });
 }

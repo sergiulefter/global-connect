@@ -9,6 +9,8 @@ import { ProposalRefusal, readChange, type ChangeInput } from "./change";
 const data = readSeedFiles(join(process.cwd(), "data", "seed"));
 const TANASE = "tal_george_tanase";
 const unavailable = { talentId: TANASE, startDate: "2026-12-13", endDate: "2027-02-13" };
+/** The two hosts of A fost o Glumă, as an episode of it lists them. */
+const HOSTS = [{ talentId: "tal_micutzu", role: "host" }, { talentId: "tal_catalin_bordea", role: "host" }];
 
 /** The error code and message of a change that is refused. */
 function refusal(input: ChangeInput, keep?: "changed" | "all"): string {
@@ -68,9 +70,9 @@ describe("Proposal: add", () => {
   });
 
   it("a Project: its Parent Project, Brand and Talents exist; an episode needs a parent that has none", () => {
-    const after = { title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01" };
-    const change = readChange({ action: "add", entity: "project", after: { ...after, talents: [{ talentId: TANASE, role: "guest" }] } }, data);
-    expect(change.after).toMatchObject({ parentId: "prj_a_fost_o_gluma", brandId: null, budget: null, returningGuests: false, talents: [{ talentId: TANASE, role: "guest" }] });
+    const after = { title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01", talents: [...HOSTS] };
+    const change = readChange({ action: "add", entity: "project", after: { ...after, talents: [...HOSTS, { talentId: TANASE, role: "guest" }] } }, data);
+    expect(change.after).toMatchObject({ parentId: "prj_a_fost_o_gluma", brandId: null, budget: null, returningGuests: false });
     expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: null } })).toContain("after.parentId");
     expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_nothing" } })).toContain("after.parentId");
     expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_afg_ep68_alex_velea" } })).toContain("has a Parent Project itself");
@@ -120,5 +122,61 @@ describe("Proposal: edit and remove", () => {
     const hosts = (series.before?.talents as { talentId: string }[]).map((t) => t.talentId).sort();
     expect(hosts).toEqual(["tal_catalin_bordea", "tal_micutzu"]);
     expect(readChange({ action: "remove", entity: "talent", recordId: TANASE }, data).before).toMatchObject({ name: "George Tănase", fee: 2500 });
+  });
+});
+
+describe("Proposal: Active Data keeps the rules of the Dataset", () => {
+  const episode = { title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01" };
+  const add = (after: object): ChangeInput => ({ action: "add", entity: "project", after: after as ChangeInput["after"] });
+
+  it("an episode lists the hosts of its series: a guest alone would never have worked with them", () => {
+    const guest = [{ talentId: TANASE, role: "guest" }];
+    expect(refusal(add({ ...episode, talents: guest }))).toContain('does not list "tal_micutzu", a host of "prj_a_fost_o_gluma"');
+    expect(refusal(add({ ...episode, talents: [...guest, HOSTS[0]] }))).toContain('does not list "tal_catalin_bordea"');
+    expect(refusal(add({ ...episode, talents: [...guest, ...HOSTS] }))).toBe("accepted");
+  });
+
+  it("a Project that is not proposed has at least one Talent; a Project linked to nothing is refused", () => {
+    const film = { title: "Film nou", type: "film", startDate: "2027-03-01" };
+    expect(refusal(add({ ...film, status: "active" }))).toContain("a Project that is active needs at least one Talent");
+    expect(refusal(add({ ...film, status: "finished" }))).toContain("needs at least one Talent");
+    expect(refusal(add({ ...film, status: "proposed" }))).toContain("cannot be reached from the rest of the data (Graph rule 2)");
+    expect(refusal(add({ ...film, status: "active", talents: [{ talentId: TANASE, role: "lead" }] }))).toBe("accepted");
+    expect(refusal(add({ ...film, status: "proposed", brandId: "brd_brizzo_fizz" }))).toBe("accepted");
+  });
+
+  it("an External Talent belongs to the Division of the externals: added, edited one field at a time or both", () => {
+    const person = { name: "Persoană Nouă", type: "singer" };
+    const edit = (after: object): ChangeInput => ({ action: "edit", entity: "talent", recordId: "tal_costi_max", after: after as ChangeInput["after"] });
+    expect(refusal({ action: "add", entity: "talent", after: { ...person, divisionId: "div_global_records", isExternal: true } })).toContain("an External Talent belongs to div_externi");
+    expect(refusal({ action: "add", entity: "talent", after: { ...person, divisionId: "div_externi", isExternal: true } })).toBe("accepted");
+    expect(refusal(edit({ isExternal: true }))).toContain('an External Talent belongs to div_externi, not "div_global_talent_united"');
+    expect(refusal(edit({ isExternal: true }), "all")).toContain("an External Talent belongs to div_externi");
+    expect(refusal(edit({ isExternal: true, divisionId: "div_externi" }))).toBe("accepted");
+    expect(refusal({ action: "edit", entity: "talent", recordId: "tal_codin_maticiuc", after: { divisionId: "div_global_records" } })).toContain("an External Talent belongs to div_externi");
+  });
+
+  it("a Talent added by a Proposal may have no Genre, Audience Segment or Project yet", () => {
+    expect(refusal({ action: "add", entity: "talent", after: { name: "Persoană Nouă", type: "singer", divisionId: "div_global_records" } })).toBe("accepted");
+  });
+
+  it("a removal that would leave a finished Project without a Talent is refused, and names the Project", () => {
+    const message = refusal({ action: "remove", entity: "talent", recordId: "tal_antonia" });
+    expect(message).toContain("invalid_request: Active Data would break a rule of the Dataset");
+    expect(message).toContain("projects prj_levitate, status: a Project that is finished needs at least one Talent");
+    expect(refusal({ action: "remove", entity: "talent", recordId: "tal_costi_max" })).toBe("accepted");
+  });
+
+  it("values the Store cannot hold are refused when the Proposal is made", () => {
+    const tooBig = 2_147_483_648;
+    const edit = (after: object): ChangeInput => ({ action: "edit", entity: "talent", recordId: "tal_costi_max", after: after as ChangeInput["after"] });
+    expect(refusal(edit({ fee: tooBig }))).toContain("after.fee");
+    expect(refusal(edit({ reach: tooBig }))).toContain("after.reach");
+    expect(refusal(edit({ fee: tooBig - 1 }))).toBe("accepted");
+    expect(refusal(add({ title: "Film", type: "film", status: "proposed", startDate: "2027-03-01", brandId: "brd_brizzo_fizz", budget: tooBig }))).toContain("after.budget");
+    expect(refusal({ action: "add", entity: "unavailability", after: { talentId: TANASE, startDate: "0000-01-01", endDate: "2027-01-01" } })).toContain("after.startDate");
+    expect(refusal(add({ title: "Film", type: "film", status: "proposed", startDate: "0000-01-01", brandId: "brd_brizzo_fizz" }))).toContain("after.startDate");
+    expect(refusal(edit({ bio: "a\u0000b" }))).toContain("after.bio");
+    expect(refusal(edit({ name: "a\u0000b" }))).toContain("after.name");
   });
 });

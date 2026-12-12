@@ -24,6 +24,7 @@ const data = {
   restrictions: [{ id: "res_one", talentAId: "tal_antonia", talentBId: "tal_smiley", reason: "dispută", ...stamp }],
 };
 const STEP_4 = "George Tănase nu este disponibil în următoarele două luni.";
+const HOSTS = [{ talentId: "tal_micutzu", role: "host" }, { talentId: "tal_catalin_bordea", role: "host" }];
 const step4 = { kind: "add_unavailability", reason: STEP_4, talentId: TANASE, startDate: "2026-12-13", endDate: "2027-02-13", note: null };
 const run = (changes: object[], language: "ro" | "en" = "ro") => {
   const model = fakeModel({ changes }, { changes });
@@ -101,12 +102,12 @@ describe("Extract: from changes to Proposals", () => {
   it("add_talent, remove_talent and add_project", async () => {
     const { drafts } = await run([
       { kind: "add_talent", reason: "Avem un artist nou.", name: "Maria Test", type: "singer", divisionId: "div_global_records" },
-      { kind: "remove_talent", reason: "Pleacă.", talentId: "tal_antonia" },
-      { kind: "add_project", reason: "Un episod nou.", title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01", talents: [{ talentId: TANASE, role: "guest" }] },
+      { kind: "remove_talent", reason: "Pleacă.", talentId: "tal_costi_max" },
+      { kind: "add_project", reason: "Un episod nou.", title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01", talents: [...HOSTS, { talentId: TANASE, role: "guest" }] },
     ]);
-    expect(drafts.map((d) => [d.action, d.entity, d.recordId])).toEqual([["add", "talent", null], ["remove", "talent", "tal_antonia"], ["add", "project", null]]);
+    expect(drafts.map((d) => [d.action, d.entity, d.recordId])).toEqual([["add", "talent", null], ["remove", "talent", "tal_costi_max"], ["add", "project", null]]);
     expect(drafts[0].after).toMatchObject({ name: "Maria Test", isExternal: false, fee: null });
-    expect(drafts[2].after).toMatchObject({ parentId: "prj_a_fost_o_gluma", budget: null, talents: [{ talentId: TANASE, role: "guest" }] });
+    expect(drafts[2].after).toMatchObject({ parentId: "prj_a_fost_o_gluma", budget: null, talents: [...HOSTS, { talentId: TANASE, role: "guest" }] });
   });
 });
 

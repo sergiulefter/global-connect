@@ -214,6 +214,14 @@ For `edit`, `before` and `after` contain only the fields that change. All
 other records (Exclusivity, link tables, Brands, shared lists) change only
 through the Dataset.
 
+A Proposal is accepted, and later applied, only when Active Data after it
+still keeps the rules of this file: the rules of each record, the rules of
+"Projects" for a Project that is not `proposed` and for the host of an
+episode, the Division of an External Talent, and Graph rules 1 and 2. One
+exception: a Talent added by a Proposal may have no Genre, Audience Segment
+or Project yet, because a Proposal cannot give it one; its Division links
+it to the rest.
+
 ## Applying an approved Proposal
 
 In one transaction:

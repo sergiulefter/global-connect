@@ -1,4 +1,4 @@
-import { extract } from "@/server/ai/extract";
+import { extractFromStore } from "@/server/ai/extract";
 import { AiError, callModel } from "@/server/ai/modelClient";
 import { getDb } from "@/server/db/client";
 import { readStore } from "@/server/db/readStore";
@@ -22,8 +22,7 @@ export async function POST(request: Request) {
   }
   try {
     const db = getDb();
-    const { data } = await readStore(db);
-    const drafts = await extract(body.data.text, body.data.language, data, today(), callModel);
+    const drafts = await extractFromStore(body.data.text, body.data.language, () => readStore(db), today(), callModel);
     const answer: ProposalsAnswer = { proposals: await storeProposals(db, drafts, new Date()) };
     return Response.json(answer);
   } catch (error) {

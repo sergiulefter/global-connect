@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { idSchema, projectTypeSchema, proposalActionSchema, proposalEntitySchema, talentTypeSchema } from "./enums";
 import { hiddenSchema, opportunitySchema, warningCodeSchema } from "./opportunity";
-import { proposalSchema, proposalValuesSchema } from "./proposal";
+import { proposalSchema, proposalValuesSchema, storedTextSchema } from "./proposal";
 import { anchorTypeSchema, queryInputSchema, querySchema } from "./query";
 import { audienceSegmentSchema, divisionSchema, genreSchema } from "./records";
 
@@ -102,7 +102,7 @@ export type PitchAnswer = z.infer<typeof pitchAnswerSchema>;
 export const proposalListStatusSchema = z.enum(["pending", "decided"]);
 export type ProposalListStatus = z.infer<typeof proposalListStatusSchema>;
 
-const requiredText = z.string().trim().min(1);
+const requiredText = storedTextSchema.trim().min(1);
 
 /**
  * The body of `POST /api/proposals`. `after` is checked by the server

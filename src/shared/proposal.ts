@@ -6,8 +6,14 @@ import * as e from "./enums";
 // The schemas of `after` are here too, one per entity, because the form of
 // the Interface and the server check the same fields.
 
-const text = z.string().trim().min(1);
-const money = z.number().int().min(0).nullable();
+/** Text the Store can hold: PostgreSQL has no place for the character U+0000. */
+export const storedTextSchema = z.string().refine((value) => !value.includes("\u0000"), { message: "the character U+0000 cannot be stored" });
+const text = storedTextSchema.trim().min(1);
+/** The largest whole number the Store holds: an `integer` column of PostgreSQL. */
+export const MAX_INTEGER = 2_147_483_647;
+const money = z.number().int().min(0).max(MAX_INTEGER).nullable();
+/** A day the Store can hold: PostgreSQL has no year 0. */
+const day = e.dateSchema.refine((date) => date >= "0001-01-01", { message: "no date before the year 1" });
 const endNotBeforeStart = {
   check: (r: { startDate: string; endDate: string | null }) => r.endDate === null || r.endDate >= r.startDate,
   issue: { message: "endDate is before startDate", path: ["endDate"] },
@@ -17,9 +23,9 @@ const endNotBeforeStart = {
 export const unavailabilityValuesSchema = z
   .strictObject({
     talentId: e.idSchema,
-    startDate: e.dateSchema,
-    endDate: e.dateSchema,
-    reason: z.string().nullable().default(null),
+    startDate: day,
+    endDate: day,
+    reason: storedTextSchema.nullable().default(null),
   })
   .refine(endNotBeforeStart.check, endNotBeforeStart.issue);
 
@@ -30,7 +36,7 @@ const talentFields = {
   isExternal: z.boolean(),
   reach: money,
   reachTrend: e.trendSchema.nullable(),
-  bio: z.string().max(300).nullable(),
+  bio: storedTextSchema.max(300).nullable(),
   energyLevel: e.energyLevelSchema.nullable(),
   energyType: e.energyTypeSchema.nullable(),
   communicationStyle: e.communicationStyleSchema.nullable(),
@@ -65,10 +71,10 @@ export const projectValuesSchema = z
     title: text,
     type: e.projectTypeSchema,
     parentId: e.idSchema.nullable().default(null),
-    description: z.string().max(400).nullable().default(null),
+    description: storedTextSchema.max(400).nullable().default(null),
     status: e.projectStatusSchema,
-    startDate: e.dateSchema,
-    endDate: e.dateSchema.nullable().default(null),
+    startDate: day,
+    endDate: day.nullable().default(null),
     brandId: e.idSchema.nullable().default(null),
     budget: money.default(null),
     returningGuests: z.boolean().default(false),

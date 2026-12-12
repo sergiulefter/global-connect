@@ -11,6 +11,7 @@ import {
   unavailabilityValuesSchema,
   type ProposalValues,
 } from "../../shared/proposal";
+import { brokenRules } from "./result";
 
 // What a Proposal asks for, checked against Active Data
 // (docs/01-architecture/data-model.md, "Proposals"). Pure: the same check
@@ -137,9 +138,21 @@ function checkedAfter(input: ChangeInput, recordId: string | null, data: ActiveD
  * @param keep For an `edit`: `changed` leaves out the fields that already
  *   have the new value (a new Proposal holds only what changes); `all`
  *   keeps them (an approval applies the Proposal as it was written).
+ * The change is refused also when Active Data would no longer keep the
+ * rules of the Dataset after it: an External Talent outside its Division,
+ * an episode without the hosts of its series, a record left on its own.
+ *
  * @throws ProposalRefusal `invalid_request` for a change that breaks a rule, `not_found` for a target that is not in Active Data.
  */
 export function readChange(input: ChangeInput, data: ActiveData, keep: "changed" | "all" = "changed"): Change {
+  const change = checkedChange(input, data, keep);
+  // The record rules and the Graph rules hold after every approval, as they do after the seed.
+  const broken = brokenRules(change, data);
+  if (broken.length > 0) refuse(`Active Data would break a rule of the Dataset: ${broken.join("; ")}`, true);
+  return change;
+}
+
+function checkedChange(input: ChangeInput, data: ActiveData, keep: "changed" | "all"): Change {
   const { action, entity } = input;
   const recordId = input.recordId ?? null;
   const after = input.after ?? null;
