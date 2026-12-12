@@ -30,7 +30,9 @@ export function buildProjectPage(id: string, data: ActiveData): ProjectPage | nu
     talents: its(data.projectTalents)
       .flatMap((l) => {
         const talent = data.talents.find((t) => t.id === l.talentId);
-        return talent === undefined ? [] : [{ id: talent.id, name: talent.name, role: l.role, isExternal: talent.isExternal }];
+        if (talent === undefined) return [];
+        // The Role is a fact of the Project; the name and the External badge are facts of the Talent, so its Source line goes with them.
+        return [{ id: talent.id, name: talent.name, role: l.role, isExternal: talent.isExternal, source: talent.source, updatedAt: talent.updatedAt }];
       })
       .sort((a, b) => roleOrder(a.role) - roleOrder(b.role) || byName(a, b)),
   };

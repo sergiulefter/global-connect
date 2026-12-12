@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db/client";
 import { readStoreWithPending } from "@/server/proposals/store";
-import { failure } from "../../pageParts";
+import { failure, routeId } from "../../pageParts";
 import { buildTalentPage } from "./talentPage";
 
 // GET /api/talents/{id} (docs/01-architecture/api.md; overview.md, Flow 4).
@@ -9,7 +9,8 @@ import { buildTalentPage } from "./talentPage";
 export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const id = await routeId(params);
+  if (id instanceof Response) return id;
   try {
     const { data, pending } = await readStoreWithPending(getDb());
     const page = buildTalentPage(id, data, pending);

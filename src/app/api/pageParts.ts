@@ -1,5 +1,5 @@
 import type { ActiveData } from "@/shared/activeData";
-import { platformSchema, roleSchema, type Platform, type Role } from "@/shared/enums";
+import { idSchema, platformSchema, roleSchema, type Platform, type Role } from "@/shared/enums";
 import { ERROR_STATUS, errorBody, type ErrorCode } from "@/shared/errors";
 
 // What the three page endpoints share: the orders of their lists and the
@@ -48,3 +48,9 @@ export function countOf(ids: string[]): Map<string, number> {
 
 export const failure = (code: ErrorCode, message: string) =>
   Response.json(errorBody(code, message), { status: ERROR_STATUS[code] });
+
+/** The id of the route, checked before the Store is read; a refusal when it is not an id. */
+export async function routeId(params: Promise<{ id: string }>): Promise<string | Response> {
+  const id = idSchema.safeParse((await params).id);
+  return id.success ? id.data : failure("invalid_request", `id: ${id.error.issues.map((i) => i.message).join("; ")}`);
+}

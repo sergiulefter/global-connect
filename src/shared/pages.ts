@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dateSchema, idSchema, platformSchema, projectStatusSchema, projectTypeSchema, roleSchema, timestampSchema } from "./enums";
 import { proposalSchema } from "./proposal";
-import { audienceSegmentSchema, brandSchema, divisionSchema, genreSchema, projectSchema, skillSchema, talentSchema } from "./records";
+import { audienceSegmentSchema, brandCategorySchema, brandSchema, divisionSchema, genreSchema, projectSchema, skillSchema, talentSchema } from "./records";
 
 // The answers of the three page endpoints (docs/01-architecture/api.md;
 // docs/02-ui/screens/pages.md). Each is the record with all its fields,
@@ -14,6 +14,8 @@ const linkSchema = z.strictObject({ id: idSchema, name: z.string() });
 /** What every item that is itself an (S) record carries, for its Source line. */
 const sourced = { source: z.string(), updatedAt: timestampSchema };
 const period = { startDate: dateSchema, endDate: dateSchema };
+/** A Brand on a Talent page, with its Brand Category in both languages: the page is read with one GET. */
+const brandWithCategory = { id: idSchema, name: z.string(), categoryId: idSchema, category: brandCategorySchema };
 
 /** A Project in a list: a Brand's Projects, the children of a Project. */
 const projectItemSchema = z.strictObject({
@@ -46,12 +48,10 @@ export const talentPageSchema = z.strictObject({
     }),
   ),
   /** The Brands of the Talent's Projects, most Projects first. */
-  brandsWorkedWith: z.array(z.strictObject({ id: idSchema, name: z.string(), categoryId: idSchema, projectCount: count })),
+  brandsWorkedWith: z.array(z.strictObject({ ...brandWithCategory, projectCount: count })),
   /** Every Talent who shares a Project with this one, most shared Projects first. */
   collaborators: z.array(z.strictObject({ id: idSchema, name: z.string(), sharedProjectCount: count })),
-  exclusivities: z.array(
-    z.strictObject({ id: idSchema, brand: z.strictObject({ id: idSchema, name: z.string(), categoryId: idSchema }), ...period, ...sourced }),
-  ),
+  exclusivities: z.array(z.strictObject({ id: idSchema, brand: z.strictObject(brandWithCategory), ...period, ...sourced })),
   /** `talent` is the other Talent of the Restriction. */
   restrictions: z.array(z.strictObject({ id: idSchema, talent: linkSchema, reason: z.string(), ...sourced })),
   unavailability: z.array(z.strictObject({ id: idSchema, ...period, reason: z.string().nullable(), ...sourced })),
@@ -74,14 +74,15 @@ export const projectPageSchema = z.strictObject({
   /** The Skills the Project needs. */
   requiredSkills: z.array(skillSchema),
   openRoles: z.array(z.strictObject({ role: roleSchema, count: z.number().int().min(1) })),
-  talents: z.array(z.strictObject({ id: idSchema, name: z.string(), role: roleSchema, isExternal: z.boolean() })),
+  /** The people on the Project. `source` and `updatedAt` are the Talent's: they stand behind `name` and `isExternal`. */
+  talents: z.array(z.strictObject({ id: idSchema, name: z.string(), role: roleSchema, isExternal: z.boolean(), ...sourced })),
 });
 export type ProjectPage = z.infer<typeof projectPageSchema>;
 
 export const brandPageSchema = z.strictObject({
   ...brandSchema.shape,
   /** The Brand Category. */
-  category: genreSchema,
+  category: brandCategorySchema,
   audienceSegments: z.array(audienceSegmentSchema),
   /** The Brand's campaigns: the Projects whose Brand it is, newest first. */
   projects: z.array(projectItemSchema),

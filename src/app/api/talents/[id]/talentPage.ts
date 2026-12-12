@@ -30,6 +30,11 @@ export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[
 
   const link = (talentId: string) => ({ id: talentId, name: data.talents.find((t) => t.id === talentId)?.name ?? talentId });
   const brandOf = (brandId: string | null) => data.brands.find((b) => b.id === brandId);
+  /** The Brand with its Brand Category, or nothing when either is missing. */
+  const withCategory = (brand: ActiveData["brands"][number] | undefined) => {
+    const category = data.brandCategories.find((c) => c.id === brand?.categoryId);
+    return brand === undefined || category === undefined ? [] : [{ id: brand.id, name: brand.name, categoryId: brand.categoryId, category }];
+  };
   const mine = <T extends { talentId: string }>(rows: T[]) => rows.filter((row) => row.talentId === id);
 
   const roleOn = new Map(mine(data.projectTalents).map((l) => [l.projectId, l.role]));
@@ -59,18 +64,16 @@ export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[
     }),
     brandsWorkedWith: data.brands
       .filter((b) => brandProjects.has(b.id))
-      .map((b) => ({ id: b.id, name: b.name, categoryId: b.categoryId, projectCount: brandProjects.get(b.id)! }))
+      .flatMap(withCategory)
+      .map((b) => ({ ...b, projectCount: brandProjects.get(b.id)! }))
       .sort((a, b) => b.projectCount - a.projectCount || byName(a, b)),
     collaborators: [...shared]
       .map(([talentId, sharedProjectCount]) => ({ ...link(talentId), sharedProjectCount }))
       .sort((a, b) => b.sharedProjectCount - a.sharedProjectCount || byName(a, b)),
     exclusivities: mine(data.exclusivities)
-      .flatMap((e) => {
-        const brand = brandOf(e.brandId);
-        if (brand === undefined) return [];
-        const holder = { id: brand.id, name: brand.name, categoryId: brand.categoryId };
-        return [{ id: e.id, brand: holder, startDate: e.startDate, endDate: e.endDate, source: e.source, updatedAt: e.updatedAt }];
-      })
+      .flatMap((e) =>
+        withCategory(brandOf(e.brandId)).map((brand) => ({ id: e.id, brand, startDate: e.startDate, endDate: e.endDate, source: e.source, updatedAt: e.updatedAt })),
+      )
       .sort(earliestFirst),
     restrictions: data.restrictions
       .filter((r) => r.talentAId === id || r.talentBId === id)

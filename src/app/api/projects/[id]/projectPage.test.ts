@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readSeedFiles } from "@/server/db/seedFiles";
+import type { ActiveData } from "@/shared/activeData";
 import { projectPageSchema } from "@/shared/pages";
 import { buildProjectPage } from "./projectPage";
 
@@ -8,7 +9,12 @@ import { buildProjectPage } from "./projectPage";
 // docs/02-ui/screens/pages.md, Project Page).
 
 const data = readSeedFiles(join(process.cwd(), "data", "seed"));
-const page = (id: string) => buildProjectPage(id, data)!;
+const page = (id: string, from: ActiveData = data) => buildProjectPage(id, from)!;
+/** The Source line of a Talent, as the Dataset has it. */
+const stampOf = (talentId: string) => {
+  const { source, updatedAt } = data.talents.find((t) => t.id === talentId)!;
+  return { source, updatedAt };
+};
 
 describe("Project page", () => {
   it("every Project of the Dataset gives a page of the agreed shape, with its own fields unchanged", () => {
@@ -42,8 +48,8 @@ describe("Project page", () => {
 
   it("the people come in the order of the Role list, then by name", () => {
     expect(page("prj_a_fost_o_gluma").talents).toEqual([
-      { id: "tal_catalin_bordea", name: "Cătălin Bordea", role: "host", isExternal: false },
-      { id: "tal_micutzu", name: "Micutzu", role: "host", isExternal: false },
+      { id: "tal_catalin_bordea", name: "Cătălin Bordea", role: "host", isExternal: false, ...stampOf("tal_catalin_bordea") },
+      { id: "tal_micutzu", name: "Micutzu", role: "host", isExternal: false, ...stampOf("tal_micutzu") },
     ]);
     expect(page("prj_buzz_house_1").talents.map((t) => `${t.name} ${t.role}`)).toEqual([
       "Cezara Cristescu lead", "Costi Max lead", "Drăcea lead", "Erika Isac lead", "Selly lead", "BRomania producer",
@@ -51,6 +57,21 @@ describe("Project page", () => {
     expect(page("prj_poligraf_smiley_velea_connectr").talents.map((t) => [t.name, t.role, t.isExternal])).toEqual([
       ["Selly", "host", false], ["Alex Velea", "guest", false], ["Connect-R", "guest", true], ["Smiley", "guest", true],
     ]);
+  });
+
+  it("each of the people carries the Source line of the Talent, not of the Project", () => {
+    const series = page("prj_a_fost_o_gluma");
+    expect(series.talents[0].source).toMatch(/^https:/);
+    expect(series.talents[0].source).not.toBe(series.source);
+    // A Talent that an approved Proposal made External: the badge comes with where that was learned.
+    const edited: ActiveData = {
+      ...data,
+      talents: data.talents.map((t) => (t.id === "tal_micutzu" ? { ...t, isExternal: true, source: "Call with the manager", updatedAt: "2026-12-12T09:00:00Z" } : t)),
+    };
+    expect(page("prj_a_fost_o_gluma", edited).talents[1]).toEqual({
+      id: "tal_micutzu", name: "Micutzu", role: "host", isExternal: true, source: "Call with the manager", updatedAt: "2026-12-12T09:00:00Z",
+    });
+    expect(page("prj_a_fost_o_gluma", edited).source).toBe(series.source);
   });
 
   it("an episode names its parent; a campaign names its Brand", () => {

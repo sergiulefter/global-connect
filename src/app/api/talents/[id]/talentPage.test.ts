@@ -12,6 +12,7 @@ import { buildTalentPage } from "./talentPage";
 const data = readSeedFiles(join(process.cwd(), "data", "seed"));
 const page = (id: string, from: ActiveData = data, pending: Proposal[] = []) => buildTalentPage(id, from, pending)!;
 const STAMP = { source: "Demonstration value", updatedAt: "2026-12-01T00:00:00Z" };
+const SOFT_DRINKS = { id: "cat_soft_drinks", nameRo: "Băuturi răcoritoare", nameEn: "Soft drinks" };
 
 /** A pending Proposal with only the fields that say whom it names. */
 const proposal = (id: string, part: Pick<Proposal, "action" | "entity" | "recordId" | "before" | "after">): Proposal => ({
@@ -63,7 +64,9 @@ describe("Talent page", () => {
 
   it("Brands worked with are counted from the Projects, largest count first", () => {
     expect(page("tal_george_tanase").brandsWorkedWith).toEqual([]);
-    expect(page("tal_selly").brandsWorkedWith).toEqual([{ id: "brd_brizzo_fizz", name: "Brizzo Fizz", categoryId: "cat_soft_drinks", projectCount: 1 }]);
+    expect(page("tal_selly").brandsWorkedWith).toEqual([
+      { id: "brd_brizzo_fizz", name: "Brizzo Fizz", categoryId: "cat_soft_drinks", category: SOFT_DRINKS, projectCount: 1 },
+    ]);
 
     const second = { ...data.projects.find((p) => p.id === "prj_camp_kolvano")!, id: "prj_camp_kolvano_2" };
     const more: ActiveData = {
@@ -89,7 +92,7 @@ describe("Talent page", () => {
   it("Exclusivities and unavailability carry their source, earliest start first", () => {
     const killa = page("tal_killa_fonic");
     expect(killa.exclusivities).toEqual([
-      { id: "exc_killa_fonic_kolvano", brand: { id: "brd_kolvano", name: "Kolvano", categoryId: "cat_soft_drinks" }, startDate: "2026-09-01", endDate: "2027-08-31", ...STAMP },
+      { id: "exc_killa_fonic_kolvano", brand: { id: "brd_kolvano", name: "Kolvano", categoryId: "cat_soft_drinks", category: SOFT_DRINKS }, startDate: "2026-09-01", endDate: "2027-08-31", ...STAMP },
     ]);
     expect(killa.unavailability).toEqual([{ id: "una_killa_fonic", startDate: "2027-02-01", endDate: "2027-02-14", reason: "Turneu", ...STAMP }]);
 
@@ -99,6 +102,11 @@ describe("Talent page", () => {
       unavailability: [...data.unavailability, { id: "una_a", talentId: "tal_killa_fonic", startDate: "2026-12-20", endDate: "2026-12-27", reason: null, ...STAMP }],
     };
     expect(page("tal_killa_fonic", more).exclusivities.map((e) => e.brand.name)).toEqual(["Pufito", "Kolvano"]);
+    // Each Brand comes with its own Brand Category, in both languages, so the page needs no second request.
+    for (const { brand } of page("tal_killa_fonic", more).exclusivities) {
+      expect(brand.category).toEqual(data.brandCategories.find((c) => c.id === data.brands.find((b) => b.id === brand.id)!.categoryId));
+    }
+    expect(page("tal_killa_fonic", more).exclusivities[0].brand.category.id).not.toBe("cat_soft_drinks");
     expect(page("tal_killa_fonic", more).unavailability.map((u) => u.id)).toEqual(["una_a", "una_killa_fonic"]);
   });
 
