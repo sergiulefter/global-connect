@@ -17,9 +17,9 @@ const RECENT_PROJECTS = 3;
 /** Project types that are a format of their own: what a new idea must not repeat. */
 const FORMAT_TYPES = new Set(["video_series", "live_show", "festival", "film"]);
 /** Characters of a format's description the model is told. */
-const FORMAT_DESCRIPTION = 110;
+const FORMAT_DESCRIPTION = 70;
 /** Names of the people already on a format the model is told. */
-const FORMAT_PEOPLE = 15;
+const FORMAT_PEOPLE = 6;
 
 export function pitchFacts(body: PitchBody, data: ActiveData, today: string): string {
   const { opportunity, query, language } = body;
