@@ -23,6 +23,7 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
   turning: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const loader = useRef<ReturnType<typeof loadPortraits> | null>(null);
   const camera = useRef<ReturnType<typeof attachCamera> | null>(null);
   const reduced = useReducedMotion() ?? false;
   const map = useMemo(() => catalogue(meta, names, t), [meta, names, t]);
@@ -36,14 +37,21 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
     camera.current?.update();
   });
   useEffect(() => {
-    const instance = attachCamera(canvas.current!, () => state.current);
+    const instance = attachCamera(canvas.current!, () => state.current, (marker, large) => loader.current?.request(marker, large));
     camera.current = instance;
     return () => {
       instance.destroy();
       camera.current = null;
     };
   }, []);
-  useEffect(() => loadPortraits(map, () => camera.current?.update()), [map]);
+  useEffect(() => {
+    const portraits = loadPortraits(map, () => camera.current?.update());
+    loader.current = portraits;
+    return () => {
+      loader.current = null;
+      portraits.destroy();
+    };
+  }, [map]);
   return (
     <div className="absolute inset-0">
       <canvas ref={canvas} aria-hidden inert className="pointer-events-none absolute inset-0 size-full text-xs" />
