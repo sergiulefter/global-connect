@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
-import { pitchSchema, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
+import { pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
@@ -21,15 +21,23 @@ const MONEY_WORDS =
 const moneyWordsOf = (text: string): string[] =>
   (text.normalize("NFD").replace(/\p{M}/gu, "").match(MONEY_WORDS) ?? []).map((word) => word.toLowerCase());
 
+/** Abbreviations that are never the end of a sentence, so their full stop is not one either. */
+const ABBREVIATIONS = /(?<![\p{L}\p{N}])(vs|feat|ft|nr|dl|dna|dr|mr|mrs|ms|e\.g|i\.e|de ex)\./giu;
+
 /**
- * How many sentences a text has. A name is one word here, whatever is in
- * it: "IONUT RUSU vs. GEORGE TANASE" does not end a sentence in the middle.
+ * How many sentences a text has, as `Intl.Segmenter` cuts it: a closing
+ * quotation mark after the full stop still ends the sentence, and a full
+ * stop followed by a small letter ("etc. și") does not. What the segmenter
+ * cannot know is taken out first. A name is one word, whatever is in it:
+ * "IONUT RUSU vs. GEORGE TANASE" does not end a sentence in the middle. A
+ * number is one capital letter, so that a sentence may begin with one.
  */
-function sentenceCount(text: string, names: string[]): number {
+function sentenceCount(text: string, names: string[], language: Language): number {
   let plain = text;
   for (const name of [...names].sort((a, b) => b.length - a.length)) plain = plain.replaceAll(name, "Name");
-  plain = plain.replace(/\b(vs|feat|ft|nr|etc)\./giu, "$1");
-  return plain.split(/(?<=[.!?\u2026])\s+/u).filter((part) => part.trim() !== "").length;
+  plain = plain.replace(ABBREVIATIONS, "$1").replaceAll("\u2026", ".").replace(/\d+/g, "N");
+  const parts = new Intl.Segmenter(language, { granularity: "sentence" }).segment(plain);
+  return [...parts].filter((part) => /[\p{L}\p{N}]/u.test(part.segment)).length;
 }
 
 /**
@@ -37,12 +45,13 @@ function sentenceCount(text: string, names: string[]): number {
  * sentences, no number that the facts do not contain, and no word about
  * money. An answer that breaks one goes back to the model once.
  *
+ * @param language The language of the Pitch, for the sentence count.
  * @param names Names that may hold a full stop: the Talents, Projects and Brands of Active Data.
  */
-export function pitchOutputSchema(facts: string, names: string[] = []) {
+export function pitchOutputSchema(facts: string, language: Language, names: string[] = []) {
   const givenNumbers = new Set(numbersOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
-    const sentences = sentenceCount(pitch.text, names);
+    const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < 2 || sentences > 3) {
       ctx.addIssue({ code: "custom", path: ["text"], message: `${sentences} sentences; write 2 or 3 sentences` });
     }
@@ -116,7 +125,7 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
   // The promise is kept, not the Pitch: two requests for one card make one model call.
-  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, names) });
+  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names) });
   cache.delete(key);
   cache.set(key, { facts, asked });
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);

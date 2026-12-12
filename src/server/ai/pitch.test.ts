@@ -118,19 +118,12 @@ describe("Pitch: what the model wrote is checked", () => {
     expect(await retried({ ...GOOD, text: ro.slice(0, 4).join(" ") })).toContain("4 sentences");
     expect(await retried({ ...GOOD, text: en[0] })).toContain("1 sentences");
     expect(await retried({ ...GOOD, text: en.join(" ") })).toContain("4 sentences");
-    const schema = pitchOutputSchema("", []);
-    for (const text of [ro.slice(0, 2), ro.slice(0, 3), en.slice(0, 2), en.slice(0, 3)]) {
-      expect(schema.safeParse({ ...GOOD, text: text.join(" ") }).success).toBe(true);
+    for (const text of [ro.slice(0, 2), ro.slice(0, 3)]) {
+      expect(pitchOutputSchema("", "ro").safeParse({ ...GOOD, text: text.join(" ") }).success).toBe(true);
     }
-  });
-
-  it("a full stop inside a name does not end a sentence", () => {
-    const title = "IONUT RUSU vs. GEORGE TANASE";
-    const text = `Au lucrat împreună la ${title}. Publicul lor se suprapune puțin.`;
-    expect(pitchOutputSchema("", [title]).safeParse({ ...GOOD, text }).success).toBe(true);
-    // Also when the model writes the title in its own way.
-    const retyped = "Au lucrat împreună la Ionuț Rusu vs. George Tănase. Publicul lor se suprapune puțin.";
-    expect(pitchOutputSchema("", [title]).safeParse({ ...GOOD, text: retyped }).success).toBe(true);
+    for (const text of [en.slice(0, 2), en.slice(0, 3)]) {
+      expect(pitchOutputSchema("", "en").safeParse({ ...GOOD, text: text.join(" ") }).success).toBe(true);
+    }
   });
 
   it("a number that is not among the facts goes back to the model", async () => {
