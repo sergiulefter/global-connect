@@ -144,10 +144,12 @@ else 0.
 - other side is not a Talent: value = share of the Target's Genres that the
   Candidate has.
 
-**experience.**
+**experience.** An `episode` also counts as a Project of its Parent
+Project's type: a guest on an episode of a series has `video_series`
+experience.
 - Target `projectType` not set: not applicable
 - `people`: value = 1 when the Candidate has at least one Project of that
-  type other than the Anchor Project, else 0
+  type other than the Anchor Project and its episodes, else 0
 - `groups`: the share of the pair (0, 0.5 or 1) that has at least one
   Project of that type.
 
@@ -254,7 +256,7 @@ Query: `anchorType: project`, `anchorId: P0`, defaults (so `people`, goal
 | skills     | 1 of 2 | 0.5 | round(7.5) = 8 |
 | roles      | can play guest | 1 | 15 |
 | genre      | 1 of the Project's 2 Genres | 0.5 | 5 |
-| experience | no other video_series | 0 | 0 |
+| experience | no other video_series, no episode of one | 0 | 0 |
 | platform   | shares youtube | 1 | 5 |
 | home       | not External | 1 | 5 |
 

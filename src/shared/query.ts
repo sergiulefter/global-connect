@@ -1,0 +1,179 @@
+import { z } from "zod";
+import {
+  communicationStyleSchema,
+  dateSchema,
+  energyLevelSchema,
+  idSchema,
+  platformSchema,
+  projectTypeSchema,
+  roleSchema,
+  talentTypeSchema,
+} from "./enums";
+
+// The Query of docs/01-architecture/query-spec.md: the only definition used
+// by the Interface, the API and the Engine.
+
+export const anchorTypeSchema = z.enum(["talent", "project", "brand", "genre", "segment"]);
+export type AnchorType = z.infer<typeof anchorTypeSchema>;
+
+export const resultTypeSchema = z.enum(["people", "groups"]);
+export type ResultType = z.infer<typeof resultTypeSchema>;
+
+export const goalSchema = z.enum(["new_audience", "similar_audience", "balanced"]);
+export type Goal = z.infer<typeof goalSchema>;
+
+export const collaborationSchema = z.enum(["never_worked", "worked_before", "any"]);
+export type Collaboration = z.infer<typeof collaborationSchema>;
+
+const queryFields = z.strictObject({
+  anchorType: anchorTypeSchema.nullable(),
+  anchorId: idSchema.nullable(),
+  resultType: resultTypeSchema,
+  groupSize: z.union([z.literal(2), z.literal(3)]),
+  periodStart: dateSchema.nullable(),
+  periodEnd: dateSchema.nullable(),
+  goal: goalSchema,
+  collaboration: collaborationSchema,
+  differentDivisions: z.boolean(),
+  includeExternal: z.boolean(),
+  talentTypes: z.array(talentTypeSchema),
+  divisionIds: z.array(idSchema),
+  genreIds: z.array(idSchema),
+  audienceSegmentIds: z.array(idSchema),
+  skillIds: z.array(idSchema),
+  roles: z.array(roleSchema),
+  platforms: z.array(platformSchema),
+  energyLevels: z.array(energyLevelSchema),
+  communicationStyles: z.array(communicationStyleSchema),
+  projectType: projectTypeSchema.nullable(),
+  budget: z.number().int().nullable(),
+  excludeTalentIds: z.array(idSchema),
+  limit: z.number().int().min(1).max(10),
+});
+
+/** A Query before defaults: any field may be missing. */
+export const queryInputSchema = queryFields.partial();
+export type QueryInput = z.infer<typeof queryInputSchema>;
+
+/** A complete Query that keeps rules 1, 2, 3, 4 and 6. Rule 7 needs Active Data: `findUnknownQueryIds`. */
+export const querySchema = queryFields.superRefine((q, ctx) => {
+  const issue = (path: keyof typeof q, message: string) =>
+    ctx.addIssue({ code: "custom", path: [path], message });
+
+  if ((q.anchorType === null) !== (q.anchorId === null)) {
+    issue("anchorId", "rule 1: anchorType and anchorId are both null or both set");
+  }
+  if (q.resultType === "people" && q.anchorType === null) {
+    issue("resultType", "rule 2: resultType people needs an Anchor");
+  }
+  if (q.resultType === "groups" && q.anchorType !== null && q.anchorType !== "talent") {
+    issue("resultType", "rule 3: resultType groups is allowed only with no Anchor or a Talent Anchor");
+  }
+  if ((q.periodStart === null) !== (q.periodEnd === null)) {
+    issue("periodEnd", "rule 4: periodStart and periodEnd are both null or both set");
+  } else if (q.periodStart !== null && q.periodEnd !== null && q.periodStart > q.periodEnd) {
+    issue("periodEnd", "rule 4: periodStart is after periodEnd");
+  }
+  if (q.anchorType === "talent" && q.anchorId !== null && q.excludeTalentIds.includes(q.anchorId)) {
+    issue("excludeTalentIds", "rule 6: a Talent Anchor may not be in excludeTalentIds");
+  }
+});
+export type Query = z.infer<typeof querySchema>;
+
+/** The two defaults that depend on the Anchor. Also used when the Anchor changes (rule 9). */
+export function anchorDefaults(anchorType: AnchorType | null): {
+  resultType: ResultType;
+  goal: Goal;
+} {
+  const similar = anchorType === "project" || anchorType === "brand" || anchorType === "segment";
+  return {
+    resultType: anchorType === null ? "groups" : "people",
+    goal: similar ? "similar_audience" : "balanced",
+  };
+}
+
+/** Fills every missing field with its default. Does not validate: see `parseQuery`. */
+export function fillQueryDefaults(input: QueryInput): Query {
+  const anchorType = input.anchorType ?? null;
+  const defaults: Query = {
+    anchorType,
+    anchorId: null,
+    ...anchorDefaults(anchorType),
+    groupSize: 2,
+    periodStart: null,
+    periodEnd: null,
+    collaboration: "any",
+    differentDivisions: false,
+    includeExternal: true,
+    talentTypes: [],
+    divisionIds: [],
+    genreIds: [],
+    audienceSegmentIds: [],
+    skillIds: [],
+    roles: [],
+    platforms: [],
+    energyLevels: [],
+    communicationStyles: [],
+    projectType: null,
+    budget: null,
+    excludeTalentIds: [],
+    limit: 10,
+  };
+  // Only a missing field takes its default; a present value is kept as it is.
+  const given = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined));
+  return { ...defaults, ...given };
+}
+
+export type ParsedQuery =
+  | { success: true; query: Query }
+  | { success: false; issues: string[] };
+
+const messages = (error: z.ZodError): string[] =>
+  error.issues.map((i) => (i.path.length > 0 ? `${i.path.join(".")}: ${i.message}` : i.message));
+
+/** Unknown input to a complete, valid Query: defaults first, then the rules (rule 9). */
+export function parseQuery(input: unknown): ParsedQuery {
+  const partial = queryInputSchema.safeParse(input);
+  if (!partial.success) return { success: false, issues: messages(partial.error) };
+  const full = querySchema.safeParse(fillQueryDefaults(partial.data));
+  if (!full.success) return { success: false, issues: messages(full.error) };
+  return { success: true, query: full.data };
+}
+
+type Ids = readonly { id: string }[];
+
+/** The lists rule 7 checks ids against. Active Data has this shape, and so does `/api/meta`. */
+export type QueryIdLists = {
+  talents: Ids;
+  projects: Ids;
+  brands: Ids;
+  genres: Ids;
+  audienceSegments: Ids;
+  skills: Ids;
+  divisions: Ids;
+};
+
+/** Rule 7: every id of the Query that is not in Active Data, as `field: id`. Empty when all exist. */
+export function findUnknownQueryIds(query: Query, lists: QueryIdLists): string[] {
+  const anchorList: Record<AnchorType, Ids> = {
+    talent: lists.talents,
+    project: lists.projects,
+    brand: lists.brands,
+    genre: lists.genres,
+    segment: lists.audienceSegments,
+  };
+  const checks: [field: string, ids: readonly string[], list: Ids][] = [
+    ["divisionIds", query.divisionIds, lists.divisions],
+    ["genreIds", query.genreIds, lists.genres],
+    ["audienceSegmentIds", query.audienceSegmentIds, lists.audienceSegments],
+    ["skillIds", query.skillIds, lists.skills],
+    ["excludeTalentIds", query.excludeTalentIds, lists.talents],
+  ];
+  if (query.anchorType !== null && query.anchorId !== null) {
+    checks.unshift(["anchorId", [query.anchorId], anchorList[query.anchorType]]);
+  }
+  return checks.flatMap(([field, ids, list]) => {
+    const known = new Set(list.map((item) => item.id));
+    return ids.filter((id) => !known.has(id)).map((id) => `${field}: ${id}`);
+  });
+}

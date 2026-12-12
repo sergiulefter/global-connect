@@ -1,0 +1,75 @@
+import type { Member, Opportunity, ReasonOf } from "../shared/opportunity";
+import type { Query } from "../shared/query";
+import { pathToTeam } from "./connection";
+import type { DataIndex } from "./indexData";
+import { scorePerson } from "./scorePerson";
+import { without } from "./sets";
+import type { Target } from "./target";
+
+// Steps 3 to 5 of docs/01-architecture/engine.md for Result Type `people`:
+// one Opportunity per Candidate.
+
+export function toMember(talentId: string, index: DataIndex): Member {
+  const talent = index.talent(talentId);
+  return {
+    id: talent.id,
+    name: talent.name,
+    type: talent.type,
+    divisionId: talent.divisionId,
+    divisionName: index.divisionName(talent.divisionId),
+    isExternal: talent.isExternal,
+    reach: talent.reach,
+    reachTrend: talent.reachTrend,
+    energyLevel: talent.energyLevel,
+    energyType: talent.energyType,
+    communicationStyle: talent.communicationStyle,
+    fee: talent.fee,
+  };
+}
+
+/** Step 3, drop rules 2 and 3. The compared pairs are the Candidate with each Talent of the Team. */
+function keptByCollaboration(candidateId: string, target: Target, query: Query, index: DataIndex): boolean {
+  if (query.collaboration === "any" || target.team.length === 0) return true;
+  const workedWithTeam = target.team.some(
+    (memberId) => index.sharedProjects(candidateId, memberId).length > 0,
+  );
+  return query.collaboration === "worked_before" ? workedWithTeam : !workedWithTeam;
+}
+
+export function peopleOpportunities(
+  candidateIds: readonly string[],
+  target: Target,
+  query: Query,
+  index: DataIndex,
+): Opportunity[] {
+  const opportunities: Opportunity[] = [];
+
+  for (const candidateId of candidateIds) {
+    if (!keptByCollaboration(candidateId, target, query, index)) continue;
+
+    const path = pathToTeam(candidateId, target.team, index);
+    const reasons = scorePerson(candidateId, path, target, query, index);
+    const roles = reasons.find((r): r is ReasonOf<"roles"> => r.component === "roles");
+
+    opportunities.push({
+      id: candidateId,
+      score: reasons.reduce((sum, r) => sum + r.points, 0),
+      members: [toMember(candidateId, index)],
+      fitsRoles: roles?.params.matchedRoles ?? [],
+      reasons,
+      connectionPaths: path === null ? [] : [path],
+      audienceExpansion: [
+        {
+          talentId: candidateId,
+          // What the Candidate has that the Target does not; nothing when the Target has no segments.
+          segmentIds:
+            target.segments === null ? [] : without(index.segmentsOf(candidateId), target.segments),
+        },
+      ],
+      // Risks and Unknowns are the next part of the build (engine.md step 5).
+      risks: [],
+      unknowns: [],
+    });
+  }
+  return opportunities;
+}
