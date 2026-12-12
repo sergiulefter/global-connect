@@ -37,9 +37,14 @@ describe("Project page", () => {
     expect(series.children.map((c) => [c.id, c.startDate])).toEqual([
       ["prj_afg_ep68_alex_velea", "2026-12-03"],
       ["prj_afg_ep63_the_mic", "2024-10-21"],
+      ["prj_afg_ep62", "2024-06-20"],
       ["prj_afg_ep61_editie_speciala", "2024-05-12"],
+      ["prj_afg_ep60", "2024-04-04"],
+      ["prj_afg_ep59", "2024-03-10"],
       ["prj_afg_ep58_schimbari_mari", "2023-09-21"],
       ["prj_afg_ep54_america_express", "2022-05-26"],
+      ["prj_afg_ep03", "2019-05-21"],
+      ["prj_afg_ep01", "2019-04-25"],
     ]);
     expect(series.children[0]).toMatchObject({ type: "episode", status: "finished", endDate: null, updatedAt: "2026-12-01T00:00:00Z" });
     expect(series.children[0].source).toMatch(/^https:/);
@@ -52,7 +57,7 @@ describe("Project page", () => {
       { id: "tal_micutzu", name: "Micutzu", role: "host", isExternal: false, ...stampOf("tal_micutzu") },
     ]);
     expect(page("prj_buzz_house_1").talents.map((t) => `${t.name} ${t.role}`)).toEqual([
-      "Cezara Cristescu lead", "Costi Max lead", "Drăcea lead", "Erika Isac lead", "Selly lead", "BRomania producer",
+      "Cezara Cristescu lead", "Costi Max lead", "Drăcea lead", "Erika Isac lead", "Selly lead", "Tania Popa featured", "BRomania producer",
     ]);
     expect(page("prj_poligraf_smiley_velea_connectr").talents.map((t) => [t.name, t.role, t.isExternal])).toEqual([
       ["Selly", "host", false], ["Alex Velea", "guest", false], ["Connect-R", "guest", true], ["Smiley", "guest", true],
