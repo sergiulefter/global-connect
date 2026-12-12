@@ -59,6 +59,11 @@ Prompts are written during the event. Each one must contain:
    (each with start and end date);
 5. two solved examples, one Romanian and one English.
 
+The period table: "this month", "next month", "this year" and "next year"
+are whole calendar months and years; "next 2 months" and "next 3 months"
+run from today to the same day of the month 2 or 3 months later, or to the
+last day of that month when it has no such day.
+
 ## Job 1: Interpret
 
 Input to the model: the question; lists of Talents (id, name), Projects
