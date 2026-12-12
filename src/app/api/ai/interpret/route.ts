@@ -1,4 +1,4 @@
-import { interpret } from "@/server/ai/interpret";
+import { interpretFromStore } from "@/server/ai/interpret";
 import { AiError, callModel } from "@/server/ai/modelClient";
 import { getDb } from "@/server/db/client";
 import { readStore } from "@/server/db/readStore";
@@ -19,8 +19,7 @@ export async function POST(request: Request) {
     return failure("invalid_request", issues.join("; "));
   }
   try {
-    const { data } = await readStore(getDb());
-    return Response.json(await interpret(body.data.text, data, today(), callModel));
+    return Response.json(await interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel));
   } catch (error) {
     if (error instanceof AiError) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/interpret", error);

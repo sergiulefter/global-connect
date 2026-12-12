@@ -52,7 +52,7 @@ Write a field only when the question asks for it in words. Leave every other fie
 
 1. Use only ids from the lists below, copied exactly. Never invent an id and never change one.
 2. The Anchor is the one thing the question starts from: a Talent, a Project, a Brand, a Genre or an Audience Segment that the question names. A question may also start from nothing; then write no anchorType and no anchorId. A question about the public of a kind of audience starts from that Audience Segment; a question about people of a musical or content style starts from that Genre.
-3. Do not repeat the Anchor in a filter: a Genre Anchor is not also in genreIds, a Segment Anchor is not also in audienceSegmentIds. A Brand Anchor already says the project is a campaign of that Brand: do not also write projectType.
+3. Do not repeat the Anchor in a filter: a Genre Anchor is not also in genreIds, a Segment Anchor is not also in audienceSegmentIds. With a Brand Anchor the project is a campaign of that Brand unless the question says otherwise: never write projectType brand_campaign with a Brand Anchor. Write projectType with a Brand Anchor only when the question names another kind of project for the Brand, such as a song or a film for it.
 4. A name of a person, a project or a brand that is in no list goes in unknownNames, spelled as in the question. Such a name is never the Anchor and never an id.
 5. resultType groups only when the question asks for groups in words: a group, a team, a duo, a trio, pairs. "Who should A work with" is not a question about groups.
 6. A number of people with no Anchor is the size of one group: "three people who ..." is groupSize 3, not limit 3. limit only when the question asks for a number of results, variants or options.

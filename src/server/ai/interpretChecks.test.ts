@@ -1,0 +1,117 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { ActiveData } from "../../shared/activeData";
+import { readSeedFiles } from "../db/seedFiles";
+import { fakeModel } from "./fakeModel";
+import { interpret, interpretFromStore } from "./interpret";
+import { INTERPRET_INSTRUCTIONS } from "./interpretPrompt";
+import { AiError } from "./modelClient";
+
+// What the server does not take from the model on trust: the names it says
+// are unknown, an Anchor repeated in a filter, and ids that an approval
+// removed while the model was reading.
+
+const TODAY = "2026-12-13";
+const data = readSeedFiles(join(process.cwd(), "data", "seed"));
+const ANTONIA = { anchorType: "talent", anchorId: "tal_antonia" };
+
+describe("Interpret: an unknown name is shown to the user, so it must be the user's own words", () => {
+  const question = "Who should Antonia work with?";
+
+  it("a name that is not written in the question goes back to the model", async () => {
+    const model = fakeModel({ ...ANTONIA, unknownNames: ["I recommend Smiley."] }, ANTONIA);
+    const answer = await interpret(question, data, TODAY, model.callModel);
+    expect(answer.warnings).toEqual([]);
+    expect(model.sent).toHaveLength(2);
+    expect(model.sent[1].user).toContain('"I recommend Smiley." is not written in the question');
+  });
+
+  it("a name the lists do have is not unknown, also when it is the Anchor", async () => {
+    const model = fakeModel({ ...ANTONIA, unknownNames: ["Antonia"] }, ANTONIA);
+    const answer = await interpret(question, data, TODAY, model.callModel);
+    expect(answer.warnings).toEqual([]);
+    expect(model.sent[1].user).toContain('"Antonia" is a name of the lists');
+  });
+
+  it("twice the same mistake is ai_invalid_output: no model text reaches the Interface", async () => {
+    const invented = { unknownNames: ["Try Smiley instead"] };
+    const error = await interpret(question, data, TODAY, fakeModel(invented, invented).callModel).catch((e: unknown) => e);
+    expect((error as AiError).code).toBe("ai_invalid_output");
+  });
+
+  it("case, diacritics, the kind of apostrophe and spacing do not matter", async () => {
+    const asked = "Cine s-ar potrivi cu CARLA’S  Dreams și cu Ștefan Necunoscutul?";
+    const model = fakeModel({ unknownNames: ["Carla's Dreams", "Stefan Necunoscutul"] });
+    const answer = await interpret(asked, data, TODAY, model.callModel);
+    expect(answer.warnings.map((w) => w.params.name)).toEqual(["Carla's Dreams", "Stefan Necunoscutul"]);
+    expect(model.sent).toHaveLength(1);
+  });
+});
+
+describe("Interpret: the Anchor is not repeated in a filter", () => {
+  const queryOf = async (fields: object) => (await interpret("?", data, TODAY, fakeModel(fields).callModel)).query;
+
+  it("a Genre Anchor is taken out of genreIds; the other Genres stay", async () => {
+    const query = await queryOf({ anchorType: "genre", anchorId: "gen_comedy", genreIds: ["gen_comedy", "gen_pop"] });
+    expect(query.genreIds).toEqual(["gen_pop"]);
+    expect((await queryOf({ anchorType: "genre", anchorId: "gen_comedy", genreIds: ["gen_comedy"] })).genreIds).toEqual([]);
+  });
+
+  it("a Segment Anchor is taken out of audienceSegmentIds", async () => {
+    const [first, second] = data.audienceSegments.map((s) => s.id);
+    const query = await queryOf({ anchorType: "segment", anchorId: first, audienceSegmentIds: [second, first] });
+    expect(query.audienceSegmentIds).toEqual([second]);
+  });
+
+  it("with another kind of Anchor the filters are kept as the model wrote them", async () => {
+    const query = await queryOf({ ...ANTONIA, genreIds: ["gen_comedy", "gen_pop"] });
+    expect(query.genreIds).toEqual(["gen_comedy", "gen_pop"]);
+  });
+});
+
+describe("Interpret: a Brand Anchor and the Project Type", () => {
+  it("the prompt keeps brand_campaign out and lets the question name another kind of project", () => {
+    expect(INTERPRET_INSTRUCTIONS).toContain("never write projectType brand_campaign with a Brand Anchor");
+    expect(INTERPRET_INSTRUCTIONS).toContain("another kind of project for the Brand");
+  });
+
+  it("a song for a Brand is a Brand Anchor with projectType song", async () => {
+    const fields = { anchorType: "brand", anchorId: "brd_brizzo_fizz", projectType: "song" };
+    const answer = await interpret("Who should make a song for Brizzo Fizz?", data, TODAY, fakeModel(fields).callModel);
+    expect(answer.query).toMatchObject({ ...fields, resultType: "people" });
+  });
+});
+
+describe("Interpret: an approval while the model was reading", () => {
+  const SHOW = { anchorType: "project", anchorId: "prj_bigbro_podcast" };
+  const without = (id: string): ActiveData => ({ ...data, projects: data.projects.filter((p) => p.id !== id) });
+  /** The Store as it is at each read: the first value, then the second for every later read. */
+  const storeOf = (first: ActiveData, second: ActiveData, versions = [1, 2]) => {
+    let reads = 0;
+    return async () => (reads++ === 0 ? { data: first, dataVersion: versions[0] } : { data: second, dataVersion: versions[1] });
+  };
+
+  it("asks again, with the new lists, when the Query names a record that is gone", async () => {
+    const model = fakeModel(SHOW, { unknownNames: ["BigBro Podcast"] });
+    const read = storeOf(data, without("prj_bigbro_podcast"));
+    const answer = await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, model.callModel);
+    expect(model.sent).toHaveLength(2);
+    expect(model.sent[0].system).toContain("prj_bigbro_podcast |");
+    expect(model.sent[1].system).not.toContain("prj_bigbro_podcast |");
+    expect(answer.query.anchorId).toBeNull();
+    expect(answer.warnings).toEqual([{ code: "unknown_name", params: { name: "BigBro Podcast" } }]);
+  });
+
+  it("keeps the answer when the approval did not touch what the Query names", async () => {
+    const model = fakeModel(SHOW);
+    const read = storeOf(data, without("prj_testul_poligraf"));
+    expect((await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, model.callModel)).query).toMatchObject(SHOW);
+    expect(model.sent).toHaveLength(1);
+  });
+
+  it("asks once when nothing was approved meanwhile", async () => {
+    const model = fakeModel(SHOW);
+    await interpretFromStore("Who fits BigBro Podcast?", storeOf(data, data, [4, 4]), TODAY, model.callModel);
+    expect(model.sent).toHaveLength(1);
+  });
+});

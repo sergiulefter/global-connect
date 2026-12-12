@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { interpretAnswerSchema } from "../../shared/api";
 import { readSeedFiles } from "../db/seedFiles";
 import { interpret, interpretedSchema } from "./interpret";
-import { AiError, createModelClient } from "./modelClient";
+import { fakeModel } from "./fakeModel";
+import { AiError } from "./modelClient";
 
 // Interpret without the network: the model is a list of answers. The real
 // model is tried by hand, with the questions of ai.md and test-set.md.
@@ -11,22 +12,10 @@ import { AiError, createModelClient } from "./modelClient";
 const TODAY = "2026-12-13";
 const data = readSeedFiles(join(process.cwd(), "data", "seed"));
 
-type Sent = { system: string; user: string };
-/** A model client whose model gives these answers, one per call. */
-function modelSaying(...answers: (object | string)[]) {
-  const sent: Sent[] = [];
-  const queue = [...answers];
-  const fetchFake = (async (_url: RequestInfo | URL, init?: RequestInit) => {
-    const { messages } = JSON.parse(String(init?.body)) as { messages: { content: string }[] };
-    sent.push({ system: messages[0].content, user: messages[1].content });
-    const answer = queue.shift() ?? {};
-    const content = typeof answer === "string" ? answer : JSON.stringify(answer);
-    return Response.json({ choices: [{ message: { role: "assistant", content } }] });
-  }) as typeof fetch;
-  const env = { MODEL_PROVIDER: "local", LOCAL_BASE_URL: "http://model.test/v1", LOCAL_MODEL: "accurate", LOCAL_FAST_MODEL: "fast" };
-  const client = createModelClient({ env, fetch: fetchFake, log: () => {} });
-  return { ask: (question: string) => interpret(question, data, TODAY, client.callModel), sent };
-}
+const modelSaying = (...answers: (object | string)[]) => {
+  const model = fakeModel(...answers);
+  return { ask: (question: string) => interpret(question, data, TODAY, model.callModel), sent: model.sent };
+};
 
 const STEP_1 = {
   anchorType: "project",
@@ -73,6 +62,7 @@ describe("Interpret: the call", () => {
     await model.ask("Who should Antonia work with?");
     expect(model.sent).toHaveLength(1);
     expect(model.sent[0].user).toBe("Who should Antonia work with?");
+    expect(model.sent[0].model).toBe("accurate");
     expect(model.sent[0].system).toContain("tal_antonia | Antonia");
   });
 
@@ -122,7 +112,7 @@ describe("Interpret: an answer that is not a valid Query goes back to the model 
 });
 
 describe("Interpret: the schema alone", () => {
-  const schema = interpretedSchema(data);
+  const schema = interpretedSchema(data, "Who should Xyz work with?");
 
   it("keeps the model's fields and adds nothing but defaults", () => {
     const parsed = schema.parse({ groupSize: 3, differentDivisions: true, collaboration: "never_worked", projectType: "video_series" });
