@@ -59,19 +59,25 @@ source, updatedAt), `brandsWorkedWith` (id, name, categoryId, project
 count), `collaborators` (id, name, shared project count),
 `exclusivities`, `restrictions`, `unavailability`, and `pendingProposals`
 that target this Talent. Every (S) record includes `source` and
-`updatedAt`.
+`updatedAt`. A Brand in `brandsWorkedWith` and in `exclusivities` also
+has `category` (id, nameRo, nameEn).
 
 **GET /api/projects/{id}**
 Returns the Project with all its fields and: `parent` (id, title),
 `children` (id, title, type, startDate, status), brand, genres, audience
 segments, platforms, required skills, `openRoles` (role, count), `talents`
-(id, name, role, isExternal), `source`, `updatedAt`.
+(id, name, role, isExternal, and the `source` and `updatedAt` of the
+Talent), `source`, `updatedAt`.
 
 **GET /api/brands/{id}**
 Returns the Brand with: category, audience segments, `projects` (id,
 title, type, startDate, status), `talents` (id, name, project count:
 everyone on those Projects), `exclusivities` held by this Brand (talent id
 and name, dates), `source`, `updatedAt`.
+
+In these three endpoints every list item that is itself an (S) record
+includes `source` and `updatedAt`; a Project's `children` and a Brand's
+`projects` also include `endDate`.
 
 **GET /api/proposals?status=pending|decided**
 Returns `proposals`, newest first. `decided` means approved or rejected.

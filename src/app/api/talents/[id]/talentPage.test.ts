@@ -1,0 +1,142 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { readSeedFiles } from "@/server/db/seedFiles";
+import type { ActiveData } from "@/shared/activeData";
+import { talentPageSchema } from "@/shared/pages";
+import type { Proposal } from "@/shared/proposal";
+import { buildTalentPage } from "./talentPage";
+
+// GET /api/talents/{id} on the real Dataset (docs/01-architecture/api.md;
+// docs/02-ui/screens/pages.md, Talent Page).
+
+const data = readSeedFiles(join(process.cwd(), "data", "seed"));
+const page = (id: string, from: ActiveData = data, pending: Proposal[] = []) => buildTalentPage(id, from, pending)!;
+const STAMP = { source: "Demonstration value", updatedAt: "2026-12-01T00:00:00Z" };
+const SOFT_DRINKS = { id: "cat_soft_drinks", nameRo: "Băuturi răcoritoare", nameEn: "Soft drinks" };
+
+/** A pending Proposal with only the fields that say whom it names. */
+const proposal = (id: string, part: Pick<Proposal, "action" | "entity" | "recordId" | "before" | "after">): Proposal => ({
+  id, ...part, summary: "Summary.", source: "Call", reason: "Reason.", origin: "form", status: "pending",
+  createdAt: "2026-12-12T10:00:00Z", decidedBy: null, decidedAt: null,
+});
+
+describe("Talent page", () => {
+  it("every Talent of the Dataset gives a page of the agreed shape, with its own fields unchanged", () => {
+    for (const talent of data.talents) {
+      const built = page(talent.id);
+      expect(talentPageSchema.parse(built)).toEqual(built);
+      expect(built).toMatchObject(talent);
+    }
+  });
+
+  it("an id that is not a Talent gives no page", () => {
+    expect(buildTalentPage("tal_nobody", data, [])).toBeNull();
+    expect(buildTalentPage("prj_a_fost_o_gluma", data, [])).toBeNull();
+  });
+
+  it("the Project history is newest first, with the Role, the Brand and the other people", () => {
+    const tanase = page("tal_george_tanase");
+    expect(tanase.projects.map((p) => [p.id, p.startDate, p.role, p.brand, p.otherTalents.map((o) => o.name)])).toEqual([
+      ["prj_norocosii", "2025-06-06", "lead", null, ["Andra Gogan", "Ionuț Rusu"]],
+      ["prj_poligraf_ionut_rusu_george_tanase", "2023-04-26", "guest", null, ["Ionuț Rusu", "Selly"]],
+    ]);
+    expect(tanase.projects[1]).toMatchObject({ parentId: "prj_testul_poligraf", type: "episode", status: "finished" });
+    expect(tanase.projects[1].source).toMatch(/^https:/);
+
+    const selly = page("tal_selly");
+    const dates = selly.projects.map((p) => p.startDate);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(selly.projects.find((p) => p.id === "prj_camp_brizzo_fizz")).toMatchObject({
+      role: "featured", brand: { id: "brd_brizzo_fizz", name: "Brizzo Fizz" }, otherTalents: [], endDate: "2025-08-31",
+    });
+  });
+
+  it("collaborators come with the most shared Projects first, then by name", () => {
+    expect(page("tal_george_tanase").collaborators).toEqual([
+      { id: "tal_ionut_rusu", name: "Ionuț Rusu", sharedProjectCount: 2 },
+      { id: "tal_andra_gogan", name: "Andra Gogan", sharedProjectCount: 1 },
+      { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
+    ]);
+    const selly = page("tal_selly").collaborators;
+    expect(selly).toHaveLength(19);
+    expect(selly.slice(0, 5).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 4", "Drăcea 4", "Gheboasă 4", "Alex Velea 2", "Antonia 2"]);
+  });
+
+  it("Brands worked with are counted from the Projects, largest count first", () => {
+    expect(page("tal_george_tanase").brandsWorkedWith).toEqual([]);
+    expect(page("tal_selly").brandsWorkedWith).toEqual([
+      { id: "brd_brizzo_fizz", name: "Brizzo Fizz", categoryId: "cat_soft_drinks", category: SOFT_DRINKS, projectCount: 1 },
+    ]);
+
+    const second = { ...data.projects.find((p) => p.id === "prj_camp_kolvano")!, id: "prj_camp_kolvano_2" };
+    const more: ActiveData = {
+      ...data,
+      projects: [...data.projects, second],
+      projectTalents: [...data.projectTalents, { projectId: second.id, talentId: "tal_selly", role: "featured" }, { projectId: "prj_camp_kolvano", talentId: "tal_selly", role: "featured" }],
+    };
+    expect(page("tal_selly", more).brandsWorkedWith.map((b) => `${b.name} ${b.projectCount}`)).toEqual(["Kolvano 2", "Brizzo Fizz 1"]);
+    // Nothing is stored: the same change is seen in the collaborators.
+    expect(page("tal_selly", more).collaborators.find((c) => c.id === "tal_killa_fonic")?.sharedProjectCount).toBe(1);
+  });
+
+  it("the linked lists come by Romanian name, Roles and Platforms in the order of the data model", () => {
+    const tanase = page("tal_george_tanase");
+    expect(tanase.division).toEqual({ id: "div_global_talent_united", name: "Global Talent United" });
+    expect(tanase.genres.map((g) => g.nameRo)).toEqual(["Comedie", "Film / Ficțiune"]);
+    expect(tanase.skills.map((s) => s.nameRo)).toEqual(["Actorie", "Improvizație", "Prezență scenică", "Scriere de comedie"]);
+    expect(tanase.audienceSegments).toHaveLength(3);
+    expect(tanase.roles).toEqual(["lead", "guest", "comedian"]);
+    expect(tanase.platforms).toEqual(["youtube", "live"]);
+  });
+
+  it("Exclusivities and unavailability carry their source, earliest start first", () => {
+    const killa = page("tal_killa_fonic");
+    expect(killa.exclusivities).toEqual([
+      { id: "exc_killa_fonic_kolvano", brand: { id: "brd_kolvano", name: "Kolvano", categoryId: "cat_soft_drinks", category: SOFT_DRINKS }, startDate: "2026-09-01", endDate: "2027-08-31", ...STAMP },
+    ]);
+    expect(killa.unavailability).toEqual([{ id: "una_killa_fonic", startDate: "2027-02-01", endDate: "2027-02-14", reason: "Turneu", ...STAMP }]);
+
+    const more: ActiveData = {
+      ...data,
+      exclusivities: [...data.exclusivities, { id: "exc_a", talentId: "tal_killa_fonic", brandId: "brd_pufito", startDate: "2026-01-01", endDate: "2026-06-30", ...STAMP }],
+      unavailability: [...data.unavailability, { id: "una_a", talentId: "tal_killa_fonic", startDate: "2026-12-20", endDate: "2026-12-27", reason: null, ...STAMP }],
+    };
+    expect(page("tal_killa_fonic", more).exclusivities.map((e) => e.brand.name)).toEqual(["Pufito", "Kolvano"]);
+    // Each Brand comes with its own Brand Category, in both languages, so the page needs no second request.
+    for (const { brand } of page("tal_killa_fonic", more).exclusivities) {
+      expect(brand.category).toEqual(data.brandCategories.find((c) => c.id === data.brands.find((b) => b.id === brand.id)!.categoryId));
+    }
+    expect(page("tal_killa_fonic", more).exclusivities[0].brand.category.id).not.toBe("cat_soft_drinks");
+    expect(page("tal_killa_fonic", more).unavailability.map((u) => u.id)).toEqual(["una_a", "una_killa_fonic"]);
+  });
+
+  it("a Restriction names the other Talent, whichever side this one is on", () => {
+    expect(page("tal_selly").restrictions).toEqual([]);
+    const more: ActiveData = {
+      ...data,
+      restrictions: [
+        { id: "res_1", talentAId: "tal_selly", talentBId: "tal_smiley", reason: "Demo", ...STAMP },
+        { id: "res_2", talentAId: "tal_antonia", talentBId: "tal_selly", reason: "Demo 2", ...STAMP },
+        { id: "res_3", talentAId: "tal_inna", talentBId: "tal_smiley", reason: "Demo 3", ...STAMP },
+      ],
+    };
+    expect(page("tal_selly", more).restrictions).toEqual([
+      { id: "res_2", talent: { id: "tal_antonia", name: "Antonia" }, reason: "Demo 2", ...STAMP },
+      { id: "res_1", talent: { id: "tal_smiley", name: "Smiley" }, reason: "Demo", ...STAMP },
+    ]);
+  });
+
+  it("the pending Proposals are the ones that name this Talent, in the order they were read", () => {
+    const pending = [
+      proposal("prp_1", { action: "add", entity: "unavailability", recordId: null, before: null, after: { talentId: "tal_george_tanase", startDate: "2026-12-13", endDate: "2027-02-13", reason: null } }),
+      proposal("prp_2", { action: "edit", entity: "talent", recordId: "tal_selly", before: { fee: 1 }, after: { fee: 2 } }),
+      proposal("prp_3", { action: "add", entity: "restriction", recordId: null, before: null, after: { talentAId: "tal_selly", talentBId: "tal_george_tanase", reason: null } }),
+      proposal("prp_4", { action: "edit", entity: "talent", recordId: "tal_george_tanase", before: { fee: 1 }, after: { fee: 2 } }),
+      proposal("prp_5", { action: "add", entity: "project", recordId: null, before: null, after: { title: "Episod", talents: [{ talentId: "tal_george_tanase", role: "guest" }] } }),
+      proposal("prp_6", { action: "remove", entity: "unavailability", recordId: "una_x", before: { talentId: "tal_george_tanase", startDate: "2026-12-13", endDate: "2027-02-13", reason: null }, after: null }),
+    ];
+    expect(page("tal_george_tanase", data, pending).pendingProposals.map((p) => p.id)).toEqual(["prp_1", "prp_3", "prp_4", "prp_5", "prp_6"]);
+    expect(page("tal_selly", data, pending).pendingProposals.map((p) => p.id)).toEqual(["prp_2", "prp_3"]);
+    expect(page("tal_inna", data, pending).pendingProposals).toEqual([]);
+  });
+});
