@@ -26,3 +26,14 @@ export function jaccard<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): Fraction {
   const { shared: sharedCount, total } = overlap(a, b);
   return total === 0 ? ZERO : fraction(sharedCount, total);
 }
+
+/** The items every one of the sets has, ascending. Nothing when there are no sets. */
+export function sharedByAll<T extends string>(sets: readonly ReadonlySet<T>[]): T[] {
+  const [first, ...rest] = sets;
+  if (first === undefined) return [];
+  return sorted([...first].filter((item) => rest.every((set) => set.has(item))));
+}
+
+/** How many different items the sets have together. */
+export const unionSize = <T>(sets: readonly ReadonlySet<T>[]): number =>
+  new Set(sets.flatMap((set) => [...set])).size;

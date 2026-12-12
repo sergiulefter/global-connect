@@ -209,3 +209,43 @@ describe("every Anchor kind returns a ranked list (F3)", () => {
     }
   });
 });
+
+describe("demo step 5: three people from different Divisions who never worked together, for a video series", () => {
+  const STEP_5: QueryInput = {
+    resultType: "groups",
+    groupSize: 3,
+    differentDivisions: true,
+    collaboration: "never_worked",
+    projectType: "video_series",
+  };
+  const result = run(STEP_5);
+
+  it("returns at least 5 groups", () => {
+    expect(result.opportunities.length).toBeGreaterThanOrEqual(5);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("the first group has three Talents from three Divisions", () => {
+    const [first] = result.opportunities;
+    expect(first.members).toHaveLength(3);
+    expect(new Set(first.members.map((m) => m.divisionId)).size).toBe(3);
+  });
+
+  it("in every group no two members share a Division or a Project", () => {
+    for (const opportunity of result.opportunities) {
+      expect(new Set(opportunity.members.map((m) => m.divisionId)).size).toBe(3);
+      expect(opportunity.connectionPaths).toHaveLength(3);
+      expect(opportunity.connectionPaths.every((path) => path.distance !== 1)).toBe(true);
+      expect(opportunity.id).toBe(opportunity.members.map((m) => m.id).join("+"));
+      expect(opportunity.score).toBe(opportunity.reasons.reduce((sum, r) => sum + r.points, 0));
+    }
+  });
+
+  it("groups with a Talent Anchor all include the Anchor", () => {
+    const anchored = run({ anchorType: "talent", anchorId: "tal_antonia", resultType: "groups", groupSize: 3 });
+    expect(anchored.opportunities.length).toBeGreaterThan(0);
+    for (const opportunity of anchored.opportunities) {
+      expect(opportunity.members.map((m) => m.id)).toContain("tal_antonia");
+    }
+  });
+});

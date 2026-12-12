@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { connectionPath, pathToTeam } from "./connection";
+import { join } from "node:path";
+import { readSeedFiles } from "../server/db/seedFiles";
+import { connectionDistance, connectionPath, pathToTeam } from "./connection";
 import { indexData } from "./indexData";
 import { testData } from "./testData";
 
@@ -169,5 +171,23 @@ describe("pathToTeam", () => {
 
   it("there is no path when the Team is empty", () => {
     expect(pathToTeam("tal_cand", [], index)).toBeNull();
+  });
+});
+
+describe("connectionDistance", () => {
+  // The score of a group reads the distance alone; the card shows the path.
+  // The two must never disagree, so they are compared on the real Dataset.
+  it("is the distance of the Connection Path, for every pair of Talents of the Dataset", () => {
+    const seed = indexData(readSeedFiles(join(process.cwd(), "data", "seed")));
+    const distances = new Set<1 | 2 | null>();
+    for (const a of seed.talentIds) {
+      for (const b of seed.talentIds) {
+        if (a === b) continue;
+        const distance = connectionDistance(a, b, seed);
+        expect(distance).toBe(connectionPath(a, b, seed).distance);
+        distances.add(distance);
+      }
+    }
+    expect(distances).toEqual(new Set([1, 2, null]));
   });
 });

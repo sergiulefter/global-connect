@@ -14,6 +14,14 @@ function mostRecent(projectIds: readonly string[], index: DataIndex): string {
   });
 }
 
+/** The distance alone, without choosing the Talent in the middle or the Projects. */
+export function connectionDistance(a: string, b: string, index: DataIndex): 1 | 2 | null {
+  if (index.sharedProjects(a, b).length > 0) return 1;
+  const others = index.collaboratorsOf(b);
+  for (const id of index.collaboratorsOf(a)) if (others.has(id)) return 2;
+  return null;
+}
+
 export function connectionPath(fromId: string, toId: string, index: DataIndex): ConnectionPath {
   const direct = index.sharedProjects(fromId, toId);
   if (direct.length > 0) {

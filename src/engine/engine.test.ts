@@ -262,11 +262,49 @@ describe("the Engine is pure", () => {
   });
 });
 
-describe("not built yet", () => {
-  it("Result Type groups says so instead of returning a wrong answer", () => {
-    expect(() => run({ talents: talents("tal_a", "tal_b") }, {})).toThrow(/groups is not built yet/);
+describe("60 Talents and groupSize 3 without an Anchor", () => {
+  // Made by rule, not by chance, so every run scores the same 34,220 groups.
+  const PLATFORMS = ["youtube", "tiktok", "instagram"] as const;
+  const number = (i: number) => String(i).padStart(2, "0");
+  const data = testData({
+    talents: Array.from({ length: 60 }, (_, i) => ({
+      id: `tal_${number(i)}`,
+      divisionId: `div_${i % 5}`,
+      isExternal: i % 7 === 0,
+      reach: 1000 * (1 + (i % 9)),
+      fee: i % 6 === 0 ? null : 500 + 100 * (i % 4),
+      segments: i % 11 === 0 ? [] : [`seg_${i % 12}`, `seg_${(i * 5) % 12}`, `seg_${(i * 7) % 12}`],
+      genres: [`gen_${i % 8}`, `gen_${(i * 3) % 8}`],
+      platforms: i % 13 === 0 ? [] : [PLATFORMS[i % 3], PLATFORMS[(i * 2) % 3]],
+    })),
+    projects: Array.from({ length: 45 }, (_, i) => ({
+      id: `prj_${number(i)}`,
+      type: i % 2 === 0 ? ("video_series" as const) : ("song" as const),
+      startDate: `202${4 + (i % 3)}-0${1 + (i % 9)}-15`,
+      talents: [`tal_${number(i % 60)}`, `tal_${number((i * 7 + 3) % 60)}`, `tal_${number((i * 13 + 11) % 60)}`],
+    })),
+  });
+  const query = fillQueryDefaults({ groupSize: 3, projectType: "video_series", budget: 2000 });
+
+  it("returns in under 300 ms", () => {
+    runEngine(query, data, TODAY); // The first run also pays for loading the code.
+    const started = performance.now();
+    const result = runEngine(query, data, TODAY);
+    const elapsed = performance.now() - started;
+    expect(result.opportunities).toHaveLength(query.limit);
+    expect(elapsed).toBeLessThan(300);
   });
 
-  it.todo("Engine 2: groups without an Anchor, groups with a Talent Anchor, a group of 3");
-  it.todo("60 Talents and groupSize 3 without an Anchor return in under 300 ms");
+  it("gives the best groups first, each of the shared shape, the same on every run", () => {
+    const result = runEngine(query, data, TODAY);
+    const scores = result.opportunities.map((o) => o.score);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(result.opportunities.every((o) => o.members.length === 3)).toBe(true);
+    expect(() => engineResultSchema.parse(result)).not.toThrow();
+    expect(JSON.stringify(runEngine(query, data, TODAY))).toBe(JSON.stringify(result));
+  });
+
+  it("changes neither the Query nor Active Data", () => {
+    expect(() => runEngine(deepFreeze(fillQueryDefaults({ groupSize: 3 })), deepFreeze(data), TODAY)).not.toThrow();
+  });
 });
