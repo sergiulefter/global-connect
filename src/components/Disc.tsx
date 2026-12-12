@@ -7,8 +7,9 @@
   upright. Drawn into one SVG from an animation loop; all colours come from
   the theme. Everything here is also in the cards or the detail panel.
 */
+import { RotateCcw } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Answer, Meta } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import type { AnchorType } from "@/shared/query";
@@ -37,6 +38,15 @@ const LIFT_ACTIVE = 54;
 /** Below this radius (a narrow stage) spheres and their height shrink with the Disc, to at most .6. */
 const SIZE_REF_R = 300;
 const sizeScale = (R: number) => Math.min(1, Math.max(0.6, R / SIZE_REF_R));
+/** Exploring (disc.md): zoom range, semantic zoom range, height of a catalogue sphere. */
+const ZOOM_MAX = 2.5;
+const SEM_FROM = 1.4;
+const SEM_TO = 1.9;
+const LIFT_CAT = 16;
+const DRAG_MIN = 4;
+/** Fastest inertia after a throw, in radians per second. */
+const VEL_MAX = 3;
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const pol = (r: number, deg: number): [number, number] => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
@@ -265,7 +275,10 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
       const len = tickLength(t.reach);
       // a path endpoint rises from the middle of its tick
       const [px, py] = pol(TICK_OUT * R - len / 2, ang);
-      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: sphereRadius(t.reach) * sc, place: 99, ang, len });
+      // as a sphere (path, semantic zoom) it never touches its neighbours on the rim
+      // .26 of the arc: at the sides the tilt squeezes the rim to about .6
+      const cap = n > 1 ? 0.26 * R * rad(gap) : Infinity;
+      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: Math.min(sphereRadius(t.reach) * sc, cap), place: 99, ang, len });
     });
   }
   return { secs, items, best };
@@ -359,6 +372,9 @@ export function Disc(props: Props) {
   /** Where the free area of the stage starts: under the scene legend once it is shown. */
   const freeTop = useRef(MARGIN.top);
   const wake = useRef<(() => void) | null>(null);
+  const resetView = useRef<(() => void) | null>(null);
+  /** The view differs from the default (zoomed, panned or turned by hand): shows "Reset view". */
+  const [viewChanged, setViewChanged] = useState(false);
 
   useEffect(() => {
     live.current = props;
@@ -477,7 +493,18 @@ export function Disc(props: Props) {
 <filter id="dglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
 </defs>`;
 
-    const proj = (px: number, py: number, h: number) => project(px, py, h, cam.T, cam.yaw, geo.cx, geo.cy);
+    // exploring: zoom and pan act on projected positions, so text keeps its size; drag turns the camera
+    const view = { z: 1, zTo: 1, x: 0, y: 0, xTo: 0, yTo: 0, vel: 0, userTurned: false, changed: false };
+    let turnMid: number | null = null;
+    const proj = (px: number, py: number, h: number) => {
+      const q = project(px, py, h, cam.T, cam.yaw, geo.cx, geo.cy);
+      return { x: geo.cx + (q.x - geo.cx) * view.z + view.x, y: geo.cy + (q.y - geo.cy) * view.z + view.y, s: q.s * view.z, z: q.z };
+    };
+    /** Keeps the centre of the Disc on the stage; at zoom 1 there is no pan. */
+    const clampPan = (z: number, x: number, y: number): [number, number] => {
+      const m = (z - 1) * geo.R * 1.2;
+      return [clamp(x, -m, m), clamp(y, -m, m)];
+    };
     const poly = (r: number, a0: number, a1: number, step = 2) => {
       const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / step));
       const pts: string[] = [];
@@ -530,12 +557,37 @@ export function Disc(props: Props) {
         const div = o ? meta.divisions.findIndex((d) => d.id === o.members[0].divisionId) : -1;
         const sec = layout.secs[div];
         if (sec) {
+          turnMid = sec.mid;
           cam.turnTarget = yawToFront(sec.mid, cam.turn);
+          view.vel = 0;
+          view.userTurned = false;
           if (reduce) cam.turn = cam.turnTarget;
         }
       }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      const kv = reduce ? 1 : 1 - Math.exp(-14 * dt);
+      view.z += (view.zTo - view.z) * kv;
+      view.x += (view.xTo - view.x) * kv;
+      view.y += (view.yTo - view.y) * kv;
+      if (Math.abs(view.zTo - view.z) < 1e-3) view.z = view.zTo;
+      if (view.vel !== 0) {
+        // inertia after a drag: about .6 s to stop
+        cam.turn += view.vel * dt;
+        cam.turnTarget = cam.turn;
+        view.vel *= Math.exp(-5 * dt);
+        if (Math.abs(view.vel) < 0.02) view.vel = 0;
+      }
+      // zoomed in, the drawing fades out under the scene legend instead of running beneath its text
+      const fade = view.z > 1.01 ? `linear-gradient(180deg, transparent ${freeTop.current - 6}px, #000 ${freeTop.current + 26}px)` : "";
+      if (el.style.maskImage !== fade) el.style.maskImage = fade;
+      const changed = view.zTo > 1.001 || view.userTurned;
+      if (changed !== view.changed) {
+        view.changed = changed;
+        setViewChanged(changed);
+      }
+      /** 0 → 1 as the zoom goes from SEM_FROM to SEM_TO: catalogue ticks become spheres. */
+      const sem = clamp((view.z - SEM_FROM) / (SEM_TO - SEM_FROM), 0, 1);
       if (!reduce) {
         cam.turn += (cam.turnTarget - cam.turn) * (1 - Math.exp(-3.2 * dt));
         const k = 1 - Math.exp(-7 * dt);
@@ -608,7 +660,7 @@ export function Disc(props: Props) {
         const [px, py] = pol(R + 30, s.mid);
         const q0 = proj(px, py, 0);
         const seen = s.mid + (cam.yaw * 180) / Math.PI;
-        const q = { x: q0.x, y: q0.y - backLift(seen, cam.T, sc) };
+        const q = { x: q0.x, y: q0.y - backLift(seen, cam.T, sc) * view.z };
         const cs = Math.cos(rad(seen));
         const anchor = cs > 0.25 ? "start" : cs < -0.25 ? "end" : "middle";
         const label = meta.divisions[s.div].name;
@@ -637,9 +689,10 @@ export function Disc(props: Props) {
         const host = hostIds.has(it.id);
         const onPath = bridge || host;
         // a rim Talent on an active path rises out of its tick as a full sphere, as high as the answer
-        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : 0;
-        const opTo = it.kind === "cat" || !act || isAct || onPath ? 1 : focus ? 0.24 : 0.55;
-        const growTo = it.kind === "ans" || onPath ? 1 : 0;
+        // with the semantic zoom, the rest of the catalogue rises a little as spheres too
+        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : LIFT_CAT * sc * sem;
+        const opTo = it.kind === "ans" ? (!act || isAct || onPath ? 1 : focus ? 0.24 : 0.55) : onPath ? 1 : focus ? 0.3 : 0.8;
+        const growTo = it.kind === "ans" || onPath ? 1 : sem;
         const prev = anim.get(it.id);
         const a = prev
           ? { lift: smooth(prev.lift, liftTo), op: smooth(prev.op, opTo), pool: smooth(prev.pool, isAct ? 1 : 0), grow: smooth(prev.grow, growTo) }
@@ -799,7 +852,7 @@ export function Disc(props: Props) {
             );
         };
         const isCat = s.it.kind === "cat";
-        out.push(`<g opacity="${(isCat ? Math.min(1, s.grow * 1.6) : s.op).toFixed(3)}">`);
+        out.push(`<g opacity="${(isCat ? Math.min(s.op, s.grow * 1.6) : s.op).toFixed(3)}">`);
         stem(isCat ? 0.9 : 0.45 + 0.45 * s.pool);
         if (s.it.ext) out.push(`<circle cx="${x}" cy="${y}" r="${r + 4}" fill="none" stroke="${c.muted}" stroke-width="1.2" stroke-dasharray="1.5 3.5"/>`);
         if (s.bridge) {
@@ -817,7 +870,7 @@ export function Disc(props: Props) {
       for (const s of drawn) {
         const sp = s.s;
         if (!sp) obstacles.push(socleBox);
-        else if (sp.isAct || sp.hov || sp.onPath || (!focus && sp.it.kind === "ans"))
+        else if (sp.isAct || sp.hov || sp.onPath || (!focus && sp.it.kind === "ans") || (sp.it.kind === "cat" && sp.grow > 0.5))
           obstacles.push({ x0: sp.top.x - sp.R - 3, x1: sp.top.x + sp.R + 3, y0: sp.top.y - sp.R - 3, y1: sp.top.y + sp.R + 3 });
         else if (focus && sp.it.kind === "ans")
           softObstacles.push({ x0: sp.top.x - sp.R - 2, x1: sp.top.x + sp.R + 2, y0: sp.top.y - sp.R - 2, y1: sp.top.y + sp.R + 2 });
@@ -910,6 +963,11 @@ export function Disc(props: Props) {
           .sort((a, b) => a.it.place - b.it.place)
           .forEach((s) => place(s.top.x, s.top.y, s.R, s.it.name, false, false));
       }
+      if (sem > 0.5 && !focus) {
+        spheres
+          .filter((s) => s.it.kind === "cat" && !s.onPath && !s.hov && s.grow > 0.5)
+          .forEach((s) => place(s.top.x, s.top.y, s.R, s.it.name, false, false, 12, undefined, true));
+      }
 
       for (const b of pillBoxes)
         out.push(
@@ -933,7 +991,83 @@ export function Disc(props: Props) {
       const sphere = under.filter((hh) => hh.kind === "ans").sort((a, b) => b.z - a.z)[0];
       return sphere ?? under.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     };
+    // drag turns the camera; a press that moves less than DRAG_MIN stays a click
+    let press: { id: number; x: number; lastX: number; lastT: number; dragging: boolean } | null = null;
+    let swallowClick = false;
+    const onDown = (e: PointerEvent) => {
+      if (live.current.hero || e.button !== 0) return;
+      press = { id: e.pointerId, x: e.clientX, lastX: e.clientX, lastT: performance.now(), dragging: false };
+      view.vel = 0;
+    };
+    const onDrag = (e: PointerEvent): boolean => {
+      if (!press || e.pointerId !== press.id) return false;
+      if (!press.dragging) {
+        if (Math.abs(e.clientX - press.x) < DRAG_MIN) return false;
+        press.dragging = true;
+        el.setPointerCapture(e.pointerId);
+        el.style.cursor = "grabbing";
+        live.current.onHover(null);
+      }
+      const now = performance.now();
+      // one pixel at the front of the Disc moves the rim by about one pixel
+      const d = (e.clientX - press.lastX) / Math.max(60, geo.R * view.z);
+      // the front of the Disc follows the pointer
+      cam.turn += d;
+      cam.turnTarget = cam.turn;
+      const dtm = Math.max(8, now - press.lastT) / 1000;
+      view.vel = reduce ? 0 : clamp(0.6 * view.vel + 0.4 * (d / dtm), -VEL_MAX, VEL_MAX);
+      press.lastX = e.clientX;
+      press.lastT = now;
+      view.userTurned = true;
+      schedule();
+      return true;
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) return;
+      if (press.dragging) {
+        swallowClick = true;
+        el.releasePointerCapture(e.pointerId);
+        el.style.cursor = "default";
+        // a pause before letting go means no throw
+        if (performance.now() - press.lastT > 80) view.vel = 0;
+      }
+      press = null;
+      schedule();
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (live.current.hero) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      const z0 = view.zTo;
+      const z1 = clamp(z0 * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.03 : 0.001)), 1, ZOOM_MAX);
+      // the point under the pointer stays under it
+      const ux = (mx - geo.cx - view.xTo) / z0;
+      const uy = (my - geo.cy - view.yTo) / z0;
+      [view.xTo, view.yTo] = clampPan(z1, mx - geo.cx - ux * z1, my - geo.cy - uy * z1);
+      view.zTo = z1;
+      schedule();
+    };
+    const reset = () => {
+      view.zTo = 1;
+      view.xTo = 0;
+      view.yTo = 0;
+      view.vel = 0;
+      view.userTurned = false;
+      if (turnMid !== null) cam.turnTarget = yawToFront(turnMid, cam.turn);
+      if (reduce) cam.turn = cam.turnTarget;
+      schedule();
+    };
+    resetView.current = reset;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "0" || e.ctrlKey || e.metaKey || e.altKey || live.current.hero) return;
+      const tg = e.target as HTMLElement | null;
+      if (tg && (tg.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(tg.tagName))) return;
+      reset();
+    };
     const onMove = (e: PointerEvent) => {
+      if (onDrag(e) || press?.dragging) return;
       const r = el.getBoundingClientRect();
       if (!reduce) {
         cam.targetYaw = -rad(7) * ((e.clientX - r.left) / r.width - 0.5) * 2;
@@ -969,6 +1103,10 @@ export function Disc(props: Props) {
     };
     const onClick = (e: MouseEvent) => {
       const p = live.current;
+      if (swallowClick) {
+        swallowClick = false;
+        return;
+      }
       if (p.hero) return;
       const h = hitAt(e);
       if (h?.kind !== "ans") return;
@@ -981,17 +1119,32 @@ export function Disc(props: Props) {
       const p = live.current;
       if (p.hero) return;
       const h = hitAt(e);
-      if (h?.kind !== "ans") return;
+      if (!h) {
+        reset();
+        return;
+      }
+      if (h.kind !== "ans") return;
       const opp = p.answer?.opportunities.find((o) => o.members.some((m) => m.id === h.id));
       if (opp) p.onOpen(opp.id);
     };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     el.addEventListener("click", onClick);
     el.addEventListener("dblclick", onDblClick);
     return () => {
       wake.current = null;
+      resetView.current = null;
       cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("click", onClick);
@@ -1009,7 +1162,15 @@ export function Disc(props: Props) {
 
   return (
     <div ref={wrap} className="absolute inset-0">
-      <svg ref={svg} aria-hidden className="absolute inset-0 size-full" />
+      <svg ref={svg} aria-hidden className="absolute inset-0 size-full touch-none" />
+      {viewChanged && !hero && (
+        <div className="absolute top-5 right-6">
+          <Button size="sm" variant="secondary" onClick={() => resetView.current?.()} title={`${t("disc.resetView")} (0)`}>
+            <RotateCcw aria-hidden className="size-3.5" />
+            {t("disc.resetView")}
+          </Button>
+        </div>
+      )}
       {answer && !hero && (
         <div ref={legend} className="pointer-events-none absolute top-6 right-6 left-6 flex flex-col gap-3">
           <p className="flex min-w-0 items-center gap-2 text-xs whitespace-nowrap text-text-muted">

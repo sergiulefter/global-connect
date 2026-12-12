@@ -72,7 +72,8 @@ that lifts off the Disc between the two Talents:
 
 A Talent of an active path that is on the rim (not in the answer) rises out
 of its tick as a full sphere, like the spheres of the answer: same shading,
-size by Reach, same height above the Disc, with its stem. While it rises its
+size by Reach (capped as under "Exploring"), same height above the Disc,
+with its stem. While it rises its
 tick fades, and when the path is no longer active it sinks back into the
 tick, in the same .24 s as the other spheres.
 
@@ -130,6 +131,32 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 | "Open detail" next to the pinned Opportunity | Opens the card detail panel |
 | Hover a catalogue tick | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
 | New answer | New spheres fly in from the centre; the path draws after .18 s |
+| Drag on the Disc (from 4 px of movement; not a click) | Turns the camera (yaw) with the pointer; on release it keeps turning and slows down (inertia, about .6 s). Under "reduce motion": no inertia |
+| Mouse wheel (or pinch) over the stage | Zoom from 1 to 2.5 times, towards the pointer: the point under the pointer stays under it |
+| "Reset view" button, the 0 key (outside a text field) or a double-click on an empty spot | Zoom 1, no pan, the camera turns back to the active sector |
+
+## Exploring
+
+Drag and zoom change only the viewpoint, never the map; positions keep
+their meaning. Zoom and pan are applied to the projected positions, so
+spheres, ticks and arcs grow with the zoom while text keeps its size.
+The view never pans so far that the centre of the Disc leaves the stage.
+The "Reset view" button appears at the right of the scene legend's first
+line only when the view differs from the default (zoomed, panned or turned
+by hand). A new answer, a pin or an opened detail turns the camera to the
+active sector as before; they do not reset the zoom.
+
+**Semantic zoom.** From zoom 1.4 to 1.9, the catalogue ticks turn into
+spheres: each rises out of its tick to a low height (16 at scale 1) with
+the same shading and size by Reach as the spheres of the answer (capped
+at .26 of the arc between two ticks, so neighbours never touch, also
+where the tilt squeezes the rim), at .8
+opacity, and its tick fades. Zoomed in, the drawing fades out under the
+scene legend instead of running beneath its text. Their names show in `text-subtle` where they
+do not overlap anything (they are the last labels placed). Hover shows
+"{name} · {type}"; a click does nothing. Zooming out sinks them back into
+their ticks. The answer, its labels and its paths keep priority at every
+zoom.
 
 When the active Opportunity changes, nothing jumps: each sphere eases its
 height, opacity and light pool, and the lit sector its light, in about
@@ -180,3 +207,7 @@ in px at scale 1.
    detail panel.
 5. With "reduce motion" on, spheres and paths appear without movement and
    there is no parallax.
+6. Drag turns the Disc, the wheel zooms towards the pointer, and Reset
+   (button, 0, double-click on an empty spot) returns to the default view;
+   at zoom 2 every catalogue Talent in view is a sphere and no name
+   overlaps another.
