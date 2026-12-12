@@ -60,6 +60,8 @@ export type Translate = (key: MessageKey, params?: MessageParams) => string;
 interface AppState extends Persisted {
   /** False during the server render and hydration, before localStorage is read. */
   restored: boolean;
+  linksDismissed: boolean;
+  dismissLinks: () => void;
   t: Translate;
   setLang: (lang: Lang) => void;
   setAiOn: (on: boolean) => void;
@@ -74,6 +76,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(subscribe, readStorage, () => DEFAULTS);
   // Keep the active Query across route changes. A full reload offers the saved Query for manual resume.
   const [query, setCurrentQuery] = useState<Query | null>(null);
+  const [linksDismissed, setLinksDismissed] = useState(false);
   const setQuery = useCallback((next: Query | null) => {
     setCurrentQuery(next);
     writeStorage({ query: next });
@@ -94,6 +97,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       restored,
+      linksDismissed,
+      dismissLinks: () => setLinksDismissed(true),
       t,
       setLang: (lang) => writeStorage({ lang }),
       setAiOn: (aiOn) => writeStorage({ aiOn }),
@@ -105,7 +110,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         writeStorage({ recentQuestions: [text, ...rest].slice(0, 3) });
       },
     }),
-    [state, restored, t, query, setQuery],
+    [state, restored, linksDismissed, t, query, setQuery],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
