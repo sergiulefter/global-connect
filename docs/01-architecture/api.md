@@ -73,6 +73,10 @@ title, type, startDate, status), `talents` (id, name, project count:
 everyone on those Projects), `exclusivities` held by this Brand (talent id
 and name, dates), `source`, `updatedAt`.
 
+In these three endpoints every list item that is itself an (S) record
+includes `source` and `updatedAt`; a Project's `children` and a Brand's
+`projects` also include `endDate`.
+
 **GET /api/proposals?status=pending|decided**
 Returns `proposals`, newest first. `decided` means approved or rejected.
 

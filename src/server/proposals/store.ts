@@ -4,7 +4,7 @@ import type { ActiveData } from "../../shared/activeData";
 import type { DecisionAnswer, DecisionBody, Language, ProposalBody, ProposalListStatus } from "../../shared/api";
 import type { ProposalOrigin } from "../../shared/enums";
 import { DECIDED_BY, PROPOSAL_FIELDS, proposalSchema, proposalValuesSchema, type Proposal } from "../../shared/proposal";
-import type { Db } from "../db/client";
+import type { Db, DbOrTransaction } from "../db/client";
 import { readActiveData } from "../db/readStore";
 import * as schema from "../db/schema";
 import { applyChange, newId } from "./apply";
@@ -50,13 +50,21 @@ export async function storeProposals(db: Db, drafts: Draft[], now: Date): Promis
 }
 
 /** Newest first: pending by when they were made, decided by when they were decided. */
-export async function listProposals(db: Db, status: ProposalListStatus): Promise<Proposal[]> {
+export async function listProposals(db: DbOrTransaction, status: ProposalListStatus): Promise<Proposal[]> {
   const { proposals } = schema;
   const rows =
     status === "pending"
       ? await db.select().from(proposals).where(eq(proposals.status, "pending")).orderBy(desc(proposals.createdAt), asc(proposals.id))
       : await db.select().from(proposals).where(ne(proposals.status, "pending")).orderBy(desc(proposals.decidedAt), asc(proposals.id));
   return rows.map(toProposal);
+}
+
+/** Active Data and the pending Proposals as they were at one moment: what a Talent page shows together. */
+export async function readStoreWithPending(db: Db): Promise<{ data: ActiveData; pending: Proposal[] }> {
+  return db.transaction(async (tx) => ({ data: await readActiveData(tx), pending: await listProposals(tx, "pending") }), {
+    isolationLevel: "repeatable read",
+    accessMode: "read only",
+  });
 }
 
 /**
