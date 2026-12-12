@@ -11,8 +11,11 @@
 | Model client | One module that calls the Model Provider.    | `ai.md` |
 | Model Provider | A model server outside the app (`local` or `hosted`). | `05-ops/models.md` |
 
-The app runs on a laptop. The database runs on the same laptop in Docker.
-Only the Model Provider is on another machine.
+For local development the app runs on a laptop with PostgreSQL in Docker.
+The public demo at `globalconnect.sergiulefter.com` runs the same Next.js
+pages and API on Cloudflare Workers with a separate hosted PostgreSQL Store.
+Both environments call the Model Provider on another machine. Anyone who
+can open the public demo can submit and decide Proposals. Use demo data only.
 
 ## Who may call whom
 

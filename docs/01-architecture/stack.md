@@ -8,6 +8,7 @@ write the installed version in the last column. The lockfile is the pin.
 | Purpose        | Tool                                   | Installed version |
 |----------------|----------------------------------------|-------------------|
 | Runtime        | Node.js (current LTS)                  | 24.14.1 |
+| Public demo    | Cloudflare Workers, `@opennextjs/cloudflare`, `wrangler` | OpenNext 1.21.0, Wrangler 4.173.1 |
 | Package manager| npm                                    | 11.11.0 |
 | Framework      | Next.js, App Router, `src/` directory  | 16.5.1 (React 19.3.1) |
 | Language       | TypeScript, `strict: true`             | 6.0.3 |
@@ -52,6 +53,11 @@ chart or graph library, no 3D library, no animation library other than
     messages/ro.json
     messages/en.json
     docker-compose.yml
+    open-next.config.ts        Next.js adapter for the public demo
+    wrangler.jsonc             Worker, assets and custom domain
+    .open-next/                generated Worker build, ignored
+    .wrangler/                 local Cloudflare state, ignored
+    .env.cloud.local           optional hosted runtime DATABASE_URL, ignored
     .env.example               every variable from ai.md, without secrets
     src/
       app/
@@ -86,6 +92,40 @@ even though the layout below does not list them: `package.json`,
 - user, password and database `globalconnect` (development only);
 - port 5432, a named volume, and a health check;
 - `npm run db:up` runs `docker compose up -d --wait`.
+
+## Public deployment
+
+The Worker `globalconnect` serves `globalconnect.sergiulefter.com` over
+HTTPS. Build with Node 24, `npm ci` and `npm run build:cloudflare`.
+Deploy with `npm run deploy:cloudflare`. In Workers Builds, connect
+`sergiulefter/proiect-global` at the repository root, set `NODE_VERSION=24.18.0`
+and use `main` as production branch with previews disabled. Use
+`npm run build:cloudflare` and `npm run deploy:cloudflare` as the build and
+deploy commands. Leave the path filters empty so every push to `main`,
+including a merged pull request, builds the app.
+
+OpenNext generates a module containing local dotenv values. The build
+replaces it with empty defaults before Wrangler bundles the Worker.
+Set `DATABASE_URL` (the Neon pooled URL) and the configured Model Provider
+settings from `ai.md` as Worker secrets. Use a PostgreSQL login with
+read and write access to the demo tables and no schema or TRUNCATE rights.
+
+Use a dedicated hosted PostgreSQL database. Apply `npm run db:push` and
+`npm run db:seed` once against the empty database using its administrator
+`DATABASE_URL`. Deployments never reset, seed or change the schema.
+Use request-local connections in the Worker. Keep the shared pool for
+local Next.js. The Worker reads runtime settings from Cloudflare. Keep
+secrets out of the build environment and the repository.
+
+### Choosing the Store during development
+
+- `npm run dev` uses the Docker database in `.env.local` by default.
+- For a local app connected to the public Store, put only the hosted
+  runtime `DATABASE_URL` in `.env.cloud.local` and run `npm run dev:cloud`
+  with Node 24 and no exported `DATABASE_URL`. Approvals affect the public
+  demo. Restart with `npm run dev` to return to Docker.
+- Keep the administrator URL separate. Check the target before using any
+  database script. Use `npm run db:reset` only with the local database.
 
 ## Environment variables
 
