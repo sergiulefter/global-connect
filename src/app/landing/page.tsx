@@ -415,7 +415,7 @@ function ComposerReplay({ t, names, lang, typed, chips }: { t: Translate; names:
         <p className="min-h-11 flex-1 py-2.5 text-md">
           {shown}
           {typed < 1 && <span aria-hidden className="ml-0.5 inline-block h-5 w-px translate-y-1 animate-pulse bg-text" />}
-          {!shown && <span className="text-text-subtle">{t("ask.placeholder")}</span>}
+          {!shown && <span className="text-text-subtle">{t("ask.homePlaceholder")}</span>}
         </p>
         <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200 ${typed >= 1 ? "bg-text text-text-on-light" : "bg-raised text-text-subtle"}`}>
           <ArrowUp className="size-4" />

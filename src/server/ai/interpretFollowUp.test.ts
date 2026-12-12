@@ -30,22 +30,22 @@ describe("Interpret: a question that starts from a name the data does not have",
   });
 
   it("a name the model does not know gives unknown_start and no Anchor; other names stay unknown_name", async () => {
-    const { answer } = ask("Cine merge la o campanie Nibiru, fără Sam Nobody?", [
-      { unknownNames: ["Nibiru", "Sam Nobody"], unknownStart: "Nibiru" },
+    const { answer } = ask("Cine merge la o campanie Solara Fest, fără Sam Nobody?", [
+      { unknownNames: ["Solara Fest", "Sam Nobody"], unknownStart: "Solara Fest" },
     ]);
     const { query, warnings } = await answer;
     expect(query.anchorType).toBeNull();
     expect(warnings).toEqual([
-      { code: "unknown_start", params: { name: "Nibiru" } },
+      { code: "unknown_start", params: { name: "Solara Fest" } },
       { code: "unknown_name", params: { name: "Sam Nobody" } },
     ]);
   });
 
   it("an unknownStart that is not in unknownNames, or with a Brand Anchor, goes back to the model", async () => {
-    const wrong = { unknownNames: [], unknownStart: "Nibiru" };
-    await expect(ask("campanie Nibiru", [wrong, wrong]).answer).rejects.toBeInstanceOf(AiError);
-    const asBrand = { anchorType: "brand", anchorId: "brd_brizzo_fizz", unknownNames: ["Nibiru"], unknownStart: "Nibiru" };
-    const { answer, sent } = ask("campanie Nibiru", [asBrand, { unknownNames: ["Nibiru"], unknownStart: "Nibiru" }]);
+    const wrong = { unknownNames: [], unknownStart: "Solara Fest" };
+    await expect(ask("campanie Solara Fest", [wrong, wrong]).answer).rejects.toBeInstanceOf(AiError);
+    const asBrand = { anchorType: "brand", anchorId: "brd_brizzo_fizz", unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" };
+    const { answer, sent } = ask("campanie Solara Fest", [asBrand, { unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" }]);
     expect((await answer).warnings[0].code).toBe("unknown_start");
     expect(sent[1].user).toContain("Audience Segment");
   });
