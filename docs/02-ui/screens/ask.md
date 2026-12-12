@@ -36,6 +36,9 @@ Regions and widths are in `design-system.md`, "Layout".
    When the question names only the part before a colon in the Project
    title, use that short name for the idea and retain the full Anchor in
    the results. Clear this qualifier on a new Anchor. Never generate a title with AI.
+   Centre the title and optional portrait together over the Globe's
+   connection point. Place the Talent or Project preview in the free
+   space on the right. Loading or opening it never shifts the Anchor.
 4. **Composer dock** (centred on entry, bottom of the stage while browsing
    or viewing results, glass). In results, the Composer, then on
    one line: goal (SegmentedControl) and, for `groups` only, different
@@ -65,6 +68,25 @@ Regions and widths are in `design-system.md`, "Layout".
 Below 1024 px results have no Globe. Show the Header with the Anchor select and
 "Filters" above the view options, followed by the Composer, goal and
 Divisions, answer line, Filter Chips, cards.
+
+## Anchor preview
+
+Keep the same short summary visible whether the preview is closed or
+open. For a Talent show type, Division and Reach. For a Project show
+type, status and dates. Below 1024 px put the preview beneath the
+answer line and expand it inline. Omit unknown details.
+
+On desktop, hovering over the preview reveals a card beneath it. Keep
+the card open as the pointer enters it. Click, tap, Enter or Space keeps
+it open until another activation, Escape, the close button, focus leaving
+the preview or a click outside. Show the full name, stored bio or
+description when present, Genres, Platforms and last update. Keep
+Dataset text in its original language and avoid repeating the summary.
+
+Use the existing Talent and Project GET routes. Load separately from
+the results, once per displayed Anchor and Data Version. Discard stale
+responses, close on Anchor change and offer a retry on failure. Opening
+the card never changes a Query, camera position or Opportunity selection.
 
 ## Opportunity Card (in the list)
 
@@ -183,6 +205,8 @@ no chat bubbles and no list of earlier questions or answers on the page.
    from search. Manual Mode can browse without calling a model.
 10. The links popup leaves Resume, pause and the greeting clear in both
     languages. Closing it lasts until the next full page load.
+11. Talent and Project previews work with pointer, touch and keyboard.
+    Other Anchors and Explore show no preview.
 
 ## History and factual answers
 

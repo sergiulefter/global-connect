@@ -57,6 +57,7 @@ interface (data source, version links).
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
+| Fast fade and chevron rotation | Anchor preview | Details open or close without moving the Globe title. Skip transitions with reduced motion |
 | Progress line and dotted Globe in the send button | Composer | Interpret is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Smooth zoom | Globe in search and Edit | Travel through and beyond the catalogue |
 | Dark radial mask | Explore on entry | The Globe sits behind the greeting and Composer. Dim the centre most to keep the foreground readable |
@@ -198,6 +199,7 @@ on hover.
 | OpportunityCard | See `screens/ask.md` |
 | ScoreMark | The score number with a thin `meter` bar below, filled to the score |
 | Globe | Canvas projection, labels, catalogue key and camera controls in `disc.md` |
+| AnchorPreview | A stable summary of key facts beside the title with a chevron. Open a strong glass popover on the stage or a flat inline section below the answer line on smaller screens. See `screens/ask.md`. |
 | Panel | Side panel / full-screen sheet with close button, closes on Escape |
 | Tabs | Underline style |
 | Badge | Small label: status, AI label, Talent type, External, Fits |

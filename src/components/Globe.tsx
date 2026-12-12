@@ -2,7 +2,7 @@
 
 import { Minus, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Names } from "@/i18n/sentences";
 import type { Translate } from "@/app/providers";
 import type { Meta } from "@/shared/api";
@@ -15,11 +15,12 @@ type Props = Omit<GlobeState, "map" | "reduced" | "paused"> & {
   meta: Meta; names: Names; t: Translate; title: string; pinned: string | null;
   /** The line above the title; by default the kind of Anchor, or "Query". */
   caption?: string;
+  anchorPreview?: ReactNode;
   /** False on a screen with no Composer dock below the stage: the Globe takes its height. */
   dock?: boolean;
 };
 
-export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...props }: Props) {
+export function Globe({ meta, names, t, title, pinned, caption, anchorPreview, dock = true, ...props }: Props) {
   const { hero, decorative, answer, activeId, detail, onPin, onOpen } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const loader = useRef<ReturnType<typeof loadPortraits> | null>(null);
@@ -81,18 +82,22 @@ export function Globe({ meta, names, t, title, pinned, caption, dock = true, ...
         />
       </div>
       {!hero && answer && (
-        <div className="absolute inset-x-28 top-6 flex flex-col items-center text-center">
-          <div className="flex max-w-full items-center gap-4">
-            {talent && (
-              <canvas key={talent.id} ref={portrait} width={256} height={256} aria-hidden="true"
-                className="-m-3.5 size-20 shrink-0" />
-            )}
-            <div className={talent ? "min-w-0 text-left" : "min-w-0"}>
-              <div className="globe-caption text-text-muted">
-                {caption ?? (anchor ? names.enumLabel("anchorType", anchor.type) : t("globe.query"))}
+        <div className={`absolute top-6 flex flex-col items-center text-center ${anchorPreview ? "inset-x-4 z-10 xl:inset-x-6" : "inset-x-28"}`}>
+          {/* Equal side tracks keep the Anchor centred even when its summary wraps. */}
+          <div className={anchorPreview ? "grid h-14 w-full grid-cols-[minmax(0,1fr)_fit-content(48%)_minmax(0,1fr)] grid-rows-1 items-center gap-x-3 xl:gap-x-4" : "max-w-full"}>
+            <div className="col-start-2 flex min-w-0 items-center gap-4">
+              {talent && (
+                <canvas key={talent.id} ref={portrait} width={256} height={256} aria-hidden="true"
+                  className="-m-3.5 size-20 shrink-0" />
+              )}
+              <div className={talent ? "min-w-0 text-left" : "min-w-0"}>
+                <div className="globe-caption text-text-muted">
+                  {caption ?? (anchor ? names.enumLabel("anchorType", anchor.type) : t("globe.query"))}
+                </div>
+                <h2 className="mt-2 truncate text-xl font-semibold" title={title}>{title}</h2>
               </div>
-              <h2 className="mt-2 truncate text-xl font-semibold" title={title}>{title}</h2>
             </div>
+            {anchorPreview}
           </div>
           <span className="mt-3 size-3 rounded-full border border-text bg-stage ring-4 ring-mark" />
         </div>

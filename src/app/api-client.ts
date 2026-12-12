@@ -6,6 +6,7 @@ import { decisionAnswerSchema, metaSchema, proposalsAnswerSchema } from "@/share
 import type { Lang } from "@/i18n/messages";
 import type { Answer, DecisionAnswer, InterpretAnswer, Meta, Pitch, PitchAnswer, ProposalListStatus } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
+import { projectPageSchema, talentPageSchema } from "@/shared/pages";
 import type { Proposal, ProposalValues } from "@/shared/proposal";
 import type { Query } from "@/shared/query";
 
@@ -31,6 +32,15 @@ export async function getMeta(): Promise<Meta> {
 
 export async function getOpportunities(query: Query): Promise<Answer> {
   return post<Answer>("/api/opportunities", { query });
+}
+
+export async function getAnchorDetails(type: "talent" | "project", id: string, signal: AbortSignal) {
+  const res = await fetch(`/api/${type}s/${encodeURIComponent(id)}`, { cache: "no-store", signal });
+  if (!res.ok) throw new ApiError(res.status === 404 ? "not_found" : "internal");
+  const schema = type === "talent" ? talentPageSchema : projectPageSchema;
+  const details = schema.parse(await res.json());
+  if (details.id !== id) throw new ApiError("invalid_request");
+  return details;
 }
 
 /** `current`: the Query on screen, which the question may refine. */

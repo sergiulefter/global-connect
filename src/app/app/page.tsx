@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Circle, Diamond, Globe2, History, SlidersHorizontal, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
+import { AnchorPreview } from "@/components/AnchorPreview";
 import { Button } from "@/components/Button";
 import type { PitchState } from "@/components/CardDetail";
 import { Composer } from "@/components/Composer";
@@ -370,6 +371,7 @@ export default function AskPage() {
         )
       : "";
   const anchorName = data && meta && names ? anchorLabel(data.query, meta, names) : "";
+  const anchor = data?.anchor;
   const title = data?.anchor
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
@@ -385,6 +387,11 @@ export default function AskPage() {
       ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
       : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
     : "";
+  const anchorPreview = names && anchor && anchor.id === query?.anchorId &&
+    (anchor.type === "talent" || anchor.type === "project") ? (
+      <AnchorPreview key={`${anchor.id}:${data.dataVersion}`} type={anchor.type} id={anchor.id}
+        name={anchor.name} names={names} t={t} desktop={isLg} showName={isLg || !answerLine.endsWith(anchor.name)} />
+    ) : null;
 
   const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
   const exploring = restored && !query;
@@ -496,6 +503,7 @@ export default function AskPage() {
               <>{answerLine.slice(0, -anchorName.length)}<span className="text-text-subtle">{anchorName}</span></>
             ) : answerLine}
           </h1>
+          {!isLg && anchorPreview}
           <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
           {data.query.intent === "rank" && !data.query.unverified.length && !missingCampaign && (
             <p className="mt-1 text-xs text-text-muted">
@@ -658,6 +666,7 @@ export default function AskPage() {
               names={names}
               t={t}
               title={title}
+              anchorPreview={anchorPreview}
               hero={exploring}
               decorative={homepage}
               onResetView={exploring ? resetBrowsing : undefined}
