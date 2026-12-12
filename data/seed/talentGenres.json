@@ -366,5 +366,137 @@
   {
     "talentId": "tal_andra_gogan",
     "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_denis_matros",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_rares",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_paul_iorga",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_rares",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "genreId": "gen_film_fiction"
   }
 ]

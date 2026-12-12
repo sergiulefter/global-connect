@@ -10,9 +10,9 @@ import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
 
 const store = { data, dataVersion: 1 };
 const GOOD = {
-  title: "George Tănase, invitat în A fost o Glumă",
-  text: "George Tănase se potrivește ca invitat: are improvizația pe care o cere formatul. Este legat de echipă printr-un colaborator comun.",
-  nextSteps: ["Verifică disponibilitatea lui George Tănase"],
+  title: "Drăcea, invitat în A fost o Glumă",
+  text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. A lucrat deja cu echipa serialului.",
+  nextSteps: ["Verifică disponibilitatea lui Drăcea"],
 };
 const B = cardOf(STEP_1);
 const codeOf = (promise: Promise<unknown>) =>
@@ -30,7 +30,7 @@ describe("Pitch: the call", () => {
     expect(pitchAnswerSchema.safeParse(answer).success).toBe(true);
     expect(answer).toEqual({ pitch: GOOD, cached: false });
     expect(model.sent.map((s) => s.model)).toEqual(["fast"]);
-    expect(model.sent[0].user).toContain("George Tănase");
+    expect(model.sent[0].user).toContain("Drăcea");
   });
 
   it("the body of the endpoint is the card as /api/opportunities returned it", () => {
@@ -85,7 +85,7 @@ describe("Pitch: what is refused before the model is asked", () => {
 
   it("a member that is no longer a Talent is not_found; an unknown id of the Query is invalid_request", async () => {
     const model = fakeModel(GOOD);
-    const gone = { data: { ...data, talents: data.talents.filter((t) => t.id !== "tal_george_tanase") }, dataVersion: 1 };
+    const gone = { data: { ...data, talents: data.talents.filter((t) => t.id !== "tal_dracea") }, dataVersion: 1 };
     expect(await codeOf(pitch(B, gone, TODAY, model.callModel))).toBe("not_found");
     const noShow = { data: { ...data, projects: data.projects.filter((p) => p.id !== "prj_a_fost_o_gluma") }, dataVersion: 1 };
     expect(await codeOf(pitch(B, noShow, TODAY, model.callModel))).toBe("invalid_request");
@@ -94,10 +94,10 @@ describe("Pitch: what is refused before the model is asked", () => {
 });
 
 describe("Pitch: what the model wrote is checked", () => {
-  const retried = async (bad: object) => {
+  const retried = async (bad: object, card = B) => {
     clearPitchCache();
     const model = fakeModel(bad, GOOD);
-    expect((await pitch(B, store, TODAY, model.callModel)).pitch).toEqual(GOOD);
+    expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(GOOD);
     expect(model.sent).toHaveLength(2);
     return model.sent[1].user;
   };
@@ -135,15 +135,17 @@ describe("Pitch: what the model wrote is checked", () => {
     expect(await retried({ ...GOOD, text: "A strong fit at a fair fee. He brings a new audience." })).toContain("fee");
     expect(await retried({ ...GOOD, text: "Prețul este mic, costă puțin. Aduce un public nou." })).toContain("pretul");
     // The facts name the Risk "over budget"; the Pitch still may not.
-    expect(B.opportunity.risks.map((r) => r.code)).toContain("over_budget");
-    expect(await retried({ ...GOOD, text: "He fits the role. Check that he is within budget." })).toContain("budget");
+    const C = cardOf(STEP_1, 2);
+    expect(C.opportunity.risks.map((r) => r.code)).toContain("over_budget");
+    expect(await retried({ ...GOOD, text: "He fits the role. Check that he is within budget." }, C)).toContain("budget");
   });
 
   it("a name is not a word about money: Costi Max stays", async () => {
-    const C = cardOf(STEP_1, 1);
+    const COSTI = cardOf(STEP_1, 7);
+    expect(COSTI.opportunity.id).toBe("tal_costi_max");
     const text = { ...GOOD, title: "Costi Max, invitat", text: "Costi Max se potrivește ca invitat. Are improvizația cerută." };
     const model = fakeModel(text);
-    expect((await pitch(C, store, TODAY, model.callModel)).pitch.title).toBe("Costi Max, invitat");
+    expect((await pitch(COSTI, store, TODAY, model.callModel)).pitch.title).toBe("Costi Max, invitat");
     expect(model.sent).toHaveLength(1);
   });
 

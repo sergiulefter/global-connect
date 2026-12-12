@@ -121,7 +121,7 @@ describe("Proposal: edit and remove", () => {
     const series = readChange({ action: "remove", entity: "project", recordId: "prj_a_fost_o_gluma" }, data);
     const hosts = (series.before?.talents as { talentId: string }[]).map((t) => t.talentId).sort();
     expect(hosts).toEqual(["tal_catalin_bordea", "tal_micutzu"]);
-    expect(readChange({ action: "remove", entity: "talent", recordId: TANASE }, data).before).toMatchObject({ name: "George Tănase", fee: 2500 });
+    expect(readChange({ action: "remove", entity: "talent", recordId: "tal_costi_max" }, data).before).toMatchObject({ name: "Costi Max", fee: 1500 });
   });
 });
 

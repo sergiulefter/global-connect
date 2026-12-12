@@ -41,10 +41,10 @@ describe("Interpret: from the model's fields to a Query", () => {
   });
 
   it("each unknown name becomes one unknown_name warning", async () => {
-    const model = modelSaying({ projectType: "music_video", unknownNames: ["Carla's Dreams", "Xyz", "Xyz"] });
-    const answer = await model.ask("Cine s-ar potrivi cu Carla's Dreams și Xyz pentru un videoclip?");
+    const model = modelSaying({ projectType: "music_video", unknownNames: ["D'Angelo Pop", "Xyz", "Xyz"] });
+    const answer = await model.ask("Cine s-ar potrivi cu D'Angelo Pop și Xyz pentru un videoclip?");
     expect(answer.warnings).toEqual([
-      { code: "unknown_name", params: { name: "Carla's Dreams" } },
+      { code: "unknown_name", params: { name: "D'Angelo Pop" } },
       { code: "unknown_name", params: { name: "Xyz" } },
     ]);
     expect(answer.query).toMatchObject({ anchorType: null, projectType: "music_video" });
@@ -84,7 +84,7 @@ describe("Interpret: an answer that is not a valid Query goes back to the model 
   };
 
   it("an id that is not in Active Data, with the id named", async () => {
-    expect(await retried({ anchorType: "talent", anchorId: "tal_carlas_dreams" })).toContain("anchorId: tal_carlas_dreams");
+    expect(await retried({ anchorType: "talent", anchorId: "tal_dangelo_pop" })).toContain("anchorId: tal_dangelo_pop");
     expect(await retried({ skillIds: ["skl_juggling"] })).toContain("skillIds: skl_juggling");
     // An id of another kind is not an id of this kind.
     expect(await retried({ anchorType: "brand", anchorId: "prj_a_fost_o_gluma" })).toContain("rule 7");

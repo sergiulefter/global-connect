@@ -15,10 +15,9 @@ const data = readSeedFiles(join(process.cwd(), "data", "seed"));
 
 const S = "prj_a_fost_o_gluma";
 const H = "tal_micutzu";
-const B = "tal_george_tanase";
-const C = "tal_costi_max";
+const B = "tal_dracea";
+const C = "tal_bromania";
 const E = "tal_codin_maticiuc";
-const P = "tal_selly";
 
 const STEP_1: QueryInput = {
   anchorType: "project",
@@ -38,19 +37,19 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
   const result = run(STEP_1);
   const ranked = result.opportunities.map((o) => o.id);
 
-  it("ranks B first and C second, B one point above C", () => {
-    expect(ranked.slice(0, 2)).toEqual([B, C]);
-    expect(result.opportunities[0].score - result.opportunities[1].score).toBe(1);
+  it("ranks B first, E second and C third, one point apart", () => {
+    expect(ranked.slice(0, 3)).toEqual([B, E, C]);
+    expect(result.opportunities.slice(0, 3).map((o) => o.score)).toEqual([68, 67, 66]);
   });
 
   it("gives the top of the list these scores", () => {
     expect(result.opportunities.slice(0, 6).map((o) => [o.score, o.id])).toEqual([
-      [71, B],
-      [70, C],
-      [68, "tal_dracea"],
-      [68, "tal_ionut_rusu"],
+      [68, B],
       [67, E],
-      [66, "tal_bromania"],
+      [66, C],
+      [64, "tal_dan_badea"],
+      [64, "tal_madalin_cirje"],
+      [63, "tal_george_tanase"],
     ]);
   });
 
@@ -67,12 +66,16 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
     }
   });
 
-  it("one Talent in the top 5 other than B has no Fee, shown as an Unknown on that card", () => {
-    const withoutFee = result.opportunities
-      .slice(0, 5)
-      .filter((o) => o.unknowns.some((u) => u.code === "fee_missing"));
-    expect(withoutFee.map((o) => o.id)).toEqual(["tal_dracea"]);
-    expect(withoutFee[0].unknowns).toEqual([{ code: "fee_missing", params: { talentId: "tal_dracea" } }]);
+  it("shows each missing Fee in the top five as an Unknown on the corresponding card", () => {
+    const withoutFee = result.opportunities.slice(0, 5).flatMap((opportunity) =>
+      opportunity.unknowns.filter((unknown) => unknown.code === "fee_missing")
+        .map((unknown) => ({ opportunityId: opportunity.id, talentId: unknown.params.talentId })),
+    );
+    expect(withoutFee).toEqual([
+      { opportunityId: B, talentId: B },
+      { opportunityId: "tal_dan_badea", talentId: "tal_dan_badea" },
+      { opportunityId: "tal_madalin_cirje", talentId: "tal_madalin_cirje" },
+    ]);
   });
 
   it("proposes neither host of S", () => {
@@ -86,38 +89,49 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
   });
 });
 
-describe("demo step 2: the B card", () => {
-  const b = run(STEP_1).opportunities[0];
+describe("demo step 2: the B, E and C cards", () => {
+  const [b, e, c] = run(STEP_1).opportunities;
 
   it("has eight Reasons whose points add up to the score", () => {
     expect(b.reasons).toHaveLength(8);
     expect(b.reasons.reduce((sum, r) => sum + r.points, 0)).toBe(b.score);
   });
 
-  it("shows the Connection Path B → P → H, through two episodes of Testul Poligraf", () => {
-    expect(b.connectionPaths).toHaveLength(1);
-    const [path] = b.connectionPaths;
-    expect(path).toMatchObject({ fromId: B, toId: H, distance: 2, viaTalentId: P });
-    const titles = path.projectIds.map((id) => data.projects.find((p) => p.id === id)?.title);
-    expect(titles).toHaveLength(2);
-    expect(titles[0]).toMatch(/^IONUT RUSU vs\. GEORGE TANASE/);
-    expect(titles[1]).toMatch(/^MICUTZU vs\. ADRIAN NICOLAE/);
-    for (const id of path.projectIds) {
-      expect(data.projects.find((p) => p.id === id)?.parentId).toBe("prj_testul_poligraf");
-    }
+  it("shows B's direct Connection Path to Bordea through Mentorii", () => {
+    expect(b.connectionPaths).toEqual([{
+      fromId: B,
+      toId: "tal_catalin_bordea",
+      distance: 1,
+      viaTalentId: null,
+      projectIds: ["prj_mentorii"],
+    }]);
   });
 
-  it("carries the Risk over budget: B's Fee is larger than S's Budget", () => {
-    const fee = data.talents.find((t) => t.id === B)?.fee;
+  it("shows the indirect Connection Path E → C → H through Miami Bici 2 and Teambuilding 2", () => {
+    expect(e.connectionPaths).toEqual([{
+      fromId: E,
+      toId: H,
+      distance: 2,
+      viaTalentId: C,
+      projectIds: ["prj_miami_bici_2", "prj_teambuilding_2"],
+    }]);
+  });
+
+  it("shows over budget for C, using the Demonstration Values on C and S", () => {
+    const fee = data.talents.find((t) => t.id === C)?.fee;
     const budget = data.projects.find((p) => p.id === S)?.budget;
-    expect(b.risks[0]).toEqual({
+    expect(fee).toBe(2500);
+    expect(budget).toBe(1500);
+    expect(c.risks[0]).toEqual({
       code: "over_budget",
-      params: { talentIds: [B], totalFee: fee, budget },
+      params: { talentIds: [C], totalFee: fee, budget },
     });
   });
 
-  it("has no Unknown: the period is set, B has a Fee and Audience Segments", () => {
-    expect(b.unknowns).toEqual([]);
+  it("shows fee missing for B and no Unknowns for E or C", () => {
+    expect(b.unknowns).toEqual([{ code: "fee_missing", params: { talentId: B } }]);
+    expect(e.unknowns).toEqual([]);
+    expect(c.unknowns).toEqual([]);
   });
 
   it("brings at least one Audience Segment that S does not have", () => {
@@ -132,6 +146,7 @@ describe("demo step 3: include external turned off", () => {
     const before = run(STEP_1).opportunities.map((o) => o.id);
     const after = run({ ...STEP_1, includeExternal: false }).opportunities.map((o) => o.id);
     expect(after).not.toContain(E);
+    expect(after.slice(0, 2)).toEqual([B, C]);
     const withoutExternal = before.filter(
       (id) => !data.talents.find((t) => t.id === id)?.isExternal,
     );
@@ -160,6 +175,13 @@ describe("demo step 4: B becomes unavailable for two months", () => {
     const result = run({ ...STEP_1, includeExternal: false }, changed);
     expect(result.opportunities.map((o) => o.id)).not.toContain(B);
     expect(result.opportunities[0].id).toBe(C);
+    expect(result.hidden).toEqual({ unavailable: 1, exclusivity: 0, restriction: 0 });
+  });
+
+  it("keeps E first after approval when external Talents are included", () => {
+    const result = run(STEP_1, changed);
+    expect(result.opportunities.map((o) => o.id)).not.toContain(B);
+    expect(result.opportunities[0].id).toBe(E);
     expect(result.hidden).toEqual({ unavailable: 1, exclusivity: 0, restriction: 0 });
   });
 });

@@ -1,7 +1,8 @@
 # Demo script
 
-Status: FINAL. This is the target of the build. A feature that is not used
-here is lower priority than every feature that is.
+Status: V7.1 rehearsal. The cast and outputs below match the Engine on the
+V7.1 Dataset. Use the rehearsed snapshot for the preliminaries. The full
+script requires working Interpret, Extract, proposal approval and Pitch.
 
 Length: 4 minutes. Driver: the non-technical team member. Speaker: the team
 lead. Demo date: 13 December 2026, so "next month" is January 2027.
@@ -13,23 +14,20 @@ step 1 question gives the same period on both days: January 2027.
 
 ## Cast
 
-The cast comes from the real Dataset in `data/seed/`: it is the Engine's
-own ranking for the step 1 Query, not a choice. The letters are used in
-the rest of this file.
+The cast follows the Engine's ranking on `data/seed/` for the step 1 Query.
+The letters are used in the rest of this file.
 
 | Letter | Is | In the Dataset |
 |--------|----|----------------|
 | S | The Anchor of steps 1 to 4. An active video series with a host, Open Role guest, needed Skills, Audience Segments, Platform youtube and a Budget | A fost o Glumă cu Bordea și Micutzu (`prj_a_fost_o_gluma`) |
 | H | A host of S, listed on the series itself. S has two hosts | Micutzu (`tal_micutzu`); the other host is Cătălin Bordea (`tal_catalin_bordea`) |
-| B | Best guest for S. Not External. Never on a Project with either host | George Tănase (`tal_george_tanase`) |
-| C | Next best guest for S. Not External | Costi Max (`tal_costi_max`) |
-| E | A good guest for S who is External | Codin Maticiuc (`tal_codin_maticiuc`) |
-| P | A Talent who worked with H and with B, on separate Projects | Selly (`tal_selly`): with B on "IONUT RUSU vs. GEORGE TANASE", with H on "MICUTZU vs. ADRIAN NICOLAE" (both episodes of Testul Poligraf) |
+| B | First guest overall, internal, with a direct Connection Path and a Fee Unknown | Drăcea (`tal_dracea`), 68. Connection to Bordea through Mentorii |
+| C | Second internal guest, third overall, and the intermediary on E's Connection Path | BRomania (`tal_bromania`), 66. With E on Miami Bici 2 and with H on Teambuilding 2 |
+| E | External guest, second overall, with an indirect Connection Path to H | Codin Maticiuc (`tal_codin_maticiuc`), 67. Path E → C → H |
 | X | A Brand for which one otherwise fitting Talent holds a competitor's Exclusivity (used only if a juror asks) | Brizzo Fizz (`brd_brizzo_fizz`); Killa Fonic holds the Exclusivity of its competitor Kolvano |
 
-If the producer changes a public fact, a Genre, an Audience Segment or a
-Skill of a Talent in the top 10, run the step 1 Query again: B is only 1
-point above C.
+Rerun the step 1 Query after changes to the Dataset. The top three are one
+point apart.
 
 ## What the Dataset must contain for this script
 
@@ -38,18 +36,16 @@ which Division) to meet this list. Fields that are not public (Fees,
 Budgets, unavailability) may be set with Demonstration Values. If no cast
 meets the list with true public facts, the team changes this script.
 
-1. B shares no Project with either host of S, and B and H each have a
-   Project with P.
+1. B has a direct Connection Path to Bordea through Mentorii. E has a
+   two-step Connection Path to H through C.
 2. B has at least one Audience Segment that S does not have.
-3. With the step 1 Query, B is ranked first, C second, and E is in the
-   top 5.
-4. B, C and E can all play the Role guest. When S does not have Returning
-   Guests, none of them was on an episode of S.
-5. At the start, no Talent who can play guest is unavailable in January
-   2027, so step 4 shows exactly "1 person not shown".
-6. B's Fee is larger than S's Budget (this produces a Risk).
-7. One Talent in the top 5 other than B has no Fee (this produces an
-   Unknown on that card).
+3. With the step 1 Query, B ranks first, E second and C third. With
+   External Talents filtered out, B ranks first and C second.
+4. B, C and E can all play the Role guest. S allows Returning Guests.
+5. At the start, all candidates for step 1 pass the January 2027
+   availability filter. Step 4 hides exactly one Talent after approval.
+6. C's €2,500 Fee exceeds S's €1,500 Budget. Both are Demonstration Values.
+7. B has no Fee. Its card shows the `fee_missing` Unknown.
 8. With the step 5 Query, at least 5 groups are returned and the first one
    has three Talents from three Divisions.
 
@@ -59,10 +55,10 @@ meets the list with true public facts, the team changes this script.
 |---|------|-------------|------------------|
 | 0 | 0:15 | Nothing. Speaker states the problem. | The Composer focused, no results yet; the Disc shows only the catalogue. AI Switch on, Romanian. |
 | 1 | 0:35 | Clicks the Composer (it opens) and types: "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?" | Filter Chips: Anchor = S, people, period = 1–31 January 2027, role = guest. Ranked cards, one person each, B first, each with "Fits: guest"; E carries the External mark. No paragraph of text. |
-| 2 | 0:40 | Opens the B card. | Score, eight Reasons, Connection Path "B → P → H", new audience, Persona, the Risk "over budget", Pitch labelled AI-generated. |
+| 2 | 0:40 | Opens B to show the explanation, then E to show the Connection Path. Points to C's Risk on the list. | B shows eight Reasons, the direct link to Bordea, audience expansion, Persona, `fee_missing` and the labelled Pitch when backed by the model. E shows Codin Maticiuc → BRomania → Micutzu. C shows `over_budget`. |
 | 3 | 0:20 | Closes the panel. Turns off "include external" by hand. | E disappears at once. No AI call. |
-| 4 | 0:50 | Opens the Edit screen. Types in the Edit Box: "George Tănase nu este disponibil în următoarele două luni." Approves the Proposal. Returns to the Ask screen. | First: a pending Proposal with before, after, Source, reason. After approval and return: B is gone, C is first, and the line "1 person not shown: unavailable". |
-| 5 | 0:35 | Types: "Găsește trei oameni din divizii diferite, care n-au mai lucrat împreună, pentru un serial video." | Chips: groups, size 3, different Divisions, never worked together, video series. Cards now show groups of three. |
+| 4 | 0:50 | Opens the Edit screen. Types in the Edit Box: "Drăcea nu este disponibil în următoarele două luni." Approves the Proposal and returns to Ask with External Talents still off. | First, a pending Proposal with before, after, Source and reason. After approval, B is gone, C is first and exactly one Talent is hidden for unavailability. C shows the over-budget Risk. |
+| 5 | 0:35 | Types: "Găsește trei oameni din divizii diferite, care n-au mai lucrat împreună, pentru un serial video." | Chips: groups, size 3, different Divisions, never worked together, video series. Include External Talents to use all three Divisions. Cards now show groups of three. |
 | 6 | 0:20 | Turns the AI Switch off. | Composer and Pitch hidden. Filters and results still work. |
 | 7 | 0:25 | Nothing. Speaker closes: local models, data stays in-house, roadmap (artist view with private Fees, the group's own private data, backtest); says which values in the demo are Demonstration Values. | Results screen. |
 
@@ -107,8 +103,8 @@ script; the "Screen must show" cell of that step applies.
 |---|------|------|----------------------------|------------------|
 | T0 | 0:15 | 0 | The producer states the problem with one real example from their own work with artists and brands. No invented figure. | Ask screen, Composer empty, no results |
 | T1 | 0:25 | 1 | Driver types the step 1 question. | As step 1 |
-| T2 | 0:35 | 2 | Driver opens the B card. Speaker points at the Connection Path: B never worked with either host, P worked with both, so P is the way in. Speaker says the Fee and the Budget are Demonstration Values. | As step 2; the Pitch only if it is built |
-| T3 | 0:35 | 4 | As step 4. | As step 4 |
+| T2 | 0:35 | 2 | Driver opens E and points to the Connection Path through C. Speaker calls out C's Risk and says the Fee and Budget are Demonstration Values. | Codin Maticiuc → BRomania → Micutzu on E's card. Over-budget Risk on C's card |
+| T3 | 0:35 | 3, 4 | Driver turns off External Talents, then follows step 4. | E is filtered out. After approval, BRomania is first and exactly one Talent is hidden for unavailability |
 | T4 | 0:10 | – | Speaker, one sentence: the AI understands and proposes, the Engine ranks and explains every point, a person approves every change. | Ask screen |
 
 Short version, for a juror in a hurry (about 45 seconds): T0 in one
