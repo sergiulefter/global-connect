@@ -1,11 +1,30 @@
+import { createShell } from "./globe-surface";
 import { highlights, rankMembers, type Hit } from "./globe-ranks";
 import { connectionEdges } from "./globe-paths";
-import { drawTalent } from "./globe-portraits";
+
 import type { Opportunity } from "@/shared/opportunity";
 import { describe, expect, it } from "vitest";
 import { initialCamera, projection, reachScale, seasonName, shell, talentPosition } from "./globe-map";
 
 describe("Globe", () => {
+  it("reduces only shell density for narrow screens or sustained slow frames", () => {
+    const dots = createShell();
+    const desktop = dots(1440, 0);
+    const mobile = dots(375, 16.67);
+    expect(mobile.length).toBeLessThan(desktop.length);
+    expect(dots(1440, 500)).toBe(desktop);
+    for (let i = 0; i < 7; i++) expect(dots(1440, 33)).toBe(desktop);
+    expect(dots(1440, 33)).toBe(mobile);
+    const view = projection(1440, 720, initialCamera(), true);
+    const out = { x: 0, y: 0, z: 0 };
+    for (const dot of mobile.slice(0, 500)) {
+      const point = view.project(dot);
+      const visible = view.projectInto(dot, out, true);
+      expect(visible).toBe(point.z >= view.lens);
+      if (visible) expect(out).toEqual(point);
+    }
+  });
+
   it("uses the same fixed Reach scale for every answer", () => {
     expect([null, 0, 10000, 10000000, 100000000].map(reachScale)).toEqual([0.8, 0.8, 0.8, 1.3, 1.3]);
   });
@@ -53,15 +72,16 @@ describe("Globe camera and ranked Opportunities", () => {
 
   const talent = { id: "a", name: "A", type: "", size: 7, color: "", kind: "talent" as const, x: 0, y: 0, z: 0.62 };
 
-  it("skips drawing and hit testing a Talent while the portrait is pending", () => {
+  it("reserves the ranked portrait position without enabling the skeleton as a target", () => {
     const view = projection(900, 600, initialCamera(), false);
     const members = rankMembers([{ id: "first", members: [{ id: talent.id }] } as Opportunity]);
     const hits: Hit[] = [];
-    expect(highlights([talent], members, new Map([[talent.id, view.project(talent)]]), view, hits, false)).toEqual([]);
-    expect(hits).toEqual([]);
-    const ctx = {} as CanvasRenderingContext2D;
-    drawTalent(ctx, talent, 128, 128, 80);
-    expect(ctx).toEqual({});
+    const points = new Map([[talent.id, view.project(talent)]]);
+    const [skeleton] = highlights([talent], members, points, view, hits, false);
+    expect(hits[0].inactive).toBe(true);
+    const ready = { ...talent, portrait: {} as HTMLCanvasElement };
+    const [portrait] = highlights([ready], members, points, view, [], false);
+    expect(skeleton).toMatchObject({ x: portrait.x, y: portrait.y, r: portrait.r });
   });
 
   it("keeps the portrait and click target on the same point through a full turn, even at rear depth", () => {

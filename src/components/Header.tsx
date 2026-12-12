@@ -38,6 +38,7 @@ export function Header({
   const navItem = (href: string, on: boolean, label: string, extra?: ReactNode) => (
     <Link
       href={href}
+      prefetch={false}
       aria-current={on ? "page" : undefined}
       className={`inline-flex h-11 items-center gap-2 rounded-control px-2 text-xs font-medium transition-colors duration-150 lg:h-9 ${
         on ? "bg-raised text-text" : "text-text-muted hover:text-text"

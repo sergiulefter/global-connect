@@ -53,6 +53,9 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
   const white = themeValue("--color-text");
   const stage = themeValue("--color-stage");
   const panel = themeValue("--color-panel");
+  const mark = themeValue("--color-mark");
+  const raised = themeValue("--color-raised");
+  const lineStrong = themeValue("--color-line-strong");
   meta.divisions.forEach((division, d) => {
     const color = divisionValue(d);
     const talents = meta.talents.filter((v) => v.divisionId === division.id);
@@ -89,7 +92,8 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
     });
   });
   const colors = new Map(markers.map((m) => [m.id, m.color]));
-  return { markers, links, colors, white, stage, panel, orbit };
+  const orbitPoints = Array.from({ length: 241 }, (_, i) => orbit(i * tau / 240));
+  return { markers, links, colors, white, stage, panel, raised, mark, lineStrong, orbitPoints };
 }
 export type Catalogue = ReturnType<typeof catalogue>;
 
@@ -132,18 +136,29 @@ export function projection(width: number, height: number, camera: Camera, hero: 
     const distance = z - focus;
     return Math.exp(-(distance ** 2) * (distance > 0 ? 1 + travel * 4 : 1.35));
   };
-  function project(p: Point) {
-    const x = p.x * cy + p.z * sy;
+  // Shell dots reuse a scratch point and skip perspective on the far side.
+  // Catalogue markers on that side must still be projected for ranked results.
+  function projectInto(p: Point, out: Point, frontOnly: boolean) {
     const z = p.z * cy - p.x * sy;
-    const y = p.y * cp - z * sp;
     const depth = p.y * sp + z * cp;
+    if (frontOnly && depth < lens) return false;
+    const x = p.x * cy + p.z * sy;
+    const y = p.y * cp - z * sp;
     const scale = radius * perspective(depth);
-    return { x: cx + (x * cr - y * sr) * scale, y: cyScreen + (y * cr + x * sr) * scale, z: depth };
+    out.x = cx + (x * cr - y * sr) * scale;
+    out.y = cyScreen + (y * cr + x * sr) * scale;
+    out.z = depth;
+    return true;
+  }
+  function project(p: Point) {
+    const out = { x: 0, y: 0, z: 0 };
+    projectInto(p, out, false);
+    return out;
   }
   // Beyond the furthest Brand, even the most distant links leave the focal range.
   const visibility = focus < -1 ? clarity(-1) : 1;
   const pastGlobe = focus < -orbitRadius && clarity(-orbitRadius) < 0.055;
-  return { project, clarity, perspective, lens, width, height, radius, cx, cy: cyScreen, zoom, interior, visibility, pastGlobe };
+  return { project, projectInto, clarity, perspective, lens, width, height, radius, cx, cy: cyScreen, zoom, interior, visibility, pastGlobe };
 }
 export type Projection = ReturnType<typeof projection>;
 

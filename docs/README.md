@@ -34,8 +34,8 @@ When a file on the left changes, check every file on the right.
 | Target, scoring, Reasons, Risks, Unknowns | engine.md | api, i18n, screens/ask, screens/card-detail, dataset-template |
 | Endpoints | api.md | screens, ai |
 | AI jobs and model access | ai.md | api, models, risks |
-| Colours, type, effects, components | design-system.md | disc, screens |
-| The Disc | disc.md | screens/ask |
+| Colours, type, effects, components | design-system.md | Globe, screens |
+| The Globe | disc.md | screens/ask |
 | Demo | demo-script.md | dataset-template, plan, risks |
 
 ## Rule for all docs

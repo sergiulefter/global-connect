@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { PITCH_REQUEST_MAX, type Answer, type Meta, type Pitch } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
@@ -259,6 +259,7 @@ export function CardDetail({
   meta,
   aiOn,
   pitch,
+  onReady,
   t,
   names,
   onRevise,
@@ -268,12 +269,17 @@ export function CardDetail({
   meta: Meta;
   aiOn: boolean;
   pitch: PitchState | undefined;
+  onReady: (id: string) => void;
   t: Translate;
   names: Names;
   onRevise: (request: string) => void;
   onShowVersion: (index: number) => void;
 }) {
   const reduce = useReducedMotion();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => onReady(o.id));
+    return () => cancelAnimationFrame(frame);
+  }, [o.id, onReady]);
   const nameOf = (id: string) => o.members.find((m) => m.id === id)?.name ?? names.talent(id);
   const roles = o.reasons.find((r) => r.component === "roles");
   const skills = o.reasons.find((r) => r.component === "skills");

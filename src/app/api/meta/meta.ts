@@ -1,10 +1,10 @@
-import type { StoreContent } from "@/server/db/readStore";
+import type { MetaContent } from "@/server/db/readMeta";
 import type { Meta } from "@/shared/api";
 import { EXTERNAL_DIVISION_ID } from "@/shared/records";
 
 /**
  * By id, with the Division of the External Talents last. The Interface gives
- * sectors and colours in this order, so it must not move when a row does.
+ * longitude bands and colours in this order, so it must not move when a row does.
  */
 function inMetaOrder<T extends { id: string }>(divisions: T[]): T[] {
   const byId = [...divisions].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -12,7 +12,7 @@ function inMetaOrder<T extends { id: string }>(divisions: T[]): T[] {
 }
 
 /** The answer of `GET /api/meta`: the filters, Anchor select and Globe. */
-export function buildMeta({ data, dataVersion, pendingProposalCount }: StoreContent): Meta {
+export function buildMeta({ data, dataVersion, pendingProposalCount }: MetaContent): Meta {
   const participants = new Map<string, string[]>();
   for (const { projectId, talentId } of data.projectTalents) {
     const ids = participants.get(projectId) ?? [];

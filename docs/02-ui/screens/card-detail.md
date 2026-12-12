@@ -3,8 +3,8 @@
 On the Ask screen. No route of its own. Feature: F5.
 
 From 1024 px the detail takes the place of the result list, in the same
-left panel, so the selected Disc projection stays in view with this Opportunity active and its
-Connection Paths drawn: the speaker can point at the path on the Disc. A
+left panel, so the Globe stays in view with this Opportunity active and its
+Connection Paths drawn. A
 "Back to the list" control and previous/next controls (`{n} / {total}`) at
 the top return to the list or step directly to an adjacent Opportunity.
 Below 1024 px it is a full-screen sheet (`Panel`).
@@ -76,8 +76,8 @@ Division colour of its first member.
 ## Behaviour
 
 - Opens from a card and pins its Opportunity, resetting the panel scroll to
-  the top; while it is open, the selected projection shows this Opportunity in focus mode
-  whatever the pointer hovers, and clicking another sphere or using
+  the top; while it is open, the Globe shows this Opportunity in focus mode
+  whatever the pointer hovers, and clicking another ranked portrait or using
   previous/next (or Left/Right arrow keys) steps to that Opportunity.
 - Closes with "Back to the list", the close button or Escape; below
   1024 px also with a click
@@ -88,5 +88,5 @@ Division colour of its first member.
 
 1. Demo step 2 shows blocks 1 to 9 for the B card.
 2. The sum of the points shown equals the score shown.
-3. With the AI Switch off, block 3 is absent and no request is sent.
+3. With the AI Switch off, block 4 is absent and no Pitch request is sent.
 4. The panel works for one member and for three.

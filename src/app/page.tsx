@@ -1,19 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Circle, Diamond, Disc3, Globe2, History, SlidersHorizontal, Square } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Circle, Diamond, Globe2, History, SlidersHorizontal, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { Button } from "@/components/Button";
-import { CardDetail, CardDetailTitle, type PitchState } from "@/components/CardDetail";
+import type { PitchState } from "@/components/CardDetail";
 import { Composer } from "@/components/Composer";
 import { seasonName } from "@/components/globe-map";
 import { Globe } from "@/components/Globe";
-import { Disc } from "@/components/Disc";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
-import { FiltersPanel } from "@/components/FiltersPanel";
 import { Header } from "@/components/Header";
 import { HomepageLinks } from "@/components/HomepageLinks";
 import { Notice } from "@/components/Notice";
@@ -30,6 +29,14 @@ import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/sh
 import { anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "./api-client";
 import { useApp } from "./providers";
+
+const FiltersPanel = dynamic(() => import("@/components/FiltersPanel").then((m) => m.FiltersPanel));
+const CardDetailTitle = dynamic(() => import("@/components/CardDetail").then((m) => m.CardDetailTitle), {
+  loading: () => <Skeleton className="h-8 w-3/4" />,
+});
+const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m.CardDetail), {
+  loading: () => <Skeleton className="h-48 w-full" />,
+});
 
 const PANEL_FIELDS: ChipField[] = [
   "period",
@@ -130,9 +137,8 @@ export default function AskPage() {
   const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
   const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
-  // While the detail is open, the Disc shows that Opportunity whatever the pointer hovers.
+  // While the detail is open, the Globe shows that Opportunity whatever the pointer hovers.
   const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? list[0] ?? null;
-  const turnTo = opened ?? pinned ?? list[0] ?? null;
   const activeDivision = active && meta ? divisionIndexOf(meta, active.members[0].divisionId) : null;
   const pin = useCallback((id: string) => setPinnedId((p) => (p === id ? null : id)), []);
 
@@ -177,15 +183,22 @@ export default function AskPage() {
       return s?.status === "ready" ? { ...p, [k]: { ...s, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
     });
   };
+  // Wait for the detail chunk and the list transition before scrolling to Pitch.
+  const pitchTarget = useRef<string | null>(null);
+  const detailReady = useCallback((id: string) => {
+    if (pitchTarget.current !== id) return;
+    pitchTarget.current = null;
+    document.getElementById("pitch")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [reduce]);
   const openDetail = useCallback(
     (id: string, atPitch = false) => {
       if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
       setOpenId(id);
       setPinnedId(id);
       setHoverId(null);
-      if (atPitch) setTimeout(() => document.getElementById("pitch")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 340);
+      pitchTarget.current = atPitch ? id : null;
     },
-    [openId, reduce],
+    [openId],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
   // Reset left-panel scroll when entering or switching detail; restore list scroll on return.
@@ -224,7 +237,6 @@ export default function AskPage() {
 
   /* ---------- asking ---------- */
   const [browsing, setBrowsing] = useState(false);
-  const [tilted, setTilted] = useState(false);
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: "idle", warnings: [] });
   const questionId = useRef(0);
@@ -247,7 +259,6 @@ export default function AskPage() {
         setSeason(project && name ? { id: project.id, name } : null);
         setQuery(r.query);
         setOpenId(null);
-        setTilted(false);
         setPinnedId(null);
         setAsk({ status: "idle", warnings: r.warnings });
       })
@@ -270,13 +281,12 @@ export default function AskPage() {
     setPinnedId(null);
     setHoverId(null);
     setSeason(null);
-    setTilted(false);
     setQuery(null);
     setAnswer(null);
   };
 
   /* ---------- filters ---------- */
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState<boolean | null>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
   const chips = query && meta && names ? chipsFor(query, meta, names, t) : [];
   const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
@@ -554,7 +564,7 @@ export default function AskPage() {
       className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden"
       style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
     >
-      <Backdrop divisionIndex={activeDivision} globe={exploring || (isLg && !tilted)} />
+      <Backdrop divisionIndex={activeDivision} globe={exploring || isLg} />
       <Header t={t} lang={lang} onLang={setLang} aiOn={aiOn} onAi={setAiOn} pendingCount={meta?.pendingProposalCount ?? 0} current="ask" center={center} />
 
       <main className={exploring
@@ -563,58 +573,33 @@ export default function AskPage() {
         {/* Only the homepage overlays the Globe. The second row reserves the full dock while browsing and in search. */}
         {(exploring || isLg) && meta && names && (
           <section
-            aria-label={homepage ? undefined : t(tilted && !exploring ? "disc.label" : "globe.label")}
+            aria-label={homepage ? undefined : t("globe.label")}
             className={`absolute inset-y-0 right-0 transition-[left,opacity] duration-700 ease-out ${exploring ? "left-0 row-[1/2]" : "hidden lg:row-[1/2] lg:left-(--stage-left) lg:block"}`}
           >
-            {restored && (
+            {resume && (
               <div className={`pointer-events-none absolute z-10 text-xs text-text-muted ${
                 homepage ? "bottom-16 inset-x-0 flex justify-center md:inset-auto md:top-4 md:left-4" : "top-4 right-4"
               }`}>
-                {exploring ? resume : (
-                  <button className="pointer-events-auto flex h-11 items-center gap-2 hover:text-text" onClick={() => setTilted(!tilted)}>
-                    {tilted ? <Globe2 className="size-4" /> : <Disc3 className="size-4" />}
-                    {tilted ? t("globe.globe") : t("globe.disc")}
-                  </button>
-                )}
+                {resume}
               </div>
             )}
-            {tilted && !exploring ? (
-              <div className="absolute inset-x-0 top-12 bottom-0">
-                <Disc
-                  meta={meta}
-                  answer={data}
-                  activeId={active?.id ?? null}
-                  turnToId={turnTo?.id ?? null}
-                  detailOpen={!!opened}
-                  hero={exploring}
-                  pinned={pinned}
-                  onHover={(id) => !opened && setHoverId(id)}
-                  onPin={(id) => (opened ? openDetail(id) : pin(id))}
-                  onOpen={openDetail}
-                  onSelectAnchor={(id) => setAnchor(`talent:${id}`)}
-                  t={t}
-                  names={names}
-                />
-              </div>
-            ) : (
-              <Globe
-                meta={meta}
-                names={names}
-                t={t}
-                title={title}
-                hero={exploring}
-                decorative={homepage}
-                onResetView={exploring ? resetBrowsing : undefined}
-                answer={data}
-                detail={!!opened}
-                activeId={active?.id ?? null}
-                pinned={pinned?.id ?? null}
-                onHover={(id) => !opened && setHoverId(id)}
-                onPin={(id) => opened ? openDetail(id) : pin(id)}
-                onOpen={openDetail}
-                onSelect={setAnchor}
-              />
-            )}
+            <Globe
+              meta={meta}
+              names={names}
+              t={t}
+              title={title}
+              hero={exploring}
+              decorative={homepage}
+              onResetView={exploring ? resetBrowsing : undefined}
+              answer={data}
+              detail={!!opened}
+              activeId={active?.id ?? null}
+              pinned={pinned?.id ?? null}
+              onHover={(id) => !opened && setHoverId(id)}
+              onPin={(id) => opened ? openDetail(id) : pin(id)}
+              onOpen={openDetail}
+              onSelect={setAnchor}
+            />
           </section>
         )}
 
@@ -749,7 +734,7 @@ export default function AskPage() {
                     </div>
                     <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                     <div className="mt-6">
-                      <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                      <CardDetail onReady={detailReady} o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                     </div>
                   </motion.div>
                 ) : (
@@ -806,11 +791,11 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail onReady={detailReady} o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 
-      {meta && names && (
+      {meta && names && filtersOpen !== null && (
         <FiltersPanel
           open={filtersOpen}
           onClose={closeFilters}

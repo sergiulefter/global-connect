@@ -1,5 +1,5 @@
 import { clamp, tau, type Catalogue, type GlobeEntry, type Marker, type Point, type Projection } from "./globe-map";
-import { drawTalent } from "./globe-portraits";
+import { drawTalent, pendingPortrait } from "./globe-portraits";
 import { arc } from "./globe-surface";
 import type { NamesLayout } from "./globe-names";
 
@@ -58,7 +58,7 @@ function place(m: Highlight, shown: Highlight[], hits: Hit[], view: Projection, 
     }
     const other = shown.find((b) => Math.hypot(m.x - b.x, m.y - b.y) < gap(b) - 0.1);
     if (!other) {
-      hits.push({ x: m.x - half, y: m.y - half, w: 2 * half, h: 2 * half, rank: m.rank });
+      hits.push({ x: m.x - half, y: m.y - half, w: 2 * half, h: 2 * half, rank: m.rank, inactive: pendingPortrait(m.marker) });
       shown.push(m);
       return;
     }
@@ -109,7 +109,7 @@ export function highlights(
   const candidates: Highlight[] = [];
   for (const marker of markers) {
     const member = members.get(marker.id);
-    if (!member || (marker.kind === "talent" && !marker.portrait)) continue;
+    if (!member) continue;
     const origin = points.get(marker.id)!;
     const { x, y, z } = origin;
     if (x < 0 || y < 0 || x > width || y > height) continue;
@@ -148,7 +148,7 @@ export function ranks(
   }
   // Reserve ranks first and paint them last, above any departing catalogue markers.
   for (const m of shown.toSorted((a, b) => Number(b.on) - Number(a.on))) {
-    if (!detail || m.on || !m.number) caption(ctx, m, hits, view, names);
+    if (!pendingPortrait(m.marker) && (!detail || m.on || !m.number)) caption(ctx, m, hits, view, names);
   }
   function paint() {
     names.paint(ctx, true, map.white, map.panel);
@@ -163,7 +163,8 @@ export function ranks(
         ctx.restore();
         continue;
       }
-      drawTalent(ctx, m.marker, m.x, m.y, m.r);
+      drawTalent(ctx, m.marker, m.x, m.y, m.r, map);
+      if (pendingPortrait(m.marker)) continue;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r + (m.marker.external ? 7 : 4), 0, Math.PI * 2);
       ctx.lineWidth = m.on ? 2.5 : 1;
@@ -172,7 +173,7 @@ export function ranks(
     }
     ctx.globalAlpha = 1;
   }
-  return { members, paint };
+  return { members, shown, paint };
 }
 
 export function rankSelector(

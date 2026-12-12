@@ -23,7 +23,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 }
 
 export async function getMeta(): Promise<Meta> {
-  const res = await fetch("/api/meta");
+  const res = await fetch("/api/meta", { cache: "no-store" });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(data?.error?.code ?? "internal");
   return metaSchema.parse(data);
