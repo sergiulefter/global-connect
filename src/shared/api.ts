@@ -54,3 +54,25 @@ export const answerSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
 });
 export type Answer = z.infer<typeof answerSchema>;
+
+export const languageSchema = z.enum(["ro", "en"]);
+export type Language = z.infer<typeof languageSchema>;
+
+/** The body of `POST /api/ai/interpret`: the question as typed. */
+export const interpretBodySchema = z.strictObject({
+  text: z.string().trim().min(1).max(500),
+  language: languageSchema,
+});
+
+/** A name of the question that matched no Talent, Project or Brand. */
+export const unknownNameWarningSchema = z.strictObject({
+  code: z.literal("unknown_name"),
+  params: z.strictObject({ name: z.string() }),
+});
+
+export const interpretAnswerSchema = z.strictObject({
+  /** The complete Query, after defaults. */
+  query: querySchema,
+  warnings: z.array(unknownNameWarningSchema),
+});
+export type InterpretAnswer = z.infer<typeof interpretAnswerSchema>;
