@@ -17,6 +17,15 @@
       0.52
     ]
   },
+  "tal_albert_nbn": {
+    "page": "https://www.youtube.com/channel/UC7PnD6AsoWiahw4bV0bPS7A",
+    "image": "https://yt3.googleusercontent.com/TuAbwabSE6M769i7m-wWuXd1U5CUseNdg_t5xyQ2kV0BL4WLSWAVkxP4_esWQLR_q_euIbqSGg=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.5,
+      0.23,
+      0.37
+    ]
+  },
   "tal_alex_bogdan": {
     "page": "https://globaltalentunited.com/talents/alex-bogdan/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2024/01/Screenshot-2024-01-12-170337.png",
@@ -53,6 +62,15 @@
       0.36
     ]
   },
+  "tal_alina_ceusan": {
+    "page": "https://globaltalentunited.com/talents/alina-ceusan/",
+    "image": "https://globaltalentunited.com/wp-content/uploads/2019/09/Alina-Ceusan-3.jpg",
+    "focus": [
+      0.5,
+      0.29,
+      0.54
+    ]
+  },
   "tal_alina_eremia": {
     "page": "https://www.magicfm.ro/tag/te-ascult-doar-pe-tine",
     "image": "https://api.magicfm.ro/resized/articole/2022/03/26/alina_eremia.jpg?c=1&h=720&w=960",
@@ -71,6 +89,15 @@
       0.64
     ]
   },
+  "tal_anca_dinicu": {
+    "page": "https://www.protv.ro/emisiuni/sariti-de-pe-fix/articol/93588-anca-dinicu",
+    "image": "https://cmero-ott-images-avod.ssl.cdn.cra.cz/r1200x/q80/99b23949-73f0-4543-82c7-ac90f44002b8",
+    "focus": [
+      0.58,
+      0.18,
+      0.41
+    ]
+  },
   "tal_andi_moisescu": {
     "page": "https://www.protv.ro/articol/7217-andi-moisescu-1",
     "image": "https://cmero-ott-images-avod.ssl.cdn.cra.cz/r1200x/q80/171290d5-9f9d-4a3d-bf7c-076a9518d540",
@@ -78,6 +105,15 @@
       0.6,
       0.53,
       0.83
+    ]
+  },
+  "tal_andra": {
+    "page": "https://www.youtube.com/channel/UC-j_qmx-JdJWjwVIetg1vHQ",
+    "image": "https://yt3.googleusercontent.com/3z_CLRVvxlwtMbvpcTInspxnbfwXHV8lcCaNOwBggGHwV2i4rAqwfY9Z0Qlisf7blieQdovLMA=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.52,
+      0.27,
+      0.55
     ]
   },
   "tal_andra_gogan": {
@@ -107,6 +143,24 @@
       0.54
     ]
   },
+  "tal_babasha": {
+    "page": "https://globaltalentunited.com/talents/babasha/",
+    "image": "https://globaltalentunited.com/wp-content/uploads/2025/01/Babasha.jpg",
+    "focus": [
+      0.43,
+      0.27,
+      0.55
+    ]
+  },
+  "tal_bie_adam": {
+    "page": "https://www.youtube.com/channel/UCqWx8kI1kpMdTD6-l3wMPfw",
+    "image": "https://yt3.googleusercontent.com/GOS3Ry6bD3yMA-WVZvhMVsnkSJuc9-zy6Onc919Mv5_asQmOIQdgFUu1b3Gel9Znw6mXfPZLcQY=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.5,
+      0.39,
+      0.76
+    ]
+  },
   "tal_bogdan_paun": {
     "page": "https://www.masteringthemusicbusiness.ro/speaker/bogdan-paun/",
     "image": "https://www.masteringthemusicbusiness.ro/wp-content/uploads/2022/08/Untitled-design-11.png",
@@ -125,6 +179,15 @@
       0.45
     ]
   },
+  "tal_bvcovia": {
+    "page": "https://www.libertatea.ro/entertainment/bvcovia-artistul-care-a-riscat-totul-pentru-muzica-eram-falit-dar-am-avut-o-viziune-totul-pleaca-de-la-un-gand-si-multa-munca-5437508",
+    "image": "https://images.libertatea.ro/1/pHRk9lGaHR0cHM6Ly9vY2RuLmV1L3B1bHNjbXMvTURBXy83MzE1NmFhNy1hZjc4LTQ0OTMtOTAxZi0xYWUzNzdmYjY4YWIuanBlZ5GTBc0EsM0Co94AAaExBA",
+    "focus": [
+      0.41,
+      0.26,
+      0.39
+    ]
+  },
   "tal_carlas_dreams": {
     "page": "https://globalrecords.com/our-artists/carlas-dreams/",
     "image": "https://globalrecords.com/wp-content/uploads/2020/06/Carlas-Dreams-1.jpg",
@@ -132,6 +195,15 @@
       0.64,
       0.48,
       0.92
+    ]
+  },
+  "tal_carmen_grebenisan": {
+    "page": "https://globaltalentunited.com/talents/carmen-grebenisan/",
+    "image": "https://globaltalentunited.com/wp-content/uploads/2019/09/Carmen-Grebenisan-5.jpg",
+    "focus": [
+      0.54,
+      0.26,
+      0.35
     ]
   },
   "tal_catalin_bordea": {
@@ -143,6 +215,15 @@
       0.42
     ]
   },
+  "tal_catalin_maruta": {
+    "page": "https://tvmania.libertatea.ro/catalin-maruta-18-ani-de-emisiune-575746",
+    "image": "https://tvmania.libertatea.ro/wp-content/uploads/2025/10/catalin-maruta40-scaled.jpg",
+    "focus": [
+      0.47,
+      0.39,
+      0.83
+    ]
+  },
   "tal_cezara_cristescu": {
     "page": "https://globaltalentunited.com/talents/cezara-cristescu/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2021/08/WhatsApp-Image-2023-01-16-at-16.43.39.jpeg",
@@ -150,6 +231,15 @@
       0.3,
       0.36,
       0.3
+    ]
+  },
+  "tal_cheloo": {
+    "page": "https://www.deezer.com/artist/4535137",
+    "image": "https://cdn-images.dzcdn.net/images/artist/4100abf9384ede79e7bb0740bd6ee876/500x500-000000-80-0-0.jpg",
+    "focus": [
+      0.43,
+      0.26,
+      0.65
     ]
   },
   "tal_codin_maticiuc": {
@@ -168,6 +258,15 @@
       0.43,
       0.2,
       0.62
+    ]
+  },
+  "tal_costel_bojog": {
+    "page": "https://dynamicticket.ro/ro/artist/costel",
+    "image": "https://dynamicticket.ro/image_proxy.php?img=storage%2Fupload%2F1%2F2026_11_1794419183_11.jpg&v=1794419183",
+    "focus": [
+      0.51,
+      0.3,
+      0.88
     ]
   },
   "tal_costi_max": {
@@ -225,6 +324,15 @@
       0.25
     ]
   },
+  "tal_delia": {
+    "page": "https://www.deezer.com/artist/126371",
+    "image": "https://cdn-images.dzcdn.net/images/artist/9d63850a7bc23883fab1be81b4ea2d7e/500x500-000000-80-0-0.jpg",
+    "focus": [
+      0.43,
+      0.33,
+      0.64
+    ]
+  },
   "tal_delia_degan": {
     "page": "https://globaltalentunited.com/talents/delia-degan/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2023/12/Screenshot-2023-12-05-141312.png",
@@ -232,6 +340,15 @@
       0.5,
       0.42,
       1
+    ]
+  },
+  "tal_deliric": {
+    "page": "https://adevarul.ro/showbiz/muzica/deliric-despre-colaborarea-cu-silent-strike-si-2485450.html",
+    "image": "https://cdn.adh.reperio.news/image-9/9cdb2d17-1212-4df7-b37e-7652909e38ed/index.jpeg?p=f%3Djpeg%26w%3D1200%26h%3D630%26r%3Dcover",
+    "focus": [
+      0.38,
+      0.49,
+      0.98
     ]
   },
   "tal_denis_matros": {
@@ -243,6 +360,15 @@
       0.28
     ]
   },
+  "tal_doina_teodoru": {
+    "page": "https://okmagazine.ro/vedete/interviu/exclusiv-doina-teodoru-e-o-intreaga-nebunie-cu-2304795.html",
+    "image": "https://cdn.adh.reperio.news/image-f/fd6fe6e9-6f4a-44cd-a3a0-731e604c1145/index.jpeg?p=w%3D1200%26h%3D630%26q%3D91%26r%3Dcover%26f%3Djpeg%26c%3D0%252C0.101%252C1%252C0.395",
+    "focus": [
+      0.42,
+      0.41,
+      0.75
+    ]
+  },
   "tal_domino": {
     "page": "https://globalrecords.com/our-artists/domino/",
     "image": "https://globalrecords.com/wp-content/uploads/2021/10/DOMINO-main-image.jpg",
@@ -252,6 +378,15 @@
       0.3
     ]
   },
+  "tal_dorian_popa": {
+    "page": "https://www.booking-artist.ro/artisti/dorian-popa/",
+    "image": "https://www.booking-artist.ro/assets/artist-1833.jpg",
+    "focus": [
+      0.51,
+      0.39,
+      0.85
+    ]
+  },
   "tal_dracea": {
     "page": "https://globaltalentunited.com/talents/dracea-bodan/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2022/03/370673366_886050666549405_7070537427039180107_n-1.jpg",
@@ -259,6 +394,15 @@
       0.46,
       0.3,
       0.48
+    ]
+  },
+  "tal_emaa": {
+    "page": "https://globaltalentunited.com/talents/emaa/",
+    "image": "https://globaltalentunited.com/wp-content/uploads/2021/03/WhatsApp-Image-2021-03-22-at-16.29.30-1.jpeg",
+    "focus": [
+      0.27,
+      0.23,
+      0.55
     ]
   },
   "tal_erika_isac": {
@@ -279,6 +423,24 @@
       0.35
     ]
   },
+  "tal_feli": {
+    "page": "https://www.infomusic.ro/videoclip/feli-imbratisare/",
+    "image": "https://static.infomusic.ro/media/2026/11/videoclip-feli-imbratisare-1000x667.jpg",
+    "focus": [
+      0.64,
+      0.41,
+      0.73
+    ]
+  },
+  "tal_gami": {
+    "page": "https://www.youtube.com/channel/UCnKuzfMBRasBL_b-iKG4FPA",
+    "image": "https://yt3.googleusercontent.com/i2gjF3AwnsplQYHaZGKsQgbaVo1iVtKL7e6AFMPzVTqQkW60eIdmW9a0ktdk_2y4Rb96LSOY=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.5,
+      0.33,
+      0.62
+    ]
+  },
   "tal_george_tanase": {
     "page": "https://globaltalentunited.com/talents/george-tanase/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2021/03/WhatsApp-Image-2023-01-31-at-17.55.45-3.jpeg",
@@ -297,6 +459,33 @@
       0.72
     ]
   },
+  "tal_holy_molly": {
+    "page": "https://findaband.ro/artisti/holy-molly/",
+    "image": "https://findaband.ro/assets/img/artists/holy-molly-attWA9O8IPwfyL25K.jpg",
+    "focus": [
+      0.56,
+      0.34,
+      0.68
+    ]
+  },
+  "tal_ian": {
+    "page": "https://www.libertatea.ro/entertainment/cine-este-ian-anghel-bogdan-georgian-concurent-desafio-aventura-pro-tv-5577277",
+    "image": "https://images.libertatea.ro/1/52qk9lGaHR0cHM6Ly9vY2RuLmV1L3B1bHNjbXMvTURBXy81ODJkNzc4MS1mNzA1LTQzOTktOWIzMi05YjJiOGE0NTlkZGUuanBlZ5GTBc0EsM0Co94AAaExBA",
+    "focus": [
+      0.5,
+      0.34,
+      0.71
+    ]
+  },
+  "tal_imogen": {
+    "page": "https://www.youtube.com/@imogen30",
+    "image": "https://yt3.googleusercontent.com/ZwRN_2Ivqr0a3OmpN5AxrnEjL_8yD57bp4MCySbIUtGxi198pG4S_p625MS6UTnus7WXLrk1Eug=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.5,
+      0.27,
+      0.6
+    ]
+  },
   "tal_inna": {
     "page": "https://globalrecords.com/our-artists/inna/",
     "image": "https://globalrecords.com/wp-content/uploads/2023/08/Via0006-scaled.jpg",
@@ -313,6 +502,15 @@
       0.48,
       0.37,
       0.38
+    ]
+  },
+  "tal_iraffael": {
+    "page": "https://www.youtube.com/watch?v=3pYGjkF0ArI",
+    "image": "https://i.ytimg.com/vi/3pYGjkF0ArI/maxresdefault.jpg",
+    "focus": [
+      0.47,
+      0.4,
+      0.72
     ]
   },
   "tal_irina_deaconescu": {
@@ -378,6 +576,15 @@
       0.33
     ]
   },
+  "tal_loredana_groza": {
+    "page": "https://www.cancan.ro/loredana-detalii-din-culisele-celui-mai-nou-proiect-m-au-ridicat-cu-o-macara-mi-au-spus-sa-stau-linistita-21113995",
+    "image": "https://www.cancan.ro/wp-content/uploads/2024/12/cancan-2_loredana-groza-1200x850.png",
+    "focus": [
+      0.51,
+      0.31,
+      0.51
+    ]
+  },
   "tal_madalin_cirje": {
     "page": "https://standupedia.com/en/comedians/romania/madali-cirje",
     "image": "https://standupedia.com/images/avatars/madali-cirje.jpg",
@@ -414,6 +621,15 @@
       0.25
     ]
   },
+  "tal_marko_glass": {
+    "page": "https://defjam.ro/artists/marko-glass/",
+    "image": "https://defjam.ro/wp-content/uploads/2025/03/VIS08847-scaled.jpg",
+    "focus": [
+      0.48,
+      0.42,
+      0.6
+    ]
+  },
   "tal_micutzu": {
     "page": "https://globaltalentunited.com/talents/micutzu/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2019/05/Micutzu-2-1.jpg",
@@ -423,6 +639,33 @@
       0.53
     ]
   },
+  "tal_mihai_bendeac": {
+    "page": "https://sufleur.ro/artist/mihai-bendeac",
+    "image": "https://sufleur.ro/img/63664b4a2bc26688?w=1200",
+    "focus": [
+      0.47,
+      0.47,
+      0.95
+    ]
+  },
+  "tal_mihai_bobonete": {
+    "page": "https://www.protv.ro/articol/71032-mihai-bobonete-lanseaza-propriul-podcast-cand-poate-fi-urmarit-primul-episod",
+    "image": "https://cmero-ott-images-avod.ssl.cdn.cra.cz/r1200x/q80/b2058b68-bc3c-4ade-8757-4af33777ed53",
+    "focus": [
+      0.56,
+      0.45,
+      0.8
+    ]
+  },
+  "tal_mihai_morar": {
+    "page": "https://www.libertatea.ro/entertainment/mihai-morar-vrea-sa-si-faca-post-de-radio-fain-simplu-exclusiv-5682165",
+    "image": "https://images.libertatea.ro/1/ktxk9lGaHR0cHM6Ly9vY2RuLmV1L3B1bHNjbXMvTURBXy9hOThkYzUzOC05ODUxLTRhNTktYTk5ZC0zNTAzY2I4ZTRiNDMuanBlZ5GTBc0EsM0Co94AAaExBA",
+    "focus": [
+      0.53,
+      0.36,
+      0.72
+    ]
+  },
   "tal_minelli": {
     "page": "https://globalrecords.com/our-artists/minelli/",
     "image": "https://globalrecords.com/wp-content/uploads/2023/08/minelli-1.jpg",
@@ -430,6 +673,24 @@
       0.49,
       0.165,
       0.31
+    ]
+  },
+  "tal_mira": {
+    "page": "https://forward.ro/talents/mira/",
+    "image": "https://forward.ro/wp-content/uploads/2024/03/MIRA-Official-Photo-V11-1-scaled.jpg",
+    "focus": [
+      0.51,
+      0.18,
+      0.39
+    ]
+  },
+  "tal_nane": {
+    "page": "https://www.deezer.com/artist/5041929",
+    "image": "https://cdn-images.dzcdn.net/images/artist/c001e3dc2884b97a208004dd63fc01f6/500x500-000000-80-0-0.jpg",
+    "focus": [
+      0.49,
+      0.18,
+      0.4
     ]
   },
   "tal_nelu_cortea": {
@@ -450,6 +711,24 @@
       0.25
     ]
   },
+  "tal_olivia_addams": {
+    "page": "https://globaltalentunited.com/talents/olivia-addams/",
+    "image": "https://globaltalentunited.com/wp-content/uploads/2020/04/Olivia_18-04-22_48-1-2.jpg",
+    "focus": [
+      0.51,
+      0.28,
+      0.64
+    ]
+  },
+  "tal_oscar": {
+    "page": "https://trap46.webnode.ro/shop/",
+    "image": "https://28b340a192.cbaul-cdnwnd.com/f4486f2b5ba4d853bd6746f0989a3a8a/200000030-e7ecae7ece/700/k.png?ph=28b340a192",
+    "focus": [
+      0.45,
+      0.32,
+      0.84
+    ]
+  },
   "tal_paul_iorga": {
     "page": "https://okmagazine.ro/vedete/paul-iorga-duce-mai-departe-mostenirea-524401.html",
     "image": "https://cdn.adh.reperio.news/image-9/9d620a7e-01eb-4848-9f26-021c445b22cf/index.jpeg?p=a%3D1%26co%3D1.05%26w%3D1040%26h%3D750%26r%3Dcontain%26f%3Dwebp",
@@ -457,6 +736,33 @@
       0.7,
       0.31,
       0.55
+    ]
+  },
+  "tal_pavel_bartos": {
+    "page": "https://www.protv.ro/emisiuni/vocea-romaniei/articol/58334-pavel-bartos-2",
+    "image": "https://cmero-ott-images-avod.ssl.cdn.cra.cz/r1200x/q80/09bad66d-9b1e-42e0-9bb8-e4529759710e",
+    "focus": [
+      0.51,
+      0.33,
+      0.53
+    ]
+  },
+  "tal_petre_stefan": {
+    "page": "https://findaband.ro/artisti/petre-stefan/",
+    "image": "https://findaband.ro/assets/img/artists/petre-stefan-attZ4xPZrwhRjTbqG.jpg",
+    "focus": [
+      0.34,
+      0.44,
+      0.74
+    ]
+  },
+  "tal_puya": {
+    "page": "https://globaltalentunited.com/talents/puya/",
+    "image": "https://globaltalentunited.com/wp-content/uploads/2024/01/WhatsApp-Image-2024-01-12-at-14.19.38.jpeg",
+    "focus": [
+      0.42,
+      0.3,
+      0.43
     ]
   },
   "tal_radu_bucalae": {
@@ -477,6 +783,15 @@
       0.86
     ]
   },
+  "tal_rava": {
+    "page": "https://www.cancan.ro/trapperul-rava-dezvaluie-cum-isi-impart-cantaretii-iubitele-20702552",
+    "image": "https://www.cancan.ro/wp-content/uploads/2022/10/cancan-3-rava-1.png",
+    "focus": [
+      0.62,
+      0.22,
+      0.44
+    ]
+  },
   "tal_ruxit": {
     "page": "https://globaltalentunited.com/talents/ruxit/",
     "image": "https://globaltalentunited.com/wp-content/uploads/2024/05/image00013-683x1024.jpeg",
@@ -484,6 +799,15 @@
       0.54,
       0.36,
       0.44
+    ]
+  },
+  "tal_sanziana_negru": {
+    "page": "https://www.libertatea.ro/entertainment/cine-este-sanziana-negru-concurenta-la-america-express-a-fost-iubita-lui-smiley-4698911",
+    "image": "https://images.libertatea.ro/1/cv0k9lGaHR0cHM6Ly9vY2RuLmV1L3B1bHNjbXMvTURBXy84MDBkNGM4OS0xZGQ4LTQ0N2ItYjE2MS0zMjgwYjdjNTdkMTMuanBlZ5GTBc0EsM0Co94AAaExBA",
+    "focus": [
+      0.59,
+      0.51,
+      0.65
     ]
   },
   "tal_sebastian_barac": {
@@ -522,6 +846,24 @@
       0.69
     ]
   },
+  "tal_speak": {
+    "page": "https://www.kfetele.ro/speak-despre-impactul-pe-care-l-a-avut-mutatul-de-acasa-la-facultate-ce-spune-artistul-despre-cum-a-reusit-sa-se-adapteze-la-noua-viata-mama-plangea-ca-am-plecat-de-acasa-era-groaznic-20454505",
+    "image": "https://cdn.knd.ro/media/521/2864/1759/20454505/1/speak.jpg?width=1200&height=630",
+    "focus": [
+      0.26,
+      0.32,
+      0.61
+    ]
+  },
+  "tal_stefania": {
+    "page": "https://findaband.ro/artisti/stefania/",
+    "image": "https://findaband.ro/assets/img/artists/stefania-atti7aT4yUglXej1b.jpg",
+    "focus": [
+      0.41,
+      0.36,
+      0.82
+    ]
+  },
   "tal_tania_popa": {
     "page": "https://www.cinemagia.ro/actori/tania-popa-1343/",
     "image": "https://static.cinemagia.ro/img/resize/db/actor/00/13/43/tania-popa-687205l-600x0-w-999b3184.jpg",
@@ -531,6 +873,15 @@
       0.8
     ]
   },
+  "tal_teo_teohari": {
+    "page": "https://www.comedybox.ro/comedianti",
+    "image": "https://www.comedybox.ro/assets/images/comedians/teo.webp",
+    "focus": [
+      0.53,
+      0.25,
+      0.47
+    ]
+  },
   "tal_the_motans": {
     "page": "https://globalrecords.com/our-artists/the-motans/",
     "image": "https://globalrecords.com/wp-content/uploads/2023/08/3-1.jpg",
@@ -538,6 +889,42 @@
       0.49,
       0.25,
       0.44
+    ]
+  },
+  "tal_theo_rose": {
+    "page": "https://open.spotify.com/artist/264Be2Waq137vybMlFYCnu",
+    "image": "https://image-cdn-ak.spotifycdn.com/image/ab6761610000e5eb9d1f279cb78b36451d1b18db",
+    "focus": [
+      0.52,
+      0.36,
+      0.76
+    ]
+  },
+  "tal_theo_zeciu": {
+    "page": "https://nexus-media.ro/influencer/theo-zeciu/",
+    "image": "https://nexus-media.ro/wp-content/uploads/2025/03/theo_zeciu_nexus_media.png",
+    "focus": [
+      0.52,
+      0.21,
+      0.41
+    ]
+  },
+  "tal_vio_dragu": {
+    "page": "https://www.comedybox.ro/comedianti",
+    "image": "https://www.comedybox.ro/assets/images/comedians/vio.webp",
+    "focus": [
+      0.51,
+      0.24,
+      0.48
+    ]
+  },
+  "tal_zbir": {
+    "page": "https://www.youtube.com/channel/UC__aueA0HtGtCU5VTanVigA",
+    "image": "https://yt3.googleusercontent.com/ytc/AIdro_la0J0tGSjktD1POO-_kP_sIaXm2QIe0smkdN-8jUBrGmk=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.52,
+      0.45,
+      0.82
     ]
   }
 }
