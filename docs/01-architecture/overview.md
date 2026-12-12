@@ -26,8 +26,9 @@ Nothing else. The Interface never calls the Model Provider or the Store.
 ## Flow 1: question (AI Switch on)
 
 1. Interface sends the text to `POST /api/ai/interpret`.
-2. API builds the prompt and checks for a validated Interpret answer or
-   a call in progress with the same inputs (`ai.md`, Job 1). Otherwise
+2. API builds the prompt and shares a call in progress with the same
+   inputs. It reuses a completed Interpret answer only when
+   `INTERPRET_RESPONSE_CACHE=true` (`ai.md`, Job 1). Otherwise
    the Model client calls the Model Provider and validates the JSON.
    The API returns a Query and warnings.
 3. Interface puts the Query into the filters (Filter Chips).
