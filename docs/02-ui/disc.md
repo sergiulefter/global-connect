@@ -2,10 +2,25 @@
 
 ## Globe (default projection)
 
-From 1024 px, project a sphere onto Canvas 2D with a fixed map and depth
+Project a sphere onto Canvas 2D with a fixed map and depth
 ordering. The tilted Disc below is the alternative projection after a Query.
 Both read the same API responses and share the active Opportunity.
 
+- On entry to Explore at all widths, centre the Globe behind a dark mask. Keep
+  the catalogue and its links turning slowly behind the Composer. The
+  canvas is decorative, outside the tab order and hidden from assistive
+  technology. Omit the Division legend, gesture hints and camera controls
+  apart from pause and resume. With reduced motion, show a still Globe
+  and omit the pause button.
+- When browsing begins, remove the mask and stop automatic rotation at
+  the current orientation. Centre the projection in the space above the
+  Composer, shrinking the sphere to fit when needed. Preserve camera
+  zoom and orientation as the dock changes height. Animate the available
+  height, keeping the drawing buffer stable during the transition so the
+  globe remains spherical. Enable
+  the camera, labels, hover and Anchor selection without a Query.
+  Reset returns to the masked homepage. Search and Edit have interactive
+  Globes from 1024 px and keep their own reset behaviour.
 - A dotted shell encloses the catalogue. Each Division occupies a longitude
   band. Distribute Talents throughout its volume at reproducible depths.
   Distribute Projects through the interior, offset towards their participants.
@@ -25,13 +40,10 @@ Both read the same API responses and share the active Opportunity.
   the branching links at the focal depth into sharper focus. Reverse this balance
   at the same depths on the way out. Keep hover and Connection Paths clear
   throughout. Fade the foreground as the focus passes it.
-  Reveal more names where they fit. In Explore, the greeting, counts,
-  Division key and gesture hints grow and fade as the camera moves in.
-  Reverse the effect at the same depths on the way out. Keep the header,
-  Composer and camera controls fixed. With reduced motion, switch directly
-  between the key and the pan hint.
+  Reveal more names where they fit. Keep the Header, Composer and camera
+  controls fixed.
 - Keep the branching links from Projects to participating Talents and
-  Brands in both views. Vary their intensity with depth. Hover lights up
+  Brands in both views. Vary their intensity with depth. In browsing and search, hover lights up
   the relevant Projects and participants. Selecting a catalogue entity
   sets that Anchor.
 - Whenever Explore gives way to search, return to 1× zoom with no pan,

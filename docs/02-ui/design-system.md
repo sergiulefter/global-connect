@@ -63,7 +63,9 @@ interface (data source, version links).
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
 | Progress line and dotted Globe in the send button | Composer | Interpret is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
-| Smooth zoom | Globe | Travel through and beyond the catalogue. The Explore greeting and key scale and fade with camera depth |
+| Smooth zoom | Globe in search and Edit | Travel through and beyond the catalogue |
+| Dark radial mask | Explore on entry | The Globe sits behind the greeting and Composer. Dim the centre most to keep the foreground readable |
+| Composer moves to the bottom, greeting and mask fade out | Explore | The catalogue becomes interactive. Use the layout spring and base fade duration. Ease the Globe's centre and size together with one critically damped spring, preserving velocity on reversals. Reverse on Reset and skip movement with reduced motion |
 | Globe moving to the right, list entering | Ask screen | The first answer arrived |
 | Route lines drawing in one after another | Card detail | How the members are connected |
 | Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
@@ -133,7 +135,7 @@ on hover.
 
 - Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64 px. Nothing in between.
 - Radius: 10 px panels and cards, 6 px inputs, buttons and pills, full for
-  chips.
+  chips. The centred Explore Composer has a 20 px radius and a circular send button.
 - Focus: 1.5 px `text-muted` outline, 2 px offset, on every interactive
   element.
 - Motion values (seconds): fast .16 (hover, fades), base .24 (bars,
@@ -152,6 +154,13 @@ on hover.
 
 ## Layout
 
+- **Explore at all widths:** centre the greeting and Composer over the
+  decorative Globe. Keep the Header above them. On first focus, move
+  the field to the bottom and open examples above it. Move the Globe
+  up and fit it into the space above the whole dock. Keep the field
+  at the bottom on blur and let the Globe reclaim the space previously
+  used by examples. Allow scrolling to reach
+  every question. The following Ask layout describes search results.
 - **From 1024 px:** header on top (56 px). Below it, the result list is a
   floating glass panel on the left, 380 px wide (460 px from 1280 px). The
   rest is the stage: the Disc, and the Composer dock floating at its
@@ -186,7 +195,7 @@ on hover.
 | DateRange | Two native date inputs |
 | Switch | For booleans and the AI Switch |
 | SegmentedControl | Two or three options with a sliding highlight; Result Type with group size, goal |
-| Composer | See `screens/ask.md`. A glass dock at the bottom of the stage; a plain field that grows |
+| Composer | See `screens/ask.md`. Centred on entry, docked while browsing and in search. The field grows with the draft |
 | EditBox | See `screens/edit.md` |
 | FilterChip | `raised` pill, label + value + remove button |
 | OpportunityCard | See `screens/ask.md` |

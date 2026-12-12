@@ -16,8 +16,8 @@ export function Composer({
   examples,
   recent,
   onSubmit,
-  autoFocus,
-  docked,
+  placement,
+  onActivate,
   controls,
   status,
 }: {
@@ -26,11 +26,13 @@ export function Composer({
   examples: string[];
   recent: string[];
   onSubmit: (text: string) => void;
-  autoFocus: boolean;
-  docked: boolean;
+  placement: "explore" | "bottom" | "inline";
+  onActivate?: () => void;
   controls?: ReactNode;
   status?: ReactNode;
 }) {
+  const explore = placement === "explore";
+  const docked = placement === "bottom";
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -60,7 +62,7 @@ export function Composer({
       }`}
     >
       <div className="min-h-0 overflow-clip" aria-hidden="true">
-        <div className="flex items-center gap-3 px-2 pt-2 text-xs font-medium text-text-muted lg:pt-1 lg:pb-3">
+        <div className={`flex items-center gap-3 text-xs font-medium text-text-muted ${explore ? "rounded-panel bg-glass px-4 py-3" : "px-2 pt-2 lg:pt-1 lg:pb-3"}`}>
           <span>{t("ask.progress")}</span>
           <span className="h-0.5 flex-1 overflow-hidden rounded-full bg-meter-track">
             <span className="composer-sweep block h-full w-1/2" />
@@ -77,8 +79,8 @@ export function Composer({
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
       }`}
     >
-      <div className="flex min-h-0 flex-col overflow-clip lg:justify-end">
-        <div className={`grid shrink-0 gap-4 pt-3 lg:pt-0 lg:pb-3 ${examples.length > 0 && recent.length > 0 ? "md:grid-cols-2" : ""}`}>
+      <div className={explore ? "min-h-0 overflow-clip" : "flex min-h-0 flex-col overflow-clip lg:justify-end"}>
+        <div className={`grid shrink-0 gap-4 ${explore ? "explore-questions glass-strong scrollbar-quiet overflow-y-auto rounded-panel p-3" : "pt-3 lg:pt-0 lg:pb-3"} ${examples.length > 0 && recent.length > 0 ? "md:grid-cols-2" : ""}`}>
           {[
             { title: t("ask.examples"), items: examples, icon: CornerDownLeft },
             { title: t("ask.recent"), items: recent, icon: History },
@@ -94,7 +96,7 @@ export function Composer({
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => fill(q)}
-                        className="flex min-h-9 w-full items-center gap-2 rounded-control px-2 text-left text-xs text-text-muted hover:bg-raised hover:text-text"
+                        className={`flex w-full items-center gap-2 rounded-control px-2 text-left text-xs text-text-muted hover:bg-raised hover:text-text ${explore ? "min-h-11" : "min-h-9"}`}
                       >
                         <g.icon aria-hidden className="size-3.5 shrink-0 text-text-subtle" />
                         <span className="truncate">{q}</span>
@@ -112,6 +114,7 @@ export function Composer({
   return (
     <div
       ref={root}
+      className={explore ? "flex flex-col" : undefined}
       data-busy={busy}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !open || e.nativeEvent.isComposing) return;
@@ -125,19 +128,24 @@ export function Composer({
       <span className="sr-only" role="status" aria-atomic="true">{busy ? t("ask.progress") : null}</span>
       {docked && questions}
       {docked && progress}
-      <div className="flex items-start gap-2 rounded-control bg-raised lg:items-end py-2 pr-2 pl-4 ring-line-strong transition-shadow duration-150 focus-within:ring-1">
+      <div className={explore
+        ? "explore-field flex items-end gap-3 p-3 pl-4 md:pl-6"
+        : "flex items-start gap-2 rounded-control bg-raised py-2 pr-2 pl-4 ring-line-strong transition-shadow duration-150 focus-within:ring-1 lg:items-end"
+      }>
         <label htmlFor="composer" className="sr-only">
           {t("ask.composerLabel")}
         </label>
         <textarea
           id="composer"
           ref={ref}
-          autoFocus={autoFocus}
           value={text}
           rows={1}
           maxLength={500}
-          placeholder={t("ask.placeholder")}
-          onFocus={() => setOpen(true)}
+          placeholder={t(explore ? "ask.homePlaceholder" : "ask.placeholder")}
+          onFocus={() => {
+            onActivate?.();
+            setOpen(true);
+          }}
           onChange={(e) => {
             setText(e.target.value);
             setOpen(true);
@@ -148,7 +156,7 @@ export function Composer({
               submit();
             }
           }}
-          className="scrollbar-quiet box-content max-h-[3lh] min-h-[1lh] min-w-0 flex-1 field-sizing-content resize-none bg-transparent py-2.5 text-md text-text outline-none placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap placeholder:text-text-subtle lg:py-1.5"
+          className={`scrollbar-quiet box-content max-h-[3lh] min-h-[1lh] min-w-0 flex-1 field-sizing-content resize-none bg-transparent py-2.5 text-md text-text outline-none placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap ${explore ? "placeholder:text-text-muted" : "placeholder:text-text-subtle lg:py-1.5"}`}
         />
         <button
           type="button"
@@ -156,18 +164,24 @@ export function Composer({
           disabled={!text.trim() || busy}
           aria-busy={busy}
           aria-label={t("ask.submit")}
-          className="grid size-11 shrink-0 place-items-center rounded-control bg-text text-text-on-light transition-opacity duration-150 enabled:hover:bg-text-muted disabled:cursor-default disabled:opacity-70 lg:size-9"
+          className={`grid size-11 shrink-0 place-items-center bg-text text-text-on-light transition-opacity duration-150 enabled:hover:bg-text-muted disabled:cursor-default ${explore ? "rounded-full" : "rounded-control disabled:opacity-70 lg:size-9"}`}
         >
           <ArrowUp aria-hidden strokeWidth={2.25}
-            className={`col-start-1 row-start-1 size-4 transition-[opacity,scale] duration-(--duration-base) ease-out ${busy ? "scale-75 opacity-0" : ""}`} />
+            className={`col-start-1 row-start-1 ${explore ? "size-5" : "size-4"} transition-[opacity,scale] duration-(--duration-base) ease-out ${busy ? "scale-75 opacity-0" : ""}`} />
           <canvas ref={globe} aria-hidden="true" width={72} height={72}
             className={`col-start-1 row-start-1 size-6 transition-[opacity,scale] duration-(--duration-base) ease-out ${busy ? "" : "scale-75 opacity-0"}`} />
         </button>
       </div>
       {status}
       {controls && <div className="mt-3">{controls}</div>}
-      {!docked && progress}
-      {!docked && questions}
+      {explore && (
+        <div className={`order-first transition-[padding] duration-(--duration-base) ${open || busy ? "pb-2" : ""}`}>
+          {progress}
+          {questions}
+        </div>
+      )}
+      {placement === "inline" && progress}
+      {placement === "inline" && questions}
     </div>
   );
 }

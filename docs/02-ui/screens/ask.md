@@ -37,14 +37,17 @@ Regions and widths are in `design-system.md`, "Layout".
    When the question names only the part before a colon in the Project
    title, use that short name for the idea and retain the full Anchor in
    the results. Clear this qualifier on a new Anchor. Never generate a title with AI.
-4. **Composer dock** (bottom of the stage, glass). The Composer, then on
+4. **Composer dock** (centred on entry, bottom of the stage while browsing
+   or viewing results, glass). In results, the Composer, then on
    one line: goal (SegmentedControl) and, for `groups` only, different
    Divisions (Switch).
    - Hidden Composer when the AI Switch is off; goal and Divisions stay.
    - On focus or typing, reveal up to three example questions and the
      last three questions asked (from `localStorage`). Choosing one fills
-     the field. The panel expands above the controls on desktop and below
-     them under 1024 px. Keep the field and controls anchored as it opens
+     the field. In Explore the field moves to the bottom on first focus.
+     The panel opens above it at all widths.
+     In results it expands above the controls on desktop and below them
+     under 1024 px. Keep the field and controls anchored as it opens
      and closes. The field grows with the draft up to three visible lines.
    - Escape closes the Composer and releases focus without submitting
      or clearing the draft. Focusing the field again reopens it.
@@ -53,13 +56,14 @@ Regions and widths are in `design-system.md`, "Layout".
    - While Interpret runs, keep the question visible and the controls in
      place. Fade the send arrow into a rotating dotted Globe and disable submission.
      Show a short search status beside an indeterminate progress line,
-     above the field on desktop and below the controls on smaller screens.
+     above the docked field in Explore. In results it sits above the field on
+     desktop and below the controls on smaller screens.
      Announce the status once and clear it on completion or error.
 5. **"Filters" side panel:** every other Query field (period, collaboration,
    Talent types, Persona filters and the rest of `query-spec.md`), with
    "Reset" and "Apply".
 
-Below 1024 px there is no Disc. Show the Header with the Anchor select and
+Below 1024 px results have no Disc. Show the Header with the Anchor select and
 "Filters" above the view options, followed by the Composer, goal and
 Divisions, answer line, Filter Chips, cards.
 
@@ -122,7 +126,11 @@ opens the detail panel. A sliding highlight marks the active row.
 | Event | Result |
 |-------|--------|
 | Page opens | Load `/api/meta` and start in Explore. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
-| Explore or Clear all | Clear the Query, selection and question. Return to the unfiltered catalogue. Ignore any outstanding answer. |
+| Return from results via Explore or Clear all | Clear the Query, selection and question. Return to the centred homepage. Ignore any outstanding answer. |
+| First Composer focus in Explore | Dock the field, fade the greeting and mask, and enable browsing on the same Globe. Reserve space below the Globe for the full dock including examples, progress and notices. Keep keyboard focus. No Query runs. |
+| Browse with AI off | A button under the greeting enables the same interactive Globe without a Composer. |
+| Blur, Escape or an Interpret error while browsing | Keep the docked layout, camera and draft. Closing examples never exits browsing. |
+| Reset view while browsing | Restore the centred homepage and initial camera. Keep the draft. The reset button, 0 outside an input and a double-click on empty space have the same effect. |
 | Enter search from Explore | Return the Globe to 1× zoom and clear pan while keeping its orientation, for every way of starting a Query. |
 | Any filter changes | Run the Query after 150 ms of no change; no AI call |
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
@@ -142,10 +150,13 @@ earlier answers on the page.
   "Clear filters" button. The Disc shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
 - Explore is the default in both AI Switch states. It has no Query, result
-  list, selected Opportunity or highlighted rank. The Globe fills the stage
-  from 1024 px. Show the greeting, catalogue counts and, when AI is on,
-  the Composer below the Globe. Below 1024 px show the greeting and filters
-  with the Composer when available.
+  list, selected Opportunity or highlighted rank. Centre the greeting and
+  Composer over the darkened Globe at all widths. Start with the examples
+  closed. Keep catalogue counts at the edge and Resume available when
+  there is a saved Query. With AI off, offer a button to browse the Globe.
+  Browsing is part of Explore. It stays active through AI and language
+  switches. The Globe can be searched without a Query until the user
+  selects an Anchor, submits a question or applies filters.
 - Explore is always available beside the Result Type options. It is an
   interface state, never a Result Type sent to the Engine. Selecting a
   group size explicitly runs a Query. Clearing the last Anchor with no
@@ -164,3 +175,5 @@ earlier answers on the page.
 7. At 375 px width nothing overflows and the filters are usable; at 1024
    px the Disc is shown.
 8. A fresh load and returning to Explore show no highlighted results in either AI Switch state.
+9. Opening the Composer once unlocks the Globe until Reset or a return
+   from search. Manual Mode can browse without calling a model.

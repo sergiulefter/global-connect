@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialCamera, projection } from "./globe-map";
-import { createZoom, keyFade, pinchDistance, wheelDistance, zoomStep } from "./globe-zoom";
+import { createZoom, pinchDistance, wheelDistance, zoomStep } from "./globe-zoom";
 
 function setup() {
   const camera = initialCamera();
@@ -69,26 +69,11 @@ describe("Globe zoom", () => {
     expect(interior()).toBe(0);
   });
 
-  it("fades the Explore key at the same depths in both directions", () => {
-    const { camera, move, settle } = setup();
-    const fade = () => keyFade(camera.zoom, false);
-    expect(fade()).toBe(0);
-    move(zoomStep);
-    settle();
-    const partial = fade();
-    expect(partial).toBeGreaterThan(0);
-    expect(partial).toBeLessThan(1);
-    expect(keyFade(camera.zoom, true)).toBe(1);
-    move(zoomStep);
-    settle();
-    expect(fade()).toBe(1);
-    move(-zoomStep);
-    settle();
-    expect(fade()).toBeCloseTo(partial);
-    move(-zoomStep);
-    settle();
-    expect(fade()).toBe(0);
-    expect(keyFade(camera.zoom, true)).toBe(0);
+  it.each([[375, 578], [1024, 712], [1440, 844]])("centres Explore behind the Composer at %i × %i", (width, height) => {
+    const view = projection(width, height, initialCamera(), true);
+    expect(view.cx).toBe(width / 2);
+    expect(view.cy).toBe(height / 2);
+    expect(view.radius).toBeLessThan(height / 2);
   });
 
   it("amplifies touch and trackpad pinches equally and eases in both directions", () => {
