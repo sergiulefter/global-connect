@@ -116,8 +116,16 @@ describe("worked example 1: people for a Project", () => {
     ]);
   });
 
-  it.todo("Risks: over_budget (6000 > 5000), recent_collaboration (T1, T3, p1)");
-  it.todo("Unknowns: availability_not_checked");
+  it("Risks: over_budget (6000 > 5000), recent_collaboration (T1, T3, p1)", () => {
+    expect(opportunity.risks).toEqual([
+      { code: "over_budget", params: { talentIds: ["T1"], totalFee: 6000, budget: 5000 } },
+      { code: "recent_collaboration", params: { talentIds: ["T1", "T3"], projectId: "p1" } },
+    ]);
+  });
+
+  it("Unknowns: availability_not_checked", () => {
+    expect(opportunity.unknowns).toEqual([{ code: "availability_not_checked", params: {} }]);
+  });
 });
 
 describe("worked example 2: a group", () => {

@@ -268,6 +268,5 @@ describe("not built yet", () => {
   });
 
   it.todo("Engine 2: groups without an Anchor, groups with a Talent Anchor, a group of 3");
-  it.todo("Engine 3: each Risk, each Unknown");
   it.todo("60 Talents and groupSize 3 without an Anchor return in under 300 ms");
 });

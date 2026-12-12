@@ -67,6 +67,14 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
     }
   });
 
+  it("one Talent in the top 5 other than B has no Fee, shown as an Unknown on that card", () => {
+    const withoutFee = result.opportunities
+      .slice(0, 5)
+      .filter((o) => o.unknowns.some((u) => u.code === "fee_missing"));
+    expect(withoutFee.map((o) => o.id)).toEqual(["tal_dracea"]);
+    expect(withoutFee[0].unknowns).toEqual([{ code: "fee_missing", params: { talentId: "tal_dracea" } }]);
+  });
+
   it("proposes neither host of S", () => {
     expect(ranked).not.toContain(H);
     expect(ranked).not.toContain("tal_catalin_bordea");
@@ -97,6 +105,19 @@ describe("demo step 2: the B card", () => {
     for (const id of path.projectIds) {
       expect(data.projects.find((p) => p.id === id)?.parentId).toBe("prj_testul_poligraf");
     }
+  });
+
+  it("carries the Risk over budget: B's Fee is larger than S's Budget", () => {
+    const fee = data.talents.find((t) => t.id === B)?.fee;
+    const budget = data.projects.find((p) => p.id === S)?.budget;
+    expect(b.risks[0]).toEqual({
+      code: "over_budget",
+      params: { talentIds: [B], totalFee: fee, budget },
+    });
+  });
+
+  it("has no Unknown: the period is set, B has a Fee and Audience Segments", () => {
+    expect(b.unknowns).toEqual([]);
   });
 
   it("brings at least one Audience Segment that S does not have", () => {
