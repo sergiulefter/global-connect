@@ -83,7 +83,11 @@ The model writes a field only when the question asks for it in words, and
 leaves every other field to its default. In particular:
 - `resultType: groups` only when the question asks for groups (a group, a
   team, a duo, a trio, pairs). With a Talent Anchor, "who should A work
-  with" is `people`.
+  with" is `people`. With a Project Anchor, `groups` when the question
+  asks for several people together for it ("doi invitați", "o pereche de
+  invitați", "a duo", "two guests who know each other"), with `groupSize`
+  from that number (2 or 3). "Who should be on the next episode" alone
+  stays `people`.
 - The Anchor is not repeated in a filter: a Genre Anchor is not also in
   `genreIds`, a Segment Anchor is not also in `audienceSegmentIds`.
 - A named time ("luna viitoare", "next month") always gives a period.
@@ -92,7 +96,8 @@ leaves every other field to its default. In particular:
   sing live" is a Skill, "on TikTok" is a Platform, "comedians" is a Role,
   "for a song" is a Project Type.
 - `limit` only when the question asks for a number of results. "Three
-  people who ..." with no Anchor is one group of 3 (`groupSize`).
+  people who ..." with no Anchor is one group of 3 (`groupSize`), and so
+  is a number of people asked for together for a Project Anchor.
 - A name in `unknownNames` is never the Anchor.
 
 After validation the server fills defaults, checks the rules of
@@ -114,6 +119,7 @@ Examples the prompt must handle (asked on 2026-12-13):
 | "Arată-mi producători care au mai lucrat cu TALENT_A" | anchor talent A, people, talentTypes [producer], collaboration worked_before |
 | "Cine se potrivește cu TALENT_A pentru un videoclip, dar nu TALENT_D, cu buget 10000?" | anchor talent A, people, projectType music_video, excludeTalentIds [D], budget 10000 |
 | "Who should Xyz Unknown work with?" | unknownNames ["Xyz Unknown"], no anchor |
+| "Ce pereche de invitați s-ar potrivi la Testul Poligraf?" | anchor project `prj_testul_poligraf`, groups, groupSize 2, roles [guest] |
 
 ## Job 2: Extract
 

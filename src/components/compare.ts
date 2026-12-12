@@ -21,6 +21,33 @@ export function strongestReason(o: Opportunity): Reason | null {
   );
 }
 
+type MemberFits = NonNullable<Opportunity["memberFitsRoles"]>;
+
+/**
+ * The Fits Roles per member, when one "Fits as {roles}" would not be true of
+ * every member: a group for a Project Anchor whose members do not fit the
+ * same Roles. Null otherwise: the flat list of the card says it all.
+ */
+export function differingFits(o: Opportunity): MemberFits | null {
+  const perMember = o.memberFitsRoles;
+  if (!perMember || perMember.length === 0) return null;
+  const key = (item: MemberFits[number]) => item.roles.join(",");
+  return perMember.every((item) => key(item) === key(perMember[0])) ? null : perMember;
+}
+
+/** The members who fit, grouped by their list of Roles, in member order. A member who can play none is left out. */
+export function fitGroups(perMember: MemberFits): { roles: MemberFits[number]["roles"]; talentIds: string[] }[] {
+  const groups = new Map<string, { roles: MemberFits[number]["roles"]; talentIds: string[] }>();
+  for (const item of perMember) {
+    if (item.roles.length === 0) continue;
+    const key = item.roles.join(",");
+    const group = groups.get(key) ?? { roles: item.roles, talentIds: [] };
+    group.talentIds.push(item.talentId);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 export interface Edge {
   kind: "edge" | "strength";
   reason: Reason;

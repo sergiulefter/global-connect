@@ -79,7 +79,11 @@ appear only in the detail panel.
    twice. Then, on its own line, the total Reach (with its Trend for one
    member) and the estimated Fee: "~ {sum}" when every Fee is known,
    "≥ {sum}" when only some are (the sum of the known Fees is a lower
-   bound), "Fee unknown" when none is.
+   bound), "Fee unknown" when none is. Then the Fits Roles: "Fits as
+   {roles}". For a group with a Project Anchor whose members do not fit
+   the same Roles, the line names who fits: "Fits as {roles}: {names}",
+   once per different list of Roles; a member who can play none is not
+   named.
 2. **Why this one** (rows 2 to 10). "Edge" and the sentence of the Reason
    on which this Opportunity is furthest above the rest of the list:
    the largest (points − median of that Reason over the list) / maxPoints,

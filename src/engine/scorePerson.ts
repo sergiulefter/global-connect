@@ -16,12 +16,20 @@ import {
 // Step 4 of docs/01-architecture/engine.md for Result Type `people`: one
 // Candidate against the Target. Returns the eight Reasons in table order.
 
-/** `value` null means not applicable: the component counts as a half. */
-function reason<C extends Component>(
-  component: C,
-  value: Fraction | null,
-  params: ReasonOf<C>["params"],
-): ReasonOf<C> {
+/** One component of one Candidate, before it becomes points. `value` null means not applicable. */
+export type Part<C extends Component> = { value: Fraction | null; params: ReasonOf<C>["params"] };
+
+/** The components that compare the Candidate alone with the Target: all but `connection`. */
+export type PersonParts = { [C in Exclude<Component, "connection">]: Part<C> };
+
+/** The component is named so that the params are checked against it. */
+const part = <C extends Component>(_component: C, value: Fraction | null, params: ReasonOf<C>["params"]): Part<C> => ({
+  value,
+  params,
+});
+
+/** A value of null is not applicable: the component counts as a half. */
+function toReason<C extends Component>(component: C, { value, params }: Part<C>): ReasonOf<C> {
   const maxPoints = MAX_POINTS[component];
   return {
     component,
@@ -32,6 +40,19 @@ function reason<C extends Component>(
   } as ReasonOf<C>;
 }
 
+/** A Candidate against the Target, component by component. A group for a Project Anchor takes the mean of these. */
+export function personParts(candidateId: string, target: Target, query: Query, index: DataIndex): PersonParts {
+  return {
+    audience: audience(candidateId, target, query, index),
+    skills: skills(candidateId, target, index),
+    roles: roles(candidateId, target, index),
+    genre: genre(candidateId, target, query, index),
+    experience: experience(candidateId, target, query, index),
+    platform: platform(candidateId, target, index),
+    home: home(candidateId, index),
+  };
+}
+
 export function scorePerson(
   candidateId: string,
   /** The path to the nearest Talent of the Team; null when the Team is empty. */
@@ -40,59 +61,60 @@ export function scorePerson(
   query: Query,
   index: DataIndex,
 ): Reason[] {
+  const parts = personParts(candidateId, target, query, index);
   return [
-    audience(candidateId, target, query, index),
-    connection(path),
-    skills(candidateId, target, index),
-    roles(candidateId, target, index),
-    genre(candidateId, target, query, index),
-    experience(candidateId, target, query, index),
-    platform(candidateId, target, index),
-    home(candidateId, index),
+    toReason("audience", parts.audience),
+    toReason("connection", connection(path)),
+    toReason("skills", parts.skills),
+    toReason("roles", parts.roles),
+    toReason("genre", parts.genre),
+    toReason("experience", parts.experience),
+    toReason("platform", parts.platform),
+    toReason("home", parts.home),
   ];
 }
 
-function audience(id: string, target: Target, query: Query, index: DataIndex): ReasonOf<"audience"> {
+function audience(id: string, target: Target, query: Query, index: DataIndex): Part<"audience"> {
   const { goal } = query;
   if (target.segments === null) {
-    return reason("audience", null, { goal, sharedCount: 0, totalCount: 0 });
+    return part("audience", null, { goal, sharedCount: 0, totalCount: 0 });
   }
   const mine = index.segmentsOf(id);
   const counts = overlap(mine, target.segments);
   // A Talent with no Audience Segment is not a Talent with a different audience: it is not known.
   const value = mine.size === 0 ? HALF : audienceValue(goal, jaccard(mine, target.segments));
-  return reason("audience", value, { goal, sharedCount: counts.shared, totalCount: counts.total });
+  return part("audience", value, { goal, sharedCount: counts.shared, totalCount: counts.total });
 }
 
-function connection(path: ConnectionPath | null): ReasonOf<"connection"> {
+function connection(path: ConnectionPath | null): Part<"connection"> {
   const distance = path === null ? undefined : path.distance;
-  return reason("connection", distance === undefined ? null : connectionValue(distance), {
+  return part("connection", distance === undefined ? null : connectionValue(distance), {
     directPairs: distance === 1 ? 1 : 0,
     viaPairs: distance === 2 ? 1 : 0,
     unconnectedPairs: distance === null ? 1 : 0,
   });
 }
 
-function skills(id: string, target: Target, index: DataIndex): ReasonOf<"skills"> {
+function skills(id: string, target: Target, index: DataIndex): Part<"skills"> {
   if (target.skills === null) {
-    return reason("skills", null, { matchedSkillIds: [], missingSkillIds: [] });
+    return part("skills", null, { matchedSkillIds: [], missingSkillIds: [] });
   }
   const mine = index.skillsOf(id);
   const matchedSkillIds = shared(target.skills, mine);
-  return reason("skills", fraction(matchedSkillIds.length, target.skills.size), {
+  return part("skills", fraction(matchedSkillIds.length, target.skills.size), {
     matchedSkillIds,
     missingSkillIds: without(target.skills, mine),
   });
 }
 
-function roles(id: string, target: Target, index: DataIndex): ReasonOf<"roles"> {
-  if (target.roles === null) return reason("roles", null, { matchedRoles: [] });
+function roles(id: string, target: Target, index: DataIndex): Part<"roles"> {
+  if (target.roles === null) return part("roles", null, { matchedRoles: [] });
   const matchedRoles = shared(target.roles, index.rolesOf(id));
-  return reason("roles", matchedRoles.length > 0 ? ONE : ZERO, { matchedRoles });
+  return part("roles", matchedRoles.length > 0 ? ONE : ZERO, { matchedRoles });
 }
 
-function genre(id: string, target: Target, query: Query, index: DataIndex): ReasonOf<"genre"> {
-  if (target.genres === null) return reason("genre", null, { sharedCount: 0 });
+function genre(id: string, target: Target, query: Query, index: DataIndex): Part<"genre"> {
+  if (target.genres === null) return part("genre", null, { sharedCount: 0 });
   const mine = index.genresOf(id);
   const sharedCount = overlap(mine, target.genres).shared;
   let value: Fraction;
@@ -104,33 +126,33 @@ function genre(id: string, target: Target, query: Query, index: DataIndex): Reas
     // The share of the Target's Genres that the Candidate has.
     value = fraction(sharedCount, target.genres.size);
   }
-  return reason("genre", value, { sharedCount });
+  return part("genre", value, { sharedCount });
 }
 
-function experience(id: string, target: Target, query: Query, index: DataIndex): ReasonOf<"experience"> {
+function experience(id: string, target: Target, query: Query, index: DataIndex): Part<"experience"> {
   const { projectType } = target;
   if (projectType === null) {
-    return reason("experience", null, { projectType: null, withExperience: 0, total: 1 });
+    return part("experience", null, { projectType: null, withExperience: 0, total: 1 });
   }
   const anchorProjectId = query.anchorType === "project" ? query.anchorId : null;
   const experienced = hasExperience(id, projectType, anchorProjectId, index);
-  return reason("experience", experienced ? ONE : ZERO, {
+  return part("experience", experienced ? ONE : ZERO, {
     projectType,
     withExperience: experienced ? 1 : 0,
     total: 1,
   });
 }
 
-function platform(id: string, target: Target, index: DataIndex): ReasonOf<"platform"> {
+function platform(id: string, target: Target, index: DataIndex): Part<"platform"> {
   const mine = index.platformsOf(id);
   if (target.platforms === null || mine.size === 0) {
-    return reason("platform", null, { sharedPlatforms: [] });
+    return part("platform", null, { sharedPlatforms: [] });
   }
   const sharedPlatforms = shared(mine, target.platforms);
-  return reason("platform", platformValue(sharedPlatforms.length), { sharedPlatforms });
+  return part("platform", platformValue(sharedPlatforms.length), { sharedPlatforms });
 }
 
-function home(id: string, index: DataIndex): ReasonOf<"home"> {
+function home(id: string, index: DataIndex): Part<"home"> {
   const internal = !index.talent(id).isExternal;
-  return reason("home", internal ? ONE : ZERO, { internalCount: internal ? 1 : 0, total: 1 });
+  return part("home", internal ? ONE : ZERO, { internalCount: internal ? 1 : 0, total: 1 });
 }

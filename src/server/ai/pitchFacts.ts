@@ -1,7 +1,7 @@
 import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
 import { ideaPlatformNames } from "./pitchPlatforms";
-import { reasonLines, riskLine } from "./pitchReasons";
+import { isGroupForProject, reasonLines, riskLine } from "./pitchReasons";
 import { PitchRefusal, isPlanned, pitchWords } from "./pitchWords";
 
 // What the model is told about one Opportunity (docs/01-architecture/ai.md,
@@ -72,6 +72,17 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ].join("\n");
   };
   const mayName = ideaPlatformNames(body, data);
+  const roleWords = (roles: readonly string[]) => w.listed(roles.map((role) => w.word("role", role)));
+  // A group for a Project Anchor has Fits Roles per member: one who cannot play an Open Role is said so.
+  const fits =
+    opportunity.memberFitsRoles === undefined
+      ? roleWords(opportunity.fitsRoles)
+      : opportunity.memberFitsRoles.map((item) => `${w.talent(item.talentId).name}: ${roleWords(item.roles)}`).join("; ");
+  const resultType = !groups
+    ? "people (one person for the Anchor)"
+    : isGroupForProject(body)
+      ? "groups (the members would join the Anchor project together)"
+      : "groups (the members would work together)";
 
   const brings = opportunity.audienceExpansion
     .filter((item) => item.segmentIds.length > 0)
@@ -81,12 +92,12 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
   return [
     `Language to write in: ${language === "ro" ? "Romanian" : "English"}`,
     `Today: ${today}`,
-    `Result type: ${groups ? "groups (the members would work together)" : "people (one person for the Anchor)"}`,
+    `Result type: ${resultType}`,
     `Goal of the search: ${w.word("goal", query.goal)}`,
     `Planned project type: ${w.word("projectType", query.projectType) ?? "not given"}`,
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
-    `Fits roles: ${w.listed(opportunity.fitsRoles.map((role) => w.word("role", role)))}`,
+    `Fits roles: ${fits}`,
     `What speaks for the proposal, the strongest first:\n${reasons.strong.join("\n") || "none"}`,
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
     `New audience:\n${brings.join("\n") || "none"}`,

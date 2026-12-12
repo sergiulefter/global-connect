@@ -9,7 +9,7 @@ import { formatMoney, formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, type Names } from "@/i18n/sentences";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
-import { edgeOf, whyFirst } from "./compare";
+import { differingFits, edgeOf, fitGroups, whyFirst } from "./compare";
 import { divisionVar } from "./division";
 import { ScoreMark } from "./ScoreMark";
 
@@ -69,6 +69,10 @@ function ReachFeeLine({ o, t, names }: { o: Opportunity; t: Translate; names: Na
   const reach = reachKnown.reduce((s, m) => s + (m.reach ?? 0), 0);
   const single = o.members.length === 1 ? o.members[0] : null;
   const Trend = single?.reachTrend ? TREND_ICON[single.reachTrend] : null;
+  const roleWords = (roles: readonly string[]) => names.list(roles.map((r) => names.enumLabel("role", r).toLowerCase()));
+  const nameOf = (id: string) => o.members.find((m) => m.id === id)?.name ?? names.talent(id);
+  // One "Fits as" for the card, unless the members of a group for a Project do not fit the same Roles.
+  const perMember = differingFits(o);
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-subtle">
       {reachKnown.length > 0 && (
@@ -80,9 +84,13 @@ function ReachFeeLine({ o, t, names }: { o: Opportunity; t: Translate; names: Na
         </span>
       )}
       <span className="tabular">{feeLine(o, t, names)}</span>
-      {o.fitsRoles.length > 0 && (
-        <span>{t("card.fits", { roles: names.list(o.fitsRoles.map((r) => names.enumLabel("role", r).toLowerCase())) })}</span>
-      )}
+      {perMember
+        ? fitGroups(perMember).map((group) => (
+            <span key={group.roles.join()}>
+              {t("card.fitsWho", { roles: roleWords(group.roles), names: names.list(group.talentIds.map(nameOf)) })}
+            </span>
+          ))
+        : o.fitsRoles.length > 0 && <span>{t("card.fits", { roles: roleWords(o.fitsRoles) })}</span>}
     </div>
   );
 }

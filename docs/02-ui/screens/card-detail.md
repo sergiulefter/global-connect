@@ -31,7 +31,8 @@ Below 1024 px it is a full-screen sheet (`Panel`).
      text (`xs`, `text-subtle`, at most two lines), not in a pill.
    - Distance 2 shows three stations: {A}, {via}, {B}. No connection: two
      stations joined by a dashed line with "No connection found".
-   - With `groups`, one line per pair, one under the other.
+   - With `groups`, one line per pair, one under the other. With a
+     Project Anchor, each member's line to the Team follows them.
    - When the detail opens, the line draws downwards and each station
      appears as the line reaches it; the lines of a group draw one after
      another. The sentences of the old block 6 stay as the accessible text
@@ -47,7 +48,10 @@ Below 1024 px it is a full-screen sheet (`Panel`).
    part of this question" and no bar. The bars fill one after another when
    the panel opens.
 6. **Roles and Skills** (only when the Target has roles or skills). "Fits:
-   {roles}"; "Has: {skills}"; "Missing: {skills}".
+   {roles}"; "Has: {skills}"; "Missing: {skills}". For a group with a
+   Project Anchor whose members do not fit the same Roles
+   (`memberFitsRoles`), "Fits" has one line per member: "{name}: {roles}",
+   or "{name}: no open role" for a member who can play none.
 7. **New audience. Per member: "{name} brings: {segments}". Hidden for a
    member who brings none.
 8. **Persona.** Per member, one line: Energy Level, Energy Type,

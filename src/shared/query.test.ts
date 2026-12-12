@@ -120,13 +120,14 @@ describe("parseQuery", () => {
     expect(issuesOf({ resultType: "people" })).toEqual([expect.stringContaining("rule 2")]);
   });
 
-  it("rule 3: groups only with no Anchor or a Talent Anchor", () => {
-    for (const anchorType of ["project", "brand", "genre", "segment"]) {
+  it("rule 3: groups only with no Anchor, a Talent Anchor or a Project Anchor", () => {
+    for (const anchorType of ["brand", "genre", "segment"]) {
       expect(issuesOf({ anchorType, anchorId: "x", resultType: "groups" })).toEqual([
         expect.stringContaining("rule 3"),
       ]);
     }
     expect(issuesOf({ anchorType: "talent", anchorId: "tal_a", resultType: "groups" })).toEqual([]);
+    expect(issuesOf({ anchorType: "project", anchorId: "prj_a", resultType: "groups" })).toEqual([]);
     expect(issuesOf({ resultType: "groups" })).toEqual([]);
   });
 
