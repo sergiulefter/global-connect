@@ -45,6 +45,7 @@ describe("Talent page", () => {
       ["prj_salariatii_ep02", "2025-03-26", "featured", null, ["Ionuț Rusu"]],
       ["prj_salariatii", "2025-03-19", "featured", null, ["Ionuț Rusu", "Ruxit"]],
       ["prj_salariatii_ep01", "2025-03-19", "featured", null, ["Ionuț Rusu"]],
+      ["prj_america_express_drumul_soarelui", "2023-10-21", "lead", null, ["Alexia Eram", "Ionuț Rusu", "Laura Giurcanu", "Sânziana Negru"]],
       ["prj_iumor_s14_iroast_victorie", "2023-06-16", "comedian", null, ["Dan Badea"]],
       ["prj_poligraf_ionut_rusu_george_tanase", "2023-04-26", "guest", null, ["Ionuț Rusu", "Selly"]],
       ["prj_iumor_s14_ep07", "2023-04-02", "comedian", null, ["Cătălin Bordea", "Dan Badea"]],
@@ -63,16 +64,19 @@ describe("Talent page", () => {
 
   it("collaborators come with the most shared Projects first, then by name", () => {
     expect(page("tal_george_tanase").collaborators).toEqual([
-      { id: "tal_ionut_rusu", name: "Ionuț Rusu", sharedProjectCount: 8 },
+      { id: "tal_ionut_rusu", name: "Ionuț Rusu", sharedProjectCount: 9 },
       { id: "tal_dan_badea", name: "Dan Badea", sharedProjectCount: 2 },
+      { id: "tal_alexia_eram", name: "Alexia Eram", sharedProjectCount: 1 },
       { id: "tal_andra_gogan", name: "Andra Gogan", sharedProjectCount: 1 },
       { id: "tal_catalin_bordea", name: "Cătălin Bordea", sharedProjectCount: 1 },
+      { id: "tal_laura_giurcanu", name: "Laura Giurcanu", sharedProjectCount: 1 },
       { id: "tal_micutzu", name: "Micutzu", sharedProjectCount: 1 },
       { id: "tal_ruxit", name: "Ruxit", sharedProjectCount: 1 },
+      { id: "tal_sanziana_negru", name: "Sânziana Negru", sharedProjectCount: 1 },
       { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
     ]);
     const selly = page("tal_selly").collaborators;
-    expect(selly).toHaveLength(29);
+    expect(selly).toHaveLength(39);
     expect(selly.slice(0, 5).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 7", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Micutzu 3"]);
   });
 

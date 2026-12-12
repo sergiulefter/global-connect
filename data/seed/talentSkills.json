@@ -614,5 +614,461 @@
   {
     "talentId": "tal_nicole_cherry",
     "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_zbir",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_zbir",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_zbir",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_speak",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_speak",
+    "skillId": "skl_interviewing"
+  },
+  {
+    "talentId": "tal_speak",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_delia",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_delia",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_delia",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_mira",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_mira",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_mira",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_rava",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_rava",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_ian",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_ian",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_oscar",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_oscar",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "skillId": "skl_improvisation"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_improvisation"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_comedy_writing"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "skillId": "skl_interviewing"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "skillId": "skl_interviewing"
+  },
+  {
+    "talentId": "tal_imogen",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_imogen",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_imogen",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_gami",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_gami",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_gami",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "skillId": "skl_storytelling"
+  },
+  {
+    "talentId": "tal_andra",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_andra",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_babasha",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_babasha",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_puya",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_puya",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_puya",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_deliric",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_deliric",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "skillId": "skl_comedy_writing"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "skillId": "skl_interviewing"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "skillId": "skl_comedy_writing"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "skillId": "skl_comedy_writing"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "skillId": "skl_storytelling"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "skillId": "skl_storytelling"
+  },
+  {
+    "talentId": "tal_stefania",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_stefania",
+    "skillId": "skl_dancing"
+  },
+  {
+    "talentId": "tal_stefania",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_stefania",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "skillId": "skl_storytelling"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "skillId": "skl_storytelling"
+  },
+  {
+    "talentId": "tal_emaa",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_emaa",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_feli",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_feli",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_nane",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_nane",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "skillId": "skl_comedy_writing"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "skillId": "skl_improvisation"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "skillId": "skl_comedy_writing"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "skillId": "skl_improvisation"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "skillId": "skl_stage_presence"
   }
 ]
