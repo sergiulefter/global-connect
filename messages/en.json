@@ -173,6 +173,8 @@
   "results.empty": "No opportunity matches these filters.",
   "results.clearFilters": "Clear filters",
   "results.clearAll": "Clear all",
+  "results.moreChips": "+{n}",
+  "results.moreChipsLabel": "{n} more filters: {labels}. Open Filters",
   "filters.title": "Filters",
   "filters.anchor": "Start from",
   "filters.resultType": "Result",

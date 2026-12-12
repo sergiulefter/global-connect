@@ -16,41 +16,55 @@ import { Skeleton } from "./Skeleton";
 
 export type PitchState = { status: "loading" } | { status: "ready"; pitch: Pitch } | { status: "error"; code: string };
 
-/** A sphere like the ones on the Disc, in a Division colour. */
-export function Sphere({ divisionIndex, label, size = "md" }: { divisionIndex: number; label: string; size?: "md" | "lg" }) {
-  const c = divisionVar(divisionIndex);
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+/** Timing of one hop of the metro line: half-line out, line, half-line in, next station. */
+const HOP = { half: 0.07, line: 0.26 };
+const HOP_TOTAL = HOP.half * 2 + HOP.line;
+
+/** A station on the metro line: a ring in the Division colour, filled with the panel colour. */
+function Station({ color, member, delay, reduce }: { color: string; member: boolean; delay: number; reduce: boolean }) {
   return (
-    <span
-      aria-hidden
-      className={`grid shrink-0 place-items-center rounded-full font-semibold text-text shadow-float ${size === "lg" ? "size-11 text-xs" : "size-9 text-xs"}`}
-      style={{
-        background: `radial-gradient(circle at 34% 28%, color-mix(in srgb, ${c} 55%, var(--color-text)) 0%, ${c} 26%, color-mix(in srgb, ${c} 62%, var(--color-stage)) 74%, color-mix(in srgb, ${c} 38%, var(--color-stage)) 100%)`,
-        textShadow: "0 1px 2px color-mix(in srgb, var(--color-stage) 60%, transparent)",
-      }}
-    >
-      {label}
-    </span>
+    <motion.span
+      className={`relative z-10 block shrink-0 rounded-full bg-panel ${member ? "size-3.5 border-[3px]" : "size-2.5 border-2"}`}
+      style={{ borderColor: color }}
+      initial={reduce ? false : { scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 0.22, delay: reduce ? 0 : delay, ease: EASE_OUT }}
+    />
   );
 }
 
-const initials = (name: string) =>
-  name
-    .replace(/\(.*\)/, "")
-    .split(/[\s-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
+/** A piece of the line that draws downwards: solid in a colour or gradient, or dashed for no connection. */
+function Rail({ background, dashed, delay, duration, reduce, className }: { background: string; dashed: boolean; delay: number; duration: number; reduce: boolean; className: string }) {
+  if (dashed) {
+    return (
+      <motion.span
+        className={`absolute left-1/2 block w-0 -translate-x-1/2 border-l-2 border-dashed border-text-subtle ${className}`}
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, delay: reduce ? 0 : delay }}
+      />
+    );
+  }
+  return (
+    <motion.span
+      className={`absolute left-1/2 block w-[3px] -translate-x-1/2 origin-top ${className}`}
+      style={{ background }}
+      initial={reduce ? false : { scaleY: 0 }}
+      animate={{ scaleY: 1 }}
+      transition={{ duration, delay: reduce ? 0 : delay, ease: "linear" }}
+    />
+  );
+}
 
 /**
- * One Connection Path drawn as a vertical route: one row per Talent with its
- * Division sphere, name and Division; between them, an animated line in the
- * gradient of their Divisions with the full Project title beside it.
+ * One Connection Path drawn as a metro line: a station per Talent (name and
+ * Division beside it) and, between two stations, a line in the gradient of
+ * their Divisions with the Project title beside it as quiet text.
  */
 function RouteView({
   path,
-  index,
+  delay,
   o,
   meta,
   t,
@@ -58,7 +72,7 @@ function RouteView({
   reduce,
 }: {
   path: Opportunity["connectionPaths"][number];
-  index: number;
+  delay: number;
   o: Opportunity;
   meta: Meta;
   t: Translate;
@@ -66,9 +80,9 @@ function RouteView({
   reduce: boolean;
 }) {
   const ids = path.distance === 2 && path.viaTalentId ? [path.fromId, path.viaTalentId, path.toId] : [path.fromId, path.toId];
-  const links = path.distance === null ? [null] : path.projectIds;
+  const dashed = path.distance === null;
   const talentOf = (id: string) => meta.talents.find((x) => x.id === id);
-  const divOf = (id: string) => divisionIndexOf(meta, talentOf(id)?.divisionId ?? "");
+  const colorOf = (id: string) => divisionVar(divisionIndexOf(meta, talentOf(id)?.divisionId ?? ""));
   const divNameOf = (id: string) => {
     const divId = talentOf(id)?.divisionId;
     return meta.divisions.find((d) => d.id === divId)?.name ?? "";
@@ -80,73 +94,59 @@ function RouteView({
       : path.distance === 2
         ? `${names.talent(path.fromId)} → ${names.talent(path.viaTalentId ?? "")} → ${names.talent(path.toId)}: ${path.projectIds.map(names.project).join("; ")}`
         : `${names.talent(path.fromId)}, ${names.talent(path.toId)}: ${t("card.pathNone")}`;
-  const base = 0.18 + index * 0.45;
+  /** When hop i (from station i to station i + 1) starts. */
+  const hopAt = (i: number) => delay + 0.12 + i * HOP_TOTAL;
 
   return (
     <figure>
       <figcaption className="sr-only">{sentence}</figcaption>
       <div aria-hidden className="flex flex-col">
         {ids.map((id, i) => {
-          const isBridge = path.distance === 2 && i === 1;
-          const divName = divNameOf(id);
+          const member = inAnswer(id);
+          const last = i === ids.length - 1;
+          const project = path.projectIds[i];
           return (
             <div key={id}>
-              <motion.div
-                className="flex items-center gap-3"
-                initial={reduce ? false : { opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.28, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="flex w-10 shrink-0 justify-center">
-                  <Sphere divisionIndex={divOf(id)} label={initials(names.talent(id))} size="md" />
+              <div className="flex min-h-7 items-center gap-3">
+                <div className="relative flex w-5 shrink-0 items-center justify-center self-stretch">
+                  {i > 0 && (
+                    <Rail background={colorOf(id)} dashed={dashed} delay={hopAt(i - 1) + HOP.half + HOP.line} duration={HOP.half} reduce={reduce} className="top-0 h-1/2" />
+                  )}
+                  {!last && <Rail background={colorOf(id)} dashed={dashed} delay={hopAt(i)} duration={HOP.half} reduce={reduce} className="bottom-0 h-1/2" />}
+                  <Station color={colorOf(id)} member={member} delay={i === 0 ? delay : hopAt(i - 1) + HOP_TOTAL - 0.04} reduce={reduce} />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className={`truncate text-base ${inAnswer(id) ? "font-semibold text-text" : isBridge ? "font-medium text-text" : "font-medium text-text-muted"}`}>
-                    {names.talent(id)}
-                  </div>
-                  {divName && <div className="truncate text-xs text-text-subtle">{divName}</div>}
-                </div>
-              </motion.div>
+                <motion.div
+                  className="flex min-w-0 flex-1 items-baseline gap-2"
+                  initial={reduce ? false : { opacity: 0, x: -4 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.24, delay: reduce ? 0 : i === 0 ? delay : hopAt(i - 1) + HOP_TOTAL, ease: EASE_OUT }}
+                >
+                  <span className={`truncate text-base ${member ? "font-semibold text-text" : "font-medium text-text-muted"}`}>{names.talent(id)}</span>
+                  <span className="shrink-0 text-xs text-text-subtle">{divNameOf(id)}</span>
+                </motion.div>
+              </div>
 
-              {i < ids.length - 1 && (
-                <div className="flex items-stretch gap-3 py-1">
-                  <div className="flex w-10 shrink-0 justify-center">
-                    {links[i] === null ? (
-                      <motion.span
-                        className="block min-h-8 w-0 border-l border-dashed border-text-subtle"
-                        initial={reduce ? false : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.5, delay: reduce ? 0 : base + 0.16 }}
-                      />
-                    ) : (
-                      <span className="relative block min-h-9 w-0.5 overflow-hidden rounded-full bg-meter-track">
-                        <motion.span
-                          className="absolute inset-0 origin-top"
-                          style={{ background: `linear-gradient(180deg, ${divisionVar(divOf(id))}, ${divisionVar(divOf(ids[i + 1]))})` }}
-                          initial={reduce ? false : { scaleY: 0 }}
-                          animate={{ scaleY: 1 }}
-                          transition={{ duration: 0.48, delay: reduce ? 0 : base + i * 0.28 + 0.12, ease: [0.22, 1, 0.36, 1] }}
-                        />
-                      </span>
-                    )}
+              {!last && (
+                <div className="flex gap-3">
+                  <div className="relative w-5 shrink-0">
+                    <Rail
+                      background={`linear-gradient(180deg, ${colorOf(id)}, ${colorOf(ids[i + 1])})`}
+                      dashed={dashed}
+                      delay={hopAt(i) + HOP.half}
+                      duration={HOP.line}
+                      reduce={reduce}
+                      className="inset-y-0"
+                    />
                   </div>
-                  <motion.div
-                    className="flex min-w-0 flex-1 items-center py-1"
+                  <motion.p
+                    title={project ? names.project(project) : undefined}
+                    className="line-clamp-2 min-w-0 flex-1 py-2 text-xs text-text-subtle"
                     initial={reduce ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.28 + 0.35 }}
+                    transition={{ duration: 0.3, delay: reduce ? 0 : hopAt(i) + HOP.half }}
                   >
-                    {links[i] ? (
-                      <span
-                        title={names.project(links[i]!)}
-                        className="inline-block max-w-full rounded-control border border-line bg-panel px-2.5 py-1 text-xs text-text-muted"
-                      >
-                        {names.project(links[i]!)}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-text-subtle">{t("card.pathNone")}</span>
-                    )}
-                  </motion.div>
+                    {project ? names.project(project) : t("card.pathNone")}
+                  </motion.p>
                 </div>
               )}
             </div>
@@ -155,6 +155,17 @@ function RouteView({
       </div>
     </figure>
   );
+}
+
+/** When the line of path i starts drawing: after the lines before it. */
+function routeDelays(paths: Opportunity["connectionPaths"]): number[] {
+  let at = 0.18;
+  return paths.map((p) => {
+    const start = at;
+    const hops = p.distance === 2 && p.viaTalentId ? 2 : 1;
+    at += 0.12 + hops * HOP_TOTAL + 0.1;
+    return start;
+  });
 }
 
 function Block({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
@@ -166,23 +177,30 @@ function Block({ title, children, id }: { title: string; children: ReactNode; id
   );
 }
 
-/** Title of the panel: members with type, Division, External; the Anchor above. */
+/** Title of the panel: one unit per member (dot, name, type, Division, External); the Anchor above. */
 export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity; answer: Answer; meta: Meta; t: Translate; names: Names }) {
   return (
     <div>
       {answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
-      <h2 className="text-xl font-semibold text-balance">{o.members.map((m) => m.name).join(" · ")}</h2>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-muted">
+      <h2 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
         {o.members.map((m) => (
-          <span key={m.id} className="inline-flex items-center gap-2">
-            <span className="size-2 shrink-0 rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }} />
-            {o.members.length > 1 && <span className="text-text">{m.name}</span>}
-            <span>{names.enumLabel("talentType", m.type)}</span>
-            <span className="text-text-subtle">{m.divisionName}</span>
-            {m.isExternal && <Badge>{t("card.external")}</Badge>}
+          <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-2 overflow-hidden whitespace-nowrap">
+            <span
+              aria-hidden
+              className="size-2.5 shrink-0 self-center rounded-full"
+              style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
+            />
+            <span className={`max-w-full shrink-0 truncate font-semibold ${o.members.length > 1 ? "text-lg" : "text-xl"}`}>{m.name}</span>
+            <span className="shrink-0 text-xs font-normal text-text-muted">{names.enumLabel("talentType", m.type)}</span>
+            <span className="min-w-0 truncate text-xs font-normal text-text-subtle">{m.divisionName}</span>
+            {m.isExternal && (
+              <span className="self-center">
+                <Badge>{t("card.external")}</Badge>
+              </span>
+            )}
           </span>
         ))}
-      </div>
+      </h2>
     </div>
   );
 }
@@ -210,6 +228,7 @@ export function CardDetail({
   const missingSkills = skills?.component === "skills" ? skills.params.missingSkillIds : [];
   const showRoles = (roles?.applicable ?? false) || (skills?.applicable ?? false);
   const expansion = o.audienceExpansion.filter((a) => a.segmentIds.length > 0);
+  const delays = routeDelays(o.connectionPaths);
 
   return (
     <div>
@@ -220,9 +239,9 @@ export function CardDetail({
 
       {o.connectionPaths.length > 0 && (
         <Block title={t("card.connected")}>
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-5">
             {o.connectionPaths.map((p, i) => (
-              <RouteView key={i} path={p} index={i} o={o} meta={meta} t={t} names={names} reduce={!!reduce} />
+              <RouteView key={i} path={p} delay={delays[i]} o={o} meta={meta} t={t} names={names} reduce={!!reduce} />
             ))}
           </div>
         </Block>

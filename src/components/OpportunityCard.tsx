@@ -27,15 +27,15 @@ function MemberUnits({ o, meta, t, names, nameClass }: { o: Opportunity; meta: M
   return (
     <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       {o.members.map((m) => (
-        <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-1.5 whitespace-nowrap">
+        <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-1.5 overflow-hidden whitespace-nowrap">
           <span
             aria-label={m.divisionName}
             title={m.divisionName}
             className="size-2 shrink-0 self-center rounded-full"
             style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
           />
-          <span className={`min-w-0 truncate ${nameClass}`}>{m.name}</span>
-          <span className="shrink-0 text-xs font-normal text-text-muted">{names.enumLabel("talentType", m.type)}</span>
+          <span className={`max-w-full shrink-0 truncate ${nameClass}`}>{m.name}</span>
+          <span className="min-w-0 truncate text-xs font-normal text-text-muted">{names.enumLabel("talentType", m.type)}</span>
           {m.isExternal && (
             <span className="self-center">
               <Badge>{t("card.external")}</Badge>

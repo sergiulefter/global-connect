@@ -10,7 +10,7 @@ import { Composer } from "@/components/Composer";
 import { Disc } from "@/components/Disc";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
-import { FilterChip } from "@/components/FilterChip";
+import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { FiltersPanel } from "@/components/FiltersPanel";
 import { Header } from "@/components/Header";
 import { Notice } from "@/components/Notice";
@@ -367,25 +367,34 @@ export default function AskPage() {
           )}
 
           {chips.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {chips.map((c) => (
-                <FilterChip
-                  key={c.field}
-                  label={c.label}
-                  value={c.value}
-                  removeLabel={t("filters.remove", { label: c.label })}
-                  onRemove={c.removable ? () => effective && setQuery(resetField(effective, c.field)) : undefined}
-                />
-              ))}
-              {chips.filter((c) => c.removable).length >= 2 && (
-                <button
-                  type="button"
-                  onClick={() => setQuery(defaultQuery())}
-                  className="min-h-8 rounded-full px-3 text-xs text-text-muted hover:bg-raised hover:text-text"
-                >
-                  {t("results.clearAll")}
-                </button>
-              )}
+            <div className="mt-4">
+              <FilterChipRow
+                t={t}
+                onMore={() => setFiltersOpen(true)}
+                items={chips.map((c) => ({
+                  key: c.field,
+                  label: c.label,
+                  chip: (
+                    <FilterChip
+                      label={c.label}
+                      value={c.value}
+                      removeLabel={t("filters.remove", { label: c.label })}
+                      onRemove={c.removable ? () => effective && setQuery(resetField(effective, c.field)) : undefined}
+                    />
+                  ),
+                }))}
+                end={
+                  chips.filter((c) => c.removable).length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery(defaultQuery())}
+                      className="min-h-11 shrink-0 rounded-full px-3 text-xs whitespace-nowrap text-text-muted hover:bg-raised hover:text-text lg:min-h-7"
+                    >
+                      {t("results.clearAll")}
+                    </button>
+                  )
+                }
+              />
             </div>
           )}
 

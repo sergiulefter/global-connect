@@ -22,7 +22,10 @@ Regions and widths are in `design-system.md`, "Layout".
      people not shown: {reasons}".
    - **Filter Chips.** One chip for every field that differs from its
      default. Removing a chip resets that field. "Clear all" appears with 2
-     or more.
+     or more. The chips sit on one compact row and never wrap: the chips that
+     do not fit are folded, from the last, into one "+{n}" chip that names
+     them on hover and opens the "Filters" panel; "Clear all" stays at the
+     end of the row.
    - **Opportunity Cards**, ranked: the first card, then rows 2 to 10.
 3. **Stage** (right): the Disc (`../disc.md`), with its key and the active
    Opportunity at top left.

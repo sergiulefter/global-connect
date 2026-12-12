@@ -173,6 +173,8 @@
   "results.empty": "Nicio oportunitate nu se potrivește acestor filtre.",
   "results.clearFilters": "Șterge filtrele",
   "results.clearAll": "Șterge tot",
+  "results.moreChips": "+{n}",
+  "results.moreChipsLabel": "Încă {n} filtre: {labels}. Deschide Filtre",
   "filters.title": "Filtre",
   "filters.anchor": "Pornind de la",
   "filters.resultType": "Rezultat",

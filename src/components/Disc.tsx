@@ -265,7 +265,7 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
       const len = tickLength(t.reach);
       // a path endpoint rises from the middle of its tick
       const [px, py] = pol(TICK_OUT * R - len / 2, ang);
-      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: 0, place: 99, ang, len });
+      items.push({ kind: "cat", id: t.id, name: t.name, type: t.type, div: sec.div, ext: t.isExternal, px, py, r: sphereRadius(t.reach) * sc, place: 99, ang, len });
     });
   }
   return { secs, items, best };
@@ -453,7 +453,7 @@ export function Disc(props: Props) {
     // a change of the active Opportunity eases in: per-sphere lift, opacity and light; per-sector light; the path draws again
     let lastActId: string | null | undefined = undefined;
     let actT = 0;
-    const anim = new Map<string, { lift: number; op: number; pool: number }>();
+    const anim = new Map<string, { lift: number; op: number; pool: number; grow: number }>();
     const secGlow = new Map<number, number>();
     let hoverCat: string | null = null;
     let hits: { kind: "ans" | "cat"; id: string; x: number; y: number; r: number; z: number }[] = [];
@@ -636,12 +636,14 @@ export function Disc(props: Props) {
         const bridge = bridgeIds.has(it.id);
         const host = hostIds.has(it.id);
         const onPath = bridge || host;
-        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? 22 * sc : 0;
+        // a rim Talent on an active path rises out of its tick as a full sphere, as high as the answer
+        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : 0;
         const opTo = it.kind === "cat" || !act || isAct || onPath ? 1 : focus ? 0.24 : 0.55;
+        const growTo = it.kind === "ans" || onPath ? 1 : 0;
         const prev = anim.get(it.id);
         const a = prev
-          ? { lift: smooth(prev.lift, liftTo), op: smooth(prev.op, opTo), pool: smooth(prev.pool, isAct ? 1 : 0) }
-          : { lift: liftTo, op: opTo, pool: isAct ? 1 : 0 };
+          ? { lift: smooth(prev.lift, liftTo), op: smooth(prev.op, opTo), pool: smooth(prev.pool, isAct ? 1 : 0), grow: smooth(prev.grow, growTo) }
+          : { lift: liftTo, op: opTo, pool: isAct ? 1 : 0, grow: growTo };
         anim.set(it.id, a);
         h = a.lift;
         if (it.kind === "ans") {
@@ -650,10 +652,10 @@ export function Disc(props: Props) {
           if (!reduce) h += 2 * Math.sin((ts * 2 * Math.PI) / 3.2 + idx);
         }
         const hov = hoverCat === it.id;
-        const r = it.kind === "cat" ? (onPath ? 11 * sc : 0) : it.r;
+        const r = it.kind === "cat" ? it.r * a.grow : it.r;
         const ground = proj(px, py, 0);
         const top = proj(px, py, h);
-        return { it, ground, top, R: r * top.s, isAct, bridge, host, onPath, hov, op: a.op, pool: a.pool };
+        return { it, ground, top, R: r * top.s, isAct, bridge, host, onPath, hov, op: a.op, pool: a.pool, grow: a.grow };
       });
       const anchorType = ans?.anchor?.type ?? null;
       const anchorTalent = anchorType === "talent" ? meta.talents.find((x) => x.id === ans!.anchor!.id) : null;
@@ -690,8 +692,9 @@ export function Disc(props: Props) {
         const b = proj(x2, y2, 0);
         const lit = sp.hov || sp.onPath;
         const col = colours[sp.it.div] ?? c.subtle;
+        const tickOp = (lit ? 1 : focus ? 0.25 : 0.5) * (1 - 0.7 * sp.grow);
         out.push(
-          `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${lit ? 2 : 1.25}" stroke-linecap="round" opacity="${lit ? 1 : focus ? 0.25 : 0.5}"/>`,
+          `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${lit ? 2 : 1.25}" stroke-linecap="round" opacity="${tickOp.toFixed(3)}"/>`,
         );
         if (!sp.onPath) hits.push({ kind: "cat", id: sp.it.id, x: sp.ground.x, y: sp.ground.y, r: 8, z: sp.ground.z });
       }
@@ -722,7 +725,7 @@ export function Disc(props: Props) {
             const B = at(b);
             if (!A || !B) return;
             const dist = Math.hypot(B.top.x - A.top.x, B.top.y - A.top.y);
-            const rise = Math.min(70, 0.3 * dist);
+            const rise = Math.min(110, 0.45 * dist);
             const mx = (A.top.x + B.top.x) / 2;
             const my = (A.top.y + B.top.y) / 2 - rise;
             const d = `M${A.top.x},${A.top.y} Q${mx},${my} ${B.top.x},${B.top.y}`;
@@ -765,7 +768,7 @@ export function Disc(props: Props) {
 
       // spheres and center anchor, back to front
       const drawn = [
-        ...spheres.filter((s) => s.it.kind === "ans" || s.onPath).map((s) => ({ z: s.top.z, s })),
+        ...spheres.filter((s) => s.it.kind === "ans" || s.grow > 0.02).map((s) => ({ z: s.top.z, s })),
         { z: socleTop.z, s: null },
       ].sort((a, b) => a.z - b.z);
       for (const { s } of drawn) {
@@ -795,23 +798,9 @@ export function Disc(props: Props) {
               `<line x1="${x.toFixed(1)}" y1="${(y + r).toFixed(1)}" x2="${s.ground.x.toFixed(1)}" y2="${s.ground.y.toFixed(1)}" stroke="${col}" stroke-width="1" opacity="${op}"/><ellipse cx="${s.ground.x.toFixed(1)}" cy="${s.ground.y.toFixed(1)}" rx="2" ry="${(2 * Math.cos(cam.T)).toFixed(2)}" fill="${col}" opacity="${op}"/>`,
             );
         };
-        if (s.it.kind === "cat") {
-          stem(0.9);
-          if (s.bridge) {
-            // Distance-2 via Talent: diamond marker in its Division colour.
-            const d = r * 1.15;
-            out.push(
-              `<polygon points="${x},${y - d} ${x + d},${y} ${x},${y + d} ${x - d},${y}" fill="url(#dg${s.it.div})" stroke="${c.text}" stroke-opacity=".55" stroke-width="1.2"/>`,
-            );
-          } else {
-            out.push(`<circle cx="${x}" cy="${y}" r="${r + 3.5}" fill="none" stroke="${c.lineStrong}" stroke-width="1"/>`);
-            out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#dg${s.it.div})"/>`);
-          }
-          hits.push({ kind: "cat", id: s.it.id, x, y, r: Math.max(r, 8), z: s.top.z });
-          continue;
-        }
-        out.push(`<g opacity="${s.op.toFixed(3)}">`);
-        stem(0.45 + 0.45 * s.pool);
+        const isCat = s.it.kind === "cat";
+        out.push(`<g opacity="${(isCat ? Math.min(1, s.grow * 1.6) : s.op).toFixed(3)}">`);
+        stem(isCat ? 0.9 : 0.45 + 0.45 * s.pool);
         if (s.it.ext) out.push(`<circle cx="${x}" cy="${y}" r="${r + 4}" fill="none" stroke="${c.muted}" stroke-width="1.2" stroke-dasharray="1.5 3.5"/>`);
         if (s.bridge) {
           const d = r + 5;
@@ -820,7 +809,7 @@ export function Disc(props: Props) {
         out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#dg${s.it.div})" stroke="${col}" stroke-width="1"/>`);
         out.push(`<ellipse cx="${x - r * 0.3}" cy="${y - r * 0.42}" rx="${r * 0.42}" ry="${r * 0.26}" fill="url(#dhl)"/>`);
         out.push(`</g>`);
-        hits.push({ kind: "ans", id: s.it.id, x, y, r: r + 4, z: s.top.z });
+        hits.push(isCat ? { kind: "cat", id: s.it.id, x, y, r: Math.max(r, 8), z: s.top.z } : { kind: "ans", id: s.it.id, x, y, r: r + 4, z: s.top.z });
       }
 
       // labels and pills: Anchor, then the active Opportunity and path nodes, then pills, then the rest; nothing overlaps
@@ -917,7 +906,7 @@ export function Disc(props: Props) {
       });
       if (!focus) {
         spheres
-          .filter((s) => s.it.kind === "ans" && !s.isAct)
+          .filter((s) => s.it.kind === "ans" && !s.isAct && !s.bridge)
           .sort((a, b) => a.it.place - b.it.place)
           .forEach((s) => place(s.top.x, s.top.y, s.R, s.it.name, false, false));
       }

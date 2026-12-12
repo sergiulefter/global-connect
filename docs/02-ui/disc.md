@@ -65,9 +65,16 @@ the best place sits nearest the sector's centre line.
 For the active Opportunity, each of its Connection Paths is drawn as an arc
 that lifts off the Disc between the two Talents:
 - distance 1: a solid arc with a pill naming the Project;
-- distance 2: two arcs through the via Talent (a small diamond marker and
-  its name; `{name} · {type}` appears only on hover);
+- distance 2: two arcs through the via Talent (its name beside it;
+  `{name} · {type}` appears only on hover); a via Talent has a thin diamond
+  outline around its sphere;
 - none: a dotted line that fades in.
+
+A Talent of an active path that is on the rim (not in the answer) rises out
+of its tick as a full sphere, like the spheres of the answer: same shading,
+size by Reach, same height above the Disc, with its stem. While it rises its
+tick fades, and when the path is no longer active it sinks back into the
+tick, in the same .24 s as the other spheres.
 
 Arcs are drawn with a gradient from one Division colour to the other. The
 path draws in when the Opportunity becomes active (`design-system.md`,
@@ -156,7 +163,7 @@ in px at scale 1.
 | Labels and pills | gap 6, label height 18, pill height 24, pill side padding 9 |
 | Sphere shading | radial gradient, focus at 34 % / 28 %; stops 0 %, 24 %, 72 %, 100 % = Division colour mixed 60 % with `text`, 48 % with `raised`, 30 % and 14 % with `stage`; highlight ellipse `text` at .7 fading to 0; 1 px outline in the Division colour |
 | Stem | 1 px, Division colour at .45 (.9 when active); foot dot radius 2 |
-| Arcs | rise = min(70, .3 × distance); 2.25 px line with a 7 px blurred glow under it; dotted "none" line 1.5 px, dash 4 6; travelling pulse a 3.2 px dot |
+| Arcs | rise = min(110, .45 × distance); 2.25 px line with a 7 px blurred glow under it; dotted "none" line 1.5 px, dash 4 6; travelling pulse a 3.2 px dot |
 | Light pool | Division colour at .42, soft radial |
 | Camera | perspective 1200; tilt 54° (wide) to 38° (narrow); parallax 7° yaw, 4° tilt; follow speed 7 per second |
 | Inactive spheres | .55 opacity |
