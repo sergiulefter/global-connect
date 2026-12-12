@@ -61,13 +61,14 @@ interface (data source, version links).
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
+| Progress line and dotted Globe in the send button | Composer | Interpret is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
 | Smooth zoom | Globe | Travel through and beyond the catalogue. The Explore greeting and key scale and fade with camera depth |
 | Globe moving to the right, list entering | Ask screen | The first answer arrived |
 | Route lines drawing in one after another | Card detail | How the members are connected |
 | Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
 | Depth fade, slow rotation, illuminated spheres and dotted shell | Globe | Distance to the focal depth, Division and Reach. Portraits stay upright as their positions turn |
-| Fast marker fade, base duration for names | Globe | Names follow portraits, slide to avoid nearby obstacles and fade before changing sides |
+| Fast marker fade, base duration for names | Globe | Explore keeps names centred below their markers and fades them in place. Results allow short slides to avoid obstacles and fade before changing sides |
 | Orbital lines, branching links and illuminated Project diamonds | Globe | Brand orbit and shared Projects at the focal depth |
 | Rims and rank labels at catalogue positions | Globe | A new answer arrived |
 | Dashed fan, short leaders and light on the active rank | Globe | Query results and selection |

@@ -7,7 +7,7 @@ export type Visible = Marker & {
 };
 
 export function catalogueLabels(
-  ctx: CanvasRenderingContext2D, view: Projection, hits: Hit[], names: NamesLayout,
+  ctx: CanvasRenderingContext2D, view: Projection, hits: Hit[], names: NamesLayout, explore: boolean,
 ) {
   const key = (m: Marker) => "label:" + m.id;
   const retained = (m: Marker) => !!names.get(key(m));
@@ -19,9 +19,13 @@ export function catalogueLabels(
     const w = ctx.measureText(text).width + 20;
     const h = 26;
     const gap = m.r + 9;
-    const x = clamp(m.x - w / 2, 4, view.width - w - 4);
-    const positions = [[x, m.y + gap], [m.x - gap - w, m.y - h / 2], [m.x + gap, m.y - h / 2], [x, m.y - h - gap]];
-    const order = previous && !names.instant() ? [previous.slot] : m.x < view.cx ? [0, 1, 2, 3] : [0, 2, 1, 3];
+    const x = explore ? m.x - w / 2 : clamp(m.x - w / 2, 4, view.width - w - 4);
+    const positions = [[x, m.y + gap]];
+    let order = [0];
+    if (!explore) {
+      positions.push([m.x - gap - w, m.y - h / 2], [m.x + gap, m.y - h / 2], [x, m.y - h - gap]);
+      order = previous && !names.instant() ? [previous.slot] : m.x < view.cx ? [0, 1, 2, 3] : [0, 2, 1, 3];
+    }
     const padding = hot ? 0 : previous ? 2 : 5;
     const fits = (box: Hit) => box.x >= 3 && box.x + box.w <= view.width - 3 &&
       box.y >= 3 && box.y + box.h <= view.height - 3 &&
@@ -30,7 +34,8 @@ export function catalogueLabels(
     for (const slot of order) {
       const [x, y] = positions[slot];
       const box = { x, y, w, h, marker: m, text };
-      if (!names.place(id, m, slot, box, slot === 0 || slot === 3, fits, hits, hot)) continue;
+      const slide = explore ? null : slot === 0 || slot === 3 ? "x" : "y";
+      if (!names.place(id, m, slot, box, slide, fits, hits, hot)) continue;
       if (hot) {
         // Extend away from the portrait without shifting the name itself.
         const label = names.get(id)!;

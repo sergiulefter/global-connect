@@ -1,4 +1,4 @@
-import { clamp, projection, type Camera } from "./globe-map";
+import { clamp, initialCamera, projection, type Camera } from "./globe-map";
 
 // Input is logarithmic so reversing a gesture undoes its change at any depth.
 export const zoomStep = 0.3;
@@ -20,6 +20,15 @@ export function wheelDistance(delta: number, mode: number, pinch: boolean) {
 
 export function createZoom(camera: Camera) {
   const target = { x: 0, y: 0, zoom: 1 };
+
+  function reset(scope: "all" | "zoom") {
+    const start = initialCamera();
+    // On entry to search, ease back from the current depth without turning.
+    if (scope === "all") Object.assign(camera, start);
+    target.x = start.x;
+    target.y = start.y;
+    target.zoom = start.zoom;
+  }
 
   // Units of the unzoomed radius preserve the view when the list opens.
   function pan(dx: number, dy: number, radius: number, next = target.zoom) {
@@ -57,5 +66,5 @@ export function createZoom(camera: Camera) {
     return camera.zoom !== target.zoom || camera.x !== target.x || camera.y !== target.y;
   }
 
-  return { travel, pan, advance, target };
+  return { travel, pan, advance, reset, target };
 }

@@ -49,7 +49,7 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
   const map = useMemo(() => catalogue(meta, names, t), [meta, names, t]);
   const state = useRef<GlobeState>({ ...props, paused, reduced, map });
   useEffect(() => {
-    if (hero && !state.current.hero) camera.current?.reset();
+    if (hero !== state.current.hero) camera.current?.reset(hero ? "all" : "zoom");
     state.current = { ...props, paused, reduced, map };
     camera.current?.update();
   });
@@ -94,13 +94,13 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
   }
   const selected = answer?.opportunities.find((o) => o.id === activeId);
   return (
-    <div className={`globe-stage absolute inset-x-0 top-0 ${hero ? aiOn ? "bottom-28" : "bottom-0" : "bottom-40"}`}>
-      <div className={`absolute inset-x-0 bottom-0 ${hero ? "top-0" : "top-24"}`}>
+    <div className={`globe-stage absolute inset-x-0 top-0 flex flex-col ${hero && aiOn ? "bottom-28" : "bottom-0"}`}>
+      <div className={`relative min-h-0 flex-1 ${hero ? "" : "mt-24"}`}>
         <canvas
           ref={canvas}
           tabIndex={0}
           aria-label={t("globe.keyboard")}
-          className="block size-full touch-none text-xs focus-visible:-outline-offset-4"
+          className="absolute inset-0 size-full touch-none text-xs focus-visible:-outline-offset-4"
         />
       </div>
       {hero ? <CatalogueKey meta={meta} t={t} aiOn={aiOn} /> : answer && (
@@ -150,7 +150,7 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
         </span>
       )}
       {!detail && selected && (
-        <div className="absolute inset-x-6 bottom-0 flex items-center justify-center gap-3 text-xs">
+        <div className="mx-6 mt-2 flex shrink-0 items-center justify-center gap-3 text-xs">
           <span className="truncate text-text-muted">{selected.members.map((m) => m.name).join(" · ")}</span>
           {pinned === selected.id && <button className="shrink-0 py-2 text-text-muted" onClick={() => onPin(selected.id)}>{t("card.release")}</button>}
           <button className="shrink-0 rounded-full border border-line-strong bg-panel px-4 py-2 hover:bg-raised" onClick={() => onOpen(selected.id)}>

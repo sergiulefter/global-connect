@@ -50,6 +50,11 @@ Regions and widths are in `design-system.md`, "Layout".
      or clearing the draft. Focusing the field again reopens it.
    - Submit with Enter or the button. Shift+Enter adds a line. Empty text
      does nothing. After submit it closes and keeps the question text.
+   - While Interpret runs, keep the question visible and the controls in
+     place. Fade the send arrow into a rotating dotted Globe and disable submission.
+     Show a short search status beside an indeterminate progress line,
+     above the field on desktop and below the controls on smaller screens.
+     Announce the status once and clear it on completion or error.
 5. **"Filters" side panel:** every other Query field (period, collaboration,
    Talent types, Persona filters and the rest of `query-spec.md`), with
    "Reset" and "Apply".
@@ -114,6 +119,7 @@ opens the detail panel. A sliding highlight marks the active row.
 |-------|--------|
 | Page opens | Load `/api/meta` and start in Explore. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
 | Explore or Clear all | Clear the Query, selection and question. Return to the unfiltered catalogue. Ignore any outstanding answer. |
+| Enter search from Explore | Return the Globe to 1× zoom and clear pan while keeping its orientation, for every way of starting a Query. |
 | Any filter changes | Run the Query after 150 ms of no change; no AI call |
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
 | Question submitted | Progress line in the dock; on success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name |
