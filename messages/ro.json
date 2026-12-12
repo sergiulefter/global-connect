@@ -1,0 +1,161 @@
+{
+  "enum.talentType.singer": "Cântăreț",
+  "enum.talentType.youtuber": "YouTuber",
+  "enum.talentType.tiktoker": "TikToker",
+  "enum.talentType.producer": "Producător",
+  "enum.talentType.actor": "Actor",
+  "enum.talentType.director": "Regizor",
+  "enum.talentType.host": "Prezentator",
+
+  "enum.projectType.song": "Piesă",
+  "enum.projectType.music_video": "Videoclip",
+  "enum.projectType.video_series": "Serie video",
+  "enum.projectType.episode": "Episod",
+  "enum.projectType.festival": "Festival",
+  "enum.projectType.live_show": "Show live",
+  "enum.projectType.film": "Film",
+  "enum.projectType.brand_campaign": "Campanie de brand",
+
+  "enum.projectStatus.proposed": "Propus",
+  "enum.projectStatus.active": "Activ",
+  "enum.projectStatus.finished": "Încheiat",
+
+  "enum.role.lead": "Principal",
+  "enum.role.featured": "Featuring",
+  "enum.role.host": "Gazdă",
+  "enum.role.co_host": "Co-gazdă",
+  "enum.role.guest": "Invitat",
+  "enum.role.comedian": "Comedian",
+  "enum.role.mentor": "Mentor",
+  "enum.role.challenge_maker": "Creator de provocări",
+  "enum.role.producer": "Producător",
+  "enum.role.director": "Regizor",
+
+  "enum.platform.youtube": "YouTube",
+  "enum.platform.tiktok": "TikTok",
+  "enum.platform.instagram": "Instagram",
+  "enum.platform.tv": "TV",
+  "enum.platform.live": "Live",
+
+  "enum.energyLevel.low": "Energie scăzută",
+  "enum.energyLevel.medium": "Energie medie",
+  "enum.energyLevel.high": "Energie ridicată",
+
+  "enum.energyType.calm": "Calm",
+  "enum.energyType.playful": "Jucăuș",
+  "enum.energyType.intense": "Intens",
+  "enum.energyType.warm": "Cald",
+
+  "enum.communicationStyle.serious": "Serios",
+  "enum.communicationStyle.comic": "Comic",
+  "enum.communicationStyle.mixed": "Mixt",
+
+  "enum.trend.rising": "În creștere",
+  "enum.trend.stable": "Stabil",
+  "enum.trend.falling": "În scădere",
+
+  "enum.ageBand.under_18": "Sub 18 ani",
+  "enum.ageBand.18_24": "18–24 ani",
+  "enum.ageBand.25_34": "25–34 ani",
+  "enum.ageBand.35_44": "35–44 ani",
+  "enum.ageBand.45_plus": "45+ ani",
+
+  "enum.geography.urban": "Urban",
+  "enum.geography.rural": "Rural",
+  "enum.geography.national": "Național",
+  "enum.geography.diaspora": "Diaspora",
+  "enum.geography.international": "Internațional",
+
+  "enum.proposalAction.add": "Adăugare",
+  "enum.proposalAction.edit": "Modificare",
+  "enum.proposalAction.remove": "Ștergere",
+
+  "enum.proposalEntity.unavailability": "Indisponibilitate",
+  "enum.proposalEntity.talent": "Persoană",
+  "enum.proposalEntity.project": "Proiect",
+  "enum.proposalEntity.restriction": "Restricție",
+
+  "enum.proposalStatus.pending": "În așteptare",
+  "enum.proposalStatus.approved": "Aprobată",
+  "enum.proposalStatus.rejected": "Respinsă",
+
+  "enum.proposalOrigin.ai": "Propusă de AI",
+  "enum.proposalOrigin.form": "Din formular",
+
+  "enum.anchorType.talent": "Persoană",
+  "enum.anchorType.project": "Proiect",
+  "enum.anchorType.brand": "Brand",
+  "enum.anchorType.genre": "Gen",
+  "enum.anchorType.segment": "Segment de public",
+
+  "enum.resultType.people": "Persoane",
+  "enum.resultType.groups": "Grupuri",
+
+  "enum.goal.new_audience": "Public nou",
+  "enum.goal.similar_audience": "Public similar",
+  "enum.goal.balanced": "Echilibrat",
+
+  "enum.collaboration.never_worked": "N-au lucrat împreună",
+  "enum.collaboration.worked_before": "Au mai lucrat împreună",
+  "enum.collaboration.any": "Oricum",
+
+  "errors.invalid_request": "Căutarea nu e validă. Verifică filtrele.",
+  "errors.not_found": "Înregistrarea nu mai există.",
+  "errors.already_decided": "Propunerea a fost deja aprobată sau respinsă.",
+  "errors.proposal_stale": "Înregistrarea vizată nu mai există. Propunerea rămâne în așteptare.",
+  "errors.ai_unreachable": "Modelul AI nu răspunde. Poți folosi filtrele.",
+  "errors.ai_invalid_output": "Modelul AI a dat un răspuns care nu poate fi folosit. Încearcă din nou sau folosește filtrele.",
+  "errors.ai_timeout": "Modelul AI a răspuns prea greu. Încearcă din nou sau folosește filtrele.",
+  "errors.internal": "Ceva n-a mers. Încearcă din nou.",
+
+  "warnings.anchor_unavailable": "{name} nu e disponibil în perioada aleasă.",
+  "warnings.unknown_name": "Nu am găsit „{name}” în date.",
+
+  "reason.notApplicable": "Nu face parte din această întrebare",
+
+  "reason.audience.label": "Public",
+  "reason.audience.similarAudience": "Segmente de public comune: {sharedCount} din {totalCount}",
+  "reason.audience.newAudience": "Public nou: doar {sharedCount} din {totalCount} segmente sunt comune",
+  "reason.audience.balanced": "Segmente de public comune: {sharedCount} din {totalCount}, restul e public nou",
+
+  "reason.connection.label": "Legătură",
+  "reason.connection.direct": "A lucrat deja cu {name}",
+  "reason.connection.via": "Legat de {name} prin {viaName}",
+  "reason.connection.none": "Nicio legătură prin proiecte comune",
+  "reason.connection.groups": "Perechi care au lucrat împreună: {directPairs}; legate printr-un colaborator: {viaPairs}; fără legătură: {unconnectedPairs}",
+
+  "reason.skills.label": "Skill-uri",
+  "reason.skills.text": "Are {matchedSkills}",
+  "reason.skills.missing": "Are {matchedSkills}; îi lipsește {missingSkills}",
+  "reason.skills.none": "Nu are skill-urile cerute: {missingSkills}",
+
+  "reason.roles.label": "Roluri",
+  "reason.roles.text": "Poate fi {matchedRoles}",
+  "reason.roles.none": "Nu poate juca rolurile deschise",
+
+  "reason.genre.label": "Gen",
+  "reason.genre.text": "Genuri comune: {sharedCount}",
+
+  "reason.experience.label": "Experiență",
+  "reason.experience.people": "A mai făcut un proiect de tip {projectType}",
+  "reason.experience.peopleNone": "N-a mai făcut un proiect de tip {projectType}",
+  "reason.experience.groups": "Au experiență cu {projectType}: {withExperience} din {total}",
+
+  "reason.platform.label": "Platformă",
+  "reason.platform.text": "Platforme comune: {sharedPlatforms}",
+  "reason.platform.none": "Nicio platformă comună",
+
+  "reason.home.label": "Din casă",
+  "reason.home.internal": "Din grup",
+  "reason.home.external": "Extern",
+  "reason.home.groups": "Din grup: {internalCount} din {total}",
+
+  "risk.over_budget": "Onorariile ({totalFee}) depășesc bugetul ({budget})",
+  "risk.brand_category_conflict": "Conflict de categorie de brand ({category}): {brands}",
+  "risk.reach_gap": "Diferență mare de reach între {names}",
+  "risk.recent_collaboration": "{names} au lucrat împreună în ultimul an: {project}",
+
+  "unknown.audience_missing": "Public necunoscut: {name}",
+  "unknown.fee_missing": "Onorariu necunoscut: {name}",
+  "unknown.availability_not_checked": "Disponibilitatea nu e verificată: întrebarea nu are o perioadă"
+}

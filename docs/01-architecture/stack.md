@@ -7,22 +7,22 @@ write the installed version in the last column. The lockfile is the pin.
 
 | Purpose        | Tool                                   | Installed version |
 |----------------|----------------------------------------|-------------------|
-| Runtime        | Node.js (current LTS)                  |                   |
-| Package manager| npm                                    |                   |
-| Framework      | Next.js, App Router, `src/` directory  |                   |
-| Language       | TypeScript, `strict: true`             |                   |
-| Styling        | Tailwind CSS                           |                   |
-| Database       | PostgreSQL, run with Docker Compose    |                   |
-| Data access    | Drizzle ORM and drizzle-kit            |                   |
-| Database driver| `pg` (node-postgres), `@types/pg`      |                   |
-| Validation     | Zod                                    |                   |
-| Tests          | Vitest                                 |                   |
-| Icons          | lucide-react                           |                   |
+| Runtime        | Node.js (current LTS)                  | 24.14.1 |
+| Package manager| npm                                    | 11.11.0 |
+| Framework      | Next.js, App Router, `src/` directory  | 16.5.1 (React 19.3.1) |
+| Language       | TypeScript, `strict: true`             | 6.0.3 |
+| Styling        | Tailwind CSS                           | 4.3.5 |
+| Database       | PostgreSQL, run with Docker Compose    | 19.0 (image `postgres:19`) |
+| Data access    | Drizzle ORM and drizzle-kit            | drizzle-orm 0.45.4, drizzle-kit 0.31.11 |
+| Database driver| `pg` (node-postgres), `@types/pg`      | 8.23.1, 8.23.1 |
+| Validation     | Zod                                    | 4.6.7 |
+| Tests          | Vitest                                 | 5.1.2 |
+| Icons          | lucide-react                           | 1.91.0 |
 | Fonts          | `next/font/local`, one font downloaded during the event (`design-system.md`, "Type") | |
-| Animation      | `motion` (import from `motion/react`)  |                   |
-| Background     | `@paper-design/shaders-react` (`MeshGradient` only) |      |
-| Lint           | ESLint, `eslint-config-next`           |                   |
-| Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4), `tsx` (runs the seed and reset scripts) | |
+| Animation      | `motion` (import from `motion/react`)  | 15.0.2 |
+| Background     | `@paper-design/shaders-react` (`MeshGradient` only) | 0.0.84 |
+| Lint           | ESLint, `eslint-config-next`           | 10.17.0, 16.5.1 |
+| Build tooling  | `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `@tailwindcss/postcss` (Tailwind 4), `tsx` (runs the seed and reset scripts) | typescript 6.0.3, @types/node 24.19.5, @types/react 19.3.3, @types/react-dom 19.3.0, @tailwindcss/postcss 4.3.5, tsx 4.23.15 |
 
 Nothing else is installed without the team lead's agreement. In particular:
 no component library, no state library, no i18n library, no AI SDK, no

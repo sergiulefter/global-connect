@@ -1,0 +1,161 @@
+{
+  "enum.talentType.singer": "Singer",
+  "enum.talentType.youtuber": "YouTuber",
+  "enum.talentType.tiktoker": "TikToker",
+  "enum.talentType.producer": "Producer",
+  "enum.talentType.actor": "Actor",
+  "enum.talentType.director": "Director",
+  "enum.talentType.host": "Host",
+
+  "enum.projectType.song": "Song",
+  "enum.projectType.music_video": "Music video",
+  "enum.projectType.video_series": "Video series",
+  "enum.projectType.episode": "Episode",
+  "enum.projectType.festival": "Festival",
+  "enum.projectType.live_show": "Live show",
+  "enum.projectType.film": "Film",
+  "enum.projectType.brand_campaign": "Brand campaign",
+
+  "enum.projectStatus.proposed": "Proposed",
+  "enum.projectStatus.active": "Active",
+  "enum.projectStatus.finished": "Finished",
+
+  "enum.role.lead": "Lead",
+  "enum.role.featured": "Featured",
+  "enum.role.host": "Host",
+  "enum.role.co_host": "Co-host",
+  "enum.role.guest": "Guest",
+  "enum.role.comedian": "Comedian",
+  "enum.role.mentor": "Mentor",
+  "enum.role.challenge_maker": "Challenge maker",
+  "enum.role.producer": "Producer",
+  "enum.role.director": "Director",
+
+  "enum.platform.youtube": "YouTube",
+  "enum.platform.tiktok": "TikTok",
+  "enum.platform.instagram": "Instagram",
+  "enum.platform.tv": "TV",
+  "enum.platform.live": "Live",
+
+  "enum.energyLevel.low": "Low energy",
+  "enum.energyLevel.medium": "Medium energy",
+  "enum.energyLevel.high": "High energy",
+
+  "enum.energyType.calm": "Calm",
+  "enum.energyType.playful": "Playful",
+  "enum.energyType.intense": "Intense",
+  "enum.energyType.warm": "Warm",
+
+  "enum.communicationStyle.serious": "Serious",
+  "enum.communicationStyle.comic": "Comic",
+  "enum.communicationStyle.mixed": "Mixed",
+
+  "enum.trend.rising": "Rising",
+  "enum.trend.stable": "Stable",
+  "enum.trend.falling": "Falling",
+
+  "enum.ageBand.under_18": "Under 18",
+  "enum.ageBand.18_24": "18–24",
+  "enum.ageBand.25_34": "25–34",
+  "enum.ageBand.35_44": "35–44",
+  "enum.ageBand.45_plus": "45+",
+
+  "enum.geography.urban": "Urban",
+  "enum.geography.rural": "Rural",
+  "enum.geography.national": "National",
+  "enum.geography.diaspora": "Diaspora",
+  "enum.geography.international": "International",
+
+  "enum.proposalAction.add": "Add",
+  "enum.proposalAction.edit": "Edit",
+  "enum.proposalAction.remove": "Remove",
+
+  "enum.proposalEntity.unavailability": "Unavailability",
+  "enum.proposalEntity.talent": "Person",
+  "enum.proposalEntity.project": "Project",
+  "enum.proposalEntity.restriction": "Restriction",
+
+  "enum.proposalStatus.pending": "Pending",
+  "enum.proposalStatus.approved": "Approved",
+  "enum.proposalStatus.rejected": "Rejected",
+
+  "enum.proposalOrigin.ai": "Proposed by AI",
+  "enum.proposalOrigin.form": "From a form",
+
+  "enum.anchorType.talent": "Person",
+  "enum.anchorType.project": "Project",
+  "enum.anchorType.brand": "Brand",
+  "enum.anchorType.genre": "Genre",
+  "enum.anchorType.segment": "Audience segment",
+
+  "enum.resultType.people": "People",
+  "enum.resultType.groups": "Groups",
+
+  "enum.goal.new_audience": "New audience",
+  "enum.goal.similar_audience": "Similar audience",
+  "enum.goal.balanced": "Balanced",
+
+  "enum.collaboration.never_worked": "Never worked together",
+  "enum.collaboration.worked_before": "Worked together before",
+  "enum.collaboration.any": "Any",
+
+  "errors.invalid_request": "This search is not valid. Check the filters.",
+  "errors.not_found": "This record no longer exists.",
+  "errors.already_decided": "This proposal was already approved or rejected.",
+  "errors.proposal_stale": "The record this proposal changes no longer exists. The proposal stays pending.",
+  "errors.ai_unreachable": "The AI model is not answering. You can use the filters.",
+  "errors.ai_invalid_output": "The AI model gave an answer that cannot be used. Try again or use the filters.",
+  "errors.ai_timeout": "The AI model took too long. Try again or use the filters.",
+  "errors.internal": "Something went wrong. Try again.",
+
+  "warnings.anchor_unavailable": "{name} is not available in the chosen period.",
+  "warnings.unknown_name": "“{name}” was not found in the data.",
+
+  "reason.notApplicable": "Not part of this question",
+
+  "reason.audience.label": "Audience",
+  "reason.audience.similarAudience": "Shared audience segments: {sharedCount} of {totalCount}",
+  "reason.audience.newAudience": "New audience: only {sharedCount} of {totalCount} segments are shared",
+  "reason.audience.balanced": "Shared audience segments: {sharedCount} of {totalCount}, the rest is new audience",
+
+  "reason.connection.label": "Connection",
+  "reason.connection.direct": "Has worked with {name}",
+  "reason.connection.via": "Linked to {name} through {viaName}",
+  "reason.connection.none": "No link through shared projects",
+  "reason.connection.groups": "Pairs who worked together: {directPairs}; linked through a collaborator: {viaPairs}; not linked: {unconnectedPairs}",
+
+  "reason.skills.label": "Skills",
+  "reason.skills.text": "Has {matchedSkills}",
+  "reason.skills.missing": "Has {matchedSkills}; missing {missingSkills}",
+  "reason.skills.none": "Lacks the needed skills: {missingSkills}",
+
+  "reason.roles.label": "Roles",
+  "reason.roles.text": "Can be {matchedRoles}",
+  "reason.roles.none": "Cannot play the open roles",
+
+  "reason.genre.label": "Genre",
+  "reason.genre.text": "Shared genres: {sharedCount}",
+
+  "reason.experience.label": "Experience",
+  "reason.experience.people": "Has done a {projectType} before",
+  "reason.experience.peopleNone": "Has not done a {projectType} before",
+  "reason.experience.groups": "Experience with {projectType}: {withExperience} of {total}",
+
+  "reason.platform.label": "Platform",
+  "reason.platform.text": "Shared platforms: {sharedPlatforms}",
+  "reason.platform.none": "No shared platform",
+
+  "reason.home.label": "In-house",
+  "reason.home.internal": "From the group",
+  "reason.home.external": "External",
+  "reason.home.groups": "From the group: {internalCount} of {total}",
+
+  "risk.over_budget": "Fees ({totalFee}) are over the budget ({budget})",
+  "risk.brand_category_conflict": "Brand category conflict ({category}): {brands}",
+  "risk.reach_gap": "Large reach gap between {names}",
+  "risk.recent_collaboration": "{names} worked together in the last year: {project}",
+
+  "unknown.audience_missing": "Audience not known: {name}",
+  "unknown.fee_missing": "Fee not known: {name}",
+  "unknown.availability_not_checked": "Availability not checked: the question has no period"
+}
