@@ -60,6 +60,7 @@ interface (data source, version links).
 | Score counting up | First card, detail panel | A new answer arrived |
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
+| Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
 | Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
 | Smooth zoom | Globe | Travel through and beyond the catalogue. The Explore greeting and key scale and fade with camera depth |
 | Globe moving to the right, list entering | Ask screen | The first answer arrived |
