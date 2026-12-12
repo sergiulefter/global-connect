@@ -1,0 +1,124 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { readSeedFiles } from "../db/seedFiles";
+import { ProposalRefusal, readChange, type ChangeInput } from "./change";
+
+// The rules of a Proposal against the real Dataset
+// (docs/01-architecture/data-model.md, "Proposals").
+
+const data = readSeedFiles(join(process.cwd(), "data", "seed"));
+const TANASE = "tal_george_tanase";
+const unavailable = { talentId: TANASE, startDate: "2026-12-13", endDate: "2027-02-13" };
+
+/** The error code and message of a change that is refused. */
+function refusal(input: ChangeInput, keep?: "changed" | "all"): string {
+  try {
+    readChange(input, data, keep);
+  } catch (error) {
+    if (error instanceof ProposalRefusal) return `${error.code}: ${error.message}`;
+    throw error;
+  }
+  return "accepted";
+}
+
+describe("Proposal: the allowed combinations", () => {
+  it("each entity takes only its own actions", () => {
+    expect(refusal({ action: "edit", entity: "unavailability", recordId: "una_inna", after: {} })).toContain("invalid_request: action");
+    expect(refusal({ action: "edit", entity: "project", recordId: "prj_a_fost_o_gluma", after: {} })).toContain("invalid_request: action");
+    expect(refusal({ action: "edit", entity: "restriction", recordId: "res_x", after: {} })).toContain("invalid_request: action");
+  });
+
+  it("add has no recordId and needs after; edit and remove need a recordId; remove has no after", () => {
+    expect(refusal({ action: "add", entity: "unavailability", recordId: "una_inna", after: unavailable })).toContain("recordId: must be empty");
+    expect(refusal({ action: "add", entity: "unavailability" })).toContain("after: required");
+    expect(refusal({ action: "remove", entity: "talent" })).toContain("recordId: required");
+    expect(refusal({ action: "edit", entity: "talent", after: { fee: 1 } })).toContain("recordId: required");
+    expect(refusal({ action: "remove", entity: "talent", recordId: TANASE, after: { fee: 1 } })).toContain("after: must be empty");
+  });
+
+  it("a target that is not in Active Data is not_found", () => {
+    expect(refusal({ action: "remove", entity: "talent", recordId: "tal_nobody" })).toContain("not_found");
+    expect(refusal({ action: "edit", entity: "talent", recordId: "tal_nobody", after: { fee: 1 } })).toContain("not_found");
+    expect(refusal({ action: "remove", entity: "unavailability", recordId: "una_nothing" })).toContain("not_found");
+    expect(refusal({ action: "remove", entity: "project", recordId: "prj_nothing" })).toContain("not_found");
+    expect(refusal({ action: "remove", entity: "restriction", recordId: "res_nothing" })).toContain("not_found");
+  });
+});
+
+describe("Proposal: add", () => {
+  it("an unavailability: before is empty, the reason is empty when not given", () => {
+    const change = readChange({ action: "add", entity: "unavailability", after: unavailable }, data);
+    expect(change).toEqual({ action: "add", entity: "unavailability", recordId: null, before: null, after: { ...unavailable, reason: null } });
+  });
+
+  it("an unavailability needs a Talent of Active Data and an end not before the start", () => {
+    expect(refusal({ action: "add", entity: "unavailability", after: { ...unavailable, talentId: "tal_nobody" } })).toContain("after.talentId");
+    expect(refusal({ action: "add", entity: "unavailability", after: { ...unavailable, endDate: "2026-12-01" } })).toContain("after.endDate");
+    expect(refusal({ action: "add", entity: "unavailability", after: { ...unavailable, extra: 1 } })).toContain("invalid_request");
+  });
+
+  it("a Talent: what is not given is not known; the name is unique and the Division exists", () => {
+    const after = { name: "Persoană Nouă", type: "singer", divisionId: "div_externi", isExternal: true };
+    const change = readChange({ action: "add", entity: "talent", after }, data);
+    expect(change.after).toEqual({ ...after, reach: null, reachTrend: null, bio: null, energyLevel: null, energyType: null, communicationStyle: null, fee: null });
+    expect(refusal({ action: "add", entity: "talent", after: { ...after, name: "Antonia" } })).toContain("after.name");
+    expect(refusal({ action: "add", entity: "talent", after: { ...after, divisionId: "div_nothing" } })).toContain("after.divisionId");
+    expect(refusal({ action: "add", entity: "talent", after: { ...after, type: "dancer" } })).toContain("after.type");
+    expect(refusal({ action: "add", entity: "talent", after: { ...after, fee: -1 } })).toContain("after.fee");
+  });
+
+  it("a Project: its Parent Project, Brand and Talents exist; an episode needs a parent that has none", () => {
+    const after = { title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01" };
+    const change = readChange({ action: "add", entity: "project", after: { ...after, talents: [{ talentId: TANASE, role: "guest" }] } }, data);
+    expect(change.after).toMatchObject({ parentId: "prj_a_fost_o_gluma", brandId: null, budget: null, returningGuests: false, talents: [{ talentId: TANASE, role: "guest" }] });
+    expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: null } })).toContain("after.parentId");
+    expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_nothing" } })).toContain("after.parentId");
+    expect(refusal({ action: "add", entity: "project", after: { ...after, parentId: "prj_afg_ep68_alex_velea" } })).toContain("has a Parent Project itself");
+    expect(refusal({ action: "add", entity: "project", after: { ...after, brandId: "brd_nothing" } })).toContain("after.brandId");
+    expect(refusal({ action: "add", entity: "project", after: { ...after, type: "brand_campaign" } })).toContain("after.brandId");
+    expect(refusal({ action: "add", entity: "project", after: { ...after, talents: [{ talentId: "tal_nobody", role: "guest" }] } })).toContain("after.talents");
+    const twice = [{ talentId: TANASE, role: "guest" }, { talentId: TANASE, role: "host" }];
+    expect(refusal({ action: "add", entity: "project", after: { ...after, talents: twice } })).toContain("after.talents");
+  });
+
+  it("a Restriction is stored with the smaller id first, between two different Talents of Active Data", () => {
+    const change = readChange({ action: "add", entity: "restriction", after: { talentAId: "tal_smiley", talentBId: "tal_antonia", reason: "dispută" } }, data);
+    expect(change.after).toEqual({ talentAId: "tal_antonia", talentBId: "tal_smiley", reason: "dispută" });
+    expect(refusal({ action: "add", entity: "restriction", after: { talentAId: TANASE, talentBId: TANASE, reason: "x" } })).toContain("after.talentBId");
+    expect(refusal({ action: "add", entity: "restriction", after: { talentAId: TANASE, talentBId: "tal_nobody", reason: "x" } })).toContain("after.talentBId");
+    expect(refusal({ action: "add", entity: "restriction", after: { talentAId: TANASE, talentBId: "tal_antonia", reason: " " } })).toContain("after.reason");
+  });
+});
+
+describe("Proposal: edit and remove", () => {
+  it("an edit holds only the fields that change, with their current values in before", () => {
+    const after = { fee: 8000, name: "Costi Max", divisionId: "div_global_records" };
+    const change = readChange({ action: "edit", entity: "talent", recordId: "tal_costi_max", after }, data);
+    expect(change.before).toEqual({ fee: 1500, divisionId: "div_global_talent_united" });
+    expect(change.after).toEqual({ fee: 8000, divisionId: "div_global_records" });
+  });
+
+  it("an edit that changes nothing is refused when it is made; an approval applies it as written", () => {
+    const input: ChangeInput = { action: "edit", entity: "talent", recordId: "tal_costi_max", after: { fee: 1500 } };
+    expect(refusal(input)).toContain("every field already has this value");
+    expect(readChange(input, data, "all")).toMatchObject({ before: { fee: 1500 }, after: { fee: 1500 } });
+    expect(refusal({ ...input, after: {} })).toContain("invalid_request");
+    expect(refusal({ ...input, after: { id: "tal_other" } })).toContain("invalid_request");
+  });
+
+  it("an edit may keep the Talent's own name, not take another's; a field may be emptied", () => {
+    expect(refusal({ action: "edit", entity: "talent", recordId: "tal_costi_max", after: { name: "Antonia" } })).toContain("after.name");
+    const emptied = readChange({ action: "edit", entity: "talent", recordId: "tal_costi_max", after: { fee: null } }, data);
+    expect(emptied).toMatchObject({ before: { fee: 1500 }, after: { fee: null } });
+    expect(refusal({ action: "edit", entity: "talent", recordId: "tal_costi_max", after: { name: null } })).toContain("after.name");
+  });
+
+  it("a remove holds the current values in before and nothing in after", () => {
+    const gone = readChange({ action: "remove", entity: "unavailability", recordId: "una_inna" }, data);
+    expect(gone).toEqual({ action: "remove", entity: "unavailability", recordId: "una_inna", after: null, before: { talentId: "tal_inna", startDate: "2027-02-10", endDate: "2027-02-20", reason: "Turneu extern" } });
+    const series = readChange({ action: "remove", entity: "project", recordId: "prj_a_fost_o_gluma" }, data);
+    const hosts = (series.before?.talents as { talentId: string }[]).map((t) => t.talentId).sort();
+    expect(hosts).toEqual(["tal_catalin_bordea", "tal_micutzu"]);
+    expect(readChange({ action: "remove", entity: "talent", recordId: TANASE }, data).before).toMatchObject({ name: "George Tănase", fee: 2500 });
+  });
+});

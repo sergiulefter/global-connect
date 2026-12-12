@@ -157,5 +157,30 @@
 
   "unknown.audience_missing": "Public necunoscut: {name}",
   "unknown.fee_missing": "Onorariu necunoscut: {name}",
-  "unknown.availability_not_checked": "Disponibilitatea nu e verificată: întrebarea nu are o perioadă"
+  "unknown.availability_not_checked": "Disponibilitatea nu e verificată: întrebarea nu are o perioadă",
+
+  "proposal.summary.unavailability.add": "Se adaugă o perioadă de indisponibilitate pentru {name}: {start} – {end}.",
+  "proposal.summary.unavailability.remove": "Se șterge perioada de indisponibilitate {start} – {end} pentru {name}.",
+  "proposal.summary.talent.add": "Se adaugă o persoană nouă: {name} ({type}, {division}).",
+  "proposal.summary.talent.edit": "Se modifică {name}: {changes}.",
+  "proposal.summary.talent.remove": "Se șterge {name} din date.",
+  "proposal.summary.project.add": "Se adaugă un proiect nou: {title} ({type}).",
+  "proposal.summary.project.remove": "Se șterge proiectul {title}.",
+  "proposal.summary.restriction.add": "Se adaugă o restricție: {a} și {b} nu apar împreună.",
+  "proposal.summary.restriction.remove": "Se șterge restricția dintre {a} și {b}.",
+  "proposal.summary.change": "{field}: {before} → {after}",
+  "proposal.field.name": "Nume",
+  "proposal.field.type": "Tip",
+  "proposal.field.divisionId": "Divizie",
+  "proposal.field.isExternal": "Extern",
+  "proposal.field.reach": "Reach",
+  "proposal.field.reachTrend": "Tendința reach-ului",
+  "proposal.field.bio": "Bio",
+  "proposal.field.energyLevel": "Nivel de energie",
+  "proposal.field.energyType": "Tip de energie",
+  "proposal.field.communicationStyle": "Stil de comunicare",
+  "proposal.field.fee": "Onorariu",
+  "proposal.value.empty": "necunoscut",
+  "proposal.value.yes": "da",
+  "proposal.value.no": "nu"
 }

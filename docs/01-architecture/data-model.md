@@ -218,7 +218,10 @@ through the Dataset.
 
 In one transaction:
 1. For `edit` and `remove`, check the record still exists. If not, stop
-   with error `proposal_stale`; the Proposal stays pending.
+   with error `proposal_stale`; the Proposal stays pending. The same
+   holds for a Proposal that Active Data no longer allows for another
+   reason: an `add` whose Talent, Parent Project or Brand is gone, or a
+   Talent name that another Talent took meanwhile.
 2. Apply the change. New records get a new id.
 3. On the added or edited record set `source` to the Proposal's `source`
    and `updated_at` to now.
