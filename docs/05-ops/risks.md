@@ -9,12 +9,12 @@
 | 5 | Everything AI fails on stage | Error Notices | Turn the AI Switch off, continue with the Anchor select, the filters and the form on the Talent page; the product still completes the loop |
 | 6 | App or laptop fails on stage | – | Backup video; second laptop with the repo cloned, seeded and tested |
 | 7 | Data left in a wrong state by rehearsals | Results differ from the script | `npm run db:reset` before every run |
-| 8 | Behind schedule at hour 7 | Loop not working | Apply the cut order in `plan.md`; protect the demo script |
+| 8 | Behind schedule at 17:00 | Loop not working | Skip the extras, finish the Loop (`plan.md`); protect the table version |
 | 9 | Two developers change the same file | Merge conflicts | Shared schemas done first and then frozen; small commits; pull before starting each part |
 | 10 | Weak agent invents structure or names | Unknown terms in code | `AGENTS.md` rules; review against the glossary before merging |
 | 11 | A public fact in the Dataset is wrong | Juror corrects a collaboration or a Project | The producer checks every fact against its source before the event (`dataset-template.md` rule 7) |
 | 12 | Juror asks "how do you know the score is right?" | – | Answer: the score is explainable, each point is shown; on real data it is validated by the backtest method (roadmap slide) |
-| 13 | Scope is larger than 12 hours | Checkpoints of `plan.md` missed at hour 4 or 7 | Cut in the order of `plan.md`; the demo uses one Project Anchor and one `groups` question only |
+| 13 | Scope is larger than the time | Checkpoints of `plan.md` missed at 14:00 or 17:00 | Before 20:00, follow the order in `plan.md`; for the final, cut in its cut order; the demo uses one Project Anchor and one `groups` question only |
 | 14 | Juror asks "can artists see each other's fees?" | – | Answer: this build has one view for the marketing team; an artist view that hides Fees and Exclusivity is on the roadmap slide |
 | 15 | The Dataset is too thin for a new field | The same value on every card | Producer reviews Skills, Roles and Persona for all 40 Talents before the event (`dataset-template.md`) |
 | 16 | Juror takes a Demonstration Value as real | Question about a real person's Fee or availability | The presentation names the Demonstration Values; the speaker repeats it |
@@ -22,6 +22,23 @@
 | 18 | Venue internet is down at setup or build | `npm install` or the font download fails | Phone hotspot; run `npm install`, `npm run dev` and `npm run build` once early on Saturday morning while the network works |
 | 19 | The projector washes out the dark theme | Grey text and glass edges hard to read from the room | Check the Ask screen on the venue projector at setup; essential text never uses `text-subtle`; raise projector brightness |
 | 20 | The moving background or the Disc stutters on the demo laptop | Low frame rate on the Disc | Run the demo once on that laptop, plugged in; turn on "reduce motion" in the system settings to stop all ambient motion |
+| 21 | A table demo leaves B unavailable for the next juror | B missing in T1 | "Between jurors" after every table demo |
+| 22 | A change made during the preliminaries breaks the table version | Results or screens differ from the last rehearsal | From 19:30 until the preliminaries end, the demo laptop stays on the frozen commit; work continues on the other laptop and reaches the demo laptop only after the preliminaries |
+| 23 | The venue network is slow at 20:00, with about 380 teams on it | Interpret over 4 s at 19:00 | At 19:00, at the venue, time the step 1 question on the local and on the hosted provider, keep the faster one, phone hotspot ready; no switch during the preliminaries (`models.md`, "At the venue") |
+| 24 | A juror comes while the team lead is away | – | The producer does the table version alone; rehearsed alone at least once before 19:30 |
+
+## Before the preliminaries (19:30)
+
+1. Items 1 to 4 of "Before going on stage".
+2. The demo laptop is on the frozen commit, plugged in, notifications off,
+   screen brightness at maximum.
+3. A terminal is open in the project folder for `npm run db:reset`.
+
+## Between jurors
+
+1. `npm run db:reset` in the open terminal. Do not restart the server: the
+   cached Pitch lives in its memory.
+2. Ask screen: clear the filters, empty Composer, no card open.
 
 ## Before going on stage
 
