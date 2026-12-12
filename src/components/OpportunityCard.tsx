@@ -208,7 +208,7 @@ export function FirstCard({ o, list, meta, t, names, aiOn, pinned, onHover, onPi
 
       <div className="relative mt-4 flex gap-2">
         {aiOn && (
-          <Button size="sm" variant="secondary" onClick={() => onOpen(o.id, true)}>
+          <Button size="sm" variant="primary" onClick={() => onOpen(o.id, true)}>
             {t("card.pitch")}
           </Button>
         )}
@@ -226,7 +226,7 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
   const edge = edgeOf(o, list);
   const edgeText = edge ? reasonSentence(edge.reason, o, names) : "";
   return (
-    <div onPointerEnter={() => onHover(o.id)} onPointerLeave={() => onHover(null)} className="group relative rounded-panel">
+    <div onPointerEnter={() => onHover(o.id)} onPointerLeave={() => onHover(null)} className="group relative border-t border-line">
       {active && (
         <motion.span
           layoutId="row-highlight"
@@ -251,7 +251,7 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
         className="absolute inset-0 rounded-panel"
       />
       <div className="pointer-events-none relative grid grid-cols-[1.5rem_1fr_auto] gap-3 px-3 py-3">
-        <span className="tabular pt-0.5 text-xs text-text-subtle">{rank}</span>
+        <span className="tabular pt-0.5 text-xs text-text-subtle">{String(rank).padStart(2, "0")}</span>
         <div className="min-w-0">
           <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
           <ReachFeeLine o={o} t={t} names={names} />

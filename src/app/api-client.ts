@@ -2,6 +2,7 @@
   The browser side of the API (api.md). Every endpoint calls the Next.js
   routes under /api, backed by PostgreSQL, the Engine and the Model client.
 */
+import { metaSchema } from "@/shared/api";
 import type { Lang } from "@/i18n/messages";
 import type { Answer, InterpretAnswer, Meta, Pitch, PitchAnswer } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
@@ -24,7 +25,7 @@ export async function getMeta(): Promise<Meta> {
   const res = await fetch("/api/meta");
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(data?.error?.code ?? "internal");
-  return data as Meta;
+  return metaSchema.parse(data);
 }
 
 export async function getOpportunities(query: Query): Promise<Answer> {

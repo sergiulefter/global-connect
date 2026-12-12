@@ -30,10 +30,12 @@ The Interface shows the translated text for `errors.{code}`.
 **GET /api/meta**
 Returns what the filters and the Anchor select need: `dataVersion`;
 `talents` (id, name, type, divisionId, isExternal, reach); `projects` (id, title,
-type, parentId); `brands` (id, name, categoryId); `divisions` (id, name);
+type, parentId, brandId, talentIds); `brands` (id, name, categoryId); `divisions` (id, name);
 `genres`, `skills` and `brandCategories` (id, nameRo, nameEn);
 `audienceSegments` (id, nameRo, nameEn, ageBand, geography, interestRo,
 interestEn); `pendingProposalCount`.
+For the Globe, each Project carries its nullable Brand id and the Talent ids
+from project_talents in the same snapshot. No derived Connections are stored.
 `divisions` come in the order of their ids, with `div_externi` last; the
 Interface gives sectors and Division colours in this order.
 

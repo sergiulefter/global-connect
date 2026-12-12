@@ -37,11 +37,21 @@ describe("Talent page", () => {
   it("the Project history is newest first, with the Role, the Brand and the other people", () => {
     const tanase = page("tal_george_tanase");
     expect(tanase.projects.map((p) => [p.id, p.startDate, p.role, p.brand, p.otherTalents.map((o) => o.name)])).toEqual([
+      ["prj_in_pielea_mea", "2026-02-10", "lead", null, []],
       ["prj_norocosii", "2025-06-06", "lead", null, ["Andra Gogan", "Ionuț Rusu"]],
+      ["prj_salariatii_ep06", "2025-04-23", "featured", null, ["Ionuț Rusu"]],
+      ["prj_salariatii_ep05", "2025-04-16", "featured", null, ["Ionuț Rusu"]],
+      ["prj_salariatii_ep04", "2025-04-09", "featured", null, ["Ionuț Rusu"]],
+      ["prj_salariatii_ep02", "2025-03-26", "featured", null, ["Ionuț Rusu"]],
+      ["prj_salariatii", "2025-03-19", "featured", null, ["Ionuț Rusu", "Ruxit"]],
+      ["prj_salariatii_ep01", "2025-03-19", "featured", null, ["Ionuț Rusu"]],
+      ["prj_iumor_s14_iroast_victorie", "2023-06-16", "comedian", null, ["Dan Badea"]],
       ["prj_poligraf_ionut_rusu_george_tanase", "2023-04-26", "guest", null, ["Ionuț Rusu", "Selly"]],
+      ["prj_iumor_s14_ep07", "2023-04-02", "comedian", null, ["Cătălin Bordea", "Dan Badea"]],
+      ["prj_comedy_club_s3_ep01", "2019-10-06", "comedian", null, ["Micutzu"]],
     ]);
-    expect(tanase.projects[1]).toMatchObject({ parentId: "prj_testul_poligraf", type: "episode", status: "finished" });
-    expect(tanase.projects[1].source).toMatch(/^https:/);
+    expect(tanase.projects.find((p) => p.id === "prj_poligraf_ionut_rusu_george_tanase")).toMatchObject({ parentId: "prj_testul_poligraf", type: "episode", status: "finished" });
+    expect(tanase.projects.find((p) => p.id === "prj_poligraf_ionut_rusu_george_tanase")?.source).toMatch(/^https:/);
 
     const selly = page("tal_selly");
     const dates = selly.projects.map((p) => p.startDate);
@@ -53,13 +63,17 @@ describe("Talent page", () => {
 
   it("collaborators come with the most shared Projects first, then by name", () => {
     expect(page("tal_george_tanase").collaborators).toEqual([
-      { id: "tal_ionut_rusu", name: "Ionuț Rusu", sharedProjectCount: 2 },
+      { id: "tal_ionut_rusu", name: "Ionuț Rusu", sharedProjectCount: 8 },
+      { id: "tal_dan_badea", name: "Dan Badea", sharedProjectCount: 2 },
       { id: "tal_andra_gogan", name: "Andra Gogan", sharedProjectCount: 1 },
+      { id: "tal_catalin_bordea", name: "Cătălin Bordea", sharedProjectCount: 1 },
+      { id: "tal_micutzu", name: "Micutzu", sharedProjectCount: 1 },
+      { id: "tal_ruxit", name: "Ruxit", sharedProjectCount: 1 },
       { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
     ]);
     const selly = page("tal_selly").collaborators;
-    expect(selly).toHaveLength(19);
-    expect(selly.slice(0, 5).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 4", "Drăcea 4", "Gheboasă 4", "Alex Velea 2", "Antonia 2"]);
+    expect(selly).toHaveLength(29);
+    expect(selly.slice(0, 5).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 7", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Micutzu 3"]);
   });
 
   it("Brands worked with are counted from the Projects, largest count first", () => {

@@ -4,7 +4,7 @@
   The one React context of stack.md: language, AI Switch, the current Query
   and the last three questions, kept in localStorage.
 */
-import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DEFAULT_LANG, isLang, type Lang, type MessageKey } from "@/i18n/messages";
 import { translate, type MessageParams } from "@/i18n/translate";
 import { parseQuery, type Query } from "@/shared/query";
@@ -63,7 +63,8 @@ interface AppState extends Persisted {
   t: Translate;
   setLang: (lang: Lang) => void;
   setAiOn: (on: boolean) => void;
-  setQuery: (query: Query) => void;
+  savedQuery: Query | null;
+  setQuery: (query: Query | null) => void;
   addRecentQuestion: (text: string) => void;
 }
 
@@ -71,6 +72,12 @@ const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(subscribe, readStorage, () => DEFAULTS);
+  // Keep the active Query across route changes. A full reload offers the saved Query for manual resume.
+  const [query, setCurrentQuery] = useState<Query | null>(null);
+  const setQuery = useCallback((next: Query | null) => {
+    setCurrentQuery(next);
+    writeStorage({ query: next });
+  }, []);
   const restored = useSyncExternalStore(
     noopSubscribe,
     () => true,
@@ -90,13 +97,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       t,
       setLang: (lang) => writeStorage({ lang }),
       setAiOn: (aiOn) => writeStorage({ aiOn }),
-      setQuery: (query) => writeStorage({ query }),
+      savedQuery: state.query,
+      query,
+      setQuery,
       addRecentQuestion: (text) => {
         const rest = readStorage().recentQuestions.filter((q) => q !== text);
         writeStorage({ recentQuestions: [text, ...rest].slice(0, 3) });
       },
     }),
-    [state, restored, t],
+    [state, restored, t, query, setQuery],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

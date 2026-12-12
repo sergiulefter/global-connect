@@ -1,5 +1,72 @@
 # The Disc
 
+## Globe (default projection)
+
+From 1024 px, project a sphere onto Canvas 2D with a fixed map and depth
+ordering. The tilted Disc below is the alternative projection after a Query.
+Both read the same API responses and share the active Opportunity.
+
+- A dotted shell encloses the catalogue. Each Division occupies a longitude
+  band. Distribute Talents throughout its volume at reproducible depths.
+  Distribute Projects through the interior, offset towards their participants.
+  Depth is a spatial aid and implies no ranking. Brands orbit as squares.
+  Use diamonds for Projects. Talent portraits use Division-coloured rims and
+  the Reach scale below, with dotted outlines for External Talents. Use local
+  demo assets only, falling back to the Division sphere if unavailable.
+- Use perspective throughout. Zoom moves the focus from the near side
+  through the centre and beyond the far edge. Zoom has no upper stop.
+  Keep the viewing direction, Query and active Opportunity. Once the Globe
+  leaves the view, keep the stage clear until the user zooms out or resets.
+  Near points grow and move faster
+  than distant ones. Fade the shell and foreground as the focus passes them.
+  Reveal more names where they fit. In Explore, the greeting, counts,
+  Division key and gesture hints grow and fade as the camera moves in.
+  Reverse the effect at the same depths on the way out. Keep the header,
+  Composer and camera controls fixed. With reduced motion, switch directly
+  between the key and the pan hint.
+- Keep the branching links from Projects to participating Talents and
+  Brands in both views. Vary their intensity with depth. Hover lights up
+  the relevant Projects and participants. Selecting a catalogue entity
+  sets that Anchor.
+- With results, keep the same map, orientation and zoom. Highlight each
+  returned Talent once at its catalogue point, even on the far side.
+  Keep rear highlights smaller with a visible rim, label and dashed link
+  to the Query title above the Globe. Emphasize the active Opportunity.
+  A Talent in several groups uses the active rank when applicable and
+  otherwise the best rank. All groups remain selectable from the list.
+  Where portraits would overlap, use a short leader to the exact point.
+- Detail dims unrelated data and traces the active Connection Paths
+  through Projects and any via Talent at their existing locations.
+  The numbered rank selector below the sphere is a fixed control.
+  Full names are in the detail panel.
+- Hover, pin and open follow the list. The Anchor select and cards provide
+  keyboard equivalents. Drag on two axes, wheel or pinch to zoom through
+  the Globe, or use camera buttons and arrow keys. Smooth wheel and pinch
+  motion and amplify the pinch distance change by about a third. While
+  zoomed, hold Shift and drag or use Shift with the arrow keys to pan. Reset with the button, 0 or a
+  double-click on empty space. Disable automatic rotation, inertia and
+  transitions under reduced motion.
+- Prioritize active labels, then ranks, then catalogue labels. In Explore
+  and results, favour already visible catalogue markers and keep names on
+  the same side while they fit. Allow a name to slide a short distance
+  along that side to avoid a collision. Fade the old name completely before
+  changing sides or making a large correction. Leave a small clearance
+  before showing hidden items again. Fade catalogue markers over 160 ms
+  and names over 240 ms, including when a portrait leaves the view.
+  Hover highlights the portrait immediately and adds its type where it
+  fits without moving the name or hiding unrelated labels. Only visible
+  targets can be selected. Skip transitions under reduced motion.
+  Full names remain available through the Anchor select and cards.
+
+Done means the catalogue works without a Query, all links have a source,
+highlights follow catalogue points at every depth, zoom reveals interior
+links and continues past the Globe without turning the camera, the title
+follows the answer, and switching projections
+preserves the Query and active card. The following rules and checks describe
+the tilted projection.
+
+## Tilted Disc
+
 The view on the Ask screen that places the answer in space, beside the
 result list. It shows the same answer as the cards (`design-system.md`,
 rule 5). Shown from 1024 px wide. Data: the Opportunities, `hidden` and

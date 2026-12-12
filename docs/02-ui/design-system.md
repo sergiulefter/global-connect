@@ -1,6 +1,6 @@
 # Design system
 
-The feeling: a dark studio console. Graphite surfaces, glass panels that
+The feeling: a dark studio console. Obsidian surfaces, glass panels that
 float over a slowly moving stage, and light that means something. Premium
 through depth, light and motion, never through decoration.
 
@@ -15,9 +15,9 @@ again.
    used only as the table "Effects" says. An effect that is not in the table
    is not built. "Clean" does not mean flat; it means nothing is there
    without a reason.
-2. **Colour means Division.** The only hues on screen are the Division
-   colours, and they appear only on data: a Talent's dot or sphere, a
-   sector of the Disc, the light of the selection. Scores, bars, Risks,
+2. **Colour means Division.** Outside photographic content the only hues on screen are the Division
+   colours, and they appear only on data: a Talent's dot, sphere or portrait rim, a
+   sector of the Disc or its Globe projection, the light of the selection. Scores, bars, Risks,
    Unknowns, errors and buttons have no hue.
 3. **Light follows the selection.** The stage background, the glow of the
    first card, the glow of the detail panel and the lit sector of the Disc
@@ -27,8 +27,8 @@ again.
    Composer dock, popovers, side panels. What sits inside them is flat.
 5. **The answer is the cards.** The Disc (`disc.md`) shows the same answer
    in space. It never shows a fact about an Opportunity that the cards and
-   the detail panel do not show, and everything done on the Disc can be
-   done from the list with the keyboard.
+   the detail panel do not show, and all selections on the Disc can be
+   made from the list or Anchor select with the keyboard.
 6. **Nothing overlaps.** No label, pill or sphere covers another.
 7. **Contrast at least 4.5:1** for all text, measured on the lightest
    surface it sits on. A Risk is never colour alone: an icon and words.
@@ -40,7 +40,7 @@ again.
 ## Never
 
 Gradients or glows that mean nothing. Free-form node graphs, force layouts
-or a full 3D scene (WebGL scene graph, Three.js). Photos, avatars or
+or a full 3D scene (WebGL scene graph, Three.js). Photos outside the Globe, avatars or
 drawings of people. Pie charts, gauges, dials. Sparkle, robot or
 magic-wand icons. Emoji. Chat bubbles. Text that types itself. Neon. A hue
 on a score, a bar, a Risk, an error or a button. Development status in the
@@ -61,9 +61,15 @@ interface (data source, version links).
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
-| Composer moving from the middle of the stage to its dock, list entering | Ask screen | The first answer arrived |
+| Smooth zoom | Globe | Travel through and beyond the catalogue. The Explore greeting and key scale and fade with camera depth |
+| Globe moving to the right, list entering | Ask screen | The first answer arrived |
 | Route lines drawing in one after another | Card detail | How the members are connected |
 | Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
+| Depth fade, slow rotation, illuminated spheres and dotted shell | Globe | Distance to the focal depth, Division and Reach. Portraits stay upright as their positions turn |
+| Fast marker fade, base duration for names | Globe | Names follow portraits, slide to avoid nearby obstacles and fade before changing sides |
+| Orbital lines, branching links and illuminated Project diamonds | Globe | Brand orbit and shared Projects at the focal depth |
+| Rims and rank labels at catalogue positions | Globe | A new answer arrived |
+| Dashed fan, short leaders and light on the active rank | Globe | Query results and selection |
 
 ## Colour tokens
 
@@ -71,28 +77,28 @@ Define them once as theme values; never write a hex value in a component.
 
 | Token | Value | Use |
 |-------|-------|-----|
-| `stage` | `#121110` | Page background, base of the Backdrop |
-| `panel` | `#191816` | Pills on the Disc; base tone under glass |
-| `raised` | `#23211e` | Inputs, raised buttons, hover, selection |
-| `scrim` | `rgb(8 7 6 / .45)` | Under an open side panel |
-| `line` | `rgb(255 246 230 / .08)` | All 1 px lines |
-| `line-strong` | `rgb(255 246 230 / .15)` | Popover and side panel edges |
-| `text` | `#f3f1ec` | Main text (14.2:1 on `raised`) |
-| `text-muted` | `#beb9b0` | Secondary text, labels (8.2:1) |
-| `text-subtle` | `#9a958c` | Least important text only (5.4:1) |
-| `text-on-light` | `#121110` | Text on the primary button |
-| `mark` | `rgb(243 241 236 / .08)` | Changed values (Edit), selected rows |
-| `glass` | `rgb(24 23 21 / .6)`, blur 22 px, saturate 140% | List, header, dock |
-| `glass-strong` | `rgb(30 29 26 / .82)`, same blur | Popovers, side panels, first card |
-| `meter-track` / `meter-fill` | `rgb(255 246 230 / .09)` / `#beb9b0` | Score and Reason bars |
+| `stage` | `#070709` | Page background, base of the Backdrop |
+| `panel` | `#121215` | Pills on the Disc; base tone under glass |
+| `raised` | `#1c1c20` | Inputs, raised buttons, hover, selection |
+| `scrim` | `rgb(5 5 7 / .45)` | Under an open side panel |
+| `line` | `rgb(255 255 255 / .12)` | All 1 px lines |
+| `line-strong` | `rgb(255 255 255 / .15)` | Popover and side panel edges |
+| `text` | `#f6f6f5` | Main text (15.7:1 on `raised`) |
+| `text-muted` | `#c7c7cb` | Secondary text, labels (10:1 on `raised`) |
+| `text-subtle` | `#a2a2ab` | Least important text only (6.7:1 on `raised`) |
+| `text-on-light` | `#070709` | Text on the primary button |
+| `mark` | `rgb(246 246 245 / .08)` | Changed values (Edit), selected rows |
+| `glass` | `rgb(13 13 16 / .86)`, blur 22 px, saturate 140% | List, header, dock |
+| `glass-strong` | `rgb(20 20 24 / .94)`, same blur | Popovers, side panels, first card |
+| `meter-track` / `meter-fill` | `rgb(255 255 255 / .09)` / `#c7c7cb` | Score and Reason bars |
 | `division-1` … `division-6` | `#5694ff`, `#ebb244`, `#ff6242`, `#45c58f`, `#c08bff`, `#ff7eb6` | Division colours |
 
 Division colours are given in the order of `divisions` from `/api/meta`.
-Each is at least 5.4:1 on `raised` and clearly distinct from the others. A
+Each is at least 5.7:1 on `raised` and clearly distinct from the others. A
 seventh Division and later ones use `text-subtle`. No Division colour is
 written against a Division name in code.
 
-Glass also has a 1 px inner highlight on top (`rgb(255 246 230 / .07)`)
+Glass also has a 1 px inner highlight on top (`rgb(255 255 255 / .07)`)
 and a soft float shadow (`0 28px 64px -28px rgb(0 0 0 / .75)`). The colour
 of a glow is the Division colour at about 20 % over `glass-strong`.
 
@@ -105,6 +111,8 @@ three weights may replace it, if the type scale and rule 7 still hold.
 
 | Token | Size / line height | Use |
 |-------|--------------------|-----|
+| Globe caption | 11 / 16 | Tracked technical labels |
+| Globe display | 44–72 / 1 | Greeting on desktop |
 | `xs` | 13 / 18 | Labels, Source lines, secondary lines in cards |
 | `base` | 15 / 22 | Body |
 | `md` | 17 / 24 | Composer and Edit Box text, card names |
@@ -114,7 +122,7 @@ three weights may replace it, if the type scale and rule 7 still hold.
 
 Sizes from `md` up have slightly negative letter spacing (−0.01 to
 −0.03 em). Numbers (scores, ranks, Reach) use tabular figures. 600 only for
-names, scores and titles. No capitals-only text, no underlines except links
+names, scores and titles. Small technical section labels may use tracked uppercase. Otherwise no capitals-only text, no underlines except links
 on hover.
 
 ## Space, shape, motion
@@ -164,7 +172,7 @@ on hover.
 | Component | Notes |
 |-----------|-------|
 | Backdrop | Moving mesh background (`@paper-design/shaders-react`, `MeshGradient`); colours read from the tokens, mixed with the active Division colour |
-| Header | Glass. Left: product name and nav (Ask, Edit with pending count). Centre, on the Ask screen: Anchor select, Result Type control, "Filters" button with a count. Right: AI Switch, language selector |
+| Header | Glass. Left: product name and nav (Ask, Edit with pending count). Centre, on the Ask screen: Anchor select, Explore and Result Type control, "Filters" button with a count. Right: AI Switch, language selector |
 | Button | `primary` (`text` fill, `text-on-light` text), `secondary` (`line` border), `ghost` (text only). A destructive action is `secondary` with an icon and a clear verb |
 | TextInput | Label above, 44 px high, `raised` |
 | Select | Searchable popover version for Talents and for the Anchor (grouped by kind) |
@@ -176,6 +184,7 @@ on hover.
 | FilterChip | `raised` pill, label + value + remove button |
 | OpportunityCard | See `screens/ask.md` |
 | ScoreMark | The score number with a thin `meter` bar below, filled to the score |
+| Globe | Canvas projection, labels, catalogue key and camera controls in `disc.md` |
 | Disc | See `disc.md` |
 | Panel | Side panel / full-screen sheet with close button, closes on Escape |
 | Tabs | Underline style |

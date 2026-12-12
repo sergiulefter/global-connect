@@ -1,12 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Disc3, Globe2, History, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { Button } from "@/components/Button";
 import { CardDetail, CardDetailTitle, type PitchState } from "@/components/CardDetail";
 import { Composer } from "@/components/Composer";
+import { seasonName } from "@/components/globe-map";
+import { Globe } from "@/components/Globe";
 import { Disc } from "@/components/Disc";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
@@ -16,7 +18,7 @@ import { Header } from "@/components/Header";
 import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
-import { chipsFor, resetField, type ChipField } from "@/components/query-chips";
+import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/query-chips";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Select, type SelectItem } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
@@ -57,7 +59,7 @@ const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as con
 type AskState = { status: "idle"; unknownNames: string[] } | { status: "busy" } | { status: "error"; code: string };
 
 export default function AskPage() {
-  const { t, lang, setLang, aiOn, setAiOn, query, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
   const reduce = useReducedMotion();
   const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
@@ -94,9 +96,7 @@ export default function AskPage() {
     }
   }, [restored, setQuery]);
 
-  // First visit with the AI Switch off: the default Query (no Anchor, pairs).
-  const effective: Query | null = query ?? (restored && !aiOn ? defaultQuery() : null);
-  const queryKey = effective ? JSON.stringify(effective) : null;
+  const queryKey = query ? JSON.stringify(query) : null;
 
   const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
   const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
@@ -197,43 +197,81 @@ export default function AskPage() {
   }, [opened, isLg, prevOpp, nextOpp, openDetail]);
 
   /* ---------- asking ---------- */
+  const [tilted, setTilted] = useState(false);
+  const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: "idle", unknownNames: [] });
+  const questionId = useRef(0);
+  const [composerKey, setComposerKey] = useState(0);
   const submitQuestion = (text: string) => {
+    const id = ++questionId.current;
     addRecentQuestion(text);
     setAsk({ status: "busy" });
     interpret(text, lang)
       .then((r) => {
+        if (id !== questionId.current) return;
+        const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
+        const name = project && seasonName(text, project.title);
+        setSeason(project && name ? { id: project.id, name } : null);
         setQuery(r.query);
+        setOpenId(null);
+        setTilted(false);
         setPinnedId(null);
         setAsk({ status: "idle", unknownNames: r.warnings.filter((w) => w.code === "unknown_name").map((w) => w.params.name) });
       })
-      .catch((e) => setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" }));
+      .catch((e) => {
+        if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
+      });
+  };
+
+  const explore = () => {
+    questionId.current++;
+    setComposerKey((k) => k + 1);
+    setRunError(null);
+    setAsk({ status: "idle", unknownNames: [] });
+    setOpenId(null);
+    setPinnedId(null);
+    setHoverId(null);
+    setSeason(null);
+    setTilted(false);
+    setQuery(null);
+    setAnswer(null);
   };
 
   /* ---------- filters ---------- */
   const [filtersOpen, setFiltersOpen] = useState(false);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
-  const chips = effective && meta && names ? chipsFor(effective, meta, names, t) : [];
+  const chips = query && meta && names ? chipsFor(query, meta, names, t) : [];
   const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
-  const update = (patch: Partial<Query>) => setQuery({ ...(effective ?? defaultQuery()), ...patch });
+  const update = (patch: Partial<Query>) => setQuery({ ...(query ?? defaultQuery()), ...patch });
 
   const anchorItems = useMemo<SelectItem[]>(() => {
     if (!meta || !names) return [];
     const local = (r: { nameRo: string; nameEn: string }) => (lang === "ro" ? r.nameRo : r.nameEn);
     return [
       ...meta.talents.map((x) => ({ value: `talent:${x.id}`, label: x.name, detail: names.enumLabel("talentType", x.type), group: t("ask.groupTalent") })),
-      ...meta.projects
-        .filter((x) => x.parentId === null)
-        .map((x) => ({ value: `project:${x.id}`, label: x.title, detail: names.enumLabel("projectType", x.type), group: t("ask.groupProject") })),
+      ...meta.projects.map((x) => ({ value: `project:${x.id}`, label: x.title, detail: names.enumLabel("projectType", x.type), group: t("ask.groupProject") })),
       ...meta.brands.map((x) => ({ value: `brand:${x.id}`, label: x.name, group: t("ask.groupBrand") })),
       ...meta.genres.map((x) => ({ value: `genre:${x.id}`, label: local(x), group: t("ask.groupGenre") })),
       ...meta.audienceSegments.map((x) => ({ value: `segment:${x.id}`, label: local(x), group: t("ask.groupSegment") })),
     ];
   }, [meta, names, lang, t]);
 
-  const setAnchor = (value: string | null) => {
-    const base = effective ?? defaultQuery();
-    const [type, id] = value ? (value.split(/:(.*)/) as [AnchorType, string]) : [null, null];
+  const removeField = (field: ChipField) => {
+    if (!query) return;
+    const next = resetField(query, field);
+    if (field === "anchor" && meta && names && !chipsFor(next, meta, names, t).length) return explore();
+    setQuery(next);
+    setOpenId(null);
+    setPinnedId(null);
+    setHoverId(null);
+    if (field === "anchor") setSeason(null);
+  };
+
+  const setAnchor = (value: string) => {
+    setSeason(null);
+    setHoverId(null);
+    const base = query ?? defaultQuery();
+    const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
     setQuery({ ...base, anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
@@ -241,8 +279,8 @@ export default function AskPage() {
     setOpenId(null);
   };
 
-  const resultValue = !effective ? "" : effective.resultType === "people" ? "people" : `g${effective.groupSize}`;
-  const groupsAllowed = !effective?.anchorType || effective.anchorType === "talent";
+  const resultValue = !query ? "explore" : query.resultType === "people" ? "people" : `g${query.groupSize}`;
+  const groupsAllowed = !query?.anchorType || query.anchorType === "talent";
 
   /* ---------- answer line ---------- */
   const hiddenTotal = data ? data.hidden.unavailable + data.hidden.exclusivity + data.hidden.restriction : 0;
@@ -254,62 +292,71 @@ export default function AskPage() {
             .map((k) => t(`results.hiddenReason.${k}`)),
         )
       : "";
+  const anchorName = data && meta && names ? anchorLabel(data.query, meta, names) : "";
+  const title = data?.anchor
+    ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
+    : data ? t("globe.groups", { n: data.query.groupSize }) : "";
   const answerLine = data
     ? data.query.resultType === "people"
-      ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: data.anchor?.name ?? "" })
+      ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
       : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
     : "";
 
   const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
-  const firstVisit = restored && !effective;
-  // Before the first answer, from 1024 px: the Composer in the middle of the stage, no list.
-  const hero = isLg && firstVisit && aiOn;
+  const exploring = restored && !query;
+  const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
+  const hero = isLg && exploring;
 
   /* ---------- render ---------- */
   const center =
-    effective || meta ? (
+    query || meta ? (
       <>
         <Select
-          className="w-full lg:w-72"
+          className="flex-1 lg:flex-initial lg:w-72 lg:max-xl:[&_button>span:first-child]:sr-only"
           label={t("ask.anchor")}
           placeholder={t("ask.anchorNone")}
           searchPlaceholder={t("ask.anchorSearch")}
           clearLabel={t("ask.anchorClear")}
           emptyLabel={t("ask.anchorEmpty")}
           items={anchorItems}
-          value={effective?.anchorType ? `${effective.anchorType}:${effective.anchorId}` : null}
+          value={query?.anchorType ? `${query.anchorType}:${query.anchorId}` : null}
           onChange={setAnchor}
-          onClear={() => setAnchor(null)}
+          onClear={() => removeField("anchor")}
         />
         <SegmentedControl
           label={t("filters.resultType")}
+          className="max-lg:order-last max-lg:w-full max-lg:[&_button]:flex-1 max-xl:[&_button]:px-2"
           value={resultValue}
-          onChange={(v) =>
-            v === "people" ? update({ resultType: "people" }) : update({ resultType: "groups", groupSize: v === "g3" ? 3 : 2 })
-          }
+          onChange={(v) => {
+            if (v === "explore") explore();
+            else if (v === "people") update({ resultType: "people" });
+            else update({ resultType: "groups", groupSize: v === "g3" ? 3 : 2 });
+          }}
           options={[
-            { value: "people", label: t("ask.resultPeople"), disabled: !effective?.anchorType },
+            { value: "explore", label: t("globe.explore") },
+            { value: "people", label: t("ask.resultPeople"), disabled: !query?.anchorType },
             { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed },
             { value: "g3", label: t("ask.resultGroup", { n: 3 }), disabled: !groupsAllowed },
           ]}
         />
-        <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)} className="h-11 lg:h-9" disabled={!effective}>
+        <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)} className="h-11 lg:h-9" disabled={!meta}>
+          <SlidersHorizontal aria-hidden className="size-3.5" />
           {t("ask.filters")}
           {panelCount > 0 && <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-text px-1.5 text-text-on-light">{panelCount}</span>}
         </Button>
       </>
     ) : null;
 
-  const dockRow = effective && (
+  const dockRow = query && (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SegmentedControl
         label={t("filters.goal")}
-        value={effective.goal}
+        value={query.goal}
         onChange={(goal) => update({ goal })}
         options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
       />
-      {effective.resultType === "groups" && (
-        <Switch checked={effective.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
+      {query.resultType === "groups" && (
+        <Switch checked={query.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
       )}
     </div>
   );
@@ -340,12 +387,19 @@ export default function AskPage() {
       </div>
     ) : null;
 
+  const resume = exploring && savedQuery && (
+    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto">
+      <History aria-hidden className="size-4" />{t("globe.resume")}
+    </Button>
+  );
+
   const listContent = (
     <>
-      {firstVisit && aiOn && !hero && (
+      {exploring && !hero && (
         <div className="py-2">
           <h1 className="text-xl font-semibold text-balance">{t("ask.greeting")}</h1>
           <p className="mt-3 text-base text-text-muted">{t("ask.greetingSub")}</p>
+          {resume && <div className="mt-4">{resume}</div>}
         </div>
       )}
 
@@ -365,7 +419,11 @@ export default function AskPage() {
 
       {data && meta && names && (
         <div className={`transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
-          <h1 className="text-xl font-semibold text-balance">{answerLine}</h1>
+          <h1 className="text-xl font-semibold text-balance">
+            {anchorName && answerLine.endsWith(anchorName) ? (
+              <>{answerLine.slice(0, -anchorName.length)}<span className="text-text-subtle">{anchorName}</span></>
+            ) : answerLine}
+          </h1>
           <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
@@ -384,7 +442,7 @@ export default function AskPage() {
                       label={c.label}
                       value={c.value}
                       removeLabel={t("filters.remove", { label: c.label })}
-                      onRemove={c.removable ? () => effective && setQuery(resetField(effective, c.field)) : undefined}
+                      onRemove={c.removable ? () => removeField(c.field) : undefined}
                     />
                   ),
                 }))}
@@ -392,7 +450,7 @@ export default function AskPage() {
                   chips.filter((c) => c.removable).length >= 2 && (
                     <button
                       type="button"
-                      onClick={() => setQuery(defaultQuery())}
+                      onClick={explore}
                       className="min-h-11 shrink-0 rounded-full px-3 text-xs whitespace-nowrap text-text-muted hover:bg-raised hover:text-text lg:min-h-7"
                     >
                       {t("results.clearAll")}
@@ -412,7 +470,7 @@ export default function AskPage() {
           {list.length === 0 ? (
             <EmptyState
               text={t("results.empty")}
-              action={<Button onClick={() => effective && setQuery(defaultQuery(effective.anchorType, effective.anchorId))}>{t("results.clearFilters")}</Button>}
+              action={<Button onClick={() => query && setQuery(defaultQuery(query.anchorType, query.anchorId))}>{t("results.clearFilters")}</Button>}
             />
           ) : (
             <motion.ol
@@ -478,71 +536,89 @@ export default function AskPage() {
       className="min-h-dvh lg:h-dvh lg:overflow-hidden"
       style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
     >
-      <Backdrop divisionIndex={activeDivision} />
+      <Backdrop divisionIndex={activeDivision} globe={isLg && (hero || !tilted)} />
       <Header t={t} lang={lang} onLang={setLang} aiOn={aiOn} onAi={setAiOn} pendingCount={meta?.pendingProposalCount ?? 0} current="ask" center={center} />
 
       <main className="flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:block lg:p-0">
         {/* Stage: the Disc, from 1024 px. It takes the whole width until the first answer. */}
-        {meta && names && (
+        {isLg && meta && names && (
           <section
-            aria-label={t("disc.label")}
-            className={`hidden transition-[left,opacity] duration-700 ease-out lg:absolute lg:inset-y-0 lg:right-0 lg:block ${hero ? "lg:left-0 lg:opacity-45" : `${listOffset} lg:opacity-100`}`}
+            aria-label={t(tilted && !hero ? "disc.label" : "globe.label")}
+            className={`hidden transition-[left,opacity] duration-700 ease-out lg:absolute lg:inset-y-0 lg:right-0 lg:block ${hero ? "lg:left-0" : `${listOffset} lg:opacity-100`}`}
           >
-            <Disc
-              meta={meta}
-              answer={data}
-              activeId={active?.id ?? null}
-              turnToId={turnTo?.id ?? null}
-              detailOpen={!!opened}
-              hero={hero}
-              pinned={pinned}
-              onHover={(id) => !opened && setHoverId(id)}
-              onPin={(id) => (opened ? openDetail(id) : pin(id))}
-              onOpen={openDetail}
-              onSelectAnchor={(id) => setAnchor(`talent:${id}`)}
-              t={t}
-              names={names}
-            />
+            {restored && (
+              <div className="pointer-events-none absolute top-4 right-4 z-10 text-xs text-text-muted">
+                {hero ? resume : (
+                  <button className="pointer-events-auto flex h-11 items-center gap-2 hover:text-text" onClick={() => setTilted(!tilted)}>
+                    {tilted ? <Globe2 className="size-4" /> : <Disc3 className="size-4" />}
+                    {tilted ? t("globe.globe") : t("globe.disc")}
+                  </button>
+                )}
+              </div>
+            )}
+            {tilted && !hero ? (
+              <div className="absolute inset-x-0 top-12 bottom-0">
+                <Disc
+                  meta={meta}
+                  answer={data}
+                  activeId={active?.id ?? null}
+                  turnToId={turnTo?.id ?? null}
+                  detailOpen={!!opened}
+                  hero={hero}
+                  pinned={pinned}
+                  onHover={(id) => !opened && setHoverId(id)}
+                  onPin={(id) => (opened ? openDetail(id) : pin(id))}
+                  onOpen={openDetail}
+                  onSelectAnchor={(id) => setAnchor(`talent:${id}`)}
+                  t={t}
+                  names={names}
+                />
+              </div>
+            ) : (
+              <Globe
+                aiOn={aiOn}
+                meta={meta}
+                names={names}
+                t={t}
+                title={title}
+                hero={hero}
+                answer={data}
+                detail={!!opened}
+                activeId={active?.id ?? null}
+                pinned={pinned?.id ?? null}
+                onHover={(id) => !opened && setHoverId(id)}
+                onPin={(id) => opened ? openDetail(id) : pin(id)}
+                onOpen={openDetail}
+                onSelect={setAnchor}
+              />
+            )}
           </section>
         )}
 
-        {/* Composer: in the middle of the stage before the first answer, then in its dock; in the flow below 1024 px */}
-        {(aiOn || effective) && (
+        {hero && !aiOn && metaError && <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>}
+
+        {/* Composer: below the Globe; in the flow below 1024 px */}
+        {(aiOn || query) && (
           <div
             className={`order-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:z-20 lg:flex lg:flex-col lg:items-center lg:px-6 ${
-              hero ? "lg:left-0 lg:justify-center lg:pb-24" : `${listOffset} lg:justify-end lg:pb-6`
+              hero ? "lg:left-0 lg:justify-end lg:pb-8" : `${listOffset} lg:justify-end lg:pb-6`
             }`}
           >
-            <AnimatePresence>
-              {hero && (
-                <motion.div
-                  key="greeting"
-                  className="pointer-events-none mb-6 w-full max-w-2xl text-center"
-                  initial={reduce ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8, transition: { duration: 0.16 } }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <h1 className="text-2xl font-semibold text-balance">{t("ask.greeting")}</h1>
-                  <p className="mx-auto mt-3 max-w-lg text-base text-text-muted">{t("ask.greetingSub")}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
             <motion.div
               layout={reduce ? false : "position"}
               transition={SPRING}
-              className={`glass rounded-panel p-3 lg:pointer-events-auto lg:w-full lg:max-w-2xl ${hero ? "glass-strong" : ""}`}
+              className={`lg:pointer-events-auto lg:w-full lg:max-w-2xl ${hero ? "glass-strong rounded-panel p-2" : "glass rounded-panel p-3"}`}
             >
               {aiOn && (
                 <Composer
+                  key={composerKey}
                   t={t}
                   busy={ask.status === "busy"}
                   examples={examples}
                   recent={recentQuestions}
                   onSubmit={submitQuestion}
-                  autoFocus={firstVisit}
+                  autoFocus={exploring && !hero}
                   status={askStatus}
-                  hero={hero}
                 />
               )}
               {dockRow && <div className={aiOn ? "mt-3" : ""}>{dockRow}</div>}
@@ -557,7 +633,7 @@ export default function AskPage() {
 
         {/* Left panel: the result list, or the detail of one Opportunity in its place */}
         <AnimatePresence>
-          {!hero && (
+          {restored && !hero && (
             <motion.section
               ref={listPanelRef}
               key="list-panel"
@@ -675,8 +751,18 @@ export default function AskPage() {
         </Panel>
       )}
 
-      {effective && meta && names && (
-        <FiltersPanel open={filtersOpen} onClose={closeFilters} query={effective} onApply={setQuery} meta={meta} t={t} names={names} />
+      {meta && names && (
+        <FiltersPanel
+          open={filtersOpen}
+          onClose={closeFilters}
+          query={filtersQuery}
+          onApply={(next) => {
+            if (query || chipsFor(next, meta, names, t).length) setQuery(next);
+          }}
+          meta={meta}
+          t={t}
+          names={names}
+        />
       )}
     </div>
   );

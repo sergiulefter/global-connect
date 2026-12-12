@@ -13,7 +13,7 @@ const count = z.number().int().min(0);
 /** `id`, `nameRo`, `nameEn`: a Genre, a Skill or a Brand Category. */
 const namedSchema = genreSchema;
 
-/** What the filters and the Anchor select need. */
+/** What the filters, Anchor select and Globe need. */
 export const metaSchema = z.strictObject({
   dataVersion: count,
   talents: z.array(
@@ -27,7 +27,7 @@ export const metaSchema = z.strictObject({
     }),
   ),
   projects: z.array(
-    z.strictObject({ id: idSchema, title: z.string(), type: projectTypeSchema, parentId: idSchema.nullable() }),
+    z.strictObject({ id: idSchema, title: z.string(), type: projectTypeSchema, parentId: idSchema.nullable(), brandId: idSchema.nullable(), talentIds: z.array(idSchema) }),
   ),
   brands: z.array(z.strictObject({ id: idSchema, name: z.string(), categoryId: idSchema })),
   divisions: z.array(divisionSchema),

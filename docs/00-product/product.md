@@ -112,13 +112,15 @@ call.
    give the same results.
 4. The model is reached through one configurable endpoint. Switching between
    the local model and a hosted model is a settings change, not a code change.
-5. No free-form graph or network visuals. Connections are shown as a
-   Connection Path in words, and drawn for the active Opportunity on the
-   Disc, where every position has a fixed meaning (`02-ui/disc.md`).
+5. The Disc has two fixed projections on Ask. The Globe shows the catalogue
+   and its Project links before a Query. Ranked Opportunities connect to
+   the Query above the Globe. The tilted Disc remains available for results.
+   Connection Paths are also given in words (`02-ui/disc.md`).
 6. The interface is a dark studio console: premium, but every effect
    carries information. See `02-ui/design-system.md`.
 7. Talents and Projects are real and come only from public information.
-   Brands are fictional. No images, voices or music. A value that is not
+   Brands are fictional. The Globe may use permitted public Talent
+   portraits from local assets for the demo. No other images, voices or music. A value that is not
    public (for example a Fee) is empty or a Demonstration Value; the
    presentation says so.
 8. The answer to a question is cards. The only AI-written text on screen is
@@ -136,7 +138,7 @@ data mixes public facts and Demonstration Values.
 ## 8. Out of scope
 
 Mobile app, login and accounts, user roles and a separate artist view,
-free-form graph views, a 3D scene, scraping inside the app, the group's private data,
+free-form graph views, a full 3D scene, scraping inside the app, the group's private data,
 feedback and rating of
 Opportunities, translation step before the model, a light theme, any AI job
 not listed in section 5, tool calling by the model, follow-up questions

@@ -5,21 +5,23 @@ import { useId } from "react";
 
 const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
-/** Two or three options with a sliding highlight. */
+/** Mutually exclusive options with a sliding highlight. */
 export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
   label,
+  className = "",
 }: {
   options: { value: T; label: string; disabled?: boolean }[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  className?: string;
 }) {
   const id = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex shrink-0 rounded-control bg-raised p-0.5">
+    <div role="radiogroup" aria-label={label} className={`inline-flex shrink-0 rounded-control bg-raised p-0.5 ${className}`}>
       {options.map((o) => {
         const on = o.value === value;
         return (
