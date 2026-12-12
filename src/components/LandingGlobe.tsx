@@ -37,7 +37,7 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
     camera.current?.update();
   });
   useEffect(() => {
-    const instance = attachCamera(canvas.current!, () => state.current, (marker, large) => loader.current?.request(marker, large));
+    const instance = attachCamera(canvas.current!, () => state.current, () => loader.current);
     camera.current = instance;
     return () => {
       instance.destroy();
