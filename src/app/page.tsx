@@ -146,10 +146,13 @@ export default function AskPage() {
   const [pitches, setPitches] = useState<Record<string, PitchState>>({});
   const pitchInFlightRef = useRef<Set<string>>(new Set());
   const dataQueryKey = data ? JSON.stringify(data.query) : "";
-  const pitchKey = (id: string) => `${id}|${data?.dataVersion}|${lang}|${dataQueryKey}`;
+  const pitchKey = useCallback(
+    (id: string) => `${id}|${data?.dataVersion}|${lang}|${dataQueryKey}`,
+    [data?.dataVersion, lang, dataQueryKey],
+  );
   useEffect(() => {
     if (!aiOn || !opened || !data) return;
-    const k = `${opened.id}|${data.dataVersion}|${lang}|${dataQueryKey}`;
+    const k = pitchKey(opened.id);
     if (pitches[k] || pitchInFlightRef.current.has(k)) return;
     pitchInFlightRef.current.add(k);
     getPitch(opened, data.query, data.dataVersion, lang)
@@ -158,7 +161,7 @@ export default function AskPage() {
       .finally(() => {
         pitchInFlightRef.current.delete(k);
       });
-  }, [aiOn, opened, data, dataQueryKey, lang, pitches]);
+  }, [aiOn, opened, data, pitchKey, lang, pitches]);
   // Revising the idea (ai.md): a new version from the one shown, added after the others.
   const revisePitch = (request: string) => {
     if (!opened || !data) return;
@@ -193,12 +196,20 @@ export default function AskPage() {
   const openDetail = useCallback(
     (id: string, atPitch = false) => {
       if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
+      // Only a new opening retries a failed Pitch. Clearing it in the effect would loop on errors.
+      const key = pitchKey(id);
+      setPitches((previous) => {
+        if (previous[key]?.status !== "error") return previous;
+        const next = { ...previous };
+        delete next[key];
+        return next;
+      });
       setOpenId(id);
       setPinnedId(id);
       setHoverId(null);
       pitchTarget.current = atPitch ? id : null;
     },
-    [openId],
+    [openId, pitchKey],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
   // Reset left-panel scroll when entering or switching detail; restore list scroll on return.

@@ -38,7 +38,7 @@ describe("readAnswer: parse, then validate with the schema of the job", () => {
   });
 
   it("says so when there is no JSON object", () => {
-    expect(readAnswer("No.", schema)).toEqual({ ok: false, problems: "The answer contains no JSON object." });
+    expect(readAnswer("No.", schema)).toEqual({ ok: false, problems: "The answer contains no JSON object.", rules: ["missing_json"] });
   });
 
   it("says so when the object is not valid JSON", () => {

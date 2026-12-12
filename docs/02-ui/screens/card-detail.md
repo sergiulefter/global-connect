@@ -82,7 +82,9 @@ Division colour of its first member.
 - Closes with "Back to the list", the close button or Escape; below
   1024 px also with a click
   outside (desktop).
-- Opening requests the Pitch once; reopening uses the cached answer.
+- Opening requests the Pitch once. Reopening uses a successful answer or
+  waits for a request still in progress. If the initial Pitch failed,
+  reopening requests it again. Showing the error alone triggers no retry.
 
 ## Done means
 
