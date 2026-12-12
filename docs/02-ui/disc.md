@@ -133,7 +133,8 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 | Click a sphere or a row | Pin it: it stays active until released or another is pinned. While the card detail is open, clicking another sphere opens that Opportunity's detail directly |
 | Double-click a sphere or a row | Opens the card detail panel |
 | "Open detail" next to the pinned Opportunity | Opens the card detail panel |
-| Hover a catalogue sphere | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
+| Hover a catalogue sphere | It lifts slightly, lights up with an outer ring and shows "{name} · {type}" above everything (inactive before the first answer) |
+| Click a catalogue sphere | Sets that Talent as the Anchor ("Start from"), updating the Query as when chosen in the Anchor select (inactive before the first answer) |
 | New answer | Every sphere glides from where it was to its new place (about .6 s): a Talent chosen from the background rises and moves to its ring, one that leaves the answer sinks back into the background; a sphere that was not on the Disc flies in from the centre; the path draws after .18 s |
 | Drag on the Disc (from 4 px of movement; not a click) | Turns the camera (yaw) with the pointer; on release it keeps turning and slows down (inertia, about .6 s). Under "reduce motion": no inertia |
 | Mouse wheel (or pinch) over the stage | Zoom from 1 to 3 times, about 28 % per wheel step, towards the pointer: the point under the pointer stays under it |
@@ -209,3 +210,5 @@ in px at scale 1.
    (button, 0, double-click on an empty spot) returns to the default view;
    at zoom 2 the catalogue names show where they fit and no name overlaps
    another.
+7. Clicking a catalogue sphere sets that Talent as the Anchor and updates
+   the results; answer spheres keep pin on click and detail on double-click.

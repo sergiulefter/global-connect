@@ -44,6 +44,7 @@ const ZOOM_MAX = 3;
 const SEM_FROM = 1.2;
 const SEM_TO = 1.5;
 const LIFT_CAT = 8;
+const LIFT_CAT_HOV = 16;
 const DRAG_MIN = 4;
 /** Fastest inertia after a throw, in radians per second. */
 const VEL_MAX = 3;
@@ -381,6 +382,7 @@ interface Props {
   onHover: (id: string | null) => void;
   onPin: (id: string) => void;
   onOpen: (id: string) => void;
+  onSelectAnchor: (talentId: string) => void;
   t: Translate;
   names: Names;
 }
@@ -572,6 +574,9 @@ export function Disc(props: Props) {
       if (p.answer !== lastAnswer) {
         lastAnswer = p.answer;
         layout = layoutDisc(meta, p.answer, geo, baseT);
+        // drop items that left the Disc (such as the new Anchor) so they fly out from the centre if they return later
+        const present = new Set(layout.items.map((it) => it.id));
+        for (const id of anim.keys()) if (!present.has(id)) anim.delete(id);
         answerT = now;
       }
       // camera turn: the sector of the opened, pinned or first Opportunity comes to the front
@@ -713,8 +718,8 @@ export function Disc(props: Props) {
         const host = hostIds.has(it.id);
         const onPath = bridge || host;
         const hov = hoverCat === it.id;
-        // the background stands low, small and dim; a background Talent on an active path rises to full size, as high as the answer
-        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : LIFT_CAT * sc;
+        // the background stands low, small and dim; hovering lifts it slightly to show it is clickable; on an active path it rises to answer height
+        const liftTo = it.kind === "ans" ? (isAct ? LIFT_ACTIVE : LIFT) * sc : onPath ? LIFT * sc : (hov ? LIFT_CAT_HOV : LIFT_CAT) * sc;
         const opTo = it.kind === "ans" ? (!act || isAct || onPath ? 1 : focus ? 0.24 : OP_INACTIVE) : onPath || hov ? 1 : focus ? 0.15 : CAT_OP;
         const growTo = it.kind === "cat" && onPath ? 1 / CAT_SCALE : 1;
         const prev = anim.get(it.id);
@@ -872,6 +877,7 @@ export function Disc(props: Props) {
         out.push(`<g opacity="${(isCat ? Math.min(s.op, s.grow * 1.6) : s.op).toFixed(3)}">`);
         stem(isCat ? 0.9 : 0.45 + 0.45 * s.pool);
         if (s.it.ext) out.push(`<circle cx="${x}" cy="${y}" r="${r + 4}" fill="none" stroke="${c.muted}" stroke-width="1.2" stroke-dasharray="1.5 3.5"/>`);
+        if (isCat && s.hov) out.push(`<circle cx="${x}" cy="${y}" r="${r + (s.it.ext ? 7 : 3.5)}" fill="none" stroke="${col}" stroke-opacity=".7" stroke-width="1.2"/>`);
         if (s.bridge) {
           const d = r + 5;
           out.push(`<polygon points="${x},${y - d} ${x + d},${y} ${x},${y + d} ${x - d},${y}" fill="none" stroke="${c.text}" stroke-opacity=".45" stroke-width="1.1"/>`);
@@ -879,7 +885,7 @@ export function Disc(props: Props) {
         out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#dg${s.it.div})" stroke="${col}" stroke-width="1"/>`);
         out.push(`<ellipse cx="${x - r * 0.3}" cy="${y - r * 0.42}" rx="${r * 0.42}" ry="${r * 0.26}" fill="url(#dhl)"/>`);
         out.push(`</g>`);
-        hits.push(isCat ? { kind: "cat", id: s.it.id, x, y, r: Math.max(r, 8), z: s.top.z } : { kind: "ans", id: s.it.id, x, y, r: r + 4, z: s.top.z });
+        hits.push(isCat ? { kind: "cat", id: s.it.id, x, y, r: Math.max(r + 4, 12), z: s.top.z } : { kind: "ans", id: s.it.id, x, y, r: r + 4, z: s.top.z });
       }
 
       // labels and pills: Anchor, then the active Opportunity and path nodes, then pills, then the rest; nothing overlaps
@@ -1126,7 +1132,13 @@ export function Disc(props: Props) {
       }
       if (p.hero) return;
       const h = hitAt(e);
-      if (h?.kind !== "ans") return;
+      if (!h) return;
+      if (h.kind === "cat") {
+        hoverCat = null;
+        p.onSelectAnchor(h.id);
+        schedule();
+        return;
+      }
       const opp = p.answer?.opportunities.find((o) => o.members.some((m) => m.id === h.id));
       if (!opp) return;
       if (p.detailOpen) p.onOpen(opp.id);
@@ -1179,7 +1191,7 @@ export function Disc(props: Props) {
 
   return (
     <div ref={wrap} className="absolute inset-0">
-      <svg ref={svg} aria-hidden className="absolute inset-0 size-full touch-none" />
+      <svg ref={svg} aria-hidden className="pointer-events-auto absolute inset-0 size-full touch-none [&_*]:pointer-events-none" />
       {viewChanged && !hero && (
         <div className="absolute top-5 right-6">
           <Button size="sm" variant="secondary" onClick={() => resetView.current?.()} title={`${t("disc.resetView")} (0)`}>

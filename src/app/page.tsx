@@ -234,6 +234,7 @@ export default function AskPage() {
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
     setQuery({ ...base, anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
+    setOpenId(null);
   };
 
   const resultValue = !effective ? "" : effective.resultType === "people" ? "people" : `g${effective.groupSize}`;
@@ -494,6 +495,7 @@ export default function AskPage() {
               onHover={(id) => !opened && setHoverId(id)}
               onPin={(id) => (opened ? openDetail(id) : pin(id))}
               onOpen={openDetail}
+              onSelectAnchor={(id) => setAnchor(`talent:${id}`)}
               t={t}
               names={names}
             />
