@@ -34,7 +34,10 @@ Both read the same API responses and share the active Opportunity.
   Brands in both views. Vary their intensity with depth. Hover lights up
   the relevant Projects and participants. Selecting a catalogue entity
   sets that Anchor.
-- With results, keep the same map, orientation and zoom. Highlight each
+- Whenever Explore gives way to search, return to 1× zoom with no pan,
+  keeping the current orientation. Start this transition when the result
+  list opens, regardless of how the Query started. Further changes within
+  search preserve zoom and pan. Keep the same map throughout. Highlight each
   returned Talent once at its catalogue point, even on the far side.
   Keep rear highlights smaller with a visible rim, label and dashed link
   to the Query title above the Globe. Emphasize the active Opportunity.

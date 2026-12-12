@@ -17,6 +17,38 @@ function setup() {
 }
 
 describe("Globe zoom", () => {
+  it("returns to 1× on search entry, cancelling pending travel and pan but keeping orientation", () => {
+    const { camera, zoom, move, tick, settle } = setup();
+    camera.yaw = 0.62;
+    camera.pitch = -0.21;
+    const start = { ...camera };
+    move(3 * zoomStep);
+    zoom.pan(48, -30, 250);
+    tick();
+    const depth = camera.zoom;
+    expect(camera.x).not.toBe(0);
+    expect(camera.y).not.toBe(0);
+    zoom.reset("zoom");
+    tick();
+    expect(camera.zoom).toBeLessThan(depth);
+    expect(camera.zoom).toBeGreaterThan(1);
+    settle();
+    expect(camera).toEqual(start);
+    zoom.reset("all");
+    expect(camera).toEqual(initialCamera());
+  });
+
+  it("recentres immediately on search entry with reduced motion", () => {
+    const { camera, zoom, move } = setup();
+    camera.yaw = 0.62;
+    const start = { ...camera };
+    move(4 * zoomStep);
+    zoom.advance(0, true);
+    zoom.reset("zoom");
+    expect(zoom.advance(0, true)).toBe(false);
+    expect(camera).toEqual(start);
+  });
+
   it("shifts emphasis from the shell to Project links at the same depths in both directions", () => {
     const { camera, move, settle } = setup();
     const interior = () => projection(900, 600, camera, true).interior;

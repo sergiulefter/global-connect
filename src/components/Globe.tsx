@@ -49,7 +49,7 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
   const map = useMemo(() => catalogue(meta, names, t), [meta, names, t]);
   const state = useRef<GlobeState>({ ...props, paused, reduced, map });
   useEffect(() => {
-    if (hero && !state.current.hero) camera.current?.reset();
+    if (hero !== state.current.hero) camera.current?.reset(hero ? "all" : "zoom");
     state.current = { ...props, paused, reduced, map };
     camera.current?.update();
   });

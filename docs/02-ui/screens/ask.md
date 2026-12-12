@@ -114,6 +114,7 @@ opens the detail panel. A sliding highlight marks the active row.
 |-------|--------|
 | Page opens | Load `/api/meta` and start in Explore. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
 | Explore or Clear all | Clear the Query, selection and question. Return to the unfiltered catalogue. Ignore any outstanding answer. |
+| Enter search from Explore | Return the Globe to 1× zoom and clear pan while keeping its orientation, for every way of starting a Query. |
 | Any filter changes | Run the Query after 150 ms of no change; no AI call |
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
 | Question submitted | Progress line in the dock; on success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name |

@@ -18,8 +18,8 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
   const visibility = createVisibility();
   const style = getComputedStyle(canvas);
   const font = `500 ${style.fontSize} ${style.fontFamily}`;
-  let camera = initialCamera();
-  let zooming = createZoom(camera);
+  const camera = initialCamera();
+  const zooming = createZoom(camera);
   let answer = read().answer, start = 0;
   let width = 0, height = 0, raf = 0, last = 0, vx = 0, vy = 0;
   let hits: Hit[] = [];
@@ -96,9 +96,8 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     if (hover?.marker?.id !== hit?.marker?.id) update();
     hover = hit;
   }
-  function reset() {
-    camera = initialCamera();
-    zooming = createZoom(camera);
+  function reset(scope: "all" | "zoom" = "all") {
+    zooming.reset(scope);
     vx = vy = 0;
     preview();
     update();
