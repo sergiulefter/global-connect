@@ -20,9 +20,15 @@ type RefusalCode = "invalid_request" | "not_found" | "already_decided" | "propos
 
 /** A request about a Proposal that the docs say to refuse, with the error code of api.md. */
 export class ProposalRefusal extends Error {
+  /**
+   * @param fromData True when the change is well formed and it is Active
+   *   Data that does not allow it: a record that is not there, a name that
+   *   is taken, a value that is already set.
+   */
   constructor(
     readonly code: RefusalCode,
     message: string,
+    readonly fromData = false,
   ) {
     super(message);
     this.name = "ProposalRefusal";
@@ -46,8 +52,8 @@ export type Change = {
   after: ProposalValues | null;
 };
 
-function refuse(message: string): never {
-  throw new ProposalRefusal("invalid_request", message);
+function refuse(message: string, fromData = false): never {
+  throw new ProposalRefusal("invalid_request", message, fromData);
 }
 
 function parsed<T>(schema: z.ZodType<T>, after: unknown): T {
@@ -85,7 +91,7 @@ export function currentValues(entity: ProposalEntity, id: string, data: ActiveDa
 
 /** `after`, with its defaults, once every record it names is known to exist. */
 function checkedAfter(input: ChangeInput, recordId: string | null, data: ActiveData): ProposalValues {
-  const missing = (field: string, id: string) => refuse(`after.${field}: ${id} is not in Active Data`);
+  const missing = (field: string, id: string) => refuse(`after.${field}: ${id} is not in Active Data`, true);
   const isTalent = (id: string) => data.talents.some((t) => t.id === id);
   switch (input.entity) {
     case "unavailability": {
@@ -99,7 +105,7 @@ function checkedAfter(input: ChangeInput, recordId: string | null, data: ActiveD
       if (divisionId !== undefined && !data.divisions.some((d) => d.id === divisionId)) missing("divisionId", divisionId);
       // data-model.md: the name of a Talent is unique.
       if (name !== undefined && data.talents.some((t) => t.name === name && t.id !== recordId)) {
-        refuse(`after.name: another Talent is named ${name}`);
+        refuse(`after.name: another Talent is named ${name}`, true);
       }
       return values;
     }
@@ -109,7 +115,7 @@ function checkedAfter(input: ChangeInput, recordId: string | null, data: ActiveD
       if (parentId !== null) {
         const parent = data.projects.find((p) => p.id === parentId);
         if (parent === undefined) missing("parentId", parentId);
-        else if (parent.parentId !== null) refuse(`after.parentId: ${parentId} has a Parent Project itself`);
+        else if (parent.parentId !== null) refuse(`after.parentId: ${parentId} has a Parent Project itself`, true);
       }
       if (brandId !== null && !data.brands.some((b) => b.id === brandId)) missing("brandId", brandId);
       for (const { talentId } of values.talents) if (!isTalent(talentId)) missing("talents", talentId);
@@ -145,7 +151,7 @@ export function readChange(input: ChangeInput, data: ActiveData, keep: "changed"
   }
   if (recordId === null) return refuse(`recordId: required for ${action}`);
   const current = currentValues(entity, recordId, data);
-  if (current === undefined) throw new ProposalRefusal("not_found", `${entity} ${recordId} is not in Active Data`);
+  if (current === undefined) throw new ProposalRefusal("not_found", `${entity} ${recordId} is not in Active Data`, true);
   if (action === "remove") {
     if (after !== null) refuse("after: must be empty for remove");
     return { action, entity, recordId, before: current, after: null };
@@ -154,7 +160,7 @@ export function readChange(input: ChangeInput, data: ActiveData, keep: "changed"
   const fields = Object.entries(checkedAfter(input, recordId, data)).filter(
     ([field, value]) => keep === "all" || value !== current[field],
   );
-  if (fields.length === 0) refuse("after: every field already has this value");
+  if (fields.length === 0) refuse("after: every field already has this value", true);
   const before = Object.fromEntries(fields.map(([field]) => [field, current[field]]));
   return { action, entity, recordId, before, after: Object.fromEntries(fields) };
 }

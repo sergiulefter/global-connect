@@ -41,7 +41,9 @@ export function draftFromForm(body: ProposalBody, data: ActiveData): Draft {
 /** Stores Proposals as pending. Active Data is not touched. */
 export async function storeProposals(db: Db, drafts: Draft[], now: Date): Promise<Proposal[]> {
   if (drafts.length === 0) return [];
-  const rows = drafts.map((draft) => ({ id: newId("prp"), ...draft, status: "pending" as const, createdAt: now }));
+  // One millisecond apart, the first one newest: the list, newest first, keeps the order they came in.
+  const made = (index: number) => new Date(now.getTime() - index);
+  const rows = drafts.map((draft, index) => ({ id: newId("prp"), ...draft, status: "pending" as const, createdAt: made(index) }));
   return (await db.insert(schema.proposals).values(rows).returning()).map(toProposal);
 }
 
