@@ -111,7 +111,9 @@ value for every compared pair and take the mean. Then:
 A component marked **not applicable** below has value 0.5 and its Reason
 carries `applicable: false`. With `groups`, a pair the component does not
 apply to counts 0.5 in the mean, and the Reason carries `applicable: true`
-when the component applies to at least one pair.
+when the component applies to at least one pair. With `groups`, `audience`,
+`genre` and `platform` do not apply to a pair when either Talent of the
+pair has none: no Audience Segment, no Genre, no Platform.
 
 J(X, Y) means: size of the intersection divided by size of the union of two
 sets; 0 when the union is empty. "The other side" is the Target, or the
@@ -190,7 +192,7 @@ templates in `02-ui/i18n.md`:
 | roles      | matchedRoles |
 | genre      | sharedCount (Genres common to both sides; to all members with `groups`) |
 | experience | projectType, withExperience, total (`total` is 1 with `people`) |
-| platform   | sharedPlatforms |
+| platform   | sharedPlatforms (Platforms common to both sides; to all members with `groups`) |
 | home       | internalCount, total |
 
 The strongest Reason is the applicable one with the most points; ties go
