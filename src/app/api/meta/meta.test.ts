@@ -38,6 +38,7 @@ describe("GET /api/meta", () => {
       type: data.talents.find((t) => t.id === "tal_codin_maticiuc")?.type,
       divisionId: "div_externi",
       isExternal: true,
+      reach: data.talents.find((t) => t.id === "tal_codin_maticiuc")?.reach ?? null,
     });
     expect(Object.keys(meta.projects[0])).toEqual(["id", "title", "type", "parentId"]);
     expect(Object.keys(meta.brands[0])).toEqual(["id", "name", "categoryId"]);

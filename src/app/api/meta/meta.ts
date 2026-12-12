@@ -15,7 +15,14 @@ function inMetaOrder<T extends { id: string }>(divisions: T[]): T[] {
 export function buildMeta({ data, dataVersion, pendingProposalCount }: StoreContent): Meta {
   return {
     dataVersion,
-    talents: data.talents.map(({ id, name, type, divisionId, isExternal }) => ({ id, name, type, divisionId, isExternal })),
+    talents: data.talents.map(({ id, name, type, divisionId, isExternal, reach }) => ({
+      id,
+      name,
+      type,
+      divisionId,
+      isExternal,
+      reach,
+    })),
     projects: data.projects.map(({ id, title, type, parentId }) => ({ id, title, type, parentId })),
     brands: data.brands.map(({ id, name, categoryId }) => ({ id, name, categoryId })),
     divisions: inMetaOrder(data.divisions),

@@ -22,7 +22,10 @@ Regions and widths are in `design-system.md`, "Layout".
      people not shown: {reasons}".
    - **Filter Chips.** One chip for every field that differs from its
      default. Removing a chip resets that field. "Clear all" appears with 2
-     or more.
+     or more. The chips sit on one compact row and never wrap: the chips that
+     do not fit are folded, from the last, into one "+{n}" chip that names
+     them on hover and opens the "Filters" panel; "Clear all" stays at the
+     end of the row.
    - **Opportunity Cards**, ranked: the first card, then rows 2 to 10.
 3. **Stage** (right): the Disc (`../disc.md`), with its key and the active
    Opportunity at top left.
@@ -50,11 +53,16 @@ learns where to look and the card can be read aloud as a recommendation:
 **who**, **why this one**, **what to check**. Points per Reason ("17 / 25")
 appear only in the detail panel.
 
-1. **Who.** Member names in `md`. Per member: a dot in its Division colour
-   and its Talent type; the External badge for an External Talent. Then the
-   total Reach (with its Trend for one member) and the estimated Fee: "~
-   {sum}" when every Fee is known, "≥ {sum}" when only some are (the sum of
-   the known Fees is a lower bound), "Fee unknown" when none is.
+1. **Who.** One unit per member, in this order: a dot in its Division
+   colour (so members map immediately to sectors on the Disc), the name in
+   `md` (`base` on rows), its Talent type in `xs` muted, and the External
+   badge for an External Talent. A unit never breaks inside; when the units
+   do not fit on one line, a whole unit moves to the next line. There is no
+   separator between units, no second line of types and no name shown
+   twice. Then, on its own line, the total Reach (with its Trend for one
+   member) and the estimated Fee: "~ {sum}" when every Fee is known,
+   "≥ {sum}" when only some are (the sum of the known Fees is a lower
+   bound), "Fee unknown" when none is.
 2. **Why this one** (rows 2 to 10). "Edge" and the sentence of the Reason
    on which this Opportunity is furthest above the rest of the list:
    the largest (points − median of that Reason over the list) / maxPoints,
@@ -85,8 +93,8 @@ These comparisons are pure functions over the answer received, with
 tests. Nothing is stored and nothing is scored again.
 
 A row is one button: hover makes its Opportunity active (light, Disc),
-click pins it, and "Open detail" (or Enter on a pinned row) opens the
-detail panel. A sliding highlight marks the active row.
+click pins it, and "Open detail" (or double-click, or Enter on a pinned row)
+opens the detail panel. A sliding highlight marks the active row.
 
 ## Behaviour
 
@@ -110,9 +118,15 @@ earlier answers on the page.
 - No results: EmptyState "No opportunity matches these filters" and a
   "Clear filters" button. The Disc shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
-- First visit, no Query: no results, one greeting line in the list, the
-  Composer focused. With the AI Switch off: the default Query results (no
-  Anchor, pairs).
+- First visit, no Query, from 1024 px: no result list. The Composer sits
+  large in the middle of the stage, over the Disc, with the greeting line
+  above it and the example questions open below it, focused; the Disc
+  fills the whole width and shows only the catalogue. When the first
+  answer arrives it is one transition: the Composer moves to its dock, the
+  Disc moves right to make room, the list enters from the left, the
+  spheres fly in from the centre and the Disc turns to the first card's
+  sector. Below 1024 px: one greeting line above the Composer, focused.
+  With the AI Switch off: the default Query results (no Anchor, pairs).
 
 ## Done means
 

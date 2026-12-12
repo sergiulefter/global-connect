@@ -1,0 +1,118 @@
+"use client";
+
+import { X } from "lucide-react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Translate } from "@/app/providers";
+
+/** A Filter that has a value: label, value and a remove button. */
+export function FilterChip({
+  label,
+  value,
+  onRemove,
+  removeLabel,
+}: {
+  label: string;
+  value: string;
+  onRemove?: () => void;
+  removeLabel: string;
+}) {
+  return (
+    <span className="inline-flex min-h-11 max-w-64 shrink-0 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-xs whitespace-nowrap lg:min-h-7">
+      <span className="text-text-subtle">{label}</span>
+      <span className="truncate font-medium text-text">{value}</span>
+      {onRemove ? (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          className="ml-0.5 grid size-9 shrink-0 place-items-center rounded-full text-text-subtle hover:bg-line-strong hover:text-text lg:size-5"
+        >
+          <X aria-hidden className="size-3.5" strokeWidth={2} />
+        </button>
+      ) : (
+        <span className="w-2" />
+      )}
+    </span>
+  );
+}
+
+export interface ChipItem {
+  key: string;
+  label: string;
+  chip: ReactNode;
+}
+
+const GAP = 6;
+
+/**
+ * The Filter Chips on one row that never wraps. The chips that do not fit are
+ * folded, from the last, into one "+{n}" chip that names them on hover and
+ * opens the Filters panel. `end` ("Clear all") stays after the row.
+ */
+export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; end?: ReactNode; onMore: () => void; t: Translate }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const mirrorRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(items.length);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const mirror = mirrorRef.current;
+    if (!row || !mirror) return;
+    const fit = () => {
+      const kids = Array.from(mirror.children) as HTMLElement[];
+      const widths = kids.slice(0, -1).map((k) => k.offsetWidth);
+      const moreW = kids[kids.length - 1]?.offsetWidth ?? 0;
+      const room = row.clientWidth;
+      let used = 0;
+      let k = 0;
+      for (; k < widths.length; k++) {
+        const next = used + (k > 0 ? GAP : 0) + widths[k];
+        const rest = k + 1 < widths.length ? GAP + moreW : 0;
+        if (next + rest > room) break;
+        used = next;
+      }
+      setShown(k);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(row);
+    ro.observe(mirror);
+    return () => ro.disconnect();
+  }, [items]);
+
+  const folded = items.slice(shown);
+  return (
+    <div className="relative flex items-center gap-2">
+      <div ref={rowRef} className="flex min-w-0 flex-1 items-center overflow-hidden" style={{ gap: GAP }}>
+        {items.slice(0, shown).map((it) => (
+          <Fragment key={it.key}>{it.chip}</Fragment>
+        ))}
+        {folded.length > 0 && (
+          <button
+            type="button"
+            onClick={onMore}
+            title={t("results.moreChipsLabel", { n: folded.length, labels: folded.map((f) => f.label).join(", ") })}
+            aria-label={t("results.moreChipsLabel", { n: folded.length, labels: folded.map((f) => f.label).join(", ") })}
+            className="tabular min-h-11 shrink-0 rounded-full bg-raised px-3 text-xs font-medium text-text hover:bg-line-strong lg:min-h-7"
+          >
+            {t("results.moreChips", { n: folded.length })}
+          </button>
+        )}
+      </div>
+      {end}
+      {/* Measures every chip at its natural width, out of sight; the zero-size box keeps it from widening the panel. */}
+      <div aria-hidden className="pointer-events-none invisible absolute top-0 left-0 size-0 overflow-hidden">
+        <div ref={mirrorRef} inert className="flex w-max">
+          {items.map((it) => (
+            <div key={it.key} className="flex shrink-0">
+              {it.chip}
+            </div>
+          ))}
+          <span className="tabular min-h-11 shrink-0 rounded-full px-3 text-xs font-medium lg:min-h-7">
+            {t("results.moreChips", { n: Math.max(items.length, 9) })}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

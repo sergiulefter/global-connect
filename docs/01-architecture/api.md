@@ -29,7 +29,7 @@ The Interface shows the translated text for `errors.{code}`.
 
 **GET /api/meta**
 Returns what the filters and the Anchor select need: `dataVersion`;
-`talents` (id, name, type, divisionId, isExternal); `projects` (id, title,
+`talents` (id, name, type, divisionId, isExternal, reach); `projects` (id, title,
 type, parentId); `brands` (id, name, categoryId); `divisions` (id, name);
 `genres`, `skills` and `brandCategories` (id, nameRo, nameEn);
 `audienceSegments` (id, nameRo, nameEn, ageBand, geography, interestRo,

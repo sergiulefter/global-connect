@@ -2,7 +2,7 @@ import { z } from "zod";
 import { idSchema, projectTypeSchema, proposalActionSchema, proposalEntitySchema, talentTypeSchema } from "./enums";
 import { hiddenSchema, opportunitySchema, warningCodeSchema } from "./opportunity";
 import { proposalSchema, proposalValuesSchema, storedTextSchema } from "./proposal";
-import { anchorTypeSchema, queryInputSchema, querySchema } from "./query";
+import { anchorTypeSchema, fillQueryDefaults, queryInputSchema, querySchema, type AnchorType, type Query } from "./query";
 import { audienceSegmentSchema, divisionSchema, genreSchema } from "./records";
 
 // The answers of `GET /api/meta` and `POST /api/opportunities`
@@ -23,6 +23,7 @@ export const metaSchema = z.strictObject({
       type: talentTypeSchema,
       divisionId: idSchema,
       isExternal: z.boolean(),
+      reach: count.nullable(),
     }),
   ),
   projects: z.array(
@@ -55,6 +56,11 @@ export const answerSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
 });
 export type Answer = z.infer<typeof answerSchema>;
+
+/** Complete Query with defaults for an optional Anchor (`query-spec.md`). */
+export function defaultQuery(anchorType: AnchorType | null = null, anchorId: string | null = null): Query {
+  return fillQueryDefaults({ anchorType, anchorId });
+}
 
 export const languageSchema = z.enum(["ro", "en"]);
 export type Language = z.infer<typeof languageSchema>;
