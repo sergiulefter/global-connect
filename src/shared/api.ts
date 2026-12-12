@@ -94,9 +94,14 @@ export const pitchBodySchema = z.strictObject({
 export type PitchBody = z.infer<typeof pitchBodySchema>;
 
 /** The only model text the Interface shows (ai.md, Job 3). */
+/** The text of a Pitch is the idea: room for a format, how it works and who does what. */
+export const PITCH_TEXT_MAX = 700;
+/** Sentences in the text of a Pitch. */
+export const PITCH_SENTENCES = { min: 2, max: 5 } as const;
+
 export const pitchSchema = z.strictObject({
   title: z.string().trim().min(1).max(60),
-  text: z.string().trim().min(1).max(400),
+  text: z.string().trim().min(1).max(PITCH_TEXT_MAX),
 });
 export type Pitch = z.infer<typeof pitchSchema>;
 

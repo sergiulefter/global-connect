@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
-import { pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
+import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
@@ -17,6 +17,18 @@ import { sentenceCount } from "./sentences";
 
 /** Every number of a text, as its digits: "12.500" and "12 500" both give 12 and 500. */
 const numbersOf = (text: string): string[] => text.match(/\d+/g) ?? [];
+
+/**
+ * The numbers of a text that could be a fact: above 100 or a percentage.
+ * A small count describes the idea itself ("3 episoade", "24 de ore") and
+ * is allowed; an audience size or a share is never written unless given.
+ */
+const factNumbersOf = (text: string): string[] =>
+  [...text.matchAll(/\d+(?:[.,\s]\d{3})*(\s*%)?/g)].flatMap((m) => {
+    const digits = m[0].match(/\d+/g) ?? [];
+    const whole = Number(digits.join(""));
+    return m[1] !== undefined || whole > 100 || digits.length > 1 ? digits : [];
+  });
 
 /** Words about money, Romanian and English, without diacritics. Whole words: "cost" is not in "Costi". */
 const MONEY_WORDS =
@@ -42,13 +54,14 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
     }
     for (const message of nextStepsProblems(pitch)) ctx.addIssue({ code: "custom", path: ["text"], message });
     const sentences = sentenceCount(pitch.text, names, language);
-    if (sentences < 2 || sentences > 3) {
-      ctx.addIssue({ code: "custom", path: ["text"], message: `${sentences} sentences; write 2 or 3 sentences` });
+    if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {
+      const message = `${sentences} sentences; write ${PITCH_SENTENCES.min} to ${PITCH_SENTENCES.max} sentences`;
+      ctx.addIssue({ code: "custom", path: ["text"], message });
     }
     const written = `${pitch.title} ${pitch.text}`;
-    const numbers = [...new Set(numbersOf(written).filter((n) => !givenNumbers.has(n)))];
+    const numbers = [...new Set(factNumbersOf(written).filter((n) => !givenNumbers.has(n)))];
     if (numbers.length > 0) {
-      ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no number that is not there` });
+      ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no audience size, share or other figure that is not there` });
     }
     const money = [...new Set(moneyWordsOf(written))];
     if (money.length > 0) {
