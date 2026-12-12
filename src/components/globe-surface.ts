@@ -3,34 +3,39 @@ import { tau, type Catalogue, type Point, type Projection } from "./globe-map";
 export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Catalogue, dots: Point[], opacity: number) {
   const { cx, cy, radius: r, project, width, height, zoom } = view;
   const { white } = map;
-  opacity *= Math.max(0, 1 - (zoom - 1) * 1.24);
+  opacity *= 1 - view.interior;
   if (!opacity) return;
   ctx.globalAlpha = opacity;
-  const shade = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.2);
-  shade.addColorStop(0, white + "05");
-  shade.addColorStop(0.57, white + "00");
-  shade.addColorStop(0.78, white + "00");
-  shade.addColorStop(0.825, white + "23");
-  shade.addColorStop(0.835, white + "0c");
+  // The projected silhouette expands slightly faster than the equator.
+  const rim = r / Math.sqrt(1 - view.lens ** 2);
+  const shade = ctx.createRadialGradient(cx, cy, 0, cx, cy, rim * 1.08);
+  shade.addColorStop(0, white + "03");
+  shade.addColorStop(0.72, white + "06");
+  shade.addColorStop(0.87, white + "12");
+  shade.addColorStop(0.92, white + "32");
+  shade.addColorStop(0.93, white + "10");
   shade.addColorStop(1, white + "00");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = white;
+  const dotScale = Math.sqrt(zoom);
   for (const dot of dots) {
     const { x, y, z } = project(dot);
     if (x < 0 || x > width || y < 0 || y > height || z < view.lens) continue;
     const light = (cx - x + cy - y) / r;
-    const size = (1.25 + z * 0.52) * Math.sqrt(zoom);
-    ctx.globalAlpha = opacity * Math.max(0.04, 0.48 - 0.24 * z + 0.17 * light);
-    ctx.fillRect(x, y, size, size);
+    const size = (1.48 + z * 0.48) * dotScale;
+    ctx.globalAlpha = opacity * (0.62 - 0.29 * z + 0.18 * light);
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
   }
   ctx.strokeStyle = white;
-  ctx.lineWidth = 0.8;
-  ctx.globalAlpha = opacity * 0.32;
+  ctx.lineWidth = 1.1;
+  ctx.globalAlpha = opacity * 0.58;
   ctx.beginPath();
-  ctx.arc(cx, cy, r / Math.sqrt(1 - view.lens ** 2), 0, tau);
+  ctx.arc(cx, cy, rim, 0, tau);
   ctx.stroke();
   // The orbit and its offset graduations use the same camera as the Brand markers.
+  ctx.lineWidth = 0.8;
+  ctx.globalAlpha = opacity * 0.32;
   for (const scale of [1, 1.035]) {
     if (scale > 1) ctx.setLineDash([1, 6]);
     ctx.beginPath();

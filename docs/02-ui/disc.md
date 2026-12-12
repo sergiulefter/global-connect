@@ -17,8 +17,12 @@ Both read the same API responses and share the active Opportunity.
   through the centre and beyond the far edge. Zoom has no upper stop.
   Keep the viewing direction, Query and active Opportunity. Once the Globe
   leaves the view, keep the stage clear until the user zooms out or resets.
-  Near points grow and move faster
-  than distant ones. Fade the shell and foreground as the focus passes them.
+  Near points grow and move faster than distant ones. At the starting
+  zoom, emphasize the dotted surface and rim, with faint Project links.
+  As the camera moves in, fade the shell and Brand orbit while bringing
+  the branching links at the focal depth into view. Reverse this balance
+  at the same depths on the way out. Keep hover and Connection Paths clear
+  throughout. Fade the foreground as the focus passes it.
   Reveal more names where they fit. In Explore, the greeting, counts,
   Division key and gesture hints grow and fade as the camera moves in.
   Reverse the effect at the same depths on the way out. Keep the header,
