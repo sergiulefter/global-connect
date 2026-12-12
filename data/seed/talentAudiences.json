@@ -474,5 +474,737 @@
   {
     "talentId": "tal_andra_gogan",
     "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_dan_badea",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_madalin_cirje",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_irina_deaconescu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_dan_frinculescu",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_adrian_pov",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_laura_giurcanu",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_ruxit",
+    "segmentId": "seg_rural_traditional"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_eva_timush",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_nicole_cherry",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_carlas_dreams",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_mariciu",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_alexia_eram",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_rares",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_rares",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_nelu_cortea",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_tania_popa",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_paul_iorga",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_paul_iorga",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_david_mogan",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_theo_zeciu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_zbir",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_zbir",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_zbir",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_speak",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_speak",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_speak",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_delia",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_delia",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_delia",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_theo_rose",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_holy_molly",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "talentId": "tal_mira",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_mira",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_mira",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_rava",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_rava",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_rava",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_ian",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_ian",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_ian",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_oscar",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_oscar",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_oscar",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_anca_dinicu",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_imogen",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_imogen",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_imogen",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_gami",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_gami",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_gami",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_andra",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_andra",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_andra",
+    "segmentId": "seg_diaspora_romanian"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_loredana_groza",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_babasha",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_babasha",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_babasha",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_puya",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_puya",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_puya",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_deliric",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_deliric",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_deliric",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_petre_stefan",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_mihai_bendeac",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_doina_teodoru",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_alina_ceusan",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_carmen_grebenisan",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_stefania",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_stefania",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_stefania",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_bie_adam",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_iraffael",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_emaa",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_emaa",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_emaa",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_feli",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_feli",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_feli",
+    "segmentId": "seg_mature_national_tv_music"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_olivia_addams",
+    "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "talentId": "tal_nane",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_nane",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_nane",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_cheloo",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_teo_teohari",
+    "segmentId": "seg_adults_urban_talk_film"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "segmentId": "seg_young_adults_urban_lifestyle"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "segmentId": "seg_adults_urban_talk_film"
   }
 ]

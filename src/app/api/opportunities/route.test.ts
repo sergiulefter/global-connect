@@ -49,7 +49,7 @@ describe("POST /api/opportunities route", () => {
     expect(parsed.query.resultType).toBe("people");
     expect(parsed.query.goal).toBe("similar_audience");
     expect(parsed.opportunities.length).toBeGreaterThan(0);
-    expect(parsed.opportunities[0].members[0].id).toBe("tal_dracea");
+    expect(parsed.opportunities[0].members[0].id).toBe("tal_madalin_cirje");
   });
 
   it("fills defaults for an empty Query (groups of 2 without an Anchor)", async () => {

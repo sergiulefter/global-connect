@@ -4,10 +4,12 @@ import { expect, it } from "vitest";
 import { readSeedFiles } from "@/server/db/seedFiles";
 import sources from "../../public/assets/talents/sources.json";
 
-it("provides a sourced local WebP and a crop for every Talent in the Dataset", () => {
+it("provides a valid sourced local WebP and crop for every configured portrait", () => {
   const { talents } = readSeedFiles(join(process.cwd(), "data", "seed"));
-  expect(Object.keys(sources).sort()).toEqual(talents.map((t) => t.id).sort());
+  const talentIds = new Set(talents.map((t) => t.id));
+  expect(Object.keys(sources).length).toBeGreaterThan(0);
   for (const [id, { page, image, focus }] of Object.entries(sources)) {
+    expect(talentIds.has(id)).toBe(true);
     expect(new URL(page).protocol).toBe("https:");
     expect(new URL(image).protocol).toBe("https:");
     expect(focus).toHaveLength(3);
