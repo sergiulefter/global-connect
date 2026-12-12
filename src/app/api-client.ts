@@ -33,12 +33,20 @@ export async function getOpportunities(query: Query): Promise<Answer> {
   return post<Answer>("/api/opportunities", { query });
 }
 
-export async function interpret(text: string, language: Lang): Promise<InterpretAnswer> {
-  return post<InterpretAnswer>("/api/ai/interpret", { text, language });
+/** `current`: the Query on screen, which the question may refine. */
+export async function interpret(text: string, language: Lang, current?: Query): Promise<InterpretAnswer> {
+  return post<InterpretAnswer>("/api/ai/interpret", { text, language, ...(current ? { current } : {}) });
 }
 
-export async function getPitch(opportunity: Opportunity, query: Query, dataVersion: number, language: Lang): Promise<Pitch> {
-  const data = await post<PitchAnswer>("/api/ai/pitch", { opportunity, query, dataVersion, language });
+/** `revise`: the idea on screen and the request, for a new version of it. */
+export async function getPitch(
+  opportunity: Opportunity,
+  query: Query,
+  dataVersion: number,
+  language: Lang,
+  revise?: { idea: Pitch; request: string },
+): Promise<Pitch> {
+  const data = await post<PitchAnswer>("/api/ai/pitch", { opportunity, query, dataVersion, language, ...(revise ? { revise } : {}) });
   return data.pitch;
 }
 

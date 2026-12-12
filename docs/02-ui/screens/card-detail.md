@@ -42,6 +42,13 @@ Below 1024 px it is a full-screen sheet (`Panel`).
    - Title in `lg`, then the text. No list under the text.
    - While loading: Skeleton lines. On error: one line Notice; the rest of
      the panel is unaffected.
+   - Under the text: three small buttons with ready requests ("Altă idee",
+     "Mai îndrăzneț", "Într-un format existent") and one text field with a
+     send button for a request typed in (`ai.md`, revising the idea).
+     While a version is written, the current one stays, dimmed, with the
+     progress line; on error, one line Notice under it.
+   - With more than one version: previous/next controls and "{n} din
+     {total}" beside the badge. A new version is shown when it arrives.
 5. **Why this score. The eight Reasons in table order. Each: the
    sentence, and "{points} / {maxPoints}" with a thin bar. A Reason with
    `applicable: false` is shown in `text-subtle` with the sentence "Not

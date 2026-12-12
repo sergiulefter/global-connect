@@ -65,15 +65,20 @@ export function defaultQuery(anchorType: AnchorType | null = null, anchorId: str
 export const languageSchema = z.enum(["ro", "en"]);
 export type Language = z.infer<typeof languageSchema>;
 
-/** The body of `POST /api/ai/interpret`: the question as typed. */
+/** The body of `POST /api/ai/interpret`: the question as typed, and the Query on screen it may refine. */
 export const interpretBodySchema = z.strictObject({
   text: z.string().trim().min(1).max(500),
   language: languageSchema,
+  current: querySchema.optional(),
 });
 
-/** A name of the question that matched no Talent, Project or Brand. */
+/**
+ * A name of the question that matched no Talent, Project or Brand
+ * (`unknown_name`); the one the question starts from, with an Anchor that
+ * stands in for it (`stand_in`) or without one (`unknown_start`).
+ */
 export const unknownNameWarningSchema = z.strictObject({
-  code: z.literal("unknown_name"),
+  code: z.enum(["unknown_name", "stand_in", "unknown_start"]),
   params: z.strictObject({ name: z.string() }),
 });
 
@@ -84,26 +89,29 @@ export const interpretAnswerSchema = z.strictObject({
 });
 export type InterpretAnswer = z.infer<typeof interpretAnswerSchema>;
 
-/** The body of `POST /api/ai/pitch`: one Opportunity as `/api/opportunities` returned it, and what it was returned for. */
-export const pitchBodySchema = z.strictObject({
-  opportunity: opportunitySchema,
-  query: querySchema,
-  dataVersion: count,
-  language: languageSchema,
-});
-export type PitchBody = z.infer<typeof pitchBodySchema>;
-
 /** The only model text the Interface shows (ai.md, Job 3). */
 /** The text of a Pitch is the idea: room for a format, how it works and who does what. */
 export const PITCH_TEXT_MAX = 700;
 /** Sentences in the text of a Pitch. */
 export const PITCH_SENTENCES = { min: 2, max: 5 } as const;
+/** A request typed to revise the idea of a card. */
+export const PITCH_REQUEST_MAX = 200;
 
 export const pitchSchema = z.strictObject({
   title: z.string().trim().min(1).max(60),
   text: z.string().trim().min(1).max(PITCH_TEXT_MAX),
 });
 export type Pitch = z.infer<typeof pitchSchema>;
+
+/** The body of `POST /api/ai/pitch`: one Opportunity as `/api/opportunities` returned it, what it was returned for, and, to revise, the idea on screen and the request. */
+export const pitchBodySchema = z.strictObject({
+  opportunity: opportunitySchema,
+  query: querySchema,
+  dataVersion: count,
+  language: languageSchema,
+  revise: z.strictObject({ idea: pitchSchema, request: z.string().trim().min(1).max(PITCH_REQUEST_MAX) }).optional(),
+});
+export type PitchBody = z.infer<typeof pitchBodySchema>;
 
 export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean() });
 export type PitchAnswer = z.infer<typeof pitchAnswerSchema>;

@@ -5,7 +5,7 @@ import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnsw
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds } from "../../shared/query";
 import type { callModel } from "./modelClient";
-import { nextStepsProblems, platformProblems } from "./pitchChecks";
+import { nextStepsProblems, platformProblems, servicesNamed } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -120,13 +120,15 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   // Before the cache: a request that would be refused is refused also when its Pitch is known.
   const opportunity = engineOpportunity(body, store.data, today);
   const facts = pitchFacts({ ...body, opportunity }, store.data, today);
+  const { talents, projects, brands } = store.data;
+  const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
+
+  if (body.revise !== undefined) return { pitch: await revised(body, facts, names, store.data, call), cached: false };
 
   const key = JSON.stringify([opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
   if (known !== undefined && known.facts === facts) return { pitch: await known.asked, cached: true };
 
-  const { talents, projects, brands } = store.data;
-  const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
   const platforms = ideaPlatformNames({ ...body, opportunity }, store.data);
   // The promise is kept, not the Pitch: two requests for one card make one model call.
   const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms) });
@@ -140,4 +142,17 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     if (cache.get(key)?.asked === asked) cache.delete(key);
     throw error;
   }
+}
+
+/**
+ * ai.md, revising the idea: the same facts, then the idea on screen and what
+ * the team asks. A Platform the request names is the one the idea names.
+ * Never cached: asking again is asking for another version.
+ */
+function revised(body: PitchBody, facts: string, names: string[], data: ActiveData, call: typeof callModel): Promise<Pitch> {
+  const { idea, request } = body.revise!;
+  const message = `${facts}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}\n\n# What the team asks\n${request}`;
+  const asked = servicesNamed(request);
+  const platforms = asked.length > 0 ? asked : ideaPlatformNames(body, data);
+  return call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message, schema: pitchOutputSchema(message, body.language, names, platforms) });
 }

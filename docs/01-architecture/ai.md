@@ -70,10 +70,15 @@ last day of that month when it has no such day.
 Input to the model: the question; lists of Talents (id, name), Projects
 (id, title, type), Brands (id, name), Divisions, Genres, Audience Segments
 and Skills (id, both names); the allowed values of TalentType, ProjectType,
-Role, Platform, EnergyLevel and CommunicationStyle; the period table.
+Role, Platform, EnergyLevel and CommunicationStyle; the period table; and,
+when the question follows an answer on screen, the current search: the
+fields of the Query on screen that differ from their defaults.
 
 Output from the model: any subset of the Query fields, plus `unknownNames`
-(names in the question that match no Talent, Project or Brand).
+(names in the question that match no Talent, Project or Brand), plus
+`unknownStart` (the name of `unknownNames` the question starts from, when
+it starts from one), plus `mode` (`new` or `refine`) when a current search
+was given.
 
 The model chooses the Anchor: the one thing the question starts from. A
 question may start from a Talent, a Project, a Brand, a Genre or an
@@ -105,8 +110,46 @@ After validation the server fills defaults, checks the rules of
 `query-spec.md`, and returns the Query. If the rules fail, that counts as a
 validation failure (step 5 of the client).
 
-Each question is a fresh search. The model is not given the previous
-question or the previous Query.
+### A name the data does not have
+
+When the question starts from a company, brand, festival or show that is
+in no list ("o campanie eMAG"), the model writes that name in
+`unknownStart` (it is also in `unknownNames`):
+- If the model knows what it is (as anyone knows eMAG or Dacia), it writes as the Anchor the
+  Audience Segment of its main public, or the Genre when the name is a
+  music event or brand of one style, from its own general knowledge. The
+  answer carries the warning `stand_in` with the name; the Interface says
+  that the Anchor stands in for the name and was chosen by the AI. The
+  Anchor shows as a Filter Chip like any other and can be changed.
+- If it has never heard of it, or the name could be several things, it writes
+  no Anchor. The answer carries the warning `unknown_start` with the name,
+  and the Interface does not run the Query: it says that the name is not
+  in the data and asks for the public or the genre instead. It never shows
+  results for a search the question did not ask for.
+
+The server refuses (validation failure) an `unknownStart` that is not in
+`unknownNames`, and an `unknownStart` with an Anchor that is not a Segment
+or a Genre. Other names of `unknownNames` give `unknown_name` as before.
+
+### Refining the search on screen
+
+The conversation is what is on screen: the model is given the current
+search, never the previous questions. After an answer, the Interface sends
+the current Query with the next question. The model writes `mode`:
+- `new` when the question names another starting point or asks something
+  that does not build on the current search. The fields written are a
+  fresh Query, as without a current search.
+- `refine` otherwise ("fără externi", "doar pe TikTok", "acum pentru
+  martie", "scoate-l pe X"). The fields written are the changes. The
+  server starts from the current search and replaces each field the model
+  wrote; a list written replaces the whole current list, so the model
+  copies the items it keeps. When a refine changes the Anchor, `resultType`
+  and `goal` return to their defaults unless the model wrote them
+  (`query-spec.md` rule 9).
+
+The result is validated like any Query. The Filter Chips show the new
+Query; a filter changed by hand is part of the current search of the next
+question. Without a current search, `mode` is ignored.
 
 By default, submitting a question again after the previous answer has
 finished makes a fresh model call. Only `INTERPRET_RESPONSE_CACHE=true`
@@ -117,7 +160,7 @@ Provider's prompt cache and the Pitch cache unchanged.
 
 With either setting, concurrent requests with the same inputs share one
 model call, including any validation retry. Both sharing and reuse require
-the same question after trimming, today's date, Data Version, exact system
+the same question after trimming, the same current search, today's date, Data Version, exact system
 message and Interpret model settings. The system message covers changes
 to the lists even if a reset reuses a Data Version. Errors are never cached.
 Each request still checks the Store for removed ids before returning, and
@@ -136,6 +179,10 @@ Examples the prompt must handle (asked on 2026-12-13):
 | "Cine se potrivește cu TALENT_A pentru un videoclip, dar nu TALENT_D, cu buget 10000?" | anchor talent A, people, projectType music_video, excludeTalentIds [D], budget 10000 |
 | "Who should Xyz Unknown work with?" | unknownNames ["Xyz Unknown"], no anchor |
 | "Ce pereche de invitați s-ar potrivi la Testul Poligraf?" | anchor project `prj_testul_poligraf`, groups, groupSize 2, roles [guest] |
+| "Pe cine îmi recomanzi pentru o campanie eMAG?" | unknownNames ["eMAG"], unknownStart "eMAG", anchor segment of its public (e.g. `seg_mainstream_national_family`), people |
+| "Pe cine îmi recomanzi pentru o campanie Zorbix Qwel?" (a name no one knows) | unknownNames and unknownStart "Zorbix Qwel", no anchor |
+| "fără externi", current search anchor brand `brd_brizzo_fizz` | mode refine, includeExternal false; the result keeps the Brand Anchor |
+| "Cine ar fi potrivit ca invitat la Testul Poligraf?", current search anchor brand `brd_brizzo_fizz` | mode new, anchor project `prj_testul_poligraf`, roles [guest] |
 
 ## Job 2: Extract
 
@@ -236,6 +283,22 @@ that are not in the input.
 
 Cache: in memory, keyed by Opportunity id + the Query as text + Data
 Version + language.
+
+### Revising the idea
+
+On an open card the team can ask for another version of the idea: one of
+three ready requests ("Altă idee", "Mai îndrăzneț", "Într-un format
+existent") or a request typed in (at most 200 characters). The input is
+the same as above, plus the idea on screen (title and text) and the
+request. The model writes a new version for the same people that does what
+the request asks; every rule and check above still holds, and a request
+that asks for something a rule forbids gets the rest done without it.
+
+A Platform or online service the request names is the one the idea must
+name ("pe TikTok"), in place of the Platforms the idea may name. Versions
+are not cached: asking again gives a new idea. The Interface keeps the
+versions of a card in the order they were written and shows one at a time
+("2 din 3"); they are lost with a new answer, like the Pitch.
 
 ## In the interface
 
