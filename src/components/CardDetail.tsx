@@ -15,6 +15,120 @@ import { Skeleton } from "./Skeleton";
 
 export type PitchState = { status: "loading" } | { status: "ready"; pitch: Pitch } | { status: "error"; code: string };
 
+/** A sphere like the ones on the Disc, in a Division colour. */
+export function Sphere({ divisionIndex, label, size = "md" }: { divisionIndex: number; label: string; size?: "md" | "lg" }) {
+  const c = divisionVar(divisionIndex);
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center rounded-full font-semibold text-text shadow-float ${size === "lg" ? "size-11 text-xs" : "size-9 text-xs"}`}
+      style={{
+        background: `radial-gradient(circle at 34% 28%, color-mix(in srgb, ${c} 55%, var(--color-text)) 0%, ${c} 26%, color-mix(in srgb, ${c} 62%, var(--color-stage)) 74%, color-mix(in srgb, ${c} 38%, var(--color-stage)) 100%)`,
+        textShadow: "0 1px 2px color-mix(in srgb, var(--color-stage) 60%, transparent)",
+      }}
+    >
+      {label}
+    </span>
+  );
+}
+
+const initials = (name: string) =>
+  name
+    .replace(/\(.*\)/, "")
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+/**
+ * One Connection Path drawn as a route: a point per Talent, a line per
+ * shared Project with its title under it. The lines draw in one after another.
+ */
+function RouteView({
+  path,
+  index,
+  o,
+  meta,
+  t,
+  names,
+  reduce,
+}: {
+  path: Opportunity["connectionPaths"][number];
+  index: number;
+  o: Opportunity;
+  meta: Meta;
+  t: Translate;
+  names: Names;
+  reduce: boolean;
+}) {
+  const ids = path.distance === 2 && path.viaTalentId ? [path.fromId, path.viaTalentId, path.toId] : [path.fromId, path.toId];
+  const links = path.distance === null ? [null] : path.projectIds;
+  const divOf = (id: string) => divisionIndexOf(meta, meta.talents.find((x) => x.id === id)?.divisionId ?? "");
+  const inAnswer = (id: string) => o.members.some((m) => m.id === id);
+  const sentence =
+    path.distance === 1
+      ? t("card.pathDirect", { a: names.talent(path.fromId), b: names.talent(path.toId), project: names.project(path.projectIds[0]) })
+      : path.distance === 2
+        ? `${names.talent(path.fromId)} → ${names.talent(path.viaTalentId ?? "")} → ${names.talent(path.toId)}: ${path.projectIds.map(names.project).join("; ")}`
+        : `${names.talent(path.fromId)}, ${names.talent(path.toId)}: ${t("card.pathNone")}`;
+  const base = 0.25 + index * 0.5;
+  const columns = ids.map(() => "minmax(0,auto)").join(" minmax(0,1fr) ");
+
+  return (
+    <figure>
+      <figcaption className="sr-only">{sentence}</figcaption>
+      <div aria-hidden className="grid items-start" style={{ gridTemplateColumns: columns }}>
+        {ids.map((id, i) => (
+          <div key={id} className="contents">
+            <motion.div
+              className="flex w-20 flex-col items-center gap-2 text-center"
+              initial={reduce ? false : { opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Sphere divisionIndex={divOf(id)} label={initials(names.talent(id))} size={inAnswer(id) ? "lg" : "md"} />
+              <span className={`line-clamp-2 text-xs ${inAnswer(id) ? "font-semibold text-text" : "text-text-muted"}`}>{names.talent(id)}</span>
+            </motion.div>
+            {i < ids.length - 1 && (
+              <div className="flex min-w-0 flex-col items-stretch gap-2 px-1 pt-5">
+                {links[i] === null ? (
+                  <motion.span
+                    className="block h-0 border-t border-dashed border-text-subtle"
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.6, delay: reduce ? 0 : base + 0.2 }}
+                  />
+                ) : (
+                  <span className="relative block h-0.5 overflow-hidden rounded-full bg-meter-track">
+                    <motion.span
+                      className="absolute inset-0 origin-left"
+                      style={{ background: `linear-gradient(90deg, ${divisionVar(divOf(id))}, ${divisionVar(divOf(ids[i + 1]))})` }}
+                      initial={reduce ? false : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.6, delay: reduce ? 0 : base + i * 0.35 + 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  </span>
+                )}
+                <motion.span
+                  className="line-clamp-3 text-center text-xs text-text-subtle"
+                  title={links[i] ? names.project(links[i]!) : undefined}
+                  initial={reduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.35 + 0.5 }}
+                >
+                  {links[i] ? names.project(links[i]!) : t("card.pathNone")}
+                </motion.span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 function Block({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
     <section id={id} className="border-t border-line py-6">
@@ -47,12 +161,14 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
 
 export function CardDetail({
   o,
+  meta,
   aiOn,
   pitch,
   t,
   names,
 }: {
   o: Opportunity;
+  meta: Meta;
   aiOn: boolean;
   pitch: PitchState | undefined;
   t: Translate;
@@ -73,6 +189,16 @@ export function CardDetail({
         <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
         <ScoreMark score={o.score} size="2xl" count />
       </div>
+
+      {o.connectionPaths.length > 0 && (
+        <Block title={t("card.connected")}>
+          <div className="flex flex-col gap-6">
+            {o.connectionPaths.map((p, i) => (
+              <RouteView key={i} path={p} index={i} o={o} meta={meta} t={t} names={names} reduce={!!reduce} />
+            ))}
+          </div>
+        </Block>
+      )}
 
       {aiOn && (
         <Block title={t("card.pitch")} id="pitch">
@@ -156,32 +282,6 @@ export function CardDetail({
               </>
             )}
           </dl>
-        </Block>
-      )}
-
-      {o.connectionPaths.length > 0 && (
-        <Block title={t("card.connected")}>
-          <ul className="flex flex-col gap-3 text-base">
-            {o.connectionPaths.map((p, i) => (
-              <li key={i}>
-                {p.distance === 1 && t("card.pathDirect", { a: nameOf(p.fromId), b: nameOf(p.toId), project: names.project(p.projectIds[0]) })}
-                {p.distance === 2 && (
-                  <>
-                    <span>
-                      {nameOf(p.fromId)} <span className="text-text-subtle">→</span> {names.talent(p.viaTalentId ?? "")}{" "}
-                      <span className="text-text-subtle">→</span> {nameOf(p.toId)}
-                    </span>
-                    <span className="mt-1 block text-xs text-text-subtle">{p.projectIds.map(names.project).join(" · ")}</span>
-                  </>
-                )}
-                {p.distance === null && (
-                  <span className="text-text-muted">
-                    {nameOf(p.fromId)} · {nameOf(p.toId)}: {t("card.pathNone")}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
         </Block>
       )}
 

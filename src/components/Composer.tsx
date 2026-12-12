@@ -18,6 +18,7 @@ export function Composer({
   onSubmit,
   autoFocus,
   status,
+  hero = false,
 }: {
   t: Translate;
   busy: boolean;
@@ -26,9 +27,12 @@ export function Composer({
   onSubmit: (text: string) => void;
   autoFocus: boolean;
   status?: ReactNode;
+  /** In the middle of the stage before the first answer: suggestions stay open, below the field. */
+  hero?: boolean;
 }) {
   const [text, setText] = useState("");
-  const [open, setOpen] = useState(false);
+  const [focusOpen, setOpen] = useState(false);
+  const open = hero || focusOpen;
   const ref = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
 
@@ -44,6 +48,48 @@ export function Composer({
     ref.current?.focus();
   };
 
+  const suggestions = (
+      <AnimatePresence initial={false}>
+      {open && (examples.length > 0 || recent.length > 0) && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          <div className={`grid gap-4 pb-3 ${examples.length > 0 && recent.length > 0 ? "md:grid-cols-2" : ""}`}>
+            {[
+              { title: t("ask.examples"), items: examples, icon: CornerDownLeft },
+              { title: t("ask.recent"), items: recent, icon: History },
+            ]
+              .filter((g) => g.items.length > 0)
+              .map((g) => (
+                <div key={g.title} className="min-w-0">
+                  <p className="px-2 pb-1 text-xs text-text-subtle">{g.title}</p>
+                  <ul>
+                    {g.items.map((q) => (
+                      <li key={q}>
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => fill(q)}
+                          className="flex min-h-9 w-full items-center gap-2 rounded-control px-2 text-left text-xs text-text-muted hover:bg-raised hover:text-text"
+                        >
+                          <g.icon aria-hidden className="size-3.5 shrink-0 text-text-subtle" />
+                          <span className="truncate">{q}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <div
       ref={root}
@@ -51,46 +97,7 @@ export function Composer({
         if (!root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <AnimatePresence initial={false}>
-        {open && (examples.length > 0 || recent.length > 0) && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className={`grid gap-4 pb-3 ${examples.length > 0 && recent.length > 0 ? "md:grid-cols-2" : ""}`}>
-              {[
-                { title: t("ask.examples"), items: examples, icon: CornerDownLeft },
-                { title: t("ask.recent"), items: recent, icon: History },
-              ]
-                .filter((g) => g.items.length > 0)
-                .map((g) => (
-                  <div key={g.title} className="min-w-0">
-                    <p className="px-2 pb-1 text-xs text-text-subtle">{g.title}</p>
-                    <ul>
-                      {g.items.map((q) => (
-                        <li key={q}>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => fill(q)}
-                            className="flex min-h-9 w-full items-center gap-2 rounded-control px-2 text-left text-xs text-text-muted hover:bg-raised hover:text-text"
-                          >
-                            <g.icon aria-hidden className="size-3.5 shrink-0 text-text-subtle" />
-                            <span className="truncate">{q}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
+      {!hero && suggestions}
       <div className="flex items-end gap-2 rounded-control bg-raised py-2 pr-2 pl-4 ring-line-strong transition-shadow duration-150 focus-within:ring-1">
         <label htmlFor="composer" className="sr-only">
           {t("ask.composerLabel")}
@@ -129,6 +136,7 @@ export function Composer({
         </button>
       </div>
       {status}
+      {hero && <div className="mt-3">{suggestions}</div>}
     </div>
   );
 }

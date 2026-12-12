@@ -60,6 +60,9 @@ interface (data source, version links).
 | Score counting up | First card, detail panel | A new answer arrived |
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
+| Camera turn | Disc | The sector of the active Opportunity comes to the front (new answer, pin, open) |
+| Composer moving from the middle of the stage to its dock, list entering | Ask screen | The first answer arrived |
+| Route lines drawing in one after another | Card detail | How the members are connected |
 | Slow sweep across the Disc, spheres floating ±2 px, breathing glow | Disc | Ambient: the stage is live (rule 9) |
 
 ## Colour tokens
@@ -141,7 +144,9 @@ on hover.
   floating glass panel on the left, 380 px wide (460 px from 1280 px). The
   rest is the stage: the Disc, and the Composer dock floating at its
   bottom. The page does not scroll; the list scrolls inside its panel.
-- **Side panels** (card detail, "Filters") slide in from the right
+- **The card detail** takes the place of the result list in the left
+  panel from 1024 px (`screens/card-detail.md`).
+- **Side panels** ("Filters"; the card detail below 1024 px) slide in from the right
   over a `scrim`, at most 576 px wide.
 - **768 to 1023 px:** no Disc. One column: header, Composer, list. The
   Backdrop stays.

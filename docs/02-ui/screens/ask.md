@@ -110,9 +110,15 @@ earlier answers on the page.
 - No results: EmptyState "No opportunity matches these filters" and a
   "Clear filters" button. The Disc shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
-- First visit, no Query: no results, one greeting line in the list, the
-  Composer focused. With the AI Switch off: the default Query results (no
-  Anchor, pairs).
+- First visit, no Query, from 1024 px: no result list. The Composer sits
+  large in the middle of the stage, over the Disc, with the greeting line
+  above it and the example questions open below it, focused; the Disc
+  fills the whole width and shows only the catalogue. When the first
+  answer arrives it is one transition: the Composer moves to its dock, the
+  Disc moves right to make room, the list enters from the left, the
+  spheres fly in from the centre and the Disc turns to the first card's
+  sector. Below 1024 px: one greeting line above the Composer, focused.
+  With the AI Switch off: the default Query results (no Anchor, pairs).
 
 ## Done means
 

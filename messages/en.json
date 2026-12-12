@@ -250,5 +250,6 @@
   "disc.question": "The question",
   "disc.ring1": "1–3",
   "disc.ring2": "4–6",
-  "disc.ring3": "7–10"
+  "disc.ring3": "7–10",
+  "card.backToList": "Back to the list"
 }

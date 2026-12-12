@@ -8,7 +8,7 @@
   the theme. Everything here is also in the cards or the detail panel.
 */
 import { useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Answer, Meta, Opportunity } from "@/app/ask-fixture";
 import type { Translate } from "@/app/providers";
 import type { Names } from "@/i18n/sentences";
@@ -20,7 +20,7 @@ import { memberNames } from "./OpportunityCard";
 const P = 1200;
 const RINGS = [0.42, 0.64, 0.86];
 const CATALOGUE_BAND = 0.97;
-const GAP_FRONT = 40;
+const GAP_RINGS = 40;
 const GAP_SECTOR = 4;
 const MARGIN = { top: 92, bottom: 150, side: 24 };
 const BASE_R = 18;
@@ -59,8 +59,19 @@ interface Camera {
   T: number;
   yaw: number;
   baseT: number;
+  /** The turn that brings the active sector to the front; parallax adds to it. */
+  turn: number;
+  turnTarget: number;
   targetYaw: number;
   targetTilt: number;
+}
+
+/** The yaw that brings a plane angle to the front (-90°), by the shortest way from `from`. */
+function yawToFront(midDeg: number, from: number): number {
+  let target = rad(-90 - midDeg);
+  while (target - from > Math.PI) target -= 2 * Math.PI;
+  while (target - from < -Math.PI) target += 2 * Math.PI;
+  return target;
 }
 interface Geo {
   cx: number;
@@ -90,9 +101,10 @@ interface Sector {
 }
 
 function sectors(count: number): Sector[] {
-  const avail = 360 - GAP_FRONT - GAP_SECTOR * Math.max(0, count - 1);
+  const avail = 360 - GAP_RINGS - GAP_SECTOR * Math.max(0, count - 1);
   const w = avail / Math.max(1, count);
-  let a = -90 + GAP_FRONT / 2;
+  // the gap for the ring names sits at the back at yaw 0; the camera turns the rest
+  let a = 90 + GAP_RINGS / 2;
   return Array.from({ length: count }, (_, div) => {
     const s = { div, start: a, end: a + w, mid: a + w / 2, width: w };
     a += w + GAP_SECTOR;
@@ -156,12 +168,13 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
     let step = n > 1 ? Math.min(40, spread / (n - 1)) : 0;
     const offset = (k: number) => (k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step);
     let stagger = 0;
-    const fits = () => {
+    // spheres must not touch with the sector at the front and at the back of the turning disc
+    const fitsAt = (yaw: number) => {
       const pts = g
         .map((e, k) => {
           const radius = rr + (k % 2 ? stagger : 0);
           const [px, py] = pol(radius, sec.mid + offset(k));
-          const p = project(px, py, LIFT, baseT, 0, 0, 0);
+          const p = project(px, py, LIFT, baseT, yaw, 0, 0);
           return { a: offset(k), x: p.x, y: p.y, r: sphereRadius(reach.get(e.id) ?? null) * p.s };
         })
         .sort((a, b) => a.a - b.a);
@@ -169,6 +182,7 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
         if (Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) < pts[i].r + pts[i - 1].r + 10) return false;
       return true;
     };
+    const fits = () => fitsAt(rad(-90 - sec.mid)) && fitsAt(rad(90 - sec.mid));
     for (let it = 0; it < 80 && n > 1 && !fits(); it++) {
       step += 2;
       // when the ring runs out of sector, the spheres take two rows of the ring
@@ -201,13 +215,12 @@ function layoutDisc(meta: Meta, answer: Answer | null, geo: Geo, baseT: number):
   return { secs, items, best };
 }
 
-function fit(w: number, h: number, count: number): { geo: Geo; baseT: number } {
+function fit(w: number, h: number): { geo: Geo; baseT: number } {
   const uw = w - 2 * MARGIN.side;
   const uh = h - MARGIN.top - MARGIN.bottom;
   const ratio = uh / Math.max(1, uw);
   const k = Math.min(1, Math.max(0, (ratio - 0.6) / 0.4));
   const baseT = rad(54 - 16 * k);
-  const secs = sectors(count);
   const bb = (R: number) => {
     let x0 = 1e9;
     let x1 = -1e9;
@@ -224,10 +237,11 @@ function fit(w: number, h: number, count: number): { geo: Geo; baseT: number } {
       const p = project(px, py, 0, baseT, 0, 0, 0);
       add(p.x, p.y);
     }
-    for (const s of secs) {
-      const [px, py] = pol(R + 30, s.mid);
+    // the camera turns, so a sector name may stand at any angle
+    for (let d = 0; d < 360; d += 15) {
+      const [px, py] = pol(R + 30, d);
       const p = project(px, py, 0, baseT, 0, 0, 0);
-      add(p.x, p.y - backLift(s.mid, baseT), Math.abs(Math.cos(rad(s.mid))) > 0.3 ? 150 : 80, 12);
+      add(p.x, p.y - backLift(d, baseT), Math.abs(Math.cos(rad(d))) > 0.3 ? 150 : 80, 12);
     }
     const b = project(0, RINGS[2] * R, LIFT_ACTIVE, baseT, 0, 0, 0);
     add(b.x, b.y, 30 * b.s, 30 * b.s + 24);
@@ -252,6 +266,9 @@ interface Props {
   meta: Meta;
   answer: Answer | null;
   activeId: string | null;
+  /** The Opportunity whose sector the camera turns to: opened, else pinned, else the first. */
+  turnToId: string | null;
+  detailOpen: boolean;
   pinned: Opportunity | null;
   onHover: (id: string | null) => void;
   onPin: (id: string) => void;
@@ -261,12 +278,12 @@ interface Props {
 }
 
 export function Disc(props: Props) {
-  const { meta, answer, activeId, pinned, t, names, onPin, onOpen } = props;
+  const { meta, answer, activeId, pinned, detailOpen, t, names, onPin, onOpen } = props;
   const reduce = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const live = useRef(props);
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const size = useRef<{ w: number; h: number } | null>(null);
 
   useEffect(() => {
     live.current = props;
@@ -275,7 +292,9 @@ export function Disc(props: Props) {
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    const ro = new ResizeObserver(([e]) => {
+      size.current = { w: e.contentRect.width, h: e.contentRect.height };
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -283,9 +302,12 @@ export function Disc(props: Props) {
   // the drawing loop
   useEffect(() => {
     const el = svg.current;
-    if (!el || !size || size.w < 200) return;
-    const { geo, baseT } = fit(size.w, size.h, meta.divisions.length);
-    const cam: Camera = { T: baseT, yaw: 0, baseT, targetYaw: 0, targetTilt: 0 };
+    if (!el) return;
+    let geo: Geo = { cx: 0, cy: 0, R: 0, w: 0, h: 0 };
+    let baseT = rad(54);
+    const cam: Camera = { T: baseT, yaw: 0, baseT, turn: 0, turnTarget: 0, targetYaw: 0, targetTilt: 0 };
+    let fittedFor = "";
+    let firstFit = true;
     const colours = meta.divisions.map((_, i) => divisionValue(i));
     const c = {
       stage: themeValue("--color-stage"),
@@ -309,8 +331,9 @@ export function Disc(props: Props) {
       return widths.get(k)!;
     };
 
-    let layout = layoutDisc(meta, live.current.answer, geo, baseT);
-    let lastAnswer = live.current.answer;
+    let layout: Layout = { secs: [], items: [], best: new Map() };
+    let lastAnswer: Answer | null | undefined = undefined;
+    let lastTurnId: string | null | undefined = undefined;
     let answerT = performance.now();
     let hoverCat: string | null = null;
     let hits: { kind: "ans" | "cat"; id: string; x: number; y: number; r: number; z: number }[] = [];
@@ -348,17 +371,48 @@ export function Disc(props: Props) {
 
     const frame = (now: number) => {
       const p = live.current;
+      const sz = size.current;
+      if (!sz || sz.w < 200) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      // the stage changes size (first answer, window): fit again, keep everything else
+      const sizeKey = `${Math.round(sz.w)}x${Math.round(sz.h)}`;
+      if (sizeKey !== fittedFor) {
+        fittedFor = sizeKey;
+        const f = fit(sz.w, sz.h);
+        geo = f.geo;
+        baseT = f.baseT;
+        cam.baseT = baseT;
+        if (firstFit) cam.T = baseT;
+        firstFit = false;
+        layout = layoutDisc(meta, p.answer, geo, baseT);
+      }
       if (p.answer !== lastAnswer) {
         lastAnswer = p.answer;
         layout = layoutDisc(meta, p.answer, geo, baseT);
         answerT = now;
       }
+      // camera turn: the sector of the opened, pinned or first Opportunity comes to the front
+      if (p.turnToId !== lastTurnId) {
+        lastTurnId = p.turnToId;
+        const o = p.answer?.opportunities.find((x) => x.id === p.turnToId);
+        const div = o ? meta.divisions.findIndex((d) => d.id === o.members[0].divisionId) : -1;
+        const sec = layout.secs[div];
+        if (sec) {
+          cam.turnTarget = yawToFront(sec.mid, cam.turn);
+          if (reduce) cam.turn = cam.turnTarget;
+        }
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!reduce) {
+        cam.turn += (cam.turnTarget - cam.turn) * (1 - Math.exp(-3.2 * dt));
         const k = 1 - Math.exp(-7 * dt);
-        cam.yaw += (cam.targetYaw - cam.yaw) * k;
+        cam.yaw += (cam.turn + cam.targetYaw - cam.yaw) * k;
         cam.T += (cam.baseT + cam.targetTilt - cam.T) * k;
+      } else {
+        cam.yaw = cam.turn;
       }
       const ts = now / 1000;
       const R = geo.R;
@@ -381,11 +435,11 @@ export function Disc(props: Props) {
           out.push(`<polygon points="${centre.x},${centre.y} ${poly(R * 0.98, s - 3, s, 1)}" fill="${c.text}" opacity="${(0.022 * (1 - i / 10)).toFixed(4)}"/>`);
         }
       }
-      const g0 = -90 - GAP_FRONT / 2 + 5;
-      const g1 = -90 + GAP_FRONT / 2 - 5;
+      const g0 = 90 - GAP_RINGS / 2 + 5;
+      const g1 = 90 + GAP_RINGS / 2 - 5;
       RINGS.forEach((f) => out.push(`<polyline points="${poly(R * f, g1, g0 + 360)}" fill="none" stroke="${c.line}" stroke-width="1"/>`));
       [t("disc.ring1"), t("disc.ring2"), t("disc.ring3")].forEach((s, i) => {
-        const [px, py] = pol(R * RINGS[i], -90);
+        const [px, py] = pol(R * RINGS[i], 90);
         const q = proj(px, py, 0);
         out.push(`<text x="${q.x}" y="${q.y + 4}" text-anchor="middle" font-size="12" fill="${c.subtle}" style="font-variant-numeric:tabular-nums">${esc(s)}</text>`);
       });
@@ -408,8 +462,9 @@ export function Disc(props: Props) {
         out.push(`<polyline points="${arc}" fill="none" stroke="${col}" stroke-width="${lit ? 2.5 : 1.5}" opacity="${lit ? 1 : 0.45}" stroke-linecap="round"/>`);
         const [px, py] = pol(R + 30, s.mid);
         const q0 = proj(px, py, 0);
-        const q = { x: q0.x, y: q0.y - backLift(s.mid, cam.T) };
-        const cs = Math.cos(rad(s.mid));
+        const seen = s.mid + (cam.yaw * 180) / Math.PI;
+        const q = { x: q0.x, y: q0.y - backLift(seen, cam.T) };
+        const cs = Math.cos(rad(seen));
         const anchor = cs > 0.25 ? "start" : cs < -0.25 ? "end" : "middle";
         const label = meta.divisions[s.div].name;
         const w = tw(label, 500, 13);
@@ -471,7 +526,7 @@ export function Disc(props: Props) {
       }
 
       // Connection Paths of the active Opportunity
-      const pills: { text: string; cx: number; cy: number }[] = [];
+      const pills: { text: string; cx: number; cy: number; along: [number, number][] }[] = [];
       if (act && pathProg > 0) {
         const at = (id: string) => spheres.find((s) => s.it.id === id) ?? (anchorTalent?.id === id ? { top: centreTop, it: { div: centreSphere.div } } : null);
         act.connectionPaths.forEach((cp, pi) => {
@@ -513,7 +568,16 @@ export function Disc(props: Props) {
             }
             if (project && pathProg >= 1) {
               const title = names.project(project);
-              pills.push({ text: title.length > 34 ? `${title.slice(0, 33).trimEnd()}…` : title, cx: mx, cy: (A.top.y + 2 * my + B.top.y) / 4 });
+              const at = (u: number): [number, number] => [
+                (1 - u) * (1 - u) * A.top.x + 2 * (1 - u) * u * mx + u * u * B.top.x,
+                (1 - u) * (1 - u) * A.top.y + 2 * (1 - u) * u * my + u * u * B.top.y,
+              ];
+              pills.push({
+                text: title.length > 34 ? `${title.slice(0, 33).trimEnd()}…` : title,
+                cx: mx,
+                cy: (A.top.y + 2 * my + B.top.y) / 4,
+                along: [at(0.3), at(0.7)],
+              });
             }
           });
         });
@@ -603,25 +667,27 @@ export function Disc(props: Props) {
         place(centreTop.x, centreTop.y, centreSphere.R, centreSphere.label, true, true, 14, [[centreTop.x - w / 2, centreTop.y + centreSphere.R + 8]]);
       }
       spheres.filter((s) => s.it.kind === "ans" && s.isAct).forEach((s) => place(s.top.x, s.top.y, s.R, s.it.name, true, true));
-      const pillBoxes = pills.map((pl) => {
+      // a pill tries above the arc's top, beside it, then two other points of the arc;
+      // with no free place it is left out (the route in the detail names the Project)
+      const pillBoxes = pills.flatMap((pl) => {
         const w = tw(pl.text, 400, 12) + 18;
         const H = 24;
-        const cands: [number, number][] = [
-          [0, -22],
-          [0, -46],
-          [-w / 2 - 10, -10],
-          [w / 2 + 10, -10],
+        const centres: [number, number][] = [
+          [pl.cx, pl.cy - 22],
+          [pl.cx, pl.cy - 46],
+          [pl.cx - w / 2 - 10, pl.cy - 10],
+          [pl.cx + w / 2 + 10, pl.cy - 10],
+          ...pl.along.map(([x, y]): [number, number] => [x, y - 22]),
+          ...pl.along.map(([x, y]): [number, number] => [x, y + 22]),
         ];
-        let chosen = { x0: pl.cx - w / 2, x1: pl.cx + w / 2, y0: pl.cy - 22 - H / 2, y1: pl.cy - 22 + H / 2 };
-        for (const [dx, dy] of cands) {
-          const b = { x0: pl.cx + dx - w / 2, x1: pl.cx + dx + w / 2, y0: pl.cy + dy - H / 2, y1: pl.cy + dy + H / 2 };
+        for (const [x, y] of centres) {
+          const b = { x0: x - w / 2, x1: x + w / 2, y0: y - H / 2, y1: y + H / 2 };
           if (overlap(b) === 0) {
-            chosen = b;
-            break;
+            obstacles.push(b);
+            return [{ ...b, text: pl.text }];
           }
         }
-        obstacles.push(chosen);
-        return { ...chosen, text: pl.text };
+        return [];
       });
       spheres
         .filter((s) => s.it.kind === "cat" && (s.hov || s.via))
@@ -690,7 +756,7 @@ export function Disc(props: Props) {
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("click", onClick);
     };
-  }, [size, meta, reduce, t, names]);
+  }, [meta, reduce, t, names]);
 
   const list = answer?.opportunities ?? [];
   const active = list.find((o) => o.id === activeId) ?? null;
@@ -706,14 +772,16 @@ export function Disc(props: Props) {
             <span className="tabular">{t("card.rank", { n: place })}</span>
             <span className="text-base font-semibold text-text">{memberNames(active)}</span>
             <span className="tabular text-text">{active.score}</span>
-            {pinned && (
+            {pinned && !detailOpen && (
               <Button size="sm" variant="ghost" onClick={() => onPin(pinned.id)}>
                 {t("card.release")}
               </Button>
             )}
-            <Button size="sm" variant="secondary" onClick={() => onOpen(active.id)}>
-              {t("card.openDetail")}
-            </Button>
+            {!detailOpen && (
+              <Button size="sm" variant="secondary" onClick={() => onOpen(active.id)}>
+                {t("card.openDetail")}
+              </Button>
+            )}
           </div>
         )}
       </div>

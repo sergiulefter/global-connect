@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { Button } from "@/components/Button";
 import { CardDetail, CardDetailTitle, type PitchState } from "@/components/CardDetail";
@@ -44,11 +45,20 @@ const PANEL_FIELDS: ChipField[] = [
   "excludeTalentIds",
 ];
 
+const LG = "(min-width: 1024px)";
+const subscribeLg = (cb: () => void) => {
+  const m = window.matchMedia(LG);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
+
 type AskState = { status: "idle"; unknownNames: string[] } | { status: "busy" } | { status: "error"; code: string };
 
 export default function AskPage() {
   const { t, lang, setLang, aiOn, setAiOn, query, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
   const reduce = useReducedMotion();
+  const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
   /* ---------- data ---------- */
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -99,19 +109,23 @@ export default function AskPage() {
   /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const active = list.find((o) => o.id === hoverId) ?? list.find((o) => o.id === pinnedId) ?? list[0] ?? null;
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = list.find((o) => o.id === openId) ?? null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
+  // While the detail is open, the Disc shows that Opportunity whatever the pointer hovers.
+  const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? list[0] ?? null;
+  const turnTo = opened ?? pinned ?? list[0] ?? null;
   const activeDivision = active && meta ? divisionIndexOf(meta, active.members[0].divisionId) : null;
   const pin = useCallback((id: string) => setPinnedId((p) => (p === id ? null : id)), []);
 
-  /* ---------- detail panel and Pitch ---------- */
-  const [openId, setOpenId] = useState<string | null>(null);
+  /* ---------- detail and Pitch ---------- */
   const [pitches, setPitches] = useState<Record<string, PitchState>>({});
-  const opened = list.find((o) => o.id === openId) ?? null;
   const pitchKey = (id: string) => `${id}|${data?.dataVersion}|${lang}|${queryKey}`;
   const openDetail = useCallback(
     (id: string, atPitch = false) => {
       setOpenId(id);
+      setPinnedId(id);
+      setHoverId(null);
       const o = list.find((x) => x.id === id);
       if (aiOn && o && data && effective) {
         const k = `${id}|${data.dataVersion}|${lang}|${queryKey}`;
@@ -127,6 +141,15 @@ export default function AskPage() {
     [list, aiOn, data, effective, lang, queryKey, pitches, reduce],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
+  // In the left panel the detail closes on Escape (the Panel does it below 1024 px).
+  useEffect(() => {
+    if (!openId || !isLg) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("[role=dialog]")) setOpenId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openId, isLg]);
 
   /* ---------- asking ---------- */
   const [ask, setAsk] = useState<AskState>({ status: "idle", unknownNames: [] });
@@ -192,6 +215,8 @@ export default function AskPage() {
 
   const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
   const firstVisit = restored && !effective;
+  // Before the first answer, from 1024 px: the Composer in the middle of the stage, no list.
+  const hero = isLg && firstVisit && aiOn;
 
   /* ---------- render ---------- */
   const center =
@@ -268,169 +293,151 @@ export default function AskPage() {
       </div>
     ) : null;
 
+  const listContent = (
+    <>
+      {firstVisit && aiOn && !hero && (
+        <div className="py-2">
+          <h1 className="text-xl font-semibold text-balance">{t("ask.greeting")}</h1>
+          <p className="mt-3 text-base text-text-muted">{t("ask.greetingSub")}</p>
+        </div>
+      )}
+
+      {runError && runError.key === queryKey && <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>}
+
+      {!data && loading && (
+        <div className="flex flex-col gap-3" aria-hidden>
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="mb-4 h-4 w-1/3" />
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      )}
+
+      {data && meta && names && (
+        <div className={`transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
+          <h1 className="text-xl font-semibold text-balance">{answerLine}</h1>
+          <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
+          {hiddenTotal > 0 && (
+            <p className="mt-1 text-xs text-text-muted">{t(hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
+          )}
+
+          {chips.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {chips.map((c) => (
+                <FilterChip
+                  key={c.field}
+                  label={c.label}
+                  value={c.value}
+                  removeLabel={t("filters.remove", { label: c.label })}
+                  onRemove={c.removable ? () => effective && setQuery(resetField(effective, c.field)) : undefined}
+                />
+              ))}
+              {chips.filter((c) => c.removable).length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => setQuery(defaultQuery())}
+                  className="min-h-8 rounded-full px-3 text-xs text-text-muted hover:bg-raised hover:text-text"
+                >
+                  {t("results.clearAll")}
+                </button>
+              )}
+            </div>
+          )}
+
+          {data.warnings.includes("anchor_unavailable") && (
+            <div className="mt-4">
+              <Notice kind="info">{t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
+            </div>
+          )}
+
+          {list.length === 0 ? (
+            <EmptyState
+              text={t("results.empty")}
+              action={<Button onClick={() => effective && setQuery(defaultQuery(effective.anchorType, effective.anchorId))}>{t("results.clearFilters")}</Button>}
+            />
+          ) : (
+            <motion.ol
+              key={answer?.key}
+              className="mt-6 flex flex-col gap-1"
+              initial="hidden"
+              animate="shown"
+              variants={{ shown: { transition: { staggerChildren: reduce ? 0 : 0.04, delayChildren: reduce ? 0 : 0.12 } } }}
+            >
+              {list.map((o, i) => (
+                <motion.li
+                  key={o.id}
+                  className={i === 0 ? "mb-2" : ""}
+                  variants={{
+                    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
+                    shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
+                  }}
+                >
+                  {i === 0 ? (
+                    <FirstCard
+                      o={o}
+                      list={list}
+                      meta={meta}
+                      t={t}
+                      names={names}
+                      aiOn={aiOn}
+                      active={active?.id === o.id}
+                      pinned={pinnedId === o.id}
+                      onHover={setHoverId}
+                      onPin={pin}
+                      onOpen={openDetail}
+                      countKey={answer?.key ?? ""}
+                    />
+                  ) : (
+                    <OpportunityRow
+                      o={o}
+                      list={list}
+                      meta={meta}
+                      t={t}
+                      names={names}
+                      rank={i + 1}
+                      active={active?.id === o.id}
+                      pinned={pinnedId === o.id}
+                      onHover={setHoverId}
+                      onPin={pin}
+                      onOpen={openDetail}
+                    />
+                  )}
+                </motion.li>
+              ))}
+            </motion.ol>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  const detailInList = isLg && opened && data && meta && names;
+  const listOffset = "lg:left-[calc(var(--list-width)+var(--spacing)*4)]";
+
   return (
     <div
       className="min-h-dvh lg:h-dvh lg:overflow-hidden"
       style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
     >
       <Backdrop divisionIndex={activeDivision} />
-      <Header
-        t={t}
-        lang={lang}
-        onLang={setLang}
-        aiOn={aiOn}
-        onAi={setAiOn}
-        pendingCount={meta?.pendingProposalCount ?? 0}
-        current="ask"
-        center={center}
-      />
+      <Header t={t} lang={lang} onLang={setLang} aiOn={aiOn} onAi={setAiOn} pendingCount={meta?.pendingProposalCount ?? 0} current="ask" center={center} />
 
       <main className="flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:block lg:p-0">
-        {/* Composer dock: in the flow below 1024 px, floating at the bottom of the stage above */}
-        {(aiOn || effective) && (
-          <div className="glass order-1 rounded-panel p-3 lg:absolute lg:right-6 lg:bottom-6 lg:left-[calc(var(--list-width)+var(--spacing)*10)] lg:z-20 lg:mx-auto lg:max-w-2xl">
-            {aiOn && (
-              <Composer t={t} busy={ask.status === "busy"} examples={examples} recent={recentQuestions} onSubmit={submitQuestion} autoFocus={firstVisit} status={askStatus} />
-            )}
-            {dockRow && <div className={aiOn ? "mt-3" : ""}>{dockRow}</div>}
-          </div>
-        )}
-
-        {/* Result list */}
-        <section
-          aria-label={t("results.label")}
-          aria-busy={loading}
-          className="glass scrollbar-quiet order-2 rounded-panel p-4 md:p-6 lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:w-[var(--list-width)] lg:overflow-y-auto"
-        >
-          {firstVisit && aiOn && (
-            <div className="py-2">
-              <h1 className="text-xl font-semibold text-balance">{t("ask.greeting")}</h1>
-              <p className="mt-3 text-base text-text-muted">{t("ask.greetingSub")}</p>
-            </div>
-          )}
-
-          {runError && runError.key === queryKey && <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>}
-
-          {!data && loading && (
-            <div className="flex flex-col gap-3" aria-hidden>
-              <Skeleton className="h-8 w-3/4" />
-              <Skeleton className="mb-4 h-4 w-1/3" />
-              <Skeleton className="h-56 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          )}
-
-          {data && meta && names && (
-            <div className={`transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
-              <h1 className="text-xl font-semibold text-balance">{answerLine}</h1>
-              <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
-              {hiddenTotal > 0 && (
-                <p className="mt-1 text-xs text-text-muted">
-                  {t(hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}
-                </p>
-              )}
-
-              {chips.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  {chips.map((c) => (
-                    <FilterChip
-                      key={c.field}
-                      label={c.label}
-                      value={c.value}
-                      removeLabel={t("filters.remove", { label: c.label })}
-                      onRemove={c.removable ? () => effective && setQuery(resetField(effective, c.field)) : undefined}
-                    />
-                  ))}
-                  {chips.filter((c) => c.removable).length >= 2 && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery(defaultQuery())}
-                      className="min-h-8 rounded-full px-3 text-xs text-text-muted hover:bg-raised hover:text-text"
-                    >
-                      {t("results.clearAll")}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {data.warnings.includes("anchor_unavailable") && (
-                <div className="mt-4">
-                  <Notice kind="info">{t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
-                </div>
-              )}
-
-              {list.length === 0 ? (
-                <EmptyState
-                  text={t("results.empty")}
-                  action={
-                    <Button onClick={() => effective && setQuery(defaultQuery(effective.anchorType, effective.anchorId))}>{t("results.clearFilters")}</Button>
-                  }
-                />
-              ) : (
-                <motion.ol
-                  key={answer?.key}
-                  className="mt-6 flex flex-col gap-1"
-                  initial="hidden"
-                  animate="shown"
-                  variants={{ shown: { transition: { staggerChildren: reduce ? 0 : 0.04 } } }}
-                >
-                  {list.map((o, i) => (
-                    <motion.li
-                      key={o.id}
-                      className={i === 0 ? "mb-2" : ""}
-                      variants={{
-                        hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
-                        shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
-                      }}
-                    >
-                      {i === 0 ? (
-                        <FirstCard
-                          o={o}
-                          list={list}
-                          meta={meta}
-                          t={t}
-                          names={names}
-                          aiOn={aiOn}
-                          active={active?.id === o.id}
-                          pinned={pinnedId === o.id}
-                          onHover={setHoverId}
-                          onPin={pin}
-                          onOpen={openDetail}
-                          countKey={answer?.key ?? ""}
-                        />
-                      ) : (
-                        <OpportunityRow
-                          o={o}
-                          list={list}
-                          meta={meta}
-                          t={t}
-                          names={names}
-                          rank={i + 1}
-                          active={active?.id === o.id}
-                          pinned={pinnedId === o.id}
-                          onHover={setHoverId}
-                          onPin={pin}
-                          onOpen={openDetail}
-                        />
-                      )}
-                    </motion.li>
-                  ))}
-                </motion.ol>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* Stage: the Disc, from 1024 px */}
+        {/* Stage: the Disc, from 1024 px. It takes the whole width until the first answer. */}
         {meta && names && (
-          <section aria-label={t("disc.label")} className="hidden lg:absolute lg:inset-y-0 lg:right-0 lg:left-[calc(var(--list-width)+var(--spacing)*4)] lg:block">
+          <section
+            aria-label={t("disc.label")}
+            className={`hidden transition-[left,opacity] duration-700 ease-out lg:absolute lg:inset-y-0 lg:right-0 lg:block ${hero ? "lg:left-0 lg:opacity-45" : `${listOffset} lg:opacity-100`}`}
+          >
             <Disc
               meta={meta}
               answer={data}
               activeId={active?.id ?? null}
+              turnToId={turnTo?.id ?? null}
+              detailOpen={!!opened}
               pinned={pinned}
-              onHover={setHoverId}
+              onHover={(id) => !opened && setHoverId(id)}
               onPin={pin}
               onOpen={openDetail}
               t={t}
@@ -438,9 +445,103 @@ export default function AskPage() {
             />
           </section>
         )}
+
+        {/* Composer: in the middle of the stage before the first answer, then in its dock; in the flow below 1024 px */}
+        {(aiOn || effective) && (
+          <div
+            className={`order-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:z-20 lg:flex lg:flex-col lg:items-center lg:px-6 ${
+              hero ? "lg:left-0 lg:justify-center lg:pb-24" : `${listOffset} lg:justify-end lg:pb-6`
+            }`}
+          >
+            <AnimatePresence>
+              {hero && (
+                <motion.div
+                  key="greeting"
+                  className="pointer-events-none mb-6 w-full max-w-2xl text-center"
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.16 } }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <h1 className="text-2xl font-semibold text-balance">{t("ask.greeting")}</h1>
+                  <p className="mx-auto mt-3 max-w-lg text-base text-text-muted">{t("ask.greetingSub")}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <motion.div
+              layout={reduce ? false : "position"}
+              transition={SPRING}
+              className={`glass rounded-panel p-3 lg:pointer-events-auto lg:w-full lg:max-w-2xl ${hero ? "glass-strong" : ""}`}
+            >
+              {aiOn && (
+                <Composer
+                  t={t}
+                  busy={ask.status === "busy"}
+                  examples={examples}
+                  recent={recentQuestions}
+                  onSubmit={submitQuestion}
+                  autoFocus={firstVisit}
+                  status={askStatus}
+                  hero={hero}
+                />
+              )}
+              {dockRow && <div className={aiOn ? "mt-3" : ""}>{dockRow}</div>}
+            </motion.div>
+          </div>
+        )}
+
+        {/* Left panel: the result list, or the detail of one Opportunity in its place */}
+        <AnimatePresence>
+          {!hero && (
+            <motion.section
+              key="list-panel"
+              aria-label={t("results.label")}
+              aria-busy={loading}
+              initial={reduce || !isLg ? false : { opacity: 0, x: -32 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ ...SPRING, delay: reduce ? 0 : 0.1 }}
+              className="glass scrollbar-quiet order-2 rounded-panel p-4 md:p-6 lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {detailInList ? (
+                  <motion.div
+                    key={`detail-${opened.id}`}
+                    initial={reduce ? false : { opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <button
+                      type="button"
+                      onClick={closeDetail}
+                      className="-ml-2 mb-4 inline-flex h-9 items-center gap-2 rounded-control px-2 text-xs text-text-muted hover:bg-raised hover:text-text"
+                    >
+                      <ArrowLeft aria-hidden className="size-4" />
+                      {t("card.backToList")}
+                    </button>
+                    <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
+                    <div className="mt-6">
+                      <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="list"
+                    initial={reduce ? false : { opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {listContent}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.section>
+          )}
+        </AnimatePresence>
       </main>
 
-      {opened && data && meta && names && (
+      {!isLg && opened && data && meta && names && (
         <Panel
           open={!!opened}
           onClose={closeDetail}
@@ -448,7 +549,7 @@ export default function AskPage() {
           lit
           title={<CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />}
         >
-          <CardDetail o={opened} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
+          <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
         </Panel>
       )}
 

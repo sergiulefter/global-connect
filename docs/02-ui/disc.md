@@ -11,12 +11,12 @@ rule 5). Shown from 1024 px wide. Data: the Opportunities, `hidden` and
 The Disc is read at a glance, like a map with fixed directions.
 
 - **Sector = Division.** One sector per Division in `/api/meta` order,
-  spread evenly around the Disc, leaving a gap at the front for the ring
-  names. Each sector has a thin arc on the rim in its Division colour and
+  spread evenly around the Disc, leaving a gap for the ring names between
+  the last sector and the first. Each sector has a thin arc on the rim in its Division colour and
   its name outside the rim.
 - **Ring = place in the list.** Three rings: places 1–3 near the centre,
-  4–6 in the middle, 7–10 on the outside. Ring names are written in the
-  front gap.
+  4–6 in the middle, 7–10 on the outside. Ring names are written in that
+  gap.
 - **Centre = the Anchor,** or the question when there is no Anchor.
 - **Rim = the rest of the catalogue.** Every Talent that is not in the
   answer and is not the Anchor sits as a small dim sphere on the outer band
@@ -69,6 +69,12 @@ path draws in when the Opportunity becomes active (`design-system.md`,
   seen more from above, so the Disc uses the height.
 - **The radius** is the largest for which the rim, the sector names and a
   lifted sphere at the back all fit inside the stage (binary search).
+- **Camera turn:** the map never changes; the viewpoint does. When a new
+  answer arrives and when an Opportunity is pinned or opened, the camera
+  turns (yaw) until the middle of the sector of the active Opportunity's
+  first member faces the front, by the shortest way, critically damped
+  (about 1.2 s). Hover does not turn it. Under "reduce motion" the turn is
+  immediate.
 - **Parallax:** the camera follows the pointer by at most 7° yaw and 4°
   tilt, critically damped; the animation loop stops when it has arrived.
 
