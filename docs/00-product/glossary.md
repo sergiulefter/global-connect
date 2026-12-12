@@ -102,7 +102,7 @@ synonyms. Allowed values for typed fields are in
 |                   | in space. The tilted view uses sectors and rank rings.  |
 | Globe             | Default spherical projection of the Disc on Ask. See    |
 |                   | `02-ui/disc.md` for catalogue and rank positions.         |
-| Pitch             | The AI-written title, short pitch and next steps.        |
+| Pitch             | The AI-written title and short pitch.                    |
 
 ## AI
 

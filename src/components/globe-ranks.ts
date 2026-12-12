@@ -38,7 +38,7 @@ type Highlight = Point & {
   marker: Marker; rank: string; number: number; on: boolean; r: number; origin: Point;
 };
 
-function place(m: Highlight, shown: Highlight[], hits: Hit[], view: Projection) {
+function place(m: Highlight, shown: Highlight[], hits: Hit[], view: Projection, detail: boolean) {
   const half = m.r + 6;
   // Resolve the minimum separation along the line between projected centres.
   // Keep the true endpoint for the links even when the portrait needs a leader.
@@ -50,7 +50,7 @@ function place(m: Highlight, shown: Highlight[], hits: Hit[], view: Projection) 
       m.y = m.origin.y + half * Math.sqrt(pass) * Math.sin(angle);
     }
     m.x = clamp(m.x, half, view.width - half);
-    m.y = clamp(m.y, half, view.height - 45 - half);
+    m.y = clamp(m.y, half, view.height - (detail ? 45 : 1) - half);
     for (const b of hits) {
       if (!b.rank && b.x > 0 && overlaps(b, { x: m.x - half, y: m.y - half, w: 2 * half, h: 2 * half }, 0)) {
         m.x = b.x - half;
@@ -85,7 +85,7 @@ function caption(ctx: CanvasRenderingContext2D, m: Highlight, hits: Hit[], view:
     return positions.map(([x, y]) => ({ x, y, w, h: 28, rank: m.rank, text: label }));
   });
   const fits = (box: Hit, clearance = previous ? 1 : 3) => box.x >= 3 && box.x + box.w <= view.width - 3 &&
-    box.y >= 2 && box.y + box.h <= view.height - 44 &&
+    box.y >= 2 && box.y + box.h <= view.height - 2 &&
     !hits.some((b) => overlaps(b, box, b.rank === m.rank ? Math.min(clearance, 3) : clearance));
   const keep = previous && !names.instant();
   // Only release a shortened name when a full one fits with room to spare.
@@ -95,7 +95,7 @@ function caption(ctx: CanvasRenderingContext2D, m: Highlight, hits: Hit[], view:
   const anchor = { ...m.origin, id: m.marker.id };
   for (const slot of order) {
     const side = slot % 8;
-    if (names.place(id, anchor, slot, options[slot], side !== 2 && side !== 3, fits, hits, false, m.on)) return;
+    if (names.place(id, anchor, slot, options[slot], side === 2 || side === 3 ? "y" : "x", fits, hits, false, m.on)) return;
   }
 }
 
@@ -117,7 +117,7 @@ export function highlights(
     candidates.push({ ...origin, ...member, origin, r, marker });
   }
   const priority = (m: Highlight) => m.z + (detail && (m.on || !m.number) ? 5 : 0);
-  for (const m of candidates.sort((a, b) => priority(b) - priority(a))) place(m, shown, hits, view);
+  for (const m of candidates.sort((a, b) => priority(b) - priority(a))) place(m, shown, hits, view, detail);
   return shown;
 }
 

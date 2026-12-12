@@ -34,7 +34,10 @@ Both read the same API responses and share the active Opportunity.
   Brands in both views. Vary their intensity with depth. Hover lights up
   the relevant Projects and participants. Selecting a catalogue entity
   sets that Anchor.
-- With results, keep the same map, orientation and zoom. Highlight each
+- Whenever Explore gives way to search, return to 1× zoom with no pan,
+  keeping the current orientation. Start this transition when the result
+  list opens, regardless of how the Query started. Further changes within
+  search preserve zoom and pan. Keep the same map throughout. Highlight each
   returned Talent once at its catalogue point, even on the far side.
   Keep rear highlights smaller with a visible rim, label and dashed link
   to the Query title above the Globe. Emphasize the active Opportunity.
@@ -52,12 +55,16 @@ Both read the same API responses and share the active Opportunity.
   zoomed, hold Shift and drag or use Shift with the arrow keys to pan. Reset with the button, 0 or a
   double-click on empty space. Disable automatic rotation, inertia and
   transitions under reduced motion.
-- Prioritize active labels, then ranks, then catalogue labels. In Explore
-  and results, favour already visible catalogue markers and keep names on
-  the same side while they fit. Allow a name to slide a short distance
-  along that side to avoid a collision. Fade the old name completely before
-  changing sides or making a large correction. Leave a small clearance
-  before showing hidden items again. Fade catalogue markers over 160 ms
+- Prioritize active labels, then ranks, then catalogue labels. Favour
+  already visible catalogue markers. In Explore, centre each name directly
+  below its marker at every zoom. Reserve space for visible portraits and
+  their names before placing other markers. If the space underneath is blocked
+  or off screen, fade the name out and bring it back in the same position
+  when clear. In results, keep names on the same side while they fit and
+  allow a short slide along that side to avoid a collision. Fade the old
+  name completely before changing sides or making a large correction.
+  Leave a small clearance before showing hidden items again.
+  Fade catalogue markers over 160 ms
   and names over 240 ms, including when a portrait leaves the view.
   Hover highlights the portrait immediately and adds its type where it
   fits without moving the name or hiding unrelated labels. Only visible

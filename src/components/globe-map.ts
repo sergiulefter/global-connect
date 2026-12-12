@@ -94,14 +94,14 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
 export type Catalogue = ReturnType<typeof catalogue>;
 
 // Regular rows deform together so that the surface is legible even between markers.
-export function shell() {
+export function shell({ rows = 100, columns = 196, waveHeight = 0.075 } = {}) {
   const points: Point[] = [];
-  for (let row = 1; row < 100; row++) {
-    const latitude = (row / 100 - 0.5) * Math.PI;
-    const count = Math.round(196 * Math.cos(latitude));
+  for (let row = 1; row < rows; row++) {
+    const latitude = (row / rows - 0.5) * Math.PI;
+    const count = Math.round(columns * Math.cos(latitude));
     for (let i = 0; i < count; i++) {
       const a = i * tau / count;
-      const wave = 0.075 * Math.sin(4 * a + latitude * 6) * Math.cos(latitude);
+      const wave = waveHeight * Math.sin(4 * a + latitude * 6) * Math.cos(latitude);
       points.push(sphere(a, Math.sin(latitude + wave)));
     }
   }

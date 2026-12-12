@@ -362,22 +362,11 @@ export default function AskPage() {
   );
 
   const askStatus =
-    ask.status === "busy" ? (
-      <div className="mt-2 flex items-center gap-3 px-1 text-xs text-text-muted" role="status">
-        <span className="relative h-0.5 w-16 overflow-hidden rounded-full bg-meter-track">
-          <motion.span
-            className="absolute inset-y-0 w-1/3 rounded-full bg-meter-fill"
-            animate={reduce ? undefined : { left: ["-33%", "100%"] }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-        {t("ask.progress")}
-      </div>
-    ) : ask.status === "error" ? (
+    ask.status === "error" ? (
       <div className="mt-2">
         <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
       </div>
-    ) : ask.unknownNames.length > 0 ? (
+    ) : ask.status === "idle" && ask.unknownNames.length > 0 ? (
       <div className="mt-2 flex flex-col gap-1">
         {ask.unknownNames.map((n) => (
           <Notice key={n} kind="info">
@@ -529,7 +518,6 @@ export default function AskPage() {
   );
 
   const detailInList = isLg && opened && data && meta && names;
-  const listOffset = "lg:left-[calc(var(--list-width)+var(--spacing)*4)]";
 
   return (
     <div
@@ -539,12 +527,12 @@ export default function AskPage() {
       <Backdrop divisionIndex={activeDivision} globe={isLg && (hero || !tilted)} />
       <Header t={t} lang={lang} onLang={setLang} aiOn={aiOn} onAi={setAiOn} pendingCount={meta?.pendingProposalCount ?? 0} current="ask" center={center} />
 
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:block lg:p-0">
-        {/* Stage: the Disc, from 1024 px. It takes the whole width until the first answer. */}
+      <main className="flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:grid lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-0 lg:p-0 lg:[--stage-left:calc(var(--list-width)+var(--spacing)*4)]">
+        {/* Explore fills the stage. In search the second row reserves the dock's actual height. */}
         {isLg && meta && names && (
           <section
             aria-label={t(tilted && !hero ? "disc.label" : "globe.label")}
-            className={`hidden transition-[left,opacity] duration-700 ease-out lg:absolute lg:inset-y-0 lg:right-0 lg:block ${hero ? "lg:left-0" : `${listOffset} lg:opacity-100`}`}
+            className={`hidden transition-[left,opacity] duration-700 ease-out lg:absolute lg:inset-y-0 lg:right-0 lg:block ${hero ? "lg:left-0" : "lg:row-[1/2] lg:left-(--stage-left)"}`}
           >
             {restored && (
               <div className="pointer-events-none absolute top-4 right-4 z-10 text-xs text-text-muted">
@@ -600,8 +588,8 @@ export default function AskPage() {
         {/* Composer: below the Globe; in the flow below 1024 px */}
         {(aiOn || query) && (
           <div
-            className={`order-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:z-20 lg:flex lg:flex-col lg:items-center lg:px-6 ${
-              hero ? "lg:left-0 lg:justify-end lg:pb-8" : `${listOffset} lg:justify-end lg:pb-6`
+            className={`order-1 lg:pointer-events-none lg:row-start-2 lg:z-20 lg:flex lg:flex-col lg:items-center lg:justify-end lg:px-6 ${
+              hero ? "lg:pb-8" : "lg:ml-(--stage-left) lg:pt-3 lg:pb-6"
             }`}
           >
             <motion.div

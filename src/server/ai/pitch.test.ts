@@ -4,6 +4,8 @@ import { fakeModel } from "./fakeModel";
 import { AiError } from "./modelClient";
 import { clearPitchCache, pitch, pitchOutputSchema } from "./pitch";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
+import { platformProblems } from "./pitchChecks";
+import { ideaPlatformNames } from "./pitchPlatforms";
 
 // Pitch without the network: the model is a list of answers. The real fast
 // model is tried by hand, on cards of the real Dataset.
@@ -11,8 +13,7 @@ import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
 const store = { data, dataVersion: 1 };
 const GOOD = {
   title: "Drăcea, invitat în A fost o Glumă",
-  text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. A lucrat deja cu echipa serialului.",
-  nextSteps: ["Verifică disponibilitatea lui Drăcea"],
+  text: "Drăcea se potrivește ca invitat: are improvizația pe care o cere formatul. Ideea: un episod pe YouTube cu o provocare pentru gazde.",
 };
 const B = cardOf(STEP_1);
 const codeOf = (promise: Promise<unknown>) =>
@@ -94,20 +95,19 @@ describe("Pitch: what is refused before the model is asked", () => {
 });
 
 describe("Pitch: what the model wrote is checked", () => {
-  const retried = async (bad: object, card = B) => {
+  const retried = async (bad: object, card = B, good = GOOD) => {
     clearPitchCache();
-    const model = fakeModel(bad, GOOD);
-    expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(GOOD);
+    const model = fakeModel(bad, good);
+    expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(good);
     expect(model.sent).toHaveLength(2);
     return model.sent[1].user;
   };
 
-  it("the lengths of ai.md: title 60, text 400, 1 to 3 next steps of 100", async () => {
+  it("the lengths of ai.md: title 60, text 400, and no other field", async () => {
     expect(await retried({ ...GOOD, title: "x".repeat(61) })).toContain("title");
     expect(await retried({ ...GOOD, text: "x".repeat(401) })).toContain("text");
-    expect(await retried({ ...GOOD, nextSteps: [] })).toContain("nextSteps");
-    expect(await retried({ ...GOOD, nextSteps: ["a", "b", "c", "d"] })).toContain("nextSteps");
-    expect(await retried({ ...GOOD, nextSteps: ["x".repeat(101)] })).toContain("nextSteps");
+    // The Pitch has no next steps: the field is refused like any other that is not title or text.
+    expect(await retried({ ...GOOD, nextSteps: ["Verifică disponibilitatea lui Drăcea"] })).toContain("nextSteps");
     expect(await retried({ ...GOOD, note: "extra" })).toContain("note");
   });
 
@@ -131,7 +131,7 @@ describe("Pitch: what the model wrote is checked", () => {
   });
 
   it("a word about money goes back to the model, in either language", async () => {
-    expect(await retried({ ...GOOD, nextSteps: ["Verifică dacă bugetul permite participarea"] })).toContain("bugetul");
+    expect(await retried({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pe YouTube, dacă bugetul permite." })).toContain("bugetul");
     expect(await retried({ ...GOOD, text: "A strong fit at a fair fee. He brings a new audience." })).toContain("fee");
     expect(await retried({ ...GOOD, text: "Prețul este mic, costă puțin. Aduce un public nou." })).toContain("pretul");
     // The facts name the Risk "over budget"; the Pitch still may not.
@@ -143,9 +143,70 @@ describe("Pitch: what the model wrote is checked", () => {
   it("a name is not a word about money: Costi Max stays", async () => {
     const COSTI = cardOf(STEP_1, 7);
     expect(COSTI.opportunity.id).toBe("tal_costi_max");
-    const text = { ...GOOD, title: "Costi Max, invitat", text: "Costi Max se potrivește ca invitat. Are improvizația cerută." };
+    const text = { title: "Costi Max, invitat", text: "Costi Max se potrivește ca invitat. Ideea: un episod pe YouTube." };
     const model = fakeModel(text);
     expect((await pitch(COSTI, store, TODAY, model.callModel)).pitch.title).toBe("Costi Max, invitat");
+    expect(model.sent).toHaveLength(1);
+  });
+
+  it("the idea names a Platform the card allows, and no service the facts do not name", async () => {
+    expect(ideaPlatformNames(B, data)).toEqual(["YouTube", "Instagram", "Live"]);
+    expect(await retried({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod cu o provocare pentru gazde." })).toContain("name one of: YouTube");
+    expect(await retried({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pe YouTube și pe Twitch." })).toContain('"Twitch" is not in the message');
+    // A Platform with a Romanian ending is still that Platform.
+    const ending = fakeModel({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pentru YouTube-ul emisiunii." });
+    clearPitchCache();
+    expect((await pitch(B, store, TODAY, ending.callModel)).cached).toBe(false);
+    expect(ending.sent).toHaveLength(1);
+  });
+
+  it("the verb live is not the Platform Live", () => {
+    const card = ["Live"];
+    const given = "platforms: Live\nPlatforms the idea may name: Live";
+    const problems = (text: string) => platformProblems({ ...GOOD, text }, card, given);
+    expect(problems("Drăcea brings comedy to the project. They could film a sketch about how comedians live.").join()).toContain("name one of: Live");
+    expect(problems("Drăcea aduce comedie. Ideea: un spectacol live cu public.").join()).toContain("name one of: Live");
+    expect(problems("Drăcea aduce comedie. Ideea: o seară de stand-up pe Live.")).toEqual([]);
+  });
+
+  it("a text that begins with Live sessions is not rejected because of the title before it", () => {
+    const card = ["Instagram"];
+    const given = "platforms: Instagram\nPlatforms the idea may name: Instagram";
+    const text = "Live sessions suit Drăcea. The idea: a weekly sketch on Instagram.";
+    for (const title of ["Drăcea for the series", "Drăcea for the series."]) {
+      expect(platformProblems({ title, text }, card, given)).toEqual([]);
+    }
+    // Inside a sentence it is still the Platform, which this card does not have.
+    expect(platformProblems({ ...GOOD, text: "Drăcea fits. The idea: a sketch on Instagram and Live." }, card, given).join()).toContain('"Live" is not in the message');
+  });
+
+  it("a Platform is a whole word: YouTubers is not YouTube, and TV or Live must be in the facts", () => {
+    const card = ["Instagram"];
+    const given = "- Sam Example: YouTuber\n  platforms: Instagram\nPlatforms the idea may name: Instagram";
+    const problems = (text: string, on = card, facts = given) => platformProblems({ ...GOOD, text }, on, facts);
+    expect(problems("They could premiere the song on Instagram.")).toEqual([]);
+    expect(problems("They could premiere the song on Instagram and TV.").join()).toContain('"TV" is not in the message');
+    expect(problems("Ideea: o serie pe Instagram și Live.").join()).toContain('"Live" is not in the message');
+    // A live show is a format, and the article does not hide the Platform.
+    expect(problems("Ideea: un spectacol live, anunțat pe Instagramul artistei.")).toEqual([]);
+    // "YouTuber" in the facts does not put YouTube there; "YouTubers" in the text does not name it.
+    expect(problems("Ideea: o serie pe Instagram și pe YouTube.").join()).toContain('"YouTube" is not in the message');
+    const youtube = ["YouTube"];
+    const facts = "platforms: YouTube\nPlatforms the idea may name: YouTube";
+    expect(problems("They could film an episode for YouTubers.", youtube, facts).join()).toContain("name one of: YouTube");
+    expect(problems("Ideea: un episod pentru YouTube-ul emisiunii.", youtube, facts)).toEqual([]);
+  });
+
+  it("next steps do not come back inside the text, in either language", async () => {
+    const en = "Drăcea brings comedy to the project. They could film an episode for YouTube. Next step: contact Drăcea.";
+    expect(await retried({ ...GOOD, text: en })).toContain("the pitch has no next steps");
+    const ro = "Drăcea are improvizația cerută. Ideea: un episod pe YouTube. Pasul următor: sună-l pe Drăcea.";
+    expect(await retried({ ...GOOD, text: ro })).toContain('"pasul urmator"');
+    expect(await retried({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pe YouTube. Următorii pași țin de echipă." })).toContain("no next steps");
+    // The words apart are ordinary words.
+    const model = fakeModel({ ...GOOD, text: "Drăcea are improvizația cerută. Ideea: un episod pe YouTube, pas cu pas, în sezonul următor." });
+    clearPitchCache();
+    expect((await pitch(B, store, TODAY, model.callModel)).cached).toBe(false);
     expect(model.sent).toHaveLength(1);
   });
 

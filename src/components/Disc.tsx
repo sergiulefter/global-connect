@@ -30,7 +30,7 @@ const OP_INACTIVE = 0.8;
 const GAP_RINGS = 40;
 const GAP_SECTOR = 4;
 /** `top` applies before the first answer; with an answer the free area starts 16 px under the scene legend. */
-const MARGIN = { top: 92, bottom: 150, side: 24 };
+const MARGIN = { top: 92, bottom: 16, side: 24 };
 const SECTOR_LINE = 16;
 const BASE_R = 18;
 const SOCLE_H = 9;

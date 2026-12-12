@@ -97,7 +97,6 @@ export type PitchBody = z.infer<typeof pitchBodySchema>;
 export const pitchSchema = z.strictObject({
   title: z.string().trim().min(1).max(60),
   text: z.string().trim().min(1).max(400),
-  nextSteps: z.array(z.string().trim().min(1).max(100)).min(1).max(3),
 });
 export type Pitch = z.infer<typeof pitchSchema>;
 

@@ -173,6 +173,24 @@
   }
 }
 
+.composer-sweep {
+  background: linear-gradient(90deg, transparent, var(--color-meter-fill), transparent);
+  transform: translateX(50%);
+}
+@keyframes composer-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Hold the current frame while the status fades away. */
+  .composer-sweep {
+    animation: composer-sweep 2.4s linear -0.3s infinite paused;
+  }
+  [data-busy="true"] .composer-sweep {
+    animation-play-state: running;
+  }
+}
+
 .globe-heading {
   font-size: var(--globe-display);
   letter-spacing: -0.055em;

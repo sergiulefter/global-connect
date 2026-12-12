@@ -56,22 +56,22 @@ export function createNames() {
     }
   }
 
-  // Small corrections slide along the current side. The portrait's own
+  // Results can slide along the current side. The portrait's own
   // projected movement is applied in full, so a drag never leaves names behind.
   function place(
-    id: string, anchor: LabelPoint, slot: number, box: Box, horizontal: boolean,
+    id: string, anchor: LabelPoint, slot: number, box: Box, slide: "x" | "y" | null,
     fits: (box: Box) => boolean, hits: Hit[], hot = false, active = false,
   ) {
     const old = names.get(id);
     const keep = old && step < 1;
     if (keep && old.slot !== slot) return false;
-    const axis = horizontal ? "x" : "y";
-    const limit = horizontal ? Math.min(32, box.w * 0.3) : 10;
+    const axis = slide ?? "x";
+    const limit = axis === "x" ? Math.min(32, box.w * 0.3) : 10;
     const origin = box[axis];
     const shifted = (shift: number) => ({ ...box, [axis]: origin + shift });
-    let shift = keep ? old.shift : 0;
+    let shift = keep && slide ? old.shift : 0;
     if (!fits(shifted(shift))) {
-      if (!keep) return false;
+      if (!keep || !slide) return false;
       let found = false;
       for (let d = 0; d < 2 * limit && !found; d += 2) {
         for (const direction of [-1, 1]) {
@@ -94,7 +94,7 @@ export function createNames() {
       if (!found) return false;
     }
     const next = shifted(shift);
-    if (keep) {
+    if (keep && slide) {
       const dx = old.box.x - next.x;
       const dy = old.box.y - next.y;
       // A displaced rank can jump even while the layout slot stays the same.

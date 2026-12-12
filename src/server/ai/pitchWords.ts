@@ -15,6 +15,13 @@ export class PitchRefusal extends Error {
   }
 }
 
+/**
+ * ai.md, Job 3: a planned Project is `proposed` or dated after today. The
+ * Engine counts it as a shared Project; the Pitch never calls it work done.
+ */
+export const isPlanned = (project: { status: string; startDate: string }, today: string): boolean =>
+  project.status === "proposed" || project.startDate > today;
+
 type Named = { id: string; nameRo: string; nameEn: string };
 
 export type PitchWords = ReturnType<typeof pitchWords>;
