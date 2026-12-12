@@ -21,8 +21,8 @@ import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
 import type { Meta } from "@/shared/api";
 import type { Proposal } from "@/shared/proposal";
-import { ApiError, decideProposal, extract, getMeta, getProposals } from "../api-client";
-import { useApp } from "../providers";
+import { ApiError, decideProposal, extract, getMeta, getProposals } from "@/app/api-client";
+import { useApp } from "@/app/providers";
 
 type Tab = "pending" | "history";
 type ExtractState = { status: "idle" } | { status: "busy" } | { status: "empty" } | { status: "error"; code: string };
@@ -217,7 +217,7 @@ export default function EditPage() {
             ) : (
               <p className="text-base text-text-muted">
                 {t("edit.aiOff")}{" "}
-                <Link href="/" prefetch={false} className="focus-ring rounded-control text-text hover:underline">
+                <Link href="/app" prefetch={false} className="focus-ring rounded-control text-text hover:underline">
                   {t("edit.aiOffLink")}
                 </Link>
               </p>

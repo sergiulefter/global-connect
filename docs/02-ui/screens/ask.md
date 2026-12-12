@@ -1,6 +1,6 @@
 # Screen: Ask
 
-Route `/`. Features: F1, F2, F3, F4, F9.
+Route `/app`. Features: F1, F2, F3, F4, F9.
 
 The screen is part chat, part search page. The user types as in a chat; the
 answer is never a paragraph of text. It is Filter Chips and cards, with the

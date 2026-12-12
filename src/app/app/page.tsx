@@ -1,0 +1,836 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Circle, Diamond, Globe2, History, SlidersHorizontal, Square } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { Backdrop } from "@/components/Backdrop";
+import { Button } from "@/components/Button";
+import type { PitchState } from "@/components/CardDetail";
+import { Composer } from "@/components/Composer";
+import { seasonName } from "@/components/globe-map";
+import { Globe } from "@/components/Globe";
+import { divisionVar } from "@/components/division";
+import { EmptyState } from "@/components/EmptyState";
+import { FilterChip, FilterChipRow } from "@/components/FilterChip";
+import { Header } from "@/components/Header";
+import { HomepageLinks } from "@/components/HomepageLinks";
+import { Notice } from "@/components/Notice";
+import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
+import { Panel } from "@/components/Panel";
+import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/query-chips";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Select, type SelectItem } from "@/components/Select";
+import { Skeleton } from "@/components/Skeleton";
+import { Switch } from "@/components/Switch";
+import type { MessageKey } from "@/i18n/messages";
+import { makeNames } from "@/i18n/sentences";
+import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/shared/api";
+import { anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
+import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "@/app/api-client";
+import { useApp } from "@/app/providers";
+
+const FiltersPanel = dynamic(() => import("@/components/FiltersPanel").then((m) => m.FiltersPanel));
+const CardDetailTitle = dynamic(() => import("@/components/CardDetail").then((m) => m.CardDetailTitle), {
+  loading: () => <Skeleton className="h-8 w-3/4" />,
+});
+const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m.CardDetail), {
+  loading: () => <Skeleton className="h-48 w-full" />,
+});
+
+const PANEL_FIELDS: ChipField[] = [
+  "period",
+  "collaboration",
+  "includeExternal",
+  "talentTypes",
+  "divisionIds",
+  "genreIds",
+  "audienceSegmentIds",
+  "skillIds",
+  "roles",
+  "platforms",
+  "energyLevels",
+  "communicationStyles",
+  "projectType",
+  "budget",
+  "excludeTalentIds",
+];
+
+const LG = "(min-width: 1024px)";
+const subscribeLg = (cb: () => void) => {
+  const m = window.matchMedia(LG);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
+
+type AskWarning = InterpretAnswer["warnings"][number];
+type AskState = { status: "idle"; warnings: AskWarning[] } | { status: "busy" } | { status: "error"; code: string };
+
+export default function AskPage() {
+  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion, linksDismissed, dismissLinks } = useApp();
+  const reduce = useReducedMotion();
+  const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
+
+  /* ---------- data ---------- */
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [metaError, setMetaError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getMeta()
+      .then((m) => {
+        if (!alive) return;
+        setMeta(m);
+        setMetaError(null);
+      })
+      .catch((e) => {
+        if (!alive) return;
+        setMetaError(e instanceof ApiError ? e.code : "internal");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const names = useMemo(() => (meta ? makeNames(meta, lang) : null), [meta, lang]);
+
+  // An address with anchorType and anchorId starts from that Anchor.
+  useEffect(() => {
+    if (!restored) return;
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get("anchorType");
+    const id = params.get("anchorId");
+    if (type && id && (anchorTypeSchema.options as readonly string[]).includes(type)) {
+      setQuery(defaultQuery(type as AnchorType, id));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [restored, setQuery]);
+
+  const queryKey = query ? JSON.stringify(query) : null;
+
+  const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
+  const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
+  useEffect(() => {
+    if (!queryKey) return;
+    let alive = true;
+    const timer = setTimeout(() => {
+      getOpportunities(JSON.parse(queryKey) as Query)
+        .then((data) => alive && setAnswer({ key: queryKey, data }))
+        .catch((e) => alive && setRunError({ key: queryKey, code: e instanceof ApiError ? e.code : "internal" }));
+    }, 150);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [queryKey]);
+  const loading = queryKey !== null && answer?.key !== queryKey && runError?.key !== queryKey;
+  const data = queryKey ? answer?.data ?? null : null;
+  const list = useMemo(() => data?.opportunities ?? [], [data]);
+
+  /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const listPanelRef = useRef<HTMLElement>(null);
+  const savedScrollRef = useRef(0);
+  const openedIndex = openId ? list.findIndex((o) => o.id === openId) : -1;
+  const opened = openedIndex >= 0 ? list[openedIndex] : null;
+  const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
+  const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
+  const pinned = list.find((o) => o.id === pinnedId) ?? null;
+  // While the detail is open, the Globe shows that Opportunity whatever the pointer hovers.
+  const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? list[0] ?? null;
+  const activeDivision = active && meta ? divisionIndexOf(meta, active.members[0].divisionId) : null;
+  const pin = useCallback((id: string) => setPinnedId((p) => (p === id ? null : id)), []);
+
+  /* ---------- detail and Pitch ---------- */
+  const [pitches, setPitches] = useState<Record<string, PitchState>>({});
+  const pitchInFlightRef = useRef<Set<string>>(new Set());
+  const dataQueryKey = data ? JSON.stringify(data.query) : "";
+  const pitchKey = useCallback(
+    (id: string) => `${id}|${data?.dataVersion}|${lang}|${dataQueryKey}`,
+    [data?.dataVersion, lang, dataQueryKey],
+  );
+  useEffect(() => {
+    if (!aiOn || !opened || !data) return;
+    const k = pitchKey(opened.id);
+    if (pitches[k] || pitchInFlightRef.current.has(k)) return;
+    pitchInFlightRef.current.add(k);
+    getPitch(opened, data.query, data.dataVersion, lang)
+      .then((pitch) => setPitches((p) => ({ ...p, [k]: { status: "ready", versions: [pitch], shown: 0, revising: false, reviseError: null } })))
+      .catch((e) => setPitches((p) => ({ ...p, [k]: { status: "error", code: e instanceof ApiError ? e.code : "internal" } })))
+      .finally(() => {
+        pitchInFlightRef.current.delete(k);
+      });
+  }, [aiOn, opened, data, pitchKey, lang, pitches]);
+  // Revising the idea (ai.md): a new version from the one shown, added after the others.
+  const revisePitch = (request: string) => {
+    if (!opened || !data) return;
+    const k = pitchKey(opened.id);
+    const state = pitches[k];
+    if (state?.status !== "ready" || state.revising) return;
+    const update = (change: (s: Extract<PitchState, { status: "ready" }>) => PitchState) =>
+      setPitches((p) => {
+        const s = p[k];
+        return s?.status === "ready" ? { ...p, [k]: change(s) } : p;
+      });
+    update((s) => ({ ...s, revising: true, reviseError: null }));
+    getPitch(opened, data.query, data.dataVersion, lang, { idea: state.versions[state.shown], request })
+      .then((pitch) => update((s) => ({ ...s, versions: [...s.versions, pitch], shown: s.versions.length, revising: false })))
+      .catch((e) => update((s) => ({ ...s, revising: false, reviseError: e instanceof ApiError ? e.code : "internal" })));
+  };
+  const showPitchVersion = (index: number) => {
+    if (!opened) return;
+    const k = pitchKey(opened.id);
+    setPitches((p) => {
+      const s = p[k];
+      return s?.status === "ready" ? { ...p, [k]: { ...s, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
+    });
+  };
+  // Wait for the detail chunk and the list transition before scrolling to Pitch.
+  const pitchTarget = useRef<string | null>(null);
+  const detailReady = useCallback((id: string) => {
+    if (pitchTarget.current !== id) return;
+    pitchTarget.current = null;
+    document.getElementById("pitch")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [reduce]);
+  const openDetail = useCallback(
+    (id: string, atPitch = false) => {
+      if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
+      // Only a new opening retries a failed Pitch. Clearing it in the effect would loop on errors.
+      const key = pitchKey(id);
+      setPitches((previous) => {
+        if (previous[key]?.status !== "error") return previous;
+        const next = { ...previous };
+        delete next[key];
+        return next;
+      });
+      setOpenId(id);
+      setPinnedId(id);
+      setHoverId(null);
+      pitchTarget.current = atPitch ? id : null;
+    },
+    [openId, pitchKey],
+  );
+  const closeDetail = useCallback(() => setOpenId(null), []);
+  // Reset left-panel scroll when entering or switching detail; restore list scroll on return.
+  useEffect(() => {
+    const el = listPanelRef.current;
+    if (!el) return;
+    if (openId) {
+      el.scrollTop = 0;
+    } else {
+      const target = savedScrollRef.current;
+      const timer = setTimeout(() => {
+        if (listPanelRef.current) listPanelRef.current.scrollTop = target;
+      }, 260);
+      return () => clearTimeout(timer);
+    }
+  }, [openId]);
+  // Keyboard navigation while detail is open: Escape closes on desktop, Left/Right step between Opportunities.
+  useEffect(() => {
+    if (!opened) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape" && isLg && !document.querySelector("[role=dialog]")) {
+        setOpenId(null);
+      } else if (e.key === "ArrowLeft" && prevOpp) {
+        e.preventDefault();
+        openDetail(prevOpp.id);
+      } else if (e.key === "ArrowRight" && nextOpp) {
+        e.preventDefault();
+        openDetail(nextOpp.id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [opened, isLg, prevOpp, nextOpp, openDetail]);
+
+  /* ---------- asking ---------- */
+  const [browsing, setBrowsing] = useState(false);
+  const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
+  const [ask, setAsk] = useState<AskState>({ status: "idle", warnings: [] });
+  const questionId = useRef(0);
+  const [composerKey, setComposerKey] = useState(0);
+  const submitQuestion = (text: string) => {
+    const id = ++questionId.current;
+    addRecentQuestion(text);
+    setAsk({ status: "busy" });
+    // With results on screen, the question may refine them (ai.md): the conversation is the Query on screen.
+    interpret(text, lang, query ?? undefined)
+      .then((r) => {
+        if (id !== questionId.current) return;
+        // A question about a name no one knows gets no results it did not ask for; the screen stays as it is.
+        if (r.warnings.some((w) => w.code === "unknown_start")) {
+          setAsk({ status: "idle", warnings: r.warnings });
+          return;
+        }
+        const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
+        const name = project && seasonName(text, project.title);
+        setSeason(project && name ? { id: project.id, name } : null);
+        setQuery(r.query);
+        setOpenId(null);
+        setPinnedId(null);
+        setAsk({ status: "idle", warnings: r.warnings });
+      })
+      .catch((e) => {
+        if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
+      });
+  };
+
+  const resetBrowsing = () => {
+    setBrowsing(false);
+    questionId.current++;
+    setAsk({ status: "idle", warnings: [] });
+  };
+  const explore = () => {
+    if (!query) return;
+    resetBrowsing();
+    setComposerKey((k) => k + 1);
+    setRunError(null);
+    setOpenId(null);
+    setPinnedId(null);
+    setHoverId(null);
+    setSeason(null);
+    setQuery(null);
+    setAnswer(null);
+  };
+
+  /* ---------- filters ---------- */
+  const [filtersOpen, setFiltersOpen] = useState<boolean | null>(null);
+  const closeFilters = useCallback(() => setFiltersOpen(false), []);
+  const chips = query && meta && names ? chipsFor(query, meta, names, t) : [];
+  const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
+  const update = (patch: Partial<Query>) => setQuery({ ...(query ?? defaultQuery()), ...patch });
+
+  const anchorItems = useMemo<SelectItem[]>(() => {
+    if (!meta || !names) return [];
+    const local = (r: { nameRo: string; nameEn: string }) => (lang === "ro" ? r.nameRo : r.nameEn);
+    return [
+      ...meta.talents.map((x) => ({ value: `talent:${x.id}`, label: x.name, detail: names.enumLabel("talentType", x.type), group: t("ask.groupTalent") })),
+      ...meta.projects.map((x) => ({ value: `project:${x.id}`, label: x.title, detail: names.enumLabel("projectType", x.type), group: t("ask.groupProject") })),
+      ...meta.brands.map((x) => ({ value: `brand:${x.id}`, label: x.name, group: t("ask.groupBrand") })),
+      ...meta.genres.map((x) => ({ value: `genre:${x.id}`, label: local(x), group: t("ask.groupGenre") })),
+      ...meta.audienceSegments.map((x) => ({ value: `segment:${x.id}`, label: local(x), group: t("ask.groupSegment") })),
+    ];
+  }, [meta, names, lang, t]);
+
+  const removeField = (field: ChipField) => {
+    if (!query) return;
+    const next = resetField(query, field);
+    if (field === "anchor" && meta && names && !chipsFor(next, meta, names, t).length) return explore();
+    setQuery(next);
+    setOpenId(null);
+    setPinnedId(null);
+    setHoverId(null);
+    if (field === "anchor") setSeason(null);
+  };
+
+  const setAnchor = (value: string) => {
+    setSeason(null);
+    setHoverId(null);
+    const base = query ?? defaultQuery();
+    const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
+    const d = defaultQuery(type, id);
+    const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
+    setQuery({ ...base, anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setPinnedId(null);
+    setOpenId(null);
+  };
+
+  const resultValue = !query ? "explore" : query.resultType === "people" ? "people" : `g${query.groupSize}`;
+  const groupsAllowed = !query?.anchorType || query.anchorType === "talent" || query.anchorType === "project";
+
+  /* ---------- answer line ---------- */
+  const hiddenTotal = data ? data.hidden.unavailable + data.hidden.exclusivity + data.hidden.restriction : 0;
+  const hiddenReasons =
+    data && names
+      ? names.list(
+          (["unavailable", "exclusivity", "restriction"] as const)
+            .filter((k) => data.hidden[k] > 0)
+            .map((k) => t(`results.hiddenReason.${k}`)),
+        )
+      : "";
+  const anchorName = data && meta && names ? anchorLabel(data.query, meta, names) : "";
+  const title = data?.anchor
+    ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
+    : data ? t("globe.groups", { n: data.query.groupSize }) : "";
+  const answerLine = data
+    ? data.query.resultType === "people"
+      ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
+      : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
+    : "";
+
+  const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
+  const exploring = restored && !query;
+  const homepage = exploring && !browsing;
+  const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
+
+  /* ---------- render ---------- */
+  const center =
+    query || meta ? (
+      <>
+        <Select
+          className="flex-1 lg:flex-initial lg:w-72"
+          triggerClassName={`lg:max-xl:[&>span:first-child]:sr-only ${query?.anchorType ? "max-md:[&>span:first-child]:sr-only" : ""}`}
+          label={t("ask.anchor")}
+          placeholder={t("ask.anchorNone")}
+          searchPlaceholder={t(isLg ? "ask.anchorSearch" : "ask.anchorSearchShort")}
+          clearLabel={t("ask.anchorClear")}
+          emptyLabel={t("ask.anchorEmpty")}
+          items={anchorItems}
+          value={query?.anchorType ? `${query.anchorType}:${query.anchorId}` : null}
+          onChange={setAnchor}
+          onClear={() => removeField("anchor")}
+        />
+        <SegmentedControl
+          label={t("filters.resultType")}
+          className="max-md:order-last max-md:w-full max-md:[&_button]:flex-1 max-md:[&_button]:px-1 md:max-xl:[&_button]:px-2"
+          value={resultValue}
+          onChange={(v) => {
+            if (v === "explore") explore();
+            else if (v === "people") update({ resultType: "people" });
+            else update({ resultType: "groups", groupSize: v === "g3" ? 3 : 2 });
+          }}
+          options={[
+            { value: "explore", label: t("globe.explore") },
+            { value: "people", label: t("ask.resultPeople"), disabled: !query?.anchorType },
+            { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed },
+            { value: "g3", label: t("ask.resultGroup", { n: 3 }), disabled: !groupsAllowed },
+          ]}
+        />
+        <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)} className="h-11 lg:h-9" disabled={!meta}>
+          <SlidersHorizontal aria-hidden className="size-3.5" />
+          {t("ask.filters")}
+          {panelCount > 0 && <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-text px-1.5 text-text-on-light">{panelCount}</span>}
+        </Button>
+      </>
+    ) : null;
+
+  const dockRow = query && (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <SegmentedControl
+        label={t("filters.goal")}
+        className="max-md:w-full max-md:[&_button]:flex-auto max-md:[&_button]:whitespace-normal max-md:[&_button]:px-1"
+        value={query.goal}
+        onChange={(goal) => update({ goal })}
+        options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
+      />
+      {query.resultType === "groups" && (
+        <Switch checked={query.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
+      )}
+    </div>
+  );
+
+  const askStatus =
+    ask.status === "error" ? (
+      <div className="mt-2">
+        <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
+      </div>
+    ) : ask.status === "idle" && ask.warnings.length > 0 ? (
+      <div className="mt-2 flex flex-col gap-1">
+        {ask.warnings.map((w) => (
+          <Notice key={`${w.code}|${w.params.name}`} kind="info">
+            {t(`warnings.${w.code}`, { name: w.params.name })}
+          </Notice>
+        ))}
+      </div>
+    ) : null;
+
+  const resume = exploring && savedQuery && (
+    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto min-w-11 bg-glass">
+      <History aria-hidden className="size-4" /><span className={browsing ? "max-[360px]:sr-only" : undefined}>{t("globe.resume")}</span>
+    </Button>
+  );
+
+  const listContent = (
+    <>
+      {metaError && <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>}
+
+      {runError && runError.key === queryKey && <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>}
+
+      {!data && loading && (
+        <div className="flex flex-col gap-3" aria-hidden>
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="mb-4 h-4 w-1/3" />
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      )}
+
+      {data && meta && names && (
+        <div className={`transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
+          <h1 className="text-xl font-semibold text-balance">
+            {anchorName && answerLine.endsWith(anchorName) ? (
+              <>{answerLine.slice(0, -anchorName.length)}<span className="text-text-subtle">{anchorName}</span></>
+            ) : answerLine}
+          </h1>
+          <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
+          {hiddenTotal > 0 && (
+            <p className="mt-1 text-xs text-text-muted">{t(hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
+          )}
+
+          {chips.length > 0 && (
+            <div className="mt-4">
+              <FilterChipRow
+                t={t}
+                onMore={() => setFiltersOpen(true)}
+                items={chips.map((c) => ({
+                  key: c.field,
+                  label: c.label,
+                  chip: (
+                    <FilterChip
+                      label={c.label}
+                      value={c.value}
+                      removeLabel={t("filters.remove", { label: c.label })}
+                      onRemove={c.removable ? () => removeField(c.field) : undefined}
+                    />
+                  ),
+                }))}
+                end={
+                  chips.filter((c) => c.removable).length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={explore}
+                      className="min-h-11 shrink-0 rounded-full px-3 text-xs whitespace-nowrap text-text-muted hover:bg-raised hover:text-text lg:min-h-7"
+                    >
+                      {t("results.clearAll")}
+                    </button>
+                  )
+                }
+              />
+            </div>
+          )}
+
+          {data.warnings.includes("anchor_unavailable") && (
+            <div className="mt-4">
+              <Notice kind="info">{t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
+            </div>
+          )}
+
+          {list.length === 0 ? (
+            <EmptyState
+              text={t("results.empty")}
+              action={<Button onClick={() => query && setQuery(defaultQuery(query.anchorType, query.anchorId))}>{t("results.clearFilters")}</Button>}
+            />
+          ) : (
+            <motion.ol
+              key={answer?.key}
+              className="mt-6 flex flex-col gap-1"
+              initial="hidden"
+              animate="shown"
+              variants={{ shown: { transition: { staggerChildren: reduce ? 0 : 0.04, delayChildren: reduce ? 0 : 0.12 } } }}
+            >
+              {list.map((o, i) => (
+                <motion.li
+                  key={o.id}
+                  className={i === 0 ? "mb-2" : ""}
+                  variants={{
+                    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
+                    shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
+                  }}
+                >
+                  {i === 0 ? (
+                    <FirstCard
+                      o={o}
+                      list={list}
+                      meta={meta}
+                      t={t}
+                      names={names}
+                      aiOn={aiOn}
+                      active={active?.id === o.id}
+                      pinned={pinnedId === o.id}
+                      onHover={setHoverId}
+                      onPin={pin}
+                      onOpen={openDetail}
+                      countKey={answer?.key ?? ""}
+                    />
+                  ) : (
+                    <OpportunityRow
+                      o={o}
+                      list={list}
+                      meta={meta}
+                      t={t}
+                      names={names}
+                      rank={i + 1}
+                      active={active?.id === o.id}
+                      pinned={pinnedId === o.id}
+                      onHover={setHoverId}
+                      onPin={pin}
+                      onOpen={openDetail}
+                    />
+                  )}
+                </motion.li>
+              ))}
+            </motion.ol>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  const detailInList = isLg && opened && data && meta && names;
+
+  return (
+    <div
+      className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden"
+      style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
+    >
+      <Backdrop divisionIndex={activeDivision} globe={exploring || isLg} />
+      <Header
+        current="ask"
+        compact={!query}
+        center={center}
+        t={t}
+        lang={lang}
+        onLang={setLang}
+        aiOn={aiOn}
+        onAi={setAiOn}
+        pendingCount={meta?.pendingProposalCount ?? 0}
+      />
+
+      <main className={exploring
+        ? "explore relative grid flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] place-items-center px-4 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0"
+        : "flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:grid lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-0 lg:p-0 lg:[--stage-left:calc(var(--list-width)+var(--spacing)*4)]"}>
+        {/* Only the homepage overlays the Globe. The second row reserves the full dock while browsing and in search. */}
+        {(exploring || isLg) && meta && names && (
+          <section
+            aria-label={homepage ? undefined : t("globe.label")}
+            className={`absolute inset-y-0 right-0 transition-[left,opacity] duration-700 ease-out ${exploring ? "left-0 row-[1/2]" : "hidden lg:row-[1/2] lg:left-(--stage-left) lg:block"}`}
+          >
+            {resume && (
+              <div className={`pointer-events-none absolute z-10 text-xs text-text-muted ${
+                homepage ? "bottom-20 inset-x-0 flex justify-center md:inset-auto md:top-4 md:left-4" : "top-4 right-4"
+              }`}>
+                {resume}
+              </div>
+            )}
+            <Globe
+              meta={meta}
+              names={names}
+              t={t}
+              title={title}
+              hero={exploring}
+              decorative={homepage}
+              onResetView={exploring ? resetBrowsing : undefined}
+              answer={data}
+              detail={!!opened}
+              activeId={active?.id ?? null}
+              pinned={pinned?.id ?? null}
+              onHover={(id) => !opened && setHoverId(id)}
+              onPin={(id) => opened ? openDetail(id) : pin(id)}
+              onOpen={openDetail}
+              onSelect={setAnchor}
+            />
+          </section>
+        )}
+
+        {homepage && !linksDismissed && <HomepageLinks t={t} onClose={dismissLinks} />}
+
+        {exploring && (
+          <h1 aria-hidden={!homepage}
+            className={`globe-heading pointer-events-none absolute inset-x-4 bottom-1/2 pb-12 text-center font-semibold text-balance transition-opacity duration-(--duration-base) ${homepage ? "opacity-100" : "opacity-0"}`}>
+            {t("ask.greeting")}
+          </h1>
+        )}
+
+        {restored && (
+          <div className={exploring
+            ? `pointer-events-none relative z-10 grid w-full min-w-0 max-w-2xl text-center transition-[grid-template-rows] duration-(--duration-base) ease-out ${
+              homepage ? "row-start-1 grid-rows-[0fr] pt-6 md:pt-10" : "row-start-2 grid-rows-[1fr]"
+            }`
+            : "order-1 lg:pointer-events-none lg:row-start-2 lg:z-20 lg:ml-(--stage-left) lg:flex lg:flex-col lg:items-center lg:justify-end lg:px-6 lg:pt-3 lg:pb-6"
+          }>
+            <div className={exploring ? `flex min-h-0 flex-col ${homepage ? "justify-center" : "justify-end"}` : "contents"}>
+              {exploring && !aiOn ? (
+                homepage && (
+                  <Button className="pointer-events-auto self-center bg-glass" disabled={!meta} onClick={() => setBrowsing(true)}>
+                    <Globe2 aria-hidden className="size-4" />{t("globe.browse")}
+                  </Button>
+                )
+              ) : (
+                <motion.div
+                  layout={reduce ? false : "position"}
+                  transition={SPRING}
+                  className={exploring
+                    ? `pointer-events-auto relative shrink-0 text-left ${homepage ? "" : "pb-4 md:pb-6"}`
+                    : "glass rounded-panel p-3 lg:pointer-events-auto lg:w-full lg:max-w-2xl"
+                  }
+                >
+                  {aiOn ? (
+                    <Composer
+                      key={composerKey}
+                      t={t}
+                      busy={ask.status === "busy"}
+                      examples={examples}
+                      recent={recentQuestions}
+                      onSubmit={submitQuestion}
+                      placement={exploring ? "explore" : isLg ? "bottom" : "inline"}
+                      onActivate={homepage ? () => setBrowsing(true) : undefined}
+                      controls={dockRow}
+                      status={askStatus}
+                    />
+                  ) : dockRow}
+                </motion.div>
+              )}
+              {exploring && metaError && (
+                <div className="mt-3 shrink-0 text-left">
+                  <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {homepage && meta && (
+          <dl className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center text-xs whitespace-nowrap text-text-muted max-md:w-full max-md:max-w-md max-md:divide-x max-md:divide-line max-md:px-4 md:left-[5%] md:h-11 md:translate-x-0 md:gap-6 lg:bottom-6">
+            {[
+              { icon: Circle, label: t("ask.groupTalent"), n: meta.talents.length },
+              { icon: Diamond, label: t("ask.groupProject"), n: meta.projects.length },
+              { icon: Square, label: t("ask.groupBrand"), n: meta.brands.length },
+            ].map(({ icon: Icon, label, n }) => (
+              <div key={label} className="flex items-center gap-1 max-md:flex-1 max-md:flex-col-reverse md:gap-2">
+                <dt className="flex items-center gap-2"><Icon aria-hidden className="hidden size-3 md:block" />{label}</dt>
+                <dd className="tabular font-medium text-text max-md:text-lg">{n}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {/* Left panel: the result list, or the detail of one Opportunity in its place */}
+        <AnimatePresence>
+          {restored && !exploring && (
+            <motion.section
+              ref={listPanelRef}
+              key="list-panel"
+              aria-label={t("results.label")}
+              aria-busy={loading}
+              initial={reduce || !isLg ? false : { opacity: 0, x: -32 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ ...SPRING, delay: reduce ? 0 : 0.1 }}
+              className={`${detailInList ? "glass-strong glow-corner" : "glass"} scrollbar-quiet order-2 rounded-panel p-4 md:p-6 lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto`}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {detailInList ? (
+                  <motion.div
+                    key={`detail-${opened.id}`}
+                    initial={reduce ? false : { opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={closeDetail}
+                        className="-ml-2 inline-flex h-11 items-center gap-2 rounded-control px-2 text-xs text-text-muted hover:bg-raised hover:text-text lg:h-9"
+                      >
+                        <ArrowLeft aria-hidden className="size-4" />
+                        {t("card.backToList")}
+                      </button>
+                      {list.length > 1 && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={!prevOpp}
+                            onClick={() => prevOpp && openDetail(prevOpp.id)}
+                            aria-label={t("card.prev")}
+                            className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30 lg:size-8"
+                          >
+                            <ChevronLeft aria-hidden className="size-4" />
+                          </button>
+                          <span className="tabular min-w-10 text-center text-xs text-text-subtle">
+                            {t("card.position", { n: openedIndex + 1, total: list.length })}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={!nextOpp}
+                            onClick={() => nextOpp && openDetail(nextOpp.id)}
+                            aria-label={t("card.next")}
+                            className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30 lg:size-8"
+                          >
+                            <ChevronRight aria-hidden className="size-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
+                    <div className="mt-6">
+                      <CardDetail onReady={detailReady} o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="list"
+                    initial={reduce ? false : { opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {listContent}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {!isLg && opened && data && meta && names && (
+        <Panel
+          open={!!opened}
+          onClose={closeDetail}
+          closeLabel={t("card.close")}
+          lit
+          title={
+            <div>
+              {list.length > 1 && (
+                <div className="mb-3 flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={!prevOpp}
+                    onClick={() => prevOpp && openDetail(prevOpp.id)}
+                    aria-label={t("card.prev")}
+                    className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30"
+                  >
+                    <ChevronLeft aria-hidden className="size-4" />
+                  </button>
+                  <span className="tabular min-w-10 text-center text-xs text-text-subtle">
+                    {t("card.position", { n: openedIndex + 1, total: list.length })}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!nextOpp}
+                    onClick={() => nextOpp && openDetail(nextOpp.id)}
+                    aria-label={t("card.next")}
+                    className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30"
+                  >
+                    <ChevronRight aria-hidden className="size-4" />
+                  </button>
+                </div>
+              )}
+              <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
+            </div>
+          }
+        >
+          <CardDetail onReady={detailReady} o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+        </Panel>
+      )}
+
+      {meta && names && filtersOpen !== null && (
+        <FiltersPanel
+          open={filtersOpen}
+          onClose={closeFilters}
+          query={filtersQuery}
+          onApply={(next) => {
+            if (query || chipsFor(next, meta, names, t).length) setQuery(next);
+          }}
+          meta={meta}
+          t={t}
+          names={names}
+        />
+      )}
+    </div>
+  );
+}
