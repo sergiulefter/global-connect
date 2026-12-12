@@ -36,13 +36,15 @@ const settingsSchema = z.object({
 });
 type Settings = z.infer<typeof settingsSchema>;
 type Env = Record<string, string | undefined>;
+export type ModelProvider = Settings["MODEL_PROVIDER"];
 
-function readSettings(env: Env): Settings {
+function readSettings(env: Env, chosen: ModelProvider | null): Settings {
   // An empty variable is a variable that is not set.
   const filled = Object.fromEntries(
     Object.keys(settingsSchema.shape).map((name) => [name, env[name]?.trim() || undefined]),
   );
-  const parsed = settingsSchema.safeParse(filled);
+  // The provider chosen in the interface wins over MODEL_PROVIDER until the server restarts.
+  const parsed = settingsSchema.safeParse(chosen === null ? filled : { ...filled, MODEL_PROVIDER: chosen });
   if (parsed.success) return parsed.data;
   // Names only: a message must never carry a value, which may be a key.
   const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))];
@@ -80,7 +82,27 @@ const completionSchema = z.object({
 
 export type ModelClientDeps = { env: Env; fetch: typeof fetch; log: (line: string) => void };
 
-export function createModelClient(deps: ModelClientDeps) {
+/**
+ * Where the provider chosen in the interface is kept. On globalThis: every
+ * route of the server must see the same choice, also when the bundler loads
+ * this file more than once.
+ */
+type ProviderStore = { get: () => ModelProvider | null; set: (provider: ModelProvider | null) => void };
+const KEY = "__globalConnectModelProvider";
+const globalStore: ProviderStore = {
+  get: () => ((globalThis as Record<string, unknown>)[KEY] as ModelProvider | undefined) ?? null,
+  set: (provider) => {
+    (globalThis as Record<string, unknown>)[KEY] = provider ?? undefined;
+  },
+};
+/** A store of its own, for a client made in a test. */
+export function memoryProviderStore(): ProviderStore {
+  let chosen: ModelProvider | null = null;
+  return { get: () => chosen, set: (provider) => (chosen = provider) };
+}
+
+export function createModelClient(deps: ModelClientDeps & { providers?: ProviderStore }) {
+  const providers = deps.providers ?? memoryProviderStore();
   /** Steps 1 and 2: one request, and the text of the first choice ("" when there is none). */
   async function chat(target: Target, system: string, user: string, temperature: number, timeoutMs: number) {
     const { provider, baseUrl, model, apiKey } = target;
@@ -98,7 +120,8 @@ export function createModelClient(deps: ModelClientDeps) {
             { role: "system", content: system },
             { role: "user", content: user },
           ],
-          temperature,
+          // Claude models refuse a temperature below 1 through the OpenAI-compatible endpoint; a hosted model keeps its own.
+          ...(provider === "hosted" ? {} : { temperature }),
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -136,7 +159,7 @@ export function createModelClient(deps: ModelClientDeps) {
     let target: Target | null = null;
     let outcome = "ok";
     try {
-      const settings = readSettings(deps.env);
+      const settings = readSettings(deps.env, providers.get());
       target = targetOf(request.job, settings);
       let user = request.user;
       for (let attempt = 1; ; attempt++) {
@@ -159,7 +182,7 @@ export function createModelClient(deps: ModelClientDeps) {
 
   /** One minimal call to each model; one call when both jobs use the same server and model. */
   async function modelStatus(): Promise<AiStatus> {
-    const settings = readSettings(deps.env);
+    const settings = readSettings(deps.env, providers.get());
     const main = targetOf("interpret", settings);
     const fast = targetOf("pitch", settings);
 
@@ -190,12 +213,24 @@ export function createModelClient(deps: ModelClientDeps) {
     };
   }
 
-  return { callModel, modelStatus };
+  /** The provider every job uses now: the one chosen in the interface, else MODEL_PROVIDER. */
+  function currentProvider(): ModelProvider {
+    return providers.get() ?? readSettings(deps.env, null).MODEL_PROVIDER;
+  }
+
+  /** Every job goes to this provider until the server restarts or another is chosen. */
+  function chooseProvider(provider: ModelProvider): ModelProvider {
+    providers.set(provider);
+    return provider;
+  }
+
+  return { callModel, modelStatus, currentProvider, chooseProvider };
 }
 
 const client = createModelClient({
   env: process.env,
   fetch: (input, init) => fetch(input, init),
   log: (line) => console.info(line),
+  providers: globalStore,
 });
-export const { callModel, modelStatus } = client;
+export const { callModel, modelStatus, currentProvider, chooseProvider } = client;

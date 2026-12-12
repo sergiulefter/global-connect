@@ -17,3 +17,7 @@ export const aiStatusSchema = z.strictObject({
   fastLatencyMs: latency,
 });
 export type AiStatus = z.infer<typeof aiStatusSchema>;
+
+/** The body and the answer of `/api/ai/provider`: the provider every AI job uses. */
+export const modelProviderBodySchema = z.strictObject({ provider: z.enum(["local", "hosted"]) });
+export type ModelProviderBody = z.infer<typeof modelProviderBodySchema>;

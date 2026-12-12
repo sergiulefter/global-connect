@@ -126,6 +126,36 @@ describe("the model client: the request", () => {
   });
 });
 
+describe("the model client: the provider chosen in the interface", () => {
+  it("a hosted model gets no temperature", async () => {
+    const client = setup(HOSTED, ['{"ok":true}', '{"ok":true}']);
+    for (const job of ["interpret", "pitch"] as const) await client.callModel(ask(job));
+    expect(client.sent.map((s) => "temperature" in s.body)).toEqual([false, false]);
+  });
+
+  it("starts from MODEL_PROVIDER, then every job goes to the provider chosen", async () => {
+    const client = setup(LOCAL, ['{"ok":true}', '{"ok":true}', '{"ok":true}', '{"ok":true}']);
+    expect(client.currentProvider()).toBe("local");
+    expect(client.chooseProvider("hosted")).toBe("hosted");
+    expect(client.currentProvider()).toBe("hosted");
+    // The hosted settings are missing from LOCAL: the choice must not invent them.
+    expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_unreachable");
+    const both = setup(HOSTED, ['{"ok":true}', '{"ok":true}', '{"ok":true}']);
+    both.chooseProvider("local");
+    for (const job of ["interpret", "pitch"] as const) await both.callModel(ask(job));
+    expect(both.sent.map((s) => s.url)).toEqual(["http://accurate.test/v1/chat/completions", "http://fast.test/v1/chat/completions"]);
+    both.chooseProvider("hosted");
+    await both.callModel(ask("extract"));
+    expect(both.sent[2].url).toBe("https://hosted.test/v1/chat/completions");
+  });
+
+  it("each client made in a test keeps its own choice", () => {
+    const first = setup(LOCAL, []);
+    first.chooseProvider("hosted");
+    expect(setup(LOCAL, []).currentProvider()).toBe("local");
+  });
+});
+
 describe("the model client: the answer", () => {
   it("accepts an answer in a code fence or after a <think> block", async () => {
     const client = setup(LOCAL, ['```json\n{"ok": true}\n```', '<think>hm {"ok": false}</think>{"ok": true}']);
