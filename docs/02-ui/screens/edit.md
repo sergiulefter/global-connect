@@ -20,11 +20,35 @@ purpose: asking never changes data, editing never searches.
 With the AI Switch off, in place of the Edit Box: one line, "Open a
 person's page and use Propose a change", with a link to the Ask screen.
 
+From 1024 px the screen has the stage of the Ask screen: items 2 to 4 sit
+in the left glass panel (the width of the result list) and scroll inside
+it; the Globe takes the rest. Below 1024 px there is no Globe and the
+panel is one column.
+
+## The Globe on the Edit screen
+
+The Globe shows the Proposals of the open tab, numbered as their cards
+(`01`, `02`…), in the dimmed mode of the card detail: only what the active
+Proposal touches is lit and named. Active means hovered, else selected,
+else the first card. What a Proposal touches: the Talents and Projects
+named in `before` and `after` (`talentId`, `talentAId`, `talentBId`,
+`parentId`, the `talents` of a Project) and its `recordId`; a record not in
+Active Data is not shown.
+
+- Above the Globe: "Proposal {n} · {entity} · {status}", then the names
+  of what it touches (the summary when it touches nothing on the Globe).
+- The numbered selector below the Globe selects a Proposal and scrolls
+  its card into view; hovering or focusing a card shows it on the Globe.
+- After a decision, the decided Proposal stays on the Globe with its new
+  status for the 4 s of the Toast, then the Globe returns to the list.
+  After an approval the Globe is drawn again from the new Active Data.
+
 ## Pending tab
 
-One card per Proposal, newest first:
+One card per Proposal, newest first. Cards are flat inside the panel; the
+active one is marked with `mark`.
 
-1. Summary sentence in `md`.
+1. Its number, then the summary sentence in `md`.
 2. Badges: action, entity, origin (`ai` shows the AI label).
 3. Two columns, "Now" and "Proposed": the fields of `before` and `after`
    side by side; changed values marked with `mark`. For `add`, "Now"

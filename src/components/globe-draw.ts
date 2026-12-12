@@ -1,5 +1,4 @@
-import type { Answer } from "@/shared/api";
-import { clamp, tau, type Catalogue, type Point, type Projection } from "./globe-map";
+import { clamp, tau, type Catalogue, type GlobeAnswer, type Point, type Projection } from "./globe-map";
 import { drawTalent } from "./globe-portraits";
 import { surface } from "./globe-surface";
 import { network } from "./globe-paths";
@@ -8,7 +7,7 @@ import { catalogueLabels, type Visible } from "./globe-labels";
 import type { Visibility } from "./globe-visibility";
 
 export type Frame = {
-  map: Catalogue; dots: Point[]; answer: Answer | null; activeId: string | null;
+  map: Catalogue; dots: Point[]; answer: GlobeAnswer | null; activeId: string | null;
   hero: boolean; progress: number; fade: number; detail: boolean; hover: string | undefined; font: string;
 };
 

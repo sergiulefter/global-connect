@@ -14,6 +14,10 @@ import { divisionVar } from "./division";
 
 type Props = Omit<GlobeState, "map" | "reduced" | "paused"> & {
   meta: Meta; names: Names; t: Translate; title: string; pinned: string | null; aiOn: boolean;
+  /** The line above the title; by default the kind of Anchor, or "Query". */
+  caption?: string;
+  /** False on a screen with no Composer dock below the stage: the Globe takes its height. */
+  dock?: boolean;
 };
 
 function CatalogueKey({ meta, t, aiOn }: Pick<Props, "meta" | "t" | "aiOn">) {
@@ -40,7 +44,7 @@ function CatalogueKey({ meta, t, aiOn }: Pick<Props, "meta" | "t" | "aiOn">) {
   );
 }
 
-export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) {
+export function Globe({ meta, names, t, title, pinned, aiOn, caption, dock = true, ...props }: Props) {
   const { hero, answer, activeId, detail, onPin, onOpen } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const camera = useRef<ReturnType<typeof attachCamera> | null>(null);
@@ -94,7 +98,7 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
   }
   const selected = answer?.opportunities.find((o) => o.id === activeId);
   return (
-    <div className={`globe-stage absolute inset-x-0 top-0 flex flex-col ${hero && aiOn ? "bottom-28" : "bottom-0"}`}>
+    <div className={`globe-stage absolute inset-x-0 top-0 flex flex-col ${!dock ? "bottom-4" : hero && aiOn ? "bottom-28" : "bottom-0"}`}>
       <div className={`relative min-h-0 flex-1 ${hero ? "" : "mt-24"}`}>
         <canvas
           ref={canvas}
@@ -112,7 +116,7 @@ export function Globe({ meta, names, t, title, pinned, aiOn, ...props }: Props) 
             )}
             <div className={talent ? "min-w-0 text-left" : "min-w-0"}>
               <div className="globe-caption text-text-muted">
-                {anchor ? names.enumLabel("anchorType", anchor.type) : t("globe.query")}
+                {caption ?? (anchor ? names.enumLabel("anchorType", anchor.type) : t("globe.query"))}
               </div>
               <h2 className="mt-2 truncate text-xl font-semibold" title={title}>{title}</h2>
             </div>

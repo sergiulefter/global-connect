@@ -1,8 +1,7 @@
-import type { Opportunity } from "@/shared/opportunity";
-import type { Catalogue, Point, Projection } from "./globe-map";
+import type { Catalogue, GlobeEntry, Point, Projection } from "./globe-map";
 
 // Project IDs alone would light up unrelated participants in card detail.
-export function connectionEdges(active?: Opportunity) {
+export function connectionEdges(active?: GlobeEntry) {
   const edges = new Map<string, Set<string>>();
   for (const path of active?.connectionPaths ?? []) {
     if (!path.distance) continue;
@@ -18,7 +17,7 @@ export function connectionEdges(active?: Opportunity) {
 
 export function network(
   ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, points: Map<string, Point>,
-  hover: string | undefined, active: Opportunity | undefined, detail: boolean,
+  hover: string | undefined, active: GlobeEntry | undefined, detail: boolean,
 ) {
   const edges = connectionEdges(detail ? active : undefined);
   const projects = new Set<string>();
