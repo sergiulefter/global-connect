@@ -11,19 +11,36 @@ describe("readSeedFiles", () => {
   it("loads the Dataset in data/seed with the sizes of dataset-template.md", () => {
     const data = readSeedFiles(SEED_DIR);
     expect(data.divisions).toHaveLength(3);
-    expect(data.talents).toHaveLength(104);
+    expect(data.talents).toHaveLength(105);
     expect(data.genres).toHaveLength(12);
     expect(data.audienceSegments).toHaveLength(12);
     expect(data.skills).toHaveLength(15);
     expect(data.brandCategories).toHaveLength(5);
     expect(data.brands).toHaveLength(10);
-    expect(data.projects).toHaveLength(169);
+    expect(data.projects).toHaveLength(257);
     expect(data.projects.filter((project) => project.status === "proposed")).toHaveLength(5);
-    expect(data.projectTalents).toHaveLength(457);
+    expect(data.projectTalents).toHaveLength(627);
     expect(data.talents.filter((talent) => talent.fee !== null)).toHaveLength(36);
     expect(data.restrictions).toHaveLength(0);
     expect(data.unavailability).toHaveLength(5);
     expect(data.exclusivities).toHaveLength(4);
+  });
+
+  it("keeps NIBIRU credits on the billed stage instead of joining the whole season", () => {
+    const data = readSeedFiles(SEED_DIR);
+    const cast = (projectId: string) =>
+      data.projectTalents.filter((link) => link.projectId === projectId).map((link) => link.talentId).sort();
+    expect(cast("prj_nibiru")).toEqual(["tal_selly"]);
+    expect(cast("prj_nibiru_center_2026_09_01")).toEqual(["tal_rares"]);
+    expect(cast("prj_nibiru_beraria_2026_09_01")).toEqual(["tal_albert_nbn", "tal_petre_stefan"]);
+  });
+
+  it("records Adrian Elicopter as a previous Testul Poligraf guest", () => {
+    expect(readSeedFiles(SEED_DIR).projectTalents).toContainEqual({
+      projectId: "prj_poligraf_adrian_elicopter_petre_stefan",
+      talentId: "tal_adrian_elicopter",
+      role: "guest",
+    });
   });
 
   it("names the file and the field of a record that breaks a rule", () => {
@@ -51,7 +68,7 @@ describe("loadDataset: what `npm run db:seed` refuses", () => {
   }
 
   it("accepts the real Dataset", () => {
-    expect(loadDataset(SEED_DIR).talents).toHaveLength(104);
+    expect(loadDataset(SEED_DIR).talents).toHaveLength(105);
   });
 
   it("a record that breaks a rule of its own, naming the file and the field", () => {

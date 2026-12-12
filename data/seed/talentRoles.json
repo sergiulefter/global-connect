@@ -886,5 +886,25 @@
   {
     "talentId": "tal_xslayder",
     "role": "guest"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "role": "host"
+  },
+  {
+    "talentId": "tal_adrian_elicopter",
+    "role": "comedian"
   }
 ]

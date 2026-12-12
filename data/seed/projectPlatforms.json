@@ -1266,5 +1266,365 @@
   {
     "projectId": "prj_iraffael_xslayder_legat_in_lanturi",
     "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "platform": "instagram"
+  },
+  {
+    "projectId": "prj_nibiru",
+    "platform": "tiktok"
+  },
+  {
+    "projectId": "prj_nibiru_anunt_international",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nibiru_ghiceste_artistul",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nibiru_deschidere_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_galaxia_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_artist_awards_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_rock_days_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_porc_fest_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_popcorn_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_retrograde_2026",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_retrograde_2026",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_17",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_18",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_19",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_20",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_21",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_22",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_23",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_24",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_25",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_26",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_28",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_29",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_31",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_01",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_01",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_02",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_03",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_03",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_04",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_06",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_07",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_07",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_08",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_08",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_09",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_09",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_10",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_11",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_12",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_12",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_13",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_13",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_14",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_18",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_18",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_20",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_20",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_22",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_23",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_23",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_24",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_26",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_26",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_27",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_28",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_28",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_29",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_30",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_30",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_31",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_01",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_09_01",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_02",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_03",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_09_03",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_04",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_05",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_06",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_07_17",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_07_18",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_07_19",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_08_21",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_08_23",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_nibiru_the_fool_2026_09_01",
+    "platform": "live"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_andreea_bld",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_iorga",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_petre_stefan",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog_sandvisuri",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog_patiserii",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_adrian_elicopter_vlog_sanatos",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_dracea_vlog",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_dracea_vlog_obor",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_dracea_vlog_merdenea",
+    "platform": "youtube"
+  },
+  {
+    "projectId": "prj_dracea_vlog_el_torito",
+    "platform": "youtube"
   }
 ]
