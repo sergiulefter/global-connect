@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { DEFAULT_LANG, isLang, type Lang, type MessageKey } from "@/i18n/messages";
 import { translate, type MessageParams } from "@/i18n/translate";
-import type { Query } from "./ask-fixture";
+import { parseQuery, type Query } from "@/shared/query";
 
 interface Persisted {
   lang: Lang;
@@ -26,10 +26,11 @@ function readStorage(): Persisted {
   if (cache) return cache;
   try {
     const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Persisted>;
+    const parsedQuery = raw.query ? parseQuery(raw.query) : null;
     cache = {
       lang: isLang(raw.lang) ? raw.lang : DEFAULTS.lang,
       aiOn: typeof raw.aiOn === "boolean" ? raw.aiOn : DEFAULTS.aiOn,
-      query: raw.query ?? null,
+      query: parsedQuery?.success ? parsedQuery.query : null,
       recentQuestions: Array.isArray(raw.recentQuestions) ? raw.recentQuestions.slice(0, 3) : [],
     };
   } catch {

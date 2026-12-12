@@ -3,11 +3,11 @@
   whose value differs from its default. The Anchor and the Result Type always
   show when an Anchor is set. Removing a chip resets that field.
 */
-import { defaultQuery, type Query } from "@/app/ask-fixture";
-import { formatDate, formatMoney } from "@/i18n/format";
 import type { Translate } from "@/app/providers";
+import { formatDate, formatMoney } from "@/i18n/format";
 import type { Names } from "@/i18n/sentences";
-import type { Meta } from "@/app/ask-fixture";
+import { defaultQuery, type Meta } from "@/shared/api";
+import type { Query } from "@/shared/query";
 
 export type ChipField =
   | "anchor"

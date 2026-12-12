@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import type { Answer, Meta, Opportunity, Pitch } from "@/app/ask-fixture";
+import type { Answer, Meta, Pitch } from "@/shared/api";
+import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
@@ -43,8 +44,9 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /**
- * One Connection Path drawn as a route: a point per Talent, a line per
- * shared Project with its title under it. The lines draw in one after another.
+ * One Connection Path drawn as a vertical route: one row per Talent with its
+ * Division sphere, name and Division; between them, an animated line in the
+ * gradient of their Divisions with the full Project title beside it.
  */
 function RouteView({
   path,
@@ -65,7 +67,12 @@ function RouteView({
 }) {
   const ids = path.distance === 2 && path.viaTalentId ? [path.fromId, path.viaTalentId, path.toId] : [path.fromId, path.toId];
   const links = path.distance === null ? [null] : path.projectIds;
-  const divOf = (id: string) => divisionIndexOf(meta, meta.talents.find((x) => x.id === id)?.divisionId ?? "");
+  const talentOf = (id: string) => meta.talents.find((x) => x.id === id);
+  const divOf = (id: string) => divisionIndexOf(meta, talentOf(id)?.divisionId ?? "");
+  const divNameOf = (id: string) => {
+    const divId = talentOf(id)?.divisionId;
+    return meta.divisions.find((d) => d.id === divId)?.name ?? "";
+  };
   const inAnswer = (id: string) => o.members.some((m) => m.id === id);
   const sentence =
     path.distance === 1
@@ -73,57 +80,78 @@ function RouteView({
       : path.distance === 2
         ? `${names.talent(path.fromId)} → ${names.talent(path.viaTalentId ?? "")} → ${names.talent(path.toId)}: ${path.projectIds.map(names.project).join("; ")}`
         : `${names.talent(path.fromId)}, ${names.talent(path.toId)}: ${t("card.pathNone")}`;
-  const base = 0.25 + index * 0.5;
-  const columns = ids.map(() => "minmax(0,auto)").join(" minmax(0,1fr) ");
+  const base = 0.18 + index * 0.45;
 
   return (
     <figure>
       <figcaption className="sr-only">{sentence}</figcaption>
-      <div aria-hidden className="grid items-start" style={{ gridTemplateColumns: columns }}>
-        {ids.map((id, i) => (
-          <div key={id} className="contents">
-            <motion.div
-              className="flex w-20 flex-col items-center gap-2 text-center"
-              initial={reduce ? false : { opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Sphere divisionIndex={divOf(id)} label={initials(names.talent(id))} size={inAnswer(id) ? "lg" : "md"} />
-              <span className={`line-clamp-2 text-xs ${inAnswer(id) ? "font-semibold text-text" : "text-text-muted"}`}>{names.talent(id)}</span>
-            </motion.div>
-            {i < ids.length - 1 && (
-              <div className="flex min-w-0 flex-col items-stretch gap-2 px-1 pt-5">
-                {links[i] === null ? (
-                  <motion.span
-                    className="block h-0 border-t border-dashed border-text-subtle"
+      <div aria-hidden className="flex flex-col">
+        {ids.map((id, i) => {
+          const isBridge = path.distance === 2 && i === 1;
+          const divName = divNameOf(id);
+          return (
+            <div key={id}>
+              <motion.div
+                className="flex items-center gap-3"
+                initial={reduce ? false : { opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.28, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="flex w-10 shrink-0 justify-center">
+                  <Sphere divisionIndex={divOf(id)} label={initials(names.talent(id))} size="md" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className={`truncate text-base ${inAnswer(id) ? "font-semibold text-text" : isBridge ? "font-medium text-text" : "font-medium text-text-muted"}`}>
+                    {names.talent(id)}
+                  </div>
+                  {divName && <div className="truncate text-xs text-text-subtle">{divName}</div>}
+                </div>
+              </motion.div>
+
+              {i < ids.length - 1 && (
+                <div className="flex items-stretch gap-3 py-1">
+                  <div className="flex w-10 shrink-0 justify-center">
+                    {links[i] === null ? (
+                      <motion.span
+                        className="block min-h-8 w-0 border-l border-dashed border-text-subtle"
+                        initial={reduce ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: reduce ? 0 : base + 0.16 }}
+                      />
+                    ) : (
+                      <span className="relative block min-h-9 w-0.5 overflow-hidden rounded-full bg-meter-track">
+                        <motion.span
+                          className="absolute inset-0 origin-top"
+                          style={{ background: `linear-gradient(180deg, ${divisionVar(divOf(id))}, ${divisionVar(divOf(ids[i + 1]))})` }}
+                          initial={reduce ? false : { scaleY: 0 }}
+                          animate={{ scaleY: 1 }}
+                          transition={{ duration: 0.48, delay: reduce ? 0 : base + i * 0.28 + 0.12, ease: [0.22, 1, 0.36, 1] }}
+                        />
+                      </span>
+                    )}
+                  </div>
+                  <motion.div
+                    className="flex min-w-0 flex-1 items-center py-1"
                     initial={reduce ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.6, delay: reduce ? 0 : base + 0.2 }}
-                  />
-                ) : (
-                  <span className="relative block h-0.5 overflow-hidden rounded-full bg-meter-track">
-                    <motion.span
-                      className="absolute inset-0 origin-left"
-                      style={{ background: `linear-gradient(90deg, ${divisionVar(divOf(id))}, ${divisionVar(divOf(ids[i + 1]))})` }}
-                      initial={reduce ? false : { scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.6, delay: reduce ? 0 : base + i * 0.35 + 0.15, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  </span>
-                )}
-                <motion.span
-                  className="line-clamp-3 text-center text-xs text-text-subtle"
-                  title={links[i] ? names.project(links[i]!) : undefined}
-                  initial={reduce ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.35 + 0.5 }}
-                >
-                  {links[i] ? names.project(links[i]!) : t("card.pathNone")}
-                </motion.span>
-              </div>
-            )}
-          </div>
-        ))}
+                    transition={{ duration: 0.24, delay: reduce ? 0 : base + i * 0.28 + 0.35 }}
+                  >
+                    {links[i] ? (
+                      <span
+                        title={names.project(links[i]!)}
+                        className="inline-block max-w-full rounded-control border border-line bg-panel px-2.5 py-1 text-xs text-text-muted"
+                      >
+                        {names.project(links[i]!)}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-text-subtle">{t("card.pathNone")}</span>
+                    )}
+                  </motion.div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </figure>
   );
@@ -147,7 +175,7 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-muted">
         {o.members.map((m) => (
           <span key={m.id} className="inline-flex items-center gap-2">
-            <span className="size-2 rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }} />
+            <span className="size-2 shrink-0 rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }} />
             {o.members.length > 1 && <span className="text-text">{m.name}</span>}
             <span>{names.enumLabel("talentType", m.type)}</span>
             <span className="text-text-subtle">{m.divisionName}</span>
@@ -178,8 +206,8 @@ export function CardDetail({
   const nameOf = (id: string) => o.members.find((m) => m.id === id)?.name ?? names.talent(id);
   const roles = o.reasons.find((r) => r.component === "roles");
   const skills = o.reasons.find((r) => r.component === "skills");
-  const matchedSkills = (skills?.params.matchedSkillIds as string[] | undefined) ?? [];
-  const missingSkills = (skills?.params.missingSkillIds as string[] | undefined) ?? [];
+  const matchedSkills = skills?.component === "skills" ? skills.params.matchedSkillIds : [];
+  const missingSkills = skills?.component === "skills" ? skills.params.missingSkillIds : [];
   const showRoles = (roles?.applicable ?? false) || (skills?.applicable ?? false);
   const expansion = o.audienceExpansion.filter((a) => a.segmentIds.length > 0);
 

@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string>({
             aria-checked={on}
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
-            className={`relative min-h-10 rounded-control px-3 text-xs whitespace-nowrap transition-colors duration-150 lg:min-h-8 ${
+            className={`relative min-h-11 rounded-control px-3 text-xs whitespace-nowrap transition-colors duration-150 lg:min-h-8 ${
               on ? "text-text" : "text-text-muted hover:text-text disabled:cursor-default disabled:text-text-subtle disabled:opacity-60 disabled:hover:text-text-subtle"
             }`}
           >

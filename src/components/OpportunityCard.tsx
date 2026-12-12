@@ -2,7 +2,8 @@
 
 import { ArrowDown, ArrowUp, CircleHelp, Minus, PanelRightOpen, TrendingDown, TrendingUp, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
-import type { Meta, Opportunity } from "@/app/ask-fixture";
+import type { Meta } from "@/shared/api";
+import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatMoney, formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, type Names } from "@/i18n/sentences";
@@ -16,6 +17,30 @@ const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as con
 
 export function memberNames(o: Opportunity): string {
   return o.members.map((m) => m.name).join(" · ");
+}
+
+/** Member names, with a Division dot beside each name when showing a group. */
+function MemberHeading({ o, meta }: { o: Opportunity; meta: Meta }) {
+  if (o.members.length <= 1) return <>{memberNames(o)}</>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      {o.members.map((m, i) => (
+        <span key={m.id} className="inline-flex items-center gap-1.5">
+          {i > 0 && (
+            <span aria-hidden className="text-text-subtle">
+              ·
+            </span>
+          )}
+          <span
+            aria-hidden
+            className="size-2 shrink-0 rounded-full"
+            style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
+          />
+          <span>{m.name}</span>
+        </span>
+      ))}
+    </span>
+  );
 }
 
 export function divisionIndexOf(meta: Meta, divisionId: string): number {
@@ -134,6 +159,7 @@ export function FirstCard({ o, list, meta, t, names, aiOn, pinned, onHover, onPi
         type="button"
         aria-pressed={pinned}
         onClick={() => onPin(o.id)}
+        onDoubleClick={() => onOpen(o.id)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && pinned) {
             e.preventDefault();
@@ -146,7 +172,9 @@ export function FirstCard({ o, list, meta, t, names, aiOn, pinned, onHover, onPi
       <div className="pointer-events-none relative flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="tabular text-xs text-text-subtle">{t("card.rank", { n: 1 })}</div>
-          <h3 className="mt-1 text-md font-semibold text-balance">{memberNames(o)}</h3>
+          <h3 className="mt-1 text-md font-semibold text-balance">
+            <MemberHeading o={o} meta={meta} />
+          </h3>
           <WhoLine o={o} meta={meta} t={t} names={names} showNames={o.members.length > 1} />
         </div>
         <ScoreMark key={countKey} score={o.score} size="2xl" count />
@@ -223,6 +251,7 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
         type="button"
         aria-pressed={pinned}
         onClick={() => onPin(o.id)}
+        onDoubleClick={() => onOpen(o.id)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && pinned) {
             e.preventDefault();
@@ -237,7 +266,9 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
       <div className="pointer-events-none relative grid grid-cols-[1.5rem_1fr_auto] gap-3 px-3 py-3">
         <span className="tabular pt-0.5 text-xs text-text-subtle">{rank}</span>
         <div className="min-w-0">
-          <div className="truncate text-base font-semibold">{memberNames(o)}</div>
+          <div className="truncate text-base font-semibold">
+            <MemberHeading o={o} meta={meta} />
+          </div>
           <WhoLine o={o} meta={meta} t={t} names={names} showNames={false} />
           {edge && (
             <p className="mt-2 truncate text-xs" title={edgeText}>
@@ -257,7 +288,7 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
         type="button"
         onClick={() => onOpen(o.id)}
         aria-label={t("card.openDetailFor", { names: memberNames(o) })}
-        className={`absolute right-2 bottom-2 grid size-9 place-items-center rounded-control text-text-subtle hover:bg-raised hover:text-text focus-visible:opacity-100 ${
+        className={`absolute right-2 bottom-2 grid size-11 place-items-center rounded-control text-text-subtle hover:bg-raised hover:text-text focus-visible:opacity-100 lg:size-9 ${
           active || pinned ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
       >

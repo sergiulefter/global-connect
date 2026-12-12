@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { Button } from "@/components/Button";
 import { CardDetail, CardDetailTitle, type PitchState } from "@/components/CardDetail";
@@ -23,8 +23,9 @@ import { Skeleton } from "@/components/Skeleton";
 import { Switch } from "@/components/Switch";
 import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
+import { defaultQuery, type Answer, type Meta } from "@/shared/api";
+import { anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "./api-client";
-import { ANCHOR_TYPES, GOALS, defaultQuery, type Answer, type AnchorType, type Meta, type Query } from "./ask-fixture";
 import { useApp } from "./providers";
 
 const PANEL_FIELDS: ChipField[] = [
@@ -62,9 +63,19 @@ export default function AskPage() {
 
   /* ---------- data ---------- */
   const [meta, setMeta] = useState<Meta | null>(null);
+  const [metaError, setMetaError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    getMeta().then((m) => alive && setMeta(m));
+    getMeta()
+      .then((m) => {
+        if (!alive) return;
+        setMeta(m);
+        setMetaError(null);
+      })
+      .catch((e) => {
+        if (!alive) return;
+        setMetaError(e instanceof ApiError ? e.code : "internal");
+      });
     return () => {
       alive = false;
     };
@@ -77,7 +88,7 @@ export default function AskPage() {
     const params = new URLSearchParams(window.location.search);
     const type = params.get("anchorType");
     const id = params.get("anchorId");
-    if (type && id && (ANCHOR_TYPES as readonly string[]).includes(type)) {
+    if (type && id && (anchorTypeSchema.options as readonly string[]).includes(type)) {
       setQuery(defaultQuery(type as AnchorType, id));
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -110,7 +121,12 @@ export default function AskPage() {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const opened = list.find((o) => o.id === openId) ?? null;
+  const listPanelRef = useRef<HTMLElement>(null);
+  const savedScrollRef = useRef(0);
+  const openedIndex = openId ? list.findIndex((o) => o.id === openId) : -1;
+  const opened = openedIndex >= 0 ? list[openedIndex] : null;
+  const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
+  const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
   // While the detail is open, the Disc shows that Opportunity whatever the pointer hovers.
   const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? list[0] ?? null;
@@ -123,6 +139,7 @@ export default function AskPage() {
   const pitchKey = (id: string) => `${id}|${data?.dataVersion}|${lang}|${queryKey}`;
   const openDetail = useCallback(
     (id: string, atPitch = false) => {
+      if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
       setOpenId(id);
       setPinnedId(id);
       setHoverId(null);
@@ -136,20 +153,44 @@ export default function AskPage() {
             .catch((e) => setPitches((p) => ({ ...p, [k]: { status: "error", code: e instanceof ApiError ? e.code : "internal" } })));
         }
       }
-      if (atPitch) setTimeout(() => document.getElementById("pitch")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }), 320);
+      if (atPitch) setTimeout(() => document.getElementById("pitch")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 340);
     },
-    [list, aiOn, data, effective, lang, queryKey, pitches, reduce],
+    [openId, list, aiOn, data, effective, lang, queryKey, pitches, reduce],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
-  // In the left panel the detail closes on Escape (the Panel does it below 1024 px).
+  // Reset left-panel scroll when entering or switching detail; restore list scroll on return.
   useEffect(() => {
-    if (!openId || !isLg) return;
+    const el = listPanelRef.current;
+    if (!el) return;
+    if (openId) {
+      el.scrollTop = 0;
+    } else {
+      const target = savedScrollRef.current;
+      const timer = setTimeout(() => {
+        if (listPanelRef.current) listPanelRef.current.scrollTop = target;
+      }, 260);
+      return () => clearTimeout(timer);
+    }
+  }, [openId]);
+  // Keyboard navigation while detail is open: Escape closes on desktop, Left/Right step between Opportunities.
+  useEffect(() => {
+    if (!opened) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("[role=dialog]")) setOpenId(null);
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape" && isLg && !document.querySelector("[role=dialog]")) {
+        setOpenId(null);
+      } else if (e.key === "ArrowLeft" && prevOpp) {
+        e.preventDefault();
+        openDetail(prevOpp.id);
+      } else if (e.key === "ArrowRight" && nextOpp) {
+        e.preventDefault();
+        openDetail(nextOpp.id);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openId, isLg]);
+  }, [opened, isLg, prevOpp, nextOpp, openDetail]);
 
   /* ---------- asking ---------- */
   const [ask, setAsk] = useState<AskState>({ status: "idle", unknownNames: [] });
@@ -170,7 +211,7 @@ export default function AskPage() {
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
   const chips = effective && meta && names ? chipsFor(effective, meta, names, t) : [];
   const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
-  const update = (patch: Partial<Query>) => effective && setQuery({ ...effective, ...patch });
+  const update = (patch: Partial<Query>) => setQuery({ ...(effective ?? defaultQuery()), ...patch });
 
   const anchorItems = useMemo<SelectItem[]>(() => {
     if (!meta || !names) return [];
@@ -190,7 +231,8 @@ export default function AskPage() {
     const base = effective ?? defaultQuery();
     const [type, id] = value ? (value.split(/:(.*)/) as [AnchorType, string]) : [null, null];
     const d = defaultQuery(type, id);
-    setQuery({ ...base, anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal });
+    const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
+    setQuery({ ...base, anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
   };
 
@@ -259,7 +301,7 @@ export default function AskPage() {
         label={t("filters.goal")}
         value={effective.goal}
         onChange={(goal) => update({ goal })}
-        options={GOALS.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
+        options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
       />
       {effective.resultType === "groups" && (
         <Switch checked={effective.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
@@ -301,6 +343,8 @@ export default function AskPage() {
           <p className="mt-3 text-base text-text-muted">{t("ask.greetingSub")}</p>
         </div>
       )}
+
+      {metaError && <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>}
 
       {runError && runError.key === queryKey && <Notice kind="error">{t(`errors.${runError.code}` as MessageKey)}</Notice>}
 
@@ -436,9 +480,10 @@ export default function AskPage() {
               activeId={active?.id ?? null}
               turnToId={turnTo?.id ?? null}
               detailOpen={!!opened}
+              hero={hero}
               pinned={pinned}
               onHover={(id) => !opened && setHoverId(id)}
-              onPin={pin}
+              onPin={(id) => (opened ? openDetail(id) : pin(id))}
               onOpen={openDetail}
               t={t}
               names={names}
@@ -487,6 +532,11 @@ export default function AskPage() {
               )}
               {dockRow && <div className={aiOn ? "mt-3" : ""}>{dockRow}</div>}
             </motion.div>
+            {hero && metaError && (
+              <div className="mt-3 w-full max-w-2xl lg:pointer-events-auto">
+                <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>
+              </div>
+            )}
           </div>
         )}
 
@@ -494,13 +544,14 @@ export default function AskPage() {
         <AnimatePresence>
           {!hero && (
             <motion.section
+              ref={listPanelRef}
               key="list-panel"
               aria-label={t("results.label")}
               aria-busy={loading}
               initial={reduce || !isLg ? false : { opacity: 0, x: -32 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ ...SPRING, delay: reduce ? 0 : 0.1 }}
-              className="glass scrollbar-quiet order-2 rounded-panel p-4 md:p-6 lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto"
+              className={`${detailInList ? "glass-strong glow-corner" : "glass"} scrollbar-quiet order-2 rounded-panel p-4 md:p-6 lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 {detailInList ? (
@@ -511,14 +562,41 @@ export default function AskPage() {
                     exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <button
-                      type="button"
-                      onClick={closeDetail}
-                      className="-ml-2 mb-4 inline-flex h-9 items-center gap-2 rounded-control px-2 text-xs text-text-muted hover:bg-raised hover:text-text"
-                    >
-                      <ArrowLeft aria-hidden className="size-4" />
-                      {t("card.backToList")}
-                    </button>
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={closeDetail}
+                        className="-ml-2 inline-flex h-11 items-center gap-2 rounded-control px-2 text-xs text-text-muted hover:bg-raised hover:text-text lg:h-9"
+                      >
+                        <ArrowLeft aria-hidden className="size-4" />
+                        {t("card.backToList")}
+                      </button>
+                      {list.length > 1 && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={!prevOpp}
+                            onClick={() => prevOpp && openDetail(prevOpp.id)}
+                            aria-label={t("card.prev")}
+                            className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30 lg:size-8"
+                          >
+                            <ChevronLeft aria-hidden className="size-4" />
+                          </button>
+                          <span className="tabular min-w-10 text-center text-xs text-text-subtle">
+                            {t("card.position", { n: openedIndex + 1, total: list.length })}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={!nextOpp}
+                            onClick={() => nextOpp && openDetail(nextOpp.id)}
+                            aria-label={t("card.next")}
+                            className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30 lg:size-8"
+                          >
+                            <ChevronRight aria-hidden className="size-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                     <div className="mt-6">
                       <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
@@ -547,7 +625,36 @@ export default function AskPage() {
           onClose={closeDetail}
           closeLabel={t("card.close")}
           lit
-          title={<CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />}
+          title={
+            <div>
+              {list.length > 1 && (
+                <div className="mb-3 flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={!prevOpp}
+                    onClick={() => prevOpp && openDetail(prevOpp.id)}
+                    aria-label={t("card.prev")}
+                    className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30"
+                  >
+                    <ChevronLeft aria-hidden className="size-4" />
+                  </button>
+                  <span className="tabular min-w-10 text-center text-xs text-text-subtle">
+                    {t("card.position", { n: openedIndex + 1, total: list.length })}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!nextOpp}
+                    onClick={() => nextOpp && openDetail(nextOpp.id)}
+                    aria-label={t("card.next")}
+                    className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30"
+                  >
+                    <ChevronRight aria-hidden className="size-4" />
+                  </button>
+                </div>
+              )}
+              <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
+            </div>
+          }
         >
           <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} />
         </Panel>

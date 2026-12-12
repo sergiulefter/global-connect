@@ -35,7 +35,7 @@ export function Header({
     <Link
       href={href}
       aria-current={on ? "page" : undefined}
-      className={`inline-flex h-9 items-center gap-2 rounded-control px-3 text-xs font-medium transition-colors duration-150 ${
+      className={`inline-flex h-11 items-center gap-2 rounded-control px-3 text-xs font-medium transition-colors duration-150 lg:h-9 ${
         on ? "bg-raised text-text" : "text-text-muted hover:text-text"
       }`}
     >

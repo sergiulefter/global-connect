@@ -3,8 +3,8 @@
 The view on the Ask screen that places the answer in space, beside the
 result list. It shows the same answer as the cards (`design-system.md`,
 rule 5). Shown from 1024 px wide. Data: the Opportunities, `hidden` and
-`anchor` from `POST /api/opportunities`, and `talents` and `divisions` from
-`/api/meta`. No other request.
+`anchor` from `POST /api/opportunities`, and `talents` (with their Reach)
+and `divisions` from `/api/meta`. No other request.
 
 ## What a position means
 
@@ -17,11 +17,21 @@ The Disc is read at a glance, like a map with fixed directions.
 - **Ring = place in the list.** Three rings: places 1–3 near the centre,
   4–6 in the middle, 7–10 on the outside. Ring names are written in that
   gap.
-- **Centre = the Anchor,** or the question when there is no Anchor.
+- **Centre = the Anchor,** or the question when there is no Anchor. A low
+  round socle stands exactly on the centre of the Disc, the same for every
+  kind of Anchor. On its top face a monochrome icon for the kind is
+  engraved (Talent, Project, Brand, Genre, Audience Segment, the question);
+  the Talent icon is a generic head-and-shoulders mark, never a likeness.
+  The socle carries no name and no colour: the Anchor's kind and name are
+  written in the scene legend (below). So only the Talents of the answer
+  appear as spheres. Before the first answer the socle is empty.
 - **Rim = the rest of the catalogue.** Every Talent that is not in the
-  answer and is not the Anchor sits as a small dim sphere on the outer band
-  of its Division's sector. No label. On hover it grows and shows "{name} ·
-  {type}". It shows what the Engine chose from.
+  answer and is not the Anchor is a thin radial tick on the outer band of
+  its Division's sector, in the Division colour, dim. The ticks are spread
+  evenly over the sector, in name order. **Tick length = Reach,** on the
+  same fixed log scale as the spheres; unknown Reach is the shortest tick.
+  No label. On hover the tick lights up and "{name} · {type}" shows above
+  everything. The rim shows what the Engine chose from.
 - A one-line key above the Disc says this in words (sector, ring, size,
   rim).
 
@@ -33,8 +43,10 @@ the best place sits nearest the sector's centre line.
 
 - Each Talent in the answer is a sphere, not a flat circle: a radial
   gradient of its Division colour, lit from top left, with a small
-  highlight and a soft shadow on the Disc. Inside: the initials, `text`
-  with a thin dark outline, readable on every Division colour.
+  highlight. Nothing is written inside it; the name is the label beside it.
+- A thin stem in the Division colour drops from the bottom of the sphere to
+  the plane and ends in a small dot, so the eye reads where the sphere
+  stands on the Disc. No shadow blobs.
 - **Size = Reach**, on a fixed log scale: 10,000 → 0.8, 10,000,000 → 1.3
   times the base size (base radius 18 px). Unknown Reach = 0.8. The scale
   is fixed, not relative to the answer, so a Talent has the same size in
@@ -44,14 +56,17 @@ the best place sits nearest the sector's centre line.
 - The name label sits next to the sphere.
 - Not active: spheres at .55 opacity (solid enough that the Disc does not
   show through). Active: full opacity, lifted, with a light pool under it.
+  While the card detail is open (focus mode): spheres outside the active
+  Opportunity and its Connection Paths dim to .24 opacity and hide their
+  labels, so the active path and its Project pills stay unobstructed.
 
 ## Connection Paths
 
 For the active Opportunity, each of its Connection Paths is drawn as an arc
 that lifts off the Disc between the two Talents:
 - distance 1: a solid arc with a pill naming the Project;
-- distance 2: two arcs through the via Talent (a small diamond and a pill
-  with the via name when that Talent is not on the Disc);
+- distance 2: two arcs through the via Talent (a small diamond marker and
+  its name; `{name} · {type}` appears only on hover);
 - none: a dotted line that fades in.
 
 Arcs are drawn with a gradient from one Division colour to the other. The
@@ -65,10 +80,16 @@ path draws in when the Opportunity becomes active (`design-system.md`,
   placed by projecting with the same formula in code:
   `y3 = v·cos T − h·sin T`, `z3 = v·sin T + h·cos T`, scale `P / (P − z3)`.
 - **Tilt adapts to the stage:** 54° when the stage is wide (height / width
-  ≤ 0.6), 38° when it is narrow (≥ 1), linear between. A narrow stage is
+  ≤ 0.6), 38° when it is narrow (≥ 1), linear between. The width counted is
+  the stage width less the room of the sector names on both sides. A narrow stage is
   seen more from above, so the Disc uses the height.
 - **The radius** is the largest for which the rim, the sector names and a
-  lifted sphere at the back all fit inside the stage (binary search).
+  lifted sphere at the back all fit inside the stage (binary search). The
+  room kept for a sector name is its measured width. When writing the
+  names on two lines gives a radius at least 10 % larger (a narrow stage),
+  they are written on two lines. The top of the free area is just under the
+  scene legend, whose height depends only on the stage width (its lines do
+  not wrap with the content), so the Disc never resizes on hover.
 - **Camera turn:** the map never changes; the viewpoint does. When a new
   answer arrives and when an Opportunity is pinned or opened, the camera
   turns (yaw) until the middle of the sector of the active Opportunity's
@@ -83,11 +104,12 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 - **Spheres:** inside a sector the angle between neighbours grows in steps
   of 2° until projected spheres are at least two radii plus 10 px apart
   (perspective squeezes distances at the back).
-- **Labels:** priority Anchor, then the active Opportunity, then the rest.
-  Each label tries fixed candidate positions in order and takes the first
-  free one. A label that must show takes the least-overlapping one; an
-  optional label is hidden. Spheres, pills and catalogue spheres are
-  obstacles.
+- **Labels:** priority the active Opportunity and every Talent on its
+  Connection Paths (these must show, also while the card detail is open),
+  then the rest. Each label tries fixed candidate positions in order and
+  takes the first free one. A label that must show takes the
+  least-overlapping one; an optional label is hidden. Spheres, pills,
+  sector names and the socle are obstacles.
 - **Pills on paths:** tried above the arc's top, beside it, then at two
   other points of the arc, at 10, 34 and 58 px.
 
@@ -96,13 +118,16 @@ path draws in when the Opportunity becomes active (`design-system.md`,
 | Event | Result |
 |-------|--------|
 | Hover a sphere or a list row | Preview: that Opportunity is active (light, path, lifted spheres); the row and the sphere highlight together |
-| Click a sphere or a row | Pin it: it stays active until released or another is pinned |
+| Click a sphere or a row | Pin it: it stays active until released or another is pinned. While the card detail is open, clicking another sphere opens that Opportunity's detail directly |
+| Double-click a sphere or a row | Opens the card detail panel |
 | "Open detail" next to the pinned Opportunity | Opens the card detail panel |
-| Hover a catalogue sphere | It grows and shows "{name} · {type}" above everything |
+| Hover a catalogue tick | It lights up and shows "{name} · {type}" above everything (inactive before the first answer) |
 | New answer | New spheres fly in from the centre; the path draws after .18 s |
 
-Top left of the stage: the key, and the active Opportunity (place, names,
-score, "Release", "Open detail").
+Top left of the stage, the scene legend, once an answer is shown: the
+centre line (the Anchor's kind and name, with a dot in its Division colour
+when it is a Talent; or "The question"), the key, and the active
+Opportunity (place, names, score, "Release", "Open detail").
 
 ## Starting values (not fixed)
 
@@ -113,21 +138,23 @@ in px at scale 1.
 
 | What | Value |
 |------|-------|
-| Stage margins kept free | top 92 (key and active Opportunity), bottom 150 (Composer dock), sides 24 |
+| Stage margins kept free | top: 16 under the scene legend (92 before the first answer), bottom 150 (Composer dock), sides 24 |
 | Room for labels outside the rim | 16 |
 | Rim beyond the outer ring | 26; sector names 36 outside the outer ring |
 | Rings, as a fraction of the radius | .36 (places 1–3), .60 (4–6), .82 (7–10) |
-| Catalogue band | .96 of the radius; sphere radius 5, 11 on hover; lift 8; spread over 112° per sector, at most 18° between two |
+| Catalogue ticks | outer end at .99 of the radius, pointing inwards; length 6 to 20 (log10 of Reach from 4 to 7; unknown 6); 1.25 wide at .5 opacity, 2 wide and full on hover; spread over the sector less 4° at each end, at most 9° between two |
+| Socle | radius .13 of the radius (22 to 34), height 9; top face `raised` to `panel`, edge `line-strong`; icon `text-muted`, engraved with a `stage` line .8 px under it |
 | Spread inside a sector | 108° in all, at most 40° between two spheres, then grown until they do not touch |
-| Sphere radius | base 18 (× .8 to × 1.3 by Reach, log10 of Reach from 4 to 7); Anchor 25 |
+| Sphere radius | base 18 (× .8 to × 1.3 by Reach, log10 of Reach from 4 to 7) |
+| Narrow stage | below a radius of 300, sphere radius and height above the Disc are multiplied by radius / 300, at least .6, so spheres never touch the socle or each other |
 | Height above the Disc | 42; active 54 |
 | Labels and pills | gap 6, label height 18, pill height 24, pill side padding 9 |
 | Sphere shading | radial gradient, focus at 34 % / 28 %; stops 0 %, 24 %, 72 %, 100 % = Division colour mixed 60 % with `text`, 48 % with `raised`, 30 % and 14 % with `stage`; highlight ellipse `text` at .7 fading to 0; 1 px outline in the Division colour |
-| Initials | `text`, weight 600, dark outline 3 px at .35 opacity drawn under the fill |
+| Stem | 1 px, Division colour at .45 (.9 when active); foot dot radius 2 |
 | Arcs | rise = min(70, .3 × distance); 2.25 px line with a 7 px blurred glow under it; dotted "none" line 1.5 px, dash 4 6; travelling pulse a 3.2 px dot |
 | Light pool | Division colour at .42, soft radial |
 | Camera | perspective 1200; tilt 54° (wide) to 38° (narrow); parallax 7° yaw, 4° tilt; follow speed 7 per second |
-| Inactive spheres | .55 opacity; catalogue spheres .5 |
+| Inactive spheres | .55 opacity |
 
 ## Done means
 
@@ -135,7 +162,8 @@ in px at scale 1.
    Division name or colour is written in the code of the Disc.
 2. At 1440×900 and 1024×768: no label, pill or sphere covers another, in
    `people`, in `groups` with 3 members and with the detail panel open.
-3. A Talent has the same sphere size in two different answers.
+3. A Talent has the same sphere size in two different answers, and the
+   same tick length.
 4. Everything the Disc shows about an Opportunity is also in its card or
    detail panel.
 5. With "reduce motion" on, spheres and paths appear without movement and

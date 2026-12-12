@@ -130,7 +130,7 @@ export function Composer({
           onClick={submit}
           disabled={!text.trim() || busy}
           aria-label={t("ask.submit")}
-          className="grid size-9 shrink-0 place-items-center rounded-control bg-text text-text-on-light transition-opacity duration-150 hover:bg-text-muted disabled:opacity-30"
+          className="grid size-11 shrink-0 place-items-center rounded-control bg-text text-text-on-light transition-opacity duration-150 hover:bg-text-muted disabled:opacity-30 lg:size-9"
         >
           <ArrowUp aria-hidden className="size-4" strokeWidth={2.25} />
         </button>

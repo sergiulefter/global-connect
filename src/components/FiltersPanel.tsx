@@ -1,20 +1,18 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  COLLABORATIONS,
-  COMMUNICATION_STYLES,
-  ENERGY_LEVELS,
-  PLATFORMS,
-  PROJECT_TYPES,
-  ROLES,
-  TALENT_TYPES,
-  defaultQuery,
-  type Meta,
-  type Query,
-} from "@/app/ask-fixture";
 import type { Translate } from "@/app/providers";
 import type { Names } from "@/i18n/sentences";
+import { defaultQuery, type Meta } from "@/shared/api";
+import {
+  communicationStyleSchema,
+  energyLevelSchema,
+  platformSchema,
+  projectTypeSchema,
+  roleSchema,
+  talentTypeSchema,
+} from "@/shared/enums";
+import { collaborationSchema, type Query } from "@/shared/query";
 import { Button } from "./Button";
 import { DateRange } from "./DateRange";
 import { Panel } from "./Panel";
@@ -140,7 +138,10 @@ export function FiltersPanel({
           label={t("filters.collaboration")}
           value={draft.collaboration}
           onChange={(collaboration) => set({ collaboration })}
-          options={COLLABORATIONS.map((v) => ({ value: v, label: names.enumLabel("collaboration", v) }))}
+          options={(["any", "never_worked", "worked_before"] as const satisfies readonly (typeof collaborationSchema.options)[number][]).map((v) => ({
+            value: v,
+            label: names.enumLabel("collaboration", v),
+          }))}
         />
       </Group>
 
@@ -149,7 +150,7 @@ export function FiltersPanel({
       </Group>
 
       <Group title={t("filters.talentTypes")}>
-        <Toggles values={TALENT_TYPES} selected={draft.talentTypes} label={(v) => names.enumLabel("talentType", v)} onChange={(talentTypes) => set({ talentTypes })} />
+        <Toggles values={talentTypeSchema.options} selected={draft.talentTypes} label={(v) => names.enumLabel("talentType", v)} onChange={(talentTypes) => set({ talentTypes })} />
       </Group>
 
       <Group title={t("filters.divisionIds")}>
@@ -162,7 +163,7 @@ export function FiltersPanel({
       </Group>
 
       <Group title={t("filters.roles")}>
-        <Toggles values={ROLES} selected={draft.roles} label={(v) => names.enumLabel("role", v)} onChange={(roles) => set({ roles })} />
+        <Toggles values={roleSchema.options} selected={draft.roles} label={(v) => names.enumLabel("role", v)} onChange={(roles) => set({ roles })} />
       </Group>
 
       <Group title={t("filters.genreIds")}>
@@ -183,16 +184,16 @@ export function FiltersPanel({
       </Group>
 
       <Group title={t("filters.platforms")}>
-        <Toggles values={PLATFORMS} selected={draft.platforms} label={(v) => names.enumLabel("platform", v)} onChange={(platforms) => set({ platforms })} />
+        <Toggles values={platformSchema.options} selected={draft.platforms} label={(v) => names.enumLabel("platform", v)} onChange={(platforms) => set({ platforms })} />
       </Group>
 
       <Group title={t("filters.energyLevels")}>
-        <Toggles values={ENERGY_LEVELS} selected={draft.energyLevels} label={(v) => names.enumLabel("energyLevel", v)} onChange={(energyLevels) => set({ energyLevels })} />
+        <Toggles values={energyLevelSchema.options} selected={draft.energyLevels} label={(v) => names.enumLabel("energyLevel", v)} onChange={(energyLevels) => set({ energyLevels })} />
       </Group>
 
       <Group title={t("filters.communicationStyles")}>
         <Toggles
-          values={COMMUNICATION_STYLES}
+          values={communicationStyleSchema.options}
           selected={draft.communicationStyles}
           label={(v) => names.enumLabel("communicationStyle", v)}
           onChange={(communicationStyles) => set({ communicationStyles })}
@@ -202,7 +203,7 @@ export function FiltersPanel({
       <Group title={t("filters.projectType")}>
         <Toggles
           single
-          values={PROJECT_TYPES}
+          values={projectTypeSchema.options}
           selected={draft.projectType ? [draft.projectType] : []}
           label={(v) => names.enumLabel("projectType", v)}
           onChange={(v) => set({ projectType: v[0] ?? null })}

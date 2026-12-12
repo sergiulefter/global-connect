@@ -54,7 +54,7 @@ interface (data source, version links).
 | Glass | Floating panels (rule 4) | "This floats over the stage" |
 | Glow from one corner | First card; detail panel | Division of the active Opportunity |
 | Lit sector arc and light pool | Disc | Where the active Opportunity sits |
-| Sphere size | Disc | Reach, on a fixed log scale (`disc.md`) |
+| Sphere size; tick length on the rim | Disc | Reach, on a fixed log scale (`disc.md`) |
 | Path drawing between members | Disc | The Connection Path of the active Opportunity |
 | Pulse travelling along a path | Disc | The path is active (ambient) |
 | Score counting up | First card, detail panel | A new answer arrived |

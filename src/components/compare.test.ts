@@ -1,15 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { COMPONENTS, MAX_POINTS, type Component, type Opportunity } from "@/app/ask-fixture";
+import { MAX_POINTS } from "@/engine/values";
+import { COMPONENTS, type Component, type Opportunity, type Reason, type ReasonOf } from "@/shared/opportunity";
 import { edgeOf, strongestReason, whyFirst } from "./compare";
 
+const EMPTY_PARAMS: { [K in Component]: ReasonOf<K>["params"] } = {
+  audience: { goal: "balanced", sharedCount: 0, totalCount: 0 },
+  connection: { directPairs: 0, viaPairs: 0, unconnectedPairs: 0 },
+  skills: { matchedSkillIds: [], missingSkillIds: [] },
+  roles: { matchedRoles: [] },
+  genre: { sharedCount: 0 },
+  experience: { projectType: null, withExperience: 0, total: 1 },
+  platform: { sharedPlatforms: [] },
+  home: { internalCount: 0, total: 1 },
+};
+
 function opp(id: string, points: Partial<Record<Component, number>>, notApplicable: Component[] = []): Opportunity {
-  const reasons = COMPONENTS.map((c) => ({
-    component: c,
-    points: points[c] ?? 0,
-    maxPoints: MAX_POINTS[c],
-    applicable: !notApplicable.includes(c),
-    params: {},
-  }));
+  const reasons = COMPONENTS.map(
+    (c) =>
+      ({
+        component: c,
+        points: points[c] ?? 0,
+        maxPoints: MAX_POINTS[c],
+        applicable: !notApplicable.includes(c),
+        params: EMPTY_PARAMS[c],
+      }) as Reason,
+  );
   return {
     id,
     score: reasons.reduce((s, r) => s + r.points, 0),

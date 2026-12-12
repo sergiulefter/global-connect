@@ -19,7 +19,7 @@ export function Button({
       type="button"
       {...props}
       className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium transition-colors duration-150 disabled:cursor-default disabled:opacity-40 ${
-        size === "sm" ? "h-8 px-3 text-xs" : "h-11 px-4 text-base lg:h-9 lg:text-xs"
+        size === "sm" ? "h-11 px-3 text-xs lg:h-8" : "h-11 px-4 text-base lg:h-9 lg:text-xs"
       } ${STYLES[variant]} ${className}`}
     />
   );

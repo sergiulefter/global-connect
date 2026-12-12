@@ -1,22 +1,16 @@
 /*
-  The browser side of the API (api.md). While the routes do not exist yet,
-  USE_FIXTURE answers from ask-fixture.ts with the same shapes and a small
-  delay, so loading states can be seen. Set it to false when the routes land.
+  The browser side of the API (api.md). /api/meta and /api/opportunities call
+  the real Next.js routes backed by PostgreSQL and the Engine. Only the AI
+  endpoints (/api/ai/interpret, /api/ai/pitch) still use the temporary
+  stand-in until those routes land.
 */
 import type { Lang } from "@/i18n/messages";
-import {
-  FIXTURE_META,
-  interpretFixture,
-  pitchFixture,
-  runFixture,
-  type Answer,
-  type Meta,
-  type Opportunity,
-  type Pitch,
-  type Query,
-} from "./ask-fixture";
+import type { Answer, Meta, Pitch } from "@/shared/api";
+import type { Opportunity } from "@/shared/opportunity";
+import type { Query } from "@/shared/query";
+import { interpretFixture, pitchFixture } from "./ask-fixture";
 
-const USE_FIXTURE = true;
+const USE_AI_FIXTURE = true;
 
 export class ApiError extends Error {
   constructor(public code: string) {
@@ -34,17 +28,13 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 }
 
 export async function getMeta(): Promise<Meta> {
-  if (USE_FIXTURE) return FIXTURE_META;
   const res = await fetch("/api/meta");
-  if (!res.ok) throw new ApiError("internal");
-  return res.json();
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(data?.error?.code ?? "internal");
+  return data as Meta;
 }
 
 export async function getOpportunities(query: Query): Promise<Answer> {
-  if (USE_FIXTURE) {
-    await wait(120);
-    return runFixture(query);
-  }
   return post<Answer>("/api/opportunities", { query });
 }
 
@@ -52,7 +42,7 @@ export async function interpret(
   text: string,
   language: Lang,
 ): Promise<{ query: Query; warnings: { code: string; params: { name: string } }[] }> {
-  if (USE_FIXTURE) {
+  if (USE_AI_FIXTURE) {
     await wait(900);
     return interpretFixture(text);
   }
@@ -60,7 +50,7 @@ export async function interpret(
 }
 
 export async function getPitch(opportunity: Opportunity, query: Query, dataVersion: number, language: Lang): Promise<Pitch> {
-  if (USE_FIXTURE) {
+  if (USE_AI_FIXTURE) {
     await wait(1400);
     return pitchFixture(opportunity, language);
   }

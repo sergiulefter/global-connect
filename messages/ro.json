@@ -246,10 +246,14 @@
   "card.risks": "Riscuri",
   "card.unknowns": "Nu se știe",
   "disc.label": "Discul: răspunsul în spațiu",
-  "disc.key": "Sectorul e divizia · inelul e locul în listă · mărimea e audiența · pe margine, restul oamenilor",
+  "disc.key": "Sectorul e divizia · inelul e locul în listă · mărimea e audiența · gradațiile de pe margine sunt restul oamenilor, lungimea e audiența",
+  "disc.centre": "În centru",
   "disc.question": "Întrebarea",
   "disc.ring1": "1–3",
   "disc.ring2": "4–6",
   "disc.ring3": "7–10",
-  "card.backToList": "Înapoi la listă"
+  "card.backToList": "Înapoi la listă",
+  "card.prev": "Rezultatul anterior",
+  "card.next": "Rezultatul următor",
+  "card.position": "{n} / {total}"
 }

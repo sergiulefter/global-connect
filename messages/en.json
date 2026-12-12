@@ -246,10 +246,14 @@
   "card.risks": "Risks",
   "card.unknowns": "Not known",
   "disc.label": "The Disc: the answer in space",
-  "disc.key": "Sector is the division · ring is the place in the list · size is the audience · on the rim, everyone else",
+  "disc.key": "Sector is the division · ring is the place in the list · size is the audience · the ticks on the rim are everyone else, length is the audience",
+  "disc.centre": "At the centre",
   "disc.question": "The question",
   "disc.ring1": "1–3",
   "disc.ring2": "4–6",
   "disc.ring3": "7–10",
-  "card.backToList": "Back to the list"
+  "card.backToList": "Back to the list",
+  "card.prev": "Previous result",
+  "card.next": "Next result",
+  "card.position": "{n} / {total}"
 }

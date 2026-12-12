@@ -2,7 +2,7 @@
   Pure comparisons over one answer (screens/ask.md, "Opportunity Card").
   Nothing is stored and nothing is scored again.
 */
-import { COMPONENTS, type Component, type Opportunity, type Reason } from "@/app/ask-fixture";
+import { COMPONENTS, type Component, type Opportunity, type Reason } from "@/shared/opportunity";
 
 const order = (c: Component) => COMPONENTS.indexOf(c);
 
