@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowUp, History, CornerDownLeft } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
+import { animateComposerGlobe } from "./composer-globe";
 
 /**
  * The Composer grows with the draft. Questions open away from the controls
@@ -34,6 +35,11 @@ export function Composer({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const globe = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (busy && globe.current) return animateComposerGlobe(globe.current);
+  }, [busy]);
 
   const submit = () => {
     const value = text.trim();
@@ -154,16 +160,8 @@ export function Composer({
         >
           <ArrowUp aria-hidden strokeWidth={2.25}
             className={`col-start-1 row-start-1 size-4 transition-[opacity,scale] duration-(--duration-base) ease-out ${busy ? "scale-75 opacity-0" : ""}`} />
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            className={`col-start-1 row-start-1 size-6 transition-[opacity,scale] duration-(--duration-base) ease-out ${busy ? "" : "scale-75 opacity-0"}`}>
-            <g transform="rotate(-28 12 12)">
-              <circle cx="12" cy="12" r="7" strokeOpacity=".45" />
-              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-              <ellipse cx="12" cy="12" rx="10" ry="4" strokeOpacity=".55" />
-              <ellipse className="composer-orbit" cx="12" cy="12" rx="10" ry="4" strokeWidth="3"
-                pathLength="100" strokeDasharray="1 99" strokeLinecap="round" />
-            </g>
-          </svg>
+          <canvas ref={globe} aria-hidden="true" width={72} height={72}
+            className={`col-start-1 row-start-1 size-6 transition-[opacity,scale] duration-(--duration-base) ease-out ${busy ? "" : "scale-75 opacity-0"}`} />
         </button>
       </div>
       {status}

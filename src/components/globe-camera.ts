@@ -22,6 +22,7 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
   const zooming = createZoom(camera);
   let answer = read().answer, start = 0;
   let width = 0, height = 0, raf = 0, last = 0, vx = 0, vy = 0;
+  let resizePending = true;
   let hits: Hit[] = [];
   let hover: Hit | undefined;
   let animating = false, inside = false, dragged = false, downX = 0, downY = 0;
@@ -43,6 +44,12 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     const elapsed = now - last;
     const dt = clamp(elapsed / 1000, 0, 0.05);
     last = now;
+    // Resizing clears the canvas. Do it in the same frame as the redraw
+    // so the Globe stays visible while the Composer opens and closes.
+    if (resizePending) {
+      resizePending = false;
+      resize();
+    }
     if (!width || !height) return;
     animating = zooming.advance(animating ? Math.min(0.1, elapsed / 1000) : 1 / 60, state.reduced);
     if (animating) update();
@@ -72,13 +79,14 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     if (visibility.finish()) update();
   }
   function resize() {
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (width === canvas.clientWidth && height === canvas.clientHeight &&
+        ctx.getTransform().a === ratio) return;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    update();
   }
   function pick(e: MouseEvent) {
     const rect = canvas.getBoundingClientRect();
@@ -184,7 +192,10 @@ export function attachCamera(canvas: HTMLCanvasElement, read: () => GlobeState) 
     if (e.shiftKey && zooming.target.zoom > 1) pan(dx * 48, dy * 48);
     else turn(dx * 0.18, dy * 0.18);
   }, options);
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(() => {
+    resizePending = true;
+    update();
+  });
   observer.observe(canvas);
   document.fonts.ready.then(() => { if (!controller.signal.aborted) update(); });
   return { zoom, reset, update, destroy() {

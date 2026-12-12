@@ -84,6 +84,18 @@ describe("Globe camera and ranked Opportunities", () => {
     expect(Math.max(...depths)).toBeGreaterThan(0.5);
   });
 
+  it("reserves the bottom of the canvas only for the detail rank selector", () => {
+    const marker = { ...talent, portrait: {} as HTMLCanvasElement };
+    const members = rankMembers([{ id: "first", members: [{ id: marker.id }] } as Opportunity]);
+    const view = projection(900, 600, initialCamera(), false);
+    const point = { x: 450, y: view.height - 36, z: 0 };
+    const points = new Map([[marker.id, point]]);
+    expect(highlights([marker], members, points, view, [], false)[0]).toMatchObject(point);
+    const hits: Hit[] = [];
+    highlights([marker], members, points, view, hits, true);
+    expect(hits[0].y + hits[0].h).toBeLessThanOrEqual(view.height - 44);
+  });
+
   it("traces both sides of a Connection Path through the shared Talent", () => {
     const edges = connectionEdges({ connectionPaths: [
       { fromId: "a", toId: "b", distance: 2, viaTalentId: "c", projectIds: ["p", "q"] },

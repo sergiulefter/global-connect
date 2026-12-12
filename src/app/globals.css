@@ -180,19 +180,12 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(200%); }
 }
-@keyframes composer-orbit {
-  to { stroke-dashoffset: -100; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  /* Hold the current frame while the status and orbit fade away. */
+  /* Hold the current frame while the status fades away. */
   .composer-sweep {
     animation: composer-sweep 2.4s linear -0.3s infinite paused;
   }
-  .composer-orbit {
-    animation: composer-orbit 2.4s linear infinite paused;
-  }
-  [data-busy="true"] .composer-sweep,
-  [data-busy="true"] .composer-orbit {
+  [data-busy="true"] .composer-sweep {
     animation-play-state: running;
   }
 }

@@ -51,7 +51,7 @@ Regions and widths are in `design-system.md`, "Layout".
    - Submit with Enter or the button. Shift+Enter adds a line. Empty text
      does nothing. After submit it closes and keeps the question text.
    - While Interpret runs, keep the question visible and the controls in
-     place. Fade the send arrow into a small orbit and disable submission.
+     place. Fade the send arrow into a rotating dotted Globe and disable submission.
      Show a short search status beside an indeterminate progress line,
      above the field on desktop and below the controls on smaller screens.
      Announce the status once and clear it on completion or error.

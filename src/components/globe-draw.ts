@@ -40,7 +40,8 @@ export function draw(ctx: CanvasRenderingContext2D, view: Projection, frame: Fra
       { x: width - 210 - extra, y: height - 90, w: 210 + extra, h: 90 });
   }
   if (frame.hero && frame.fade >= 0.8) hits.push({ x: 0, y: height - 68, w: 240, h: 68 });
-  if (list.length) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
+  // Only the detail rank selector is painted inside the canvas.
+  if (detail) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
   const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
   const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
   const visible: Visible[] = [];
