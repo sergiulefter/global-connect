@@ -22,8 +22,8 @@ previous/next controls in the fixed header of the full-screen sheet (`Panel`).
    no separator and no name shown twice; when a unit is wider than the
    panel, the Division is cut with "…" first, never the name. Each name links to its page. With an Anchor, one line
    above: "For {anchor name}", linking to the Anchor's page when it has one.
-2. **ScoreMark** in `2xl`, counting up when the panel opens, with the line
-   "Calculated compatibility, not a prediction of success".
+2. **ScoreMark** in `2xl`, counting up when the panel opens, with the label
+   "Potrivire cu criteriile tale" / "Fit with your criteria".
 3. **How they are connected**, drawn as a metro line: one vertical line
    per Connection Path, with a station per Talent. No boxes and no circles
    with initials.
