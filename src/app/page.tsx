@@ -8,7 +8,7 @@ import { Backdrop as StageBackdrop } from "@/components/Backdrop";
 import { catalogue } from "@/components/globe-map";
 import { LandingGlobe } from "@/components/LandingGlobe";
 import { Hero, TopBar } from "@/components/LandingHero";
-import { afterApproval, anchorId, answer, DIVE_CARD, DIVE_QUESTION, EASE, focus, glowAt, meta, span, STAGES, waveFrom } from "@/components/landing-story";
+import { afterApproval, answer, DIVE_CARD, DIVE_QUESTION, EASE, focus, meta, READ_CARD, span, STAGES, waveCount, waveFrom } from "@/components/landing-story";
 import { useStory } from "@/components/useLandingStory";
 
 const Backdrop = memo(StageBackdrop);
@@ -20,7 +20,12 @@ export default function LandingPage() {
   const { index, stage, sections, local, goTo } = useStory();
 
   useEffect(() => { document.title = t("landing.pageTitle"); }, [t]);
-  const wave = useMemo(() => waveFrom(catalogue(meta, names, t)), [names, t]);
+  const map = useMemo(() => catalogue(meta, names, t), [names, t]);
+  const wave = useMemo(() => waveFrom(map), [map]);
+  // Keep the canvas still between link reveals while the Composer types.
+  const count = stage === "ask" ? waveCount(local) : 0;
+  const glow = useMemo(() => stage === "ask" ? wave.slice(0, count) : stage === "pitch" ? READ_CARD : undefined,
+    [stage, wave, count]);
 
   // What the Globe shows in each stage.
   const approved = (stage === "approve" && local >= 0.6) || stage === "close";
@@ -62,11 +67,10 @@ export default function LandingPage() {
               }}
               transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
             >
-              <LandingGlobe meta={meta} names={names} t={t}
+              <LandingGlobe map={map}
                 answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
                 turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null}
-                glow={net ? glowAt(stage, local, wave) : undefined}
-                named={stage === "ask" ? [anchorId] : stage === "pitch" ? DIVE_CARD.towards : undefined} />
+                glow={glow} />
             </motion.div>
             <AnimatePresence>
               {sections && stage === "ask" && (

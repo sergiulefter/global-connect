@@ -32,7 +32,7 @@ export const anchorId = answer.anchor!.id;
 const READ_QUESTION: [string, string][] = meta.projects
   .filter((p) => p.id === anchorId || p.parentId === anchorId)
   .flatMap((p) => p.talentIds.map((id): [string, string] => [p.id, id]));
-const READ_CARD: [string, string][] = (() => {
+export const READ_CARD: [string, string][] = (() => {
   const path = focus.connectionPaths[0];
   const ids = [path.fromId, ...(path.viaTalentId ? [path.viaTalentId] : []), path.toId];
   return path.projectIds.flatMap((project, i): [string, string][] => [[project, ids[i]], [project, ids[i + 1]]]);
@@ -43,7 +43,7 @@ export const DIVE_QUESTION = { depth: 2.4, towards: [anchorId] };
 export const DIVE_CARD = { depth: 2, towards: [...new Set(READ_CARD.map(([, talent]) => talent))] };
 
 /** How many of the question's links light up: the ones around NIBIRU, in view once the camera is inside. */
-const WAVE = 48;
+const WAVE = Math.min(48, READ_QUESTION.length);
 
 /** The question's links, nearest to the Anchor on the Globe first. */
 export function waveFrom(map: Catalogue): [string, string][] {
@@ -56,13 +56,9 @@ export function waveFrom(map: Catalogue): [string, string][] {
   return [...READ_QUESTION].sort((a, b) => distance(a) - distance(b)).slice(0, WAVE);
 }
 
-/**
- * The links lit at a moment of a stage where the model works. An empty list
- * still counts: from the first frame inside, the other links stay quiet.
- */
-export function glowAt(stage: Stage, local: number, wave: [string, string][]): [string, string][] {
-  if (stage === "pitch") return READ_CARD;
-  return wave.slice(0, Math.ceil(span(local, 0.3, 0.95) * wave.length));
+/** Between typing and the filter chips, only a new link changes the scene. */
+export function waveCount(local: number) {
+  return Math.ceil(span(local, 0.3, 0.95) * WAVE);
 }
 
 /*

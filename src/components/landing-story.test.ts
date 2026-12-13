@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { span } from "./landing-story";
+import { span, waveCount } from "./landing-story";
 import { stageProgress } from "./useLandingStory";
 
 it("updates the Engine list once per row without changing its reveal times", () => {
@@ -23,4 +23,26 @@ it("finishes each replay once its last animated value reaches the end", () => {
     expect(stageProgress(stage, end - 0.01)).toBeLessThan(1);
     expect(stageProgress(stage, end)).toBe(1);
   }
+});
+
+it("updates the question between typing and chips only when a new link lights up", () => {
+  let last = 0;
+  let updates = 0;
+  for (let frame = 0; frame <= 648; frame++) {
+    const time = frame / 648;
+    const next = stageProgress("ask", time, last);
+    expect(waveCount(next)).toBe(waveCount(time));
+    expect(span(next, 0.02, 0.32)).toBe(span(time, 0.02, 0.32));
+    expect(span(next, 0.84, 0.97)).toBe(span(time, 0.84, 0.97));
+    if (next !== last && last >= 0.32 && time < 0.84) updates++;
+    last = next;
+  }
+  expect(updates).toBeLessThanOrEqual(waveCount(1));
+});
+
+it("keeps the story still before the first reason and Pitch fades", () => {
+  expect(stageProgress("why", 0.19)).toBe(0);
+  expect(stageProgress("why", 0.21)).toBe(0.21);
+  expect(stageProgress("pitch", 0.39)).toBe(0);
+  expect(stageProgress("pitch", 0.41)).toBe(0.41);
 });

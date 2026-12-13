@@ -1,12 +1,9 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { memo, useEffect, useMemo, useRef } from "react";
-import type { Translate } from "@/app/providers";
-import type { Names } from "@/i18n/sentences";
-import type { Meta } from "@/shared/api";
+import { memo, useEffect, useRef } from "react";
 import { attachCamera, type GlobeState } from "./globe-camera";
-import { catalogue, type GlobeAnswer } from "./globe-map";
+import type { Catalogue, GlobeAnswer } from "./globe-map";
 import { loadPortraits } from "./globe-portraits";
 
 const noop = () => {};
@@ -16,8 +13,8 @@ const noop = () => {};
  * pointer: same map, same drawing, no camera controls. The page scrolls over
  * it, so the canvas takes no pointer events (a wheel would zoom it).
  */
-export const LandingGlobe = memo(function LandingGlobe({ meta, names, t, answer, activeId, detail, turning, dive, glow, named }: {
-  meta: Meta; names: Names; t: Translate;
+export const LandingGlobe = memo(function LandingGlobe({ map, answer, activeId, detail, turning, dive, glow }: {
+  map: Catalogue;
   answer: GlobeAnswer | null; activeId: string | null; detail: boolean;
   /** The catalogue turns slowly while no answer holds the eye. */
   turning: boolean;
@@ -25,16 +22,13 @@ export const LandingGlobe = memo(function LandingGlobe({ meta, names, t, answer,
   dive: { depth: number; towards?: string[] } | null;
   /** Project → Talent links lit while the model reads them. */
   glow?: [string, string][];
-  /** Markers whose names always show. */
-  named?: string[];
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const loader = useRef<ReturnType<typeof loadPortraits> | null>(null);
   const camera = useRef<ReturnType<typeof attachCamera> | null>(null);
   const reduced = useReducedMotion() ?? false;
-  const map = useMemo(() => catalogue(meta, names, t), [meta, names, t]);
   const next: GlobeState = {
-    map, answer, activeId, detail, glow, named, reduced, hero: false, decorative: true, landing: true, paused: !turning,
+    map, answer, activeId, detail, glow, named: dive?.towards, reduced, hero: false, decorative: true, landing: true, paused: !turning,
     onHover: noop, onPin: noop, onOpen: noop, onSelect: noop,
   };
   const state = useRef(next);

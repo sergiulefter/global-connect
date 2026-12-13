@@ -16,13 +16,6 @@ export function overlaps(a: Hit, b: Hit, gap = 3) {
   return dx * dx + dy * dy < ((a.w + b.w) / 2 + gap) ** 2;
 }
 
-export function cut(ctx: CanvasRenderingContext2D, name: string, width: number) {
-  if (ctx.measureText(name).width <= width) return name;
-  let end = name.length;
-  while (end > 1 && ctx.measureText(name.slice(0, end) + "…").width > width) end--;
-  return name.slice(0, end) + "…";
-}
-
 // A Talent can belong to several Opportunities, but has just one point in the catalogue.
 export function rankMembers(list: GlobeEntry[], active?: GlobeEntry) {
   const members = new Map<string, { rank: string; number: number; on: boolean }>();
@@ -75,14 +68,16 @@ function caption(ctx: CanvasRenderingContext2D, m: Highlight, hits: Hit[], view:
   const name = rank ? [rank, m.marker.name].join("  ") : m.marker.name;
   const id = "rank:" + m.marker.id;
   const previous = names.get(id);
-  const options = [cut(ctx, name, 158), cut(ctx, name, 88), rank || cut(ctx, name, 56)].flatMap((label) => {
-    const w = ctx.measureText(label).width + 18;
+  const options = [
+    names.fit(ctx, name, 158), names.fit(ctx, name, 88), rank ? names.fit(ctx, rank) : names.fit(ctx, name, 56),
+  ].flatMap(({ text, width }) => {
+    const w = width + 18;
     const x = clamp(m.x - w / 2, 4, view.width - w - 4);
     const positions = [[x, m.y + gap], [x, m.y - gap - 28],
       [m.x + gap, m.y - 14], [m.x - gap - w, m.y - 14],
       [m.x - 12, m.y + gap], [m.x - w + 12, m.y + gap],
       [m.x - 12, m.y - gap - 28], [m.x - w + 12, m.y - gap - 28]];
-    return positions.map(([x, y]) => ({ x, y, w, h: 28, rank: m.rank, text: label }));
+    return positions.map(([x, y]) => ({ x, y, w, h: 28, rank: m.rank, text }));
   });
   const fits = (box: Hit, clearance = previous ? 1 : 3) => box.x >= 3 && box.x + box.w <= view.width - 3 &&
     box.y >= 2 && box.y + box.h <= view.height - 2 &&
