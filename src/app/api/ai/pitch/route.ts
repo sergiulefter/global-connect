@@ -1,4 +1,4 @@
-import { AiError, callModel } from "@/server/ai/modelClient";
+import { AiError, callModel, forRequest } from "@/server/ai/modelClient";
 import { pitch } from "@/server/ai/pitch";
 import { PitchRefusal } from "@/server/ai/pitchFacts";
 import { getDb } from "@/server/db/client";
@@ -19,7 +19,8 @@ export async function POST(request: Request) {
     return failure("invalid_request", issues.slice(0, 5).join("; "));
   }
   try {
-    return Response.json(await pitch(body.data, await readStore(getDb()), today(), callModel));
+    const store = await readStore(getDb());
+    return Response.json(await forRequest(request, () => pitch(body.data, store, today(), callModel)));
   } catch (error) {
     if (error instanceof PitchRefusal || error instanceof AiError) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/pitch", error);

@@ -1,6 +1,6 @@
 import { InterpretRefusal, interpretFromStore } from "@/server/ai/interpret";
 import { InterpretCache } from "@/server/ai/interpretCache";
-import { AiError, callModel, interpretModelIdentity } from "@/server/ai/modelClient";
+import { AiError, callModel, forRequest, interpretModelIdentity } from "@/server/ai/modelClient";
 import { getDb } from "@/server/db/client";
 import { readStore } from "@/server/db/readStore";
 import { today } from "@/server/today";
@@ -22,7 +22,10 @@ export async function POST(request: Request) {
     return failure("invalid_request", issues.join("; "));
   }
   try {
-    return Response.json(await interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel, cache, body.data.current));
+    const answer = await forRequest(request, () =>
+      interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel, cache, body.data.current),
+    );
+    return Response.json(answer);
   } catch (error) {
     if (error instanceof AiError || error instanceof InterpretRefusal) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/interpret", error);

@@ -30,9 +30,6 @@ export function Header({
   center?: ReactNode;
   compact?: boolean;
 }) {
-  // Alt + click on the AI Switch shows the choice of model provider, for the team, not for the demo.
-  const [showModel, setShowModel] = useState(false);
-
   const [open, setOpen] = useState<"search" | "navigation" | null>(null);
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -148,18 +145,8 @@ export function Header({
             )}
           </nav>
           <div className="flex items-center justify-between gap-4 max-md:flex-wrap max-md:border-t max-md:border-line max-md:pt-3 md:ml-auto lg:order-last">
-            <span
-              className="contents"
-              onClickCapture={(event) => {
-                if (!event.altKey) return;
-                event.preventDefault();
-                event.stopPropagation();
-                setShowModel((shown) => !shown);
-              }}
-            >
-              <Switch checked={aiOn} onChange={onAi} label={t("nav.aiSwitch")} />
-            </span>
-            {showModel && <ModelProviderControl t={t} />}
+            <Switch checked={aiOn} onChange={onAi} label={t("nav.aiSwitch")} />
+            <ModelProviderControl t={t} />
             <SegmentedControl
               label={t("nav.language")}
               value={lang}
