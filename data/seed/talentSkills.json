@@ -1770,5 +1770,201 @@
   {
     "talentId": "tal_antonia",
     "skillId": "skl_telecom_campaign"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_acting"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_challenges"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_reality_race"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_beauty_content"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_fashion_content"
+  },
+  {
+    "talentId": "tal_iorga",
+    "skillId": "skl_lifestyle_content"
+  },
+  {
+    "talentId": "tal_zodier",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_zodier",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_zodier",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "skillId": "skl_music_production"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_bastien",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_bastien",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_bastien",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_jador",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_jador",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_jador",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_denis_ramniceanu",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_denis_ramniceanu",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_denis_ramniceanu",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "skillId": "skl_live_singing"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "skillId": "skl_music_production"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "skillId": "skl_stage_presence"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "skillId": "skl_live_rap"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "skillId": "skl_episode_guest"
   }
 ]

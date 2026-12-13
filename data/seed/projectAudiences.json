@@ -1114,5 +1114,13 @@
   {
     "projectId": "prj_nibiru",
     "segmentId": "seg_international_music_festivals"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "segmentId": "seg_teens_tiktok_gaming"
   }
 ]

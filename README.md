@@ -28,7 +28,7 @@ flowchart LR
     B ---|"Buzz House: The Movie 2 · 2025"| C["Albert NBN"]
 ```
 
-The [credits](data/seed/projectTalents.json) list iRaffael as Theo's guest and Albert NBN as a featured cast member alongside Theo. A shared festival lineup counts as appearance history, but by itself it cannot establish a direct collaboration. Across NIBIRU's 73 programmes, that rule keeps [85 pairs](src/engine/catalogue.test.ts) from being counted as direct collaborators.
+The [credits](data/seed/projectTalents.json) list iRaffael as Theo's guest and Albert NBN as a featured cast member alongside Theo. A shared festival lineup counts as appearance history, but by itself it cannot establish a direct collaboration. Across NIBIRU's 79 programmes, that rule keeps [95 pairs](src/engine/catalogue.test.ts) from being counted as direct collaborators.
 
 The tour uses [illustrative scores and a sample Pitch](src/app/landing-snapshot.json). The [live app](https://globalconnect.sergiulefter.com/app) calculates results from the current approved data.
 
@@ -46,7 +46,7 @@ On **Ask**, rotate the Globe and zoom through the catalogue before running a sea
 On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
 
 > [!IMPORTANT]
-> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 105 Talents, 272 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 315 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
 
 ## How a search works
 
@@ -133,7 +133,7 @@ curl -sS http://localhost:3000/api/opportunities \
   }'
 ```
 
-With the bundled seed and a run date of 13 December 2026, `facts` contains **22 Talents** and their supporting credits. The `opportunities` array is empty because this is a factual search. See the [Query rules](docs/01-architecture/query-spec.md) and [API reference](docs/01-architecture/api.md) for ranked searches.
+With the bundled seed and a run date of 13 December 2026, `facts` contains **25 Talents** and their supporting credits. The `opportunities` array is empty because this is a factual search. See the [Query rules](docs/01-architecture/query-spec.md) and [API reference](docs/01-architecture/api.md) for ranked searches.
 
 ## Verify and deploy
 

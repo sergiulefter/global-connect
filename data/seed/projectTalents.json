@@ -3223,5 +3223,550 @@
     "projectId": "prj_oare_2022",
     "talentId": "tal_oscar",
     "role": "lead"
+  },
+  {
+    "projectId": "prj_buzz_house_1",
+    "talentId": "tal_iorga",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_dragoste_la_tara",
+    "talentId": "tal_iorga",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_fugiti_de_acasa_s3",
+    "talentId": "tal_iorga",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_minte_ma_frumos_selly_iorga",
+    "talentId": "tal_iorga",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "talentId": "tal_iorga",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "talentId": "tal_adrian_elicopter",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_erika_isac_adi_istrate",
+    "talentId": "tal_adi_istrate",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_killa_fonic_nane_haolo",
+    "talentId": "tal_noua_unspe",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_beach_please_2025",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_21",
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_07_25",
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_18",
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_01",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_08",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_09_05",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_zodier_albastru_rasarit",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_zodier_albastru_rasarit",
+    "talentId": "tal_marcel_botezan",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_zodier_albastru_rasarit",
+    "talentId": "tal_sebastian_barac",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_zodier_the_motans_telefonul",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_zodier_the_motans_telefonul",
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_zodier_holy_molly_fara_lacrimi",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_zodier_holy_molly_fara_lacrimi",
+    "talentId": "tal_holy_molly",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_adi_erika_isac_rai",
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_adi_erika_isac_rai",
+    "talentId": "tal_erika_isac",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_adi_erika_isac_rai",
+    "talentId": "tal_domino",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_adi_erika_isac_rai",
+    "talentId": "tal_david_mogan",
+    "role": "director"
+  },
+  {
+    "projectId": "prj_adi_holy_molly_totul_meu",
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_adi_holy_molly_totul_meu",
+    "talentId": "tal_holy_molly",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_adi_holy_molly_totul_meu",
+    "talentId": "tal_paul_iorga",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_adi_langa_tine_vreau_sa_stau",
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_noua_unspe_zodiac",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_noua_unspe_zodiac",
+    "talentId": "tal_rava",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_noua_unspe_oscar_angelina_jolie",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_noua_unspe_oscar_angelina_jolie",
+    "talentId": "tal_oscar",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_ceva_gen",
+    "talentId": "tal_alina_eremia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_ceva_gen",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_cum_ma",
+    "talentId": "tal_alina_eremia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_cum_ma",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_emaa_bastien_luna_si_stelele",
+    "talentId": "tal_emaa",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_emaa_bastien_luna_si_stelele",
+    "talentId": "tal_bastien",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_emaa_bastien_luna_si_stelele",
+    "talentId": "tal_noua_unspe",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_sickotoy_bastien_billie_jean",
+    "talentId": "tal_sickotoy",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_sickotoy_bastien_billie_jean",
+    "talentId": "tal_bastien",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_bastien_drama",
+    "talentId": "tal_bastien",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_07_29",
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_07_29",
+    "talentId": "tal_killa_fonic",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_15",
+    "talentId": "tal_alina_eremia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_15",
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_15",
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_poligraf_petre_stefan_ursaru",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_petre_stefan_ursaru",
+    "talentId": "tal_petre_stefan",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_petre_stefan_ursaru",
+    "talentId": "tal_ursaru",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_tzanca_uraganu_costel_biju",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_tzanca_uraganu_costel_biju",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_tzanca_uraganu_costel_biju",
+    "talentId": "tal_costel_biju",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_florin_salam_betty",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_florin_salam_betty",
+    "talentId": "tal_florin_salam",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_ursaru_madatorricelli",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_ursaru_madatorricelli",
+    "talentId": "tal_ursaru",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_ursaru_madatorricelli",
+    "talentId": "tal_madatorricelli",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_jador_oana",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_jador_oana",
+    "talentId": "tal_jador",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_poligraf_nicolae_guta_alberto_guta",
+    "talentId": "tal_selly",
+    "role": "host"
+  },
+  {
+    "projectId": "prj_poligraf_nicolae_guta_alberto_guta",
+    "talentId": "tal_nicolae_guta",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_02",
+    "talentId": "tal_costel_biju",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_04",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_06",
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_06",
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_13",
+    "talentId": "tal_jador",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_09",
+    "talentId": "tal_denis_ramniceanu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_20",
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_08_20",
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_beach_please_2026",
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_tzanca_costel_biju_meneaito",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_tzanca_costel_biju_meneaito",
+    "talentId": "tal_costel_biju",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_costel_biju_recunosc_omul_fals",
+    "talentId": "tal_costel_biju",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_costel_biju_recunosc_omul_fals",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_florin_salam_inca_un_pacat",
+    "talentId": "tal_florin_salam",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_florin_salam_inca_un_pacat",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_florin_salam_nicolae_guta_omul_ieftin",
+    "talentId": "tal_florin_salam",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_florin_salam_nicolae_guta_omul_ieftin",
+    "talentId": "tal_nicolae_guta",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nicolae_guta_viata_n_are_cale_intoarsa",
+    "talentId": "tal_nicolae_guta",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_nicolae_guta_tu_esti_motivul",
+    "talentId": "tal_nicolae_guta",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_loredana_fericire_buna_dimineata",
+    "talentId": "tal_loredana_groza",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_loredana_fericire_buna_dimineata",
+    "talentId": "tal_jador",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_loredana_fericire_buna_dimineata",
+    "talentId": "tal_florin_salam",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_tzanca_jador_bruneta",
+    "talentId": "tal_alex_velea",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_tzanca_jador_bruneta",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_tzanca_jador_bruneta",
+    "talentId": "tal_jador",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_jador_mon_ami",
+    "talentId": "tal_jador",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_jador_mon_ami",
+    "talentId": "tal_andrei_banuta",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_denis_ramniceanu_babasha_molotov",
+    "talentId": "tal_denis_ramniceanu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_denis_ramniceanu_babasha_molotov",
+    "talentId": "tal_babasha",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_tzanca_denis_ia_de_aici_macinici",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_tzanca_denis_ia_de_aici_macinici",
+    "talentId": "tal_denis_ramniceanu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ursaru_tzanca_eu_plec_cu_ea",
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ursaru_tzanca_eu_plec_cu_ea",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ursaru_rava_putaria",
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ursaru_rava_putaria",
+    "talentId": "tal_rava",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_ursaru_mala",
+    "talentId": "tal_alex_velea",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_ursaru_mala",
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_madatorricelli_criminala",
+    "talentId": "tal_alex_velea",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_alex_velea_madatorricelli_criminala",
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_madatorricelli_simpatica",
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_golden_cypher_criminal",
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_golden_cypher_criminal",
+    "talentId": "tal_ursaru",
+    "role": "lead"
   }
 ]

@@ -1,4 +1,13 @@
 {
+  "tal_adi_istrate": {
+    "page": "https://globalrecords.com/our-artists/adi/",
+    "image": "https://globalrecords.com/wp-content/uploads/2023/08/Adi-3.jpg",
+    "focus": [
+      0.502,
+      0.19,
+      0.306
+    ]
+  },
   "tal_adrian_elicopter": {
     "page": "https://www.elitemediaunited.com/influenceri/adrian-elicopter/",
     "image": "https://www.elitemediaunited.com/assets/optimized/adrian-elicopter-640-ee5ae064ef9e.webp",
@@ -161,6 +170,15 @@
       0.55
     ]
   },
+  "tal_bastien": {
+    "page": "https://globalrecords.com/our-artists/bastien/",
+    "image": "https://globalrecords.com/wp-content/uploads/2022/07/secondary-image2.jpg",
+    "focus": [
+      0.457,
+      0.428,
+      0.57
+    ]
+  },
   "tal_bie_adam": {
     "page": "https://www.youtube.com/channel/UCqWx8kI1kpMdTD6-l3wMPfw",
     "image": "https://yt3.googleusercontent.com/GOS3Ry6bD3yMA-WVZvhMVsnkSJuc9-zy6Onc919Mv5_asQmOIQdgFUu1b3Gel9Znw6mXfPZLcQY=s900-c-k-c0x00ffffff-no-rj",
@@ -269,6 +287,15 @@
       0.62
     ]
   },
+  "tal_costel_biju": {
+    "page": "https://www.youtube.com/channel/UCFtdzqCfErQgwe25aW3gFMQ",
+    "image": "https://yt3.googleusercontent.com/GStluQTDPLF99MNMCyOdf30mFXIQXWlIQGG0dQ36E5YBVuzaU5BCocJXZybR14sy1wel5z5ffAs=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.735,
+      0.473,
+      0.87
+    ]
+  },
   "tal_costel_bojog": {
     "page": "https://dynamicticket.ro/ro/artist/costel",
     "image": "https://dynamicticket.ro/image_proxy.php?img=storage%2Fupload%2F1%2F2026_11_1794419183_11.jpg&v=1794419183",
@@ -369,6 +396,15 @@
       0.28
     ]
   },
+  "tal_denis_ramniceanu": {
+    "page": "https://www.youtube.com/channel/UCq334Icembhm79_KavwV0ww",
+    "image": "https://yt3.googleusercontent.com/GEC_N3q2jxRtwSV3tzVzB_n5LkSRMLeNI4BKIb7KQitTCoPmaZN1fOfsHiysuvK-5YSjZ0At=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.56,
+      0.312,
+      0.62
+    ]
+  },
   "tal_doina_teodoru": {
     "page": "https://okmagazine.ro/vedete/interviu/exclusiv-doina-teodoru-e-o-intreaga-nebunie-cu-2304795.html",
     "image": "https://cdn.adh.reperio.news/image-f/fd6fe6e9-6f4a-44cd-a3a0-731e604c1145/index.jpeg?p=w%3D1200%26h%3D630%26q%3D91%26r%3Dcover%26f%3Djpeg%26c%3D0%252C0.101%252C1%252C0.395",
@@ -439,6 +475,15 @@
       0.64,
       0.41,
       0.73
+    ]
+  },
+  "tal_florin_salam": {
+    "page": "https://www.youtube.com/channel/UCeGjYw8r_xZo0Po9CtDEhkg",
+    "image": "https://yt3.googleusercontent.com/EGFkEhDHuhmOfMmfY3MXtDlecRQ1kKATxRtfvhoy6CZzEKtba_ZPQOhpm4AGHWL0Srbm31tw2NM=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.5,
+      0.35,
+      0.67
     ]
   },
   "tal_gami": {
@@ -513,6 +558,15 @@
       0.38
     ]
   },
+  "tal_iorga": {
+    "page": "https://www.elitemediaunited.com/influenceri/iorga/",
+    "image": "https://www.elitemediaunited.com/assets/optimized/iorga-640-717c7cff31f1.webp",
+    "focus": [
+      0.446,
+      0.358,
+      0.375
+    ]
+  },
   "tal_iraffael": {
     "page": "https://www.youtube.com/watch?v=3pYGjkF0ArI",
     "image": "https://i.ytimg.com/vi/3pYGjkF0ArI/maxresdefault.jpg",
@@ -547,6 +601,15 @@
       0.48,
       0.4,
       0.6
+    ]
+  },
+  "tal_jador": {
+    "page": "https://www.youtube.com/channel/UCuVGndfnNoNXzxpSZ5qgiaw",
+    "image": "https://yt3.googleusercontent.com/OXnKvGqdQnA4XRQYgMCX_UEaxYRdR1np5Gy9Sy8gfBKbyhZFT67IMEhU_XFqy_5RzfZ8mfGCIwk=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.46,
+      0.43,
+      0.815
     ]
   },
   "tal_khaled_mokhtar": {
@@ -601,6 +664,15 @@
       0.49,
       0.38,
       0.79
+    ]
+  },
+  "tal_madatorricelli": {
+    "page": "https://www.youtube.com/watch?v=UZl-wS9hHCc",
+    "image": "https://i.ytimg.com/vi/UZl-wS9hHCc/maxresdefault.jpg",
+    "focus": [
+      0.643,
+      0.372,
+      0.44
     ]
   },
   "tal_marcel_botezan": {
@@ -711,6 +783,15 @@
       0.46
     ]
   },
+  "tal_nicolae_guta": {
+    "page": "https://www.youtube.com/channel/UCc_-z6ZJGyHKYEAXmQP1W2w",
+    "image": "https://yt3.googleusercontent.com/z_ooBLRUE8TkfU3hYpPQNcCEuCrSbHrHXwJI-sn77hu--MYdqlSX-4Wt6dMIYPCey6CYxASD0A=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.49,
+      0.28,
+      0.55
+    ]
+  },
   "tal_nicole_cherry": {
     "page": "https://globalrecords.com/our-artists/nicole-cherry/",
     "image": "https://globalrecords.com/wp-content/uploads/2022/02/main-image1.jpg",
@@ -718,6 +799,15 @@
       0.47,
       0.12,
       0.25
+    ]
+  },
+  "tal_noua_unspe": {
+    "page": "https://globalrecords.com/our-artists/noua-unspe/",
+    "image": "https://globalrecords.com/wp-content/uploads/2024/04/911-4.jpg",
+    "focus": [
+      0.511,
+      0.227,
+      0.245
     ]
   },
   "tal_olivia_addams": {
@@ -918,6 +1008,24 @@
       0.41
     ]
   },
+  "tal_tzanca_uraganu": {
+    "page": "https://www.youtube.com/channel/UCiebKrTZGBhBqWQRNtQqwoA",
+    "image": "https://yt3.googleusercontent.com/llF2ccjNFKp-gc9ZuwKDVi-G3Rgqb2nGfb4WVHNbJtlbuUghIGjBDbpBGvAoUduw6goD1k3C0Q=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.48,
+      0.315,
+      0.32
+    ]
+  },
+  "tal_ursaru": {
+    "page": "https://www.youtube.com/channel/UChz3YnbG2v-db0AyRj-Y5IQ",
+    "image": "https://yt3.googleusercontent.com/Yty1Y1378aaA5cz323K5WeprhU5wc4lKX-jjvRwvdCKYiI8m9J3GXNsseb6u-ZZTIOZUd2vEm9o=s900-c-k-c0x00ffffff-no-rj",
+    "focus": [
+      0.41,
+      0.284,
+      0.56
+    ]
+  },
   "tal_vio_dragu": {
     "page": "https://www.comedybox.ro/comedianti",
     "image": "https://www.comedybox.ro/assets/images/comedians/vio.webp",
@@ -943,6 +1051,15 @@
       0.52,
       0.45,
       0.82
+    ]
+  },
+  "tal_zodier": {
+    "page": "https://globalrecords.com/our-artists/zodier/",
+    "image": "https://globalrecords.com/wp-content/uploads/2024/01/1-1.jpg",
+    "focus": [
+      0.514,
+      0.294,
+      0.443
     ]
   }
 }

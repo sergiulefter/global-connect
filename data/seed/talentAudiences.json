@@ -1214,5 +1214,81 @@
   {
     "talentId": "tal_adrian_elicopter",
     "segmentId": "seg_teens_tiktok_gaming"
+  },
+  {
+    "talentId": "tal_iorga",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_zodier",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_zodier",
+    "segmentId": "seg_mainstream_national_family"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "segmentId": "seg_teens_urban_culture"
+  },
+  {
+    "talentId": "tal_bastien",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_bastien",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_jador",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_denis_ramniceanu",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "segmentId": "seg_young_adults_party_events"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "segmentId": "seg_genz_urban_festivals"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "segmentId": "seg_genz_urban_alt"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "segmentId": "seg_genz_urban_festivals"
   }
 ]

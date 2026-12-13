@@ -92,6 +92,11 @@ function backtestTalent(goal?: Goal) {
   return { pairs: all.length, inTopTen: mean(all), byChance: mean(chance), firstTime: mean(firstTime), firstTimePairs: firstTime.length, repeat: mean(repeat) };
 }
 
+/** A random ordering of the same Candidates cannot select an excluded guest. */
+function randomGuestInTopTen(rows: Row[], guest: string): number {
+  return rows.some((row) => row.id === guest) ? Math.min(1, 10 / rows.length) : 0;
+}
+
 /** Project Anchor, the demo question: one recent episode is hidden and its guests should rank high for the series. */
 function backtestSeries(profile: "auto" | "baseline" = "auto") {
   const hits: number[] = [], chance: number[] = [];
@@ -100,7 +105,8 @@ function backtestSeries(profile: "auto" | "baseline" = "auto") {
     const rows = ranking("project", episode.parentId!, without(episode.id), undefined, profile);
     for (const guest of on(seed, episode.id).filter((id) => !team.includes(id))) {
       hits.push(inTopTen(rows, guest));
-      chance.push(Math.min(1, 10 / rows.length));
+      // Another episode can still exclude this guest when Returning Guests is off.
+      chance.push(randomGuestInTopTen(rows, guest));
     }
   }
   return { guests: hits.length, inTopTen: mean(hits), byChance: mean(chance) };
@@ -154,6 +160,13 @@ describe("quality of the ranking on the real Dataset", () => {
   it("a partner the Anchor has not worked with before is found more often than by chance", () => {
     expect(TALENT.balanced.pairs).toBeGreaterThan(100);
     expect(TALENT.balanced.firstTime).toBeGreaterThan(TALENT.balanced.byChance);
+  });
+
+  it("draws random guests from the same Candidate list as the ranking", () => {
+    const rows = Array.from({ length: 20 }, (_, i) => ({ id: `tal_${i}`, score: 50, reach: 0 }));
+    expect(randomGuestInTopTen(rows, "tal_excluded")).toBe(0);
+    expect(randomGuestInTopTen(rows, "tal_19")).toBe(0.5);
+    expect(randomGuestInTopTen(rows.slice(0, 5), "tal_0")).toBe(1);
   });
 
   it("the real guests of a series are found more often than by chance", () => {

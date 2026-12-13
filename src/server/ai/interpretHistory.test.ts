@@ -13,7 +13,7 @@ it("validates a nested condition and retains it when refining a factual answer",
   const model = fakeModel({ intent: "facts", condition: programme },
     { mode: "refine", platforms: ["tiktok"], divisionIds: ["div_global_talent_united"], condition: { not: programme } });
   const first = await interpret("Who appears in NIBIRU programmes?", data, today, model.callModel);
-  expect(runEngine(first.query, data, today).facts).toHaveLength(35);
+  expect(runEngine(first.query, data, today).facts).toHaveLength(44);
   const next = await interpret("Din GTU cu TikTok, fără participări acolo", data, today, model.callModel, undefined, first.query);
   expect(next.query.intent).toBe("facts");
   expect(runEngine(next.query, data, today).facts).toHaveLength(10);
