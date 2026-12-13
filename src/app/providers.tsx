@@ -7,6 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DEFAULT_LANG, isLang, type Lang, type MessageKey } from "@/i18n/messages";
 import { translate, type MessageParams } from "@/i18n/translate";
+import type { ModelProviderBody } from "@/shared/aiStatus";
 import { parseQuery, type Query } from "@/shared/query";
 
 interface Persisted {
@@ -60,6 +61,9 @@ export type Translate = (key: MessageKey, params?: MessageParams) => string;
 interface AppState extends Persisted {
   /** False during the server render and hydration, before localStorage is read. */
   restored: boolean;
+  // The cookie is authoritative. Never persist a second choice in localStorage.
+  provider: ModelProviderBody["provider"] | null;
+  setProvider: (provider: ModelProviderBody["provider"] | null) => void;
   t: Translate;
   setLang: (lang: Lang) => void;
   setAiOn: (on: boolean) => void;
@@ -73,6 +77,7 @@ const AppContext = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(subscribe, readStorage, () => DEFAULTS);
   // Keep the active Query across route changes. A full reload offers the saved Query for manual resume.
+  const [provider, setProvider] = useState<ModelProviderBody["provider"] | null>(null);
   const [query, setCurrentQuery] = useState<Query | null>(null);
   const setQuery = useCallback((next: Query | null) => {
     setCurrentQuery(next);
@@ -94,6 +99,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       restored,
+      provider,
+      setProvider,
       t,
       setLang: (lang) => writeStorage({ lang }),
       setAiOn: (aiOn) => writeStorage({ aiOn }),
@@ -105,7 +112,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         writeStorage({ recentQuestions: [text, ...rest].slice(0, 3) });
       },
     }),
-    [state, restored, t, query, setQuery],
+    [state, restored, provider, t, query, setQuery],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

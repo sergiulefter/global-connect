@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
 import { fakeModel } from "./fakeModel";
+import { forRequest } from "./modelClient";
 import { clearPitchCache, pitch } from "./pitch";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
 
@@ -20,6 +21,23 @@ const codeOf = (promise: Promise<unknown>) =>
   );
 
 beforeEach(() => clearPitchCache());
+
+it("keeps pending and completed Pitches separate for each browser's Model Provider", async () => {
+  const local = fakeModel(GOOD);
+  const hosted = fakeModel({ ...GOOD, title: "Altă idee cu Drăcea" });
+  const ask = (provider: "local" | "hosted") => {
+    const headers = { cookie: "gc_model_provider=" + provider };
+    const model = provider === "local" ? local : hosted;
+    return forRequest(new Request("https://app.test/", { headers }), () => pitch(B, store, TODAY, model.callModel));
+  };
+  const [first, second] = await Promise.all([ask("local"), ask("hosted")]);
+  expect(first.cached).toBe(false);
+  expect(second.cached).toBe(false);
+  expect(second.pitch.title).not.toBe(first.pitch.title);
+  expect(await ask("hosted")).toEqual({ ...second, cached: true });
+  expect(await ask("local")).toEqual({ ...first, cached: true });
+  expect([local.sent.length, hosted.sent.length]).toEqual([1, 1]);
+});
 
 describe("Pitch: the card must be the Engine's own", () => {
   const E = cardOf(STEP_1, 2); // Codin Maticiuc

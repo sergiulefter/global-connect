@@ -7,6 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    env: { MODEL_PROVIDER: "local" },
     include: ["src/**/*.test.ts"],
     maxWorkers: 4,
     passWithNoTests: true,

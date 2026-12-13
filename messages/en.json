@@ -196,6 +196,8 @@
   "nav.model": "AI model",
   "nav.modelLocal": "Local",
   "nav.modelHosted": "LLM",
+  "nav.modelError": "Couldn’t confirm the AI model. Try again.",
+  "nav.modelRetry": "Retry",
   "nav.language": "Language",
   "nav.langRo": "RO",
   "nav.langEn": "EN",

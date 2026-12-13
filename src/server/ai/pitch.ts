@@ -4,7 +4,7 @@ import type { ActiveData } from "../../shared/activeData";
 import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
-import type { callModel } from "./modelClient";
+import { currentProvider, type callModel } from "./modelClient";
 import { nextStepsProblems, platformProblems, servicesNamed } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
@@ -73,7 +73,7 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
 }
 
 /**
- * ai.md: in memory, keyed by Opportunity id, the Query as text, the Data
+ * ai.md: in memory, keyed by Model Provider, Opportunity id, the Query as text, the Data
  * Version and the language. Each Pitch is kept with the facts it was written
  * from. A restored Store could reuse the same Data Version.
  */
@@ -135,7 +135,7 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
 
   if (body.revise !== undefined) return { pitch: await revised(input, facts, names, store.data, call), cached: false };
 
-  const key = JSON.stringify([opportunity.id, body.query, body.dataVersion, body.language]);
+  const key = JSON.stringify([currentProvider(), opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
   if (known !== undefined && known.facts === facts) return { pitch: await known.asked, cached: true };
 

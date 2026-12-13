@@ -196,6 +196,8 @@
   "nav.model": "Model AI",
   "nav.modelLocal": "Local",
   "nav.modelHosted": "LLM",
+  "nav.modelError": "Nu am putut confirma modelul AI. Încearcă din nou.",
+  "nav.modelRetry": "Reîncearcă",
   "nav.language": "Limba",
   "nav.langRo": "RO",
   "nav.langEn": "EN",
