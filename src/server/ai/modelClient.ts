@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { AiStatus } from "../../shared/aiStatus";
@@ -84,18 +85,42 @@ const completionSchema = z.object({
 export type ModelClientDeps = { env: Env; fetch: typeof fetch; log: (line: string) => void };
 
 /**
- * Where the provider chosen in the interface is kept. On globalThis: every
- * route of the server must see the same choice, also when the bundler loads
- * this file more than once.
+ * The provider chosen in the interface travels with each request, in a cookie
+ * of the browser: the Worker in production runs many isolates that share no
+ * memory, so a choice kept on the server would be lost between requests.
+ * `forRequest` reads it once; every call made while handling that request sees it.
  */
 type ProviderStore = { get: () => ModelProvider | null; set: (provider: ModelProvider | null) => void };
+type Choice = { provider: ModelProvider | null };
 const KEY = "__globalConnectModelProvider";
-const globalStore: ProviderStore = {
-  get: () => ((globalThis as Record<string, unknown>)[KEY] as ModelProvider | undefined) ?? null,
+// On globalThis: one store, also when the bundler loads this file more than once.
+const requestChoice = ((globalThis as Record<string, unknown>)[KEY] ??= new AsyncLocalStorage<Choice>()) as AsyncLocalStorage<Choice>;
+const requestStore: ProviderStore = {
+  get: () => requestChoice.getStore()?.provider ?? null,
   set: (provider) => {
-    (globalThis as Record<string, unknown>)[KEY] = provider ?? undefined;
+    const choice = requestChoice.getStore();
+    if (choice) choice.provider = provider;
   },
 };
+
+/** The cookie that keeps the provider chosen in the interface. */
+export const PROVIDER_COOKIE = "gc_model_provider";
+const providerSchema = z.enum(["local", "hosted"]);
+
+/** The provider named by the cookie of the request, or null when there is none. */
+export function providerOf(request: Request): ModelProvider | null {
+  const cookie = (request.headers.get("cookie") ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${PROVIDER_COOKIE}=`));
+  const read = providerSchema.safeParse(cookie?.slice(PROVIDER_COOKIE.length + 1));
+  return read.success ? read.data : null;
+}
+
+/** Runs the handling of one request with the provider its browser chose. */
+export function forRequest<T>(request: Request, run: () => Promise<T>): Promise<T> {
+  return requestChoice.run({ provider: providerOf(request) }, run);
+}
 /** A store of its own, for a client made in a test. */
 export function memoryProviderStore(): ProviderStore {
   let chosen: ModelProvider | null = null;
@@ -216,12 +241,12 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
     };
   }
 
-  /** The provider every job uses now: the one chosen in the interface, else MODEL_PROVIDER. */
+  /** The provider every job of this request uses: the one chosen in the interface, else MODEL_PROVIDER. */
   function currentProvider(): ModelProvider {
     return providers.get() ?? readSettings(deps.env, null).MODEL_PROVIDER;
   }
 
-  /** Every job goes to this provider until the server restarts or another is chosen. */
+  /** Every later job of this request goes to this provider. */
   function chooseProvider(provider: ModelProvider): ModelProvider {
     providers.set(provider);
     return provider;
@@ -241,6 +266,6 @@ const client = createModelClient({
   env: process.env,
   fetch: (input, init) => fetch(input, init),
   log: (line) => console.info(line),
-  providers: globalStore,
+  providers: requestStore,
 });
-export const { callModel, modelStatus, currentProvider, chooseProvider, interpretModelIdentity } = client;
+export const { callModel, modelStatus, currentProvider, interpretModelIdentity } = client;
