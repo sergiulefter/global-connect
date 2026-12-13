@@ -62,6 +62,15 @@ If two docs disagree, stop and tell the human. Do not pick one.
     "Derived, never stored" in `docs/01-architecture/data-model.md`).
 16. There are no user roles and no login. "Role" means a position on a
     Project.
+17. Never test or benchmark the local AI with a cold system prompt. After
+    any change to the prompt, including its lists or date, warm the exact
+    new version on the target model and wait for success before testing.
+    If unsure whether it is warm, warm it first. Use `npm run ai:check`
+    for Interpret. Warm Extract and Pitch separately through the model
+    client when testing those jobs. Measure and report only warm requests.
+    The local prompt cache keeps up to three Interpret versions and one
+    each for Extract and Pitch. Entries never expire with time. An unchanged
+    prompt stays warm until evicted (`docs/05-ops/models.md`).
 
 ## 4. Your knowledge may be older than the installed libraries
 
