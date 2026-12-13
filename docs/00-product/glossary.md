@@ -117,3 +117,9 @@ synonyms. Allowed values for typed fields are in
 Do not use: Ask Bar, Ask mode, Update mode, Marketing Manager (as a role),
 Artist (as a role), Role Selector, Artist view. There is one view and no
 user roles. "Role" now means only a position on a Project.
+
+## Search scope
+
+**Out of scope** (`out_of_scope`) is an Interpret warning for a request the
+product cannot answer. A missing criterion of a supported search remains
+an unverified criterion.

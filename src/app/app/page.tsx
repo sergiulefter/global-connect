@@ -272,7 +272,7 @@ export default function AskPage() {
       .then((r) => {
         if (id !== questionId.current) return;
         // A question about a name no one knows gets no results it did not ask for; the screen stays as it is.
-        if (!r.query.unverified.length && r.warnings.some((w) => w.code === "unknown_start")) {
+        if (r.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !r.query.unverified.length))) {
           setAsk({ status: "idle", warnings: r.warnings });
           return;
         }
@@ -455,7 +455,9 @@ export default function AskPage() {
       <div className="mt-2 flex flex-col gap-1">
         {ask.warnings.map((w) => (
           <Notice key={`${w.code}|${w.params.name}`} kind="info">
-            {t(`warnings.${w.code}`, { name: w.params.name })}
+            {w.code === "out_of_scope"
+              ? t(query ? "warnings.outOfScopePrevious" : "warnings.out_of_scope")
+              : t(`warnings.${w.code}`, { name: w.params.name })}
           </Notice>
         ))}
       </div>

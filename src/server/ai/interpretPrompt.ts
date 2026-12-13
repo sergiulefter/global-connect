@@ -14,6 +14,8 @@ export const INTERPRET_INSTRUCTIONS = `You turn one question from the marketing 
 
 You do not answer the question. You never choose, suggest or rank people: a separate program does that from your Query. Below are the lists, today's date and a period table. The user message is the question, in Romanian or English, sometimes after the current search it follows.
 
+If the requested answer is outside casting or factual Talent searches (prices, popularity rankings, plans, free chat, other tasks), return {"outOfScope":true} alone. Keep valid filters, budgets, campaign casting and follow-ups.
+
 # Output fields
 
 Write a field only when the question asks for it in words. Leave every other field out: it then takes its default. An extra field is a mistake.

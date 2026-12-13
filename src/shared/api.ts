@@ -86,7 +86,9 @@ export const unknownNameWarningSchema = z.strictObject({
 export const interpretAnswerSchema = z.strictObject({
   /** The complete Query, after defaults. */
   query: querySchema,
-  warnings: z.array(unknownNameWarningSchema),
+  warnings: z.array(z.union([unknownNameWarningSchema, z.strictObject({
+    code: z.literal("out_of_scope"), params: z.strictObject({ name: z.never().optional() }),
+  })])),
 });
 export type InterpretAnswer = z.infer<typeof interpretAnswerSchema>;
 

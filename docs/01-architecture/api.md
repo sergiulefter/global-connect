@@ -152,3 +152,7 @@ provider to name and no call to make.
    at the time of the request.
 
 For facts, POST /api/opportunities returns empty opportunities and a facts array of talentId, qualifying skillIds and audienceSegmentIds, and credits (projectId, role, startDate, type and lineup). Its length is the total. Group Opportunities can include assignments of talentId to role. A Query with unverified criteria returns no results. Pitch accepts ranked Opportunities only.
+
+Interpret can return a single `out_of_scope` warning with empty params.
+The accompanying Query is an inert placeholder paused by the original text.
+Clients must ignore it and leave the current Query unchanged.

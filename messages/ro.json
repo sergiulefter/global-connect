@@ -92,6 +92,8 @@
   "warnings.anchor_unavailable": "{name} nu e disponibil în perioada aleasă.",
   "warnings.unknown_name": "Nu am găsit „{name}” în date.",
   "warnings.stand_in": "„{name}” nu e în date. AI-ul a pornit de la publicul pe care îl știe pentru el; poți schimba punctul de pornire.",
+  "warnings.out_of_scope": "Nu pot răspunde la asta. Încearcă „Cine s-ar potrivi ca invitat la Testul Poligraf?”",
+  "warnings.outOfScopePrevious": "Rezultatele sunt de la căutarea anterioară. Nu pot răspunde la asta. Încearcă „Cine s-ar potrivi ca invitat la Testul Poligraf?”",
   "warnings.unknown_start": "„{name}” nu e în date și AI-ul nu știe ce e. Spune ce public sau gen are, de exemplu „campanie pentru Gen Z urban, festivaluri”.",
   "reason.notApplicable": "Nu face parte din această întrebare",
   "reason.audience.label": "Public",

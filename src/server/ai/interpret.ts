@@ -20,14 +20,15 @@ import type { callModel } from "./modelClient";
  * current search, whether the question refines it.
  */
 const modelOutputSchema = queryInputSchema.extend({
+  outOfScope: z.boolean().optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
 });
 type ModelOutput = z.infer<typeof modelOutputSchema>;
-type QueryFields = Omit<ModelOutput, "unknownNames" | "unknownStart" | "mode">;
+type QueryFields = Omit<ModelOutput, "outOfScope" | "unknownNames" | "unknownStart" | "mode">;
 
-export type Interpreted = { query: Query; unknownNames: string[]; unknownStart: string | null };
+export type Interpreted = { outOfScope?: boolean; query: Query; unknownNames: string[]; unknownStart: string | null };
 
 /** A request Interpret refuses before any model call: a current search that names a removed record. */
 export class InterpretRefusal extends Error {
@@ -87,7 +88,10 @@ export function interpretUserMessage(question: string, current?: Query): string 
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
   return modelOutputSchema.transform((output, ctx): Interpreted => {
-    const { unknownNames: reported = [], unknownStart, mode, ...fields } = output;
+    const { outOfScope, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
+    if (outOfScope || (mode !== "refine" && !reported.length && !unknownStart && !Object.keys(fields).length)) {
+      return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
+    }
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
     if (current !== undefined && mode === undefined) {
       problem("mode: the message gives a current search; write mode new or refine");
@@ -158,6 +162,18 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
   });
 }
 
+const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
+const refusal = (question: string): InterpretAnswer => ({
+  query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: {} }],
+});
+
+/** Unambiguous requests only. A casting budget or a campaign Anchor is valid. */
+function outsideScope(question: string) {
+  const text = plain(question);
+  return /\b(?:cat costa|cat cere|care (?:e|este) (?:pretul|onorariul)|how much (?:does|would|is)|what(?:'s| is) (?:the )?price|(?:campaign|marketing) plan|plan (?:de |pentru o )?(?:campanie|marketing)|most popular|(?:cel|cea) mai popular[a]?)\b/.test(text)
+    || /^(?:(?:salut|buna|hello|hi|hey)[!,.? ]*)?(?:ce (?:mai faci|poti (?:sa )?faci)|what can you do|how are you)?[!,.? ]*$/.test(text) && /[a-z]/.test(text);
+}
+
 /**
  * @param call The model client; a test passes its own.
  * @param today `YYYY-MM-DD`, read once by the endpoint.
@@ -170,16 +186,18 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
+  if (outsideScope(question)) return refusal(question);
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
     return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
   }
-  const { query, unknownNames, unknownStart } = await call({
+  const { outOfScope, query, unknownNames, unknownStart } = await call({
     job: "interpret",
     system,
     user: interpretUserMessage(question, current),
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
+  if (outOfScope) return refusal(question);
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
   const warnings: InterpretAnswer["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
   if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null ? "unknown_start" : "stand_in", params: { name: unknownStart } });

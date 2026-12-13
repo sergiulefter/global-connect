@@ -352,3 +352,12 @@ versions of a card in the order they were written and shows one at a time
 ## Historical questions
 
 Interpret writes intent, condition, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
+
+### Out of scope
+
+Interpret can return `{"outOfScope":true}` instead of fields, even during a
+refinement. The server can recognize unambiguous price, popularity, plan and
+greeting requests before the model call. An empty interpretation of a new
+question also fails closed. Never repurpose a request for a different task
+as casting. A related search with an unverifiable filter still uses
+`unverified`. Only the Interface supplies the wording and example.

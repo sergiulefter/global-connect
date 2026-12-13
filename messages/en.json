@@ -92,6 +92,8 @@
   "warnings.anchor_unavailable": "{name} is not available in the chosen period.",
   "warnings.unknown_name": "“{name}” was not found in the data.",
   "warnings.stand_in": "“{name}” is not in the data. The AI started from the audience it knows for it; you can change the starting point.",
+  "warnings.out_of_scope": "I can’t answer that. Try “Who would be a good guest on Testul Poligraf?”",
+  "warnings.outOfScopePrevious": "The results are from your previous search. I can’t answer that. Try “Who would be a good guest on Testul Poligraf?”",
   "warnings.unknown_start": "“{name}” is not in the data and the AI does not know it. Say which audience or genre it has, for example “a campaign for urban Gen Z, festivals”.",
   "reason.notApplicable": "Not part of this question",
   "reason.audience.label": "Audience",

@@ -115,3 +115,6 @@ never worked together":
 - `unverified` is a list of excerpts from the question. Any entry pauses results until resolved or cleared.
 - `condition` defaults to null. Combine a field/value test or history test using and/or arrays or unary not, up to 6 levels and 64 nodes. Apply alongside ordinary filters. Profile fields use the list field names and a single value.
 - A history test can specify projectId with scope self, descendants or tree, types, roles, brandId, withTalentId, their Roles, status, link kind, inclusive from/to dates and min/max distinct Project counts. Minimum defaults to one, or zero with a maximum alone. Set max to zero for absence, both bounds to the same value for equality. All conditions on a credit apply to one Project. Only documented history supports a negative answer.
+
+An out-of-scope request never becomes an executable search. The API uses
+a paused Query for compatibility. It must not be installed as the current Query.

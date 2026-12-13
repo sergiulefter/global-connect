@@ -162,3 +162,11 @@ Genres or Audience Segments.
 
 - 12 build hours, two developers, all code written during the event.
 - A non-technical person must complete the demo without help.
+
+## Ask outside the supported scope
+
+When the requested answer cannot be expressed as a search, explain the
+limit and show a supported question in the interface language. This includes
+price lookups, popularity rankings, campaign plans and general conversation.
+A casting budget or a request for people for a campaign remains supported.
+Done means no search is run, including when a previous search is on screen.
