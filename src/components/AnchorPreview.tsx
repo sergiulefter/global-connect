@@ -36,17 +36,10 @@ function summary(details: TalentPage | ProjectPage, names: Names, t: Translate) 
   ].join(" · ");
 }
 
-// The parent keys the preview by Anchor and Data Version, independently of filter changes.
-export function AnchorPreview({ type, id, name, names, t, desktop, showName }: Props) {
+function useDetails(type: Props["type"], id: string, t: Translate) {
   const [details, setDetails] = useState<TalentPage | ProjectPage | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [mode, setMode] = useState<"closed" | "hover" | "pinned">("closed");
-  const open = mode !== "closed";
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
-
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -62,6 +55,65 @@ export function AnchorPreview({ type, id, name, names, t, desktop, showName }: P
     });
     return () => controller.abort();
   }, [type, id, attempt]);
+
+  const pending = failed ? (
+    <button type="button" className="flex min-h-11 items-center gap-2 text-left text-text-muted hover:text-text"
+      onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>
+      <RotateCw aria-hidden className="size-4 shrink-0" />
+      {t("ask.retryAnchor")}
+    </button>
+  ) : (
+    <div className="flex h-11 flex-col justify-center gap-2">
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-2/3" />
+    </div>
+  );
+  return { details, pending };
+}
+
+function Description({ details, names, t }: Pick<Props, "names" | "t"> & { details: TalentPage | ProjectPage }) {
+  const text = ("bio" in details ? details.bio : details.description)?.trim();
+  return (
+    <>
+      {text && <p className="text-base">{text}</p>}
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-3 empty:hidden">
+        {details.genres.length > 0 && (
+          <>
+            <dt className="text-text-subtle">{t("ask.groupGenre")}</dt>
+            <dd>{names.list(details.genres.map((genre) => names.lang === "ro" ? genre.nameRo : genre.nameEn))}</dd>
+          </>
+        )}
+        {details.platforms.length > 0 && (
+          <>
+            <dt className="text-text-subtle">{t("ask.anchorPlatforms")}</dt>
+            <dd>{names.list(details.platforms.map((platform) => names.enumLabel("platform", platform)))}</dd>
+          </>
+        )}
+      </dl>
+      <p className="mt-3 text-text-subtle">{t("ask.anchorUpdated", { date: formatDate(details.updatedAt, names.lang) })}</p>
+    </>
+  );
+}
+
+export function TalentSummary({ id, names, t }: Pick<Props, "id" | "names" | "t">) {
+  const { details, pending } = useDetails("talent", id, t);
+  if (!details) return pending;
+  return (
+    <div className="text-xs wrap-anywhere">
+      <p className="mb-4 text-text-muted">{summary(details, names, t)}</p>
+      <Description details={details} names={names} t={t} />
+    </div>
+  );
+}
+
+// The parent keys the preview by Anchor and Data Version, independently of filter changes.
+export function AnchorPreview({ type, id, name, names, t, desktop, showName }: Props) {
+  const { details, pending } = useDetails(type, id, t);
+  const [mode, setMode] = useState<"closed" | "hover" | "pinned">("closed");
+  const open = mode !== "closed";
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -85,26 +137,8 @@ export function AnchorPreview({ type, id, name, names, t, desktop, showName }: P
   }, [open]);
 
   const layout = "relative mt-2 min-w-0 text-left text-xs lg:mt-0 lg:max-w-80 lg:border-l lg:border-line-strong lg:pl-2 xl:pl-3";
-  if (!details) {
-    return (
-      <div className={layout}>
-        {failed ? (
-          <button type="button" className="flex min-h-11 items-center gap-2 text-left text-text-muted hover:text-text"
-            onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>
-            <RotateCw aria-hidden className="size-4 shrink-0" />
-            {t("ask.retryAnchor")}
-          </button>
-        ) : (
-          <div className="flex h-11 flex-col justify-center gap-2">
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-2/3" />
-          </div>
-        )}
-      </div>
-    );
-  }
+  if (!details) return <div className={layout}>{pending}</div>;
 
-  const text = ("bio" in details ? details.bio : details.description)?.trim();
   const about = t("ask.aboutAnchor", { name });
   return (
     <div ref={root} className={layout}
@@ -134,22 +168,7 @@ export function AnchorPreview({ type, id, name, names, t, desktop, showName }: P
               <X aria-hidden className="size-4" />
             </button>
           )}
-          {text && <p className="text-base">{text}</p>}
-          <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-3 empty:hidden">
-            {details.genres.length > 0 && (
-              <>
-                <dt className="text-text-subtle">{t("ask.groupGenre")}</dt>
-                <dd>{names.list(details.genres.map((genre) => names.lang === "ro" ? genre.nameRo : genre.nameEn))}</dd>
-              </>
-            )}
-            {details.platforms.length > 0 && (
-              <>
-                <dt className="text-text-subtle">{t("ask.anchorPlatforms")}</dt>
-                <dd>{names.list(details.platforms.map((platform) => names.enumLabel("platform", platform)))}</dd>
-              </>
-            )}
-          </dl>
-          <p className="mt-3 text-text-subtle">{t("ask.anchorUpdated", { date: formatDate(details.updatedAt, names.lang) })}</p>
+          <Description details={details} names={names} t={t} />
         </div>
       </div>
     </div>

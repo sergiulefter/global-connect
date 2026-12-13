@@ -88,7 +88,11 @@ export function Header({
       }}
     >
       <div className="flex flex-wrap items-center gap-2 px-4 py-2 md:gap-3 lg:h-14 lg:flex-nowrap lg:py-0 xl:gap-6">
-        <span className="flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight">
+        <Link
+          href="/"
+          prefetch={false}
+          className="flex h-11 shrink-0 items-center gap-2 rounded-control text-base font-semibold tracking-tight"
+        >
           <svg aria-hidden viewBox="0 0 36 36" className="size-8 -rotate-[28deg]" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="18" cy="18" r="13" />
             <ellipse cx="18" cy="18" rx="6" ry="13" />
@@ -96,7 +100,7 @@ export function Header({
             <circle cx="18" cy="18" r="2" fill="currentColor" />
           </svg>
           <span className={current === "ask" ? "lg:max-xl:sr-only" : undefined}>{t("nav.product")}</span>
-        </span>
+        </Link>
 
         <div className="-mr-2 ml-auto flex items-center gap-1 md:hidden">
           {compact && (

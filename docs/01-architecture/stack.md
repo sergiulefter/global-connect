@@ -108,8 +108,8 @@ originals and the focus coordinates in `sources.json`. Development and
 production builds do this automatically. Keep Sharp outside the Worker.
 Use content hashes in the filenames and ship the manifest with the client.
 Only versioned Next.js static files and generated portraits receive one year
-of immutable browser caching. Keep HTML, the presentation, original
-portraits and the API outside those rules. Each new metadata request reads
+of immutable browser caching. Keep HTML, original portraits and the API
+outside those rules. Each new metadata request reads
 the current Data Version and pending count. A deployment never reseeds the
 Store.
 

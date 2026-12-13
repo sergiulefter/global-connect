@@ -62,13 +62,13 @@ it("drops a placeholder EXISTS for the unresolved collaborator", () => {
   expect(query).toMatchObject({ unverified: ["ExampleCo"], condition: null, resultType: "people" });
 });
 
-it("one removal resumes the previous 35 Talents, including when a refinement replaces the condition", async () => {
+it("one removal resumes the previous 44 Talents, including when a refinement replaces the condition", async () => {
   const text = "And who never worked on a NIBIRU campaign?";
   for (const condition of [{ and: [programme, unavailable] }, unavailable, { or: [programme, unavailable] }, null]) {
     const model = fakeModel({ mode: "refine", condition });
     const { query } = await interpret(text, data, today, model.callModel, undefined, current);
     expect(query).toEqual({ ...current, unverified: [text] });
-    expect(runEngine({ ...query, unverified: [] }, data, today).facts).toHaveLength(35);
+    expect(runEngine({ ...query, unverified: [] }, data, today).facts).toHaveLength(44);
   }
 });
 

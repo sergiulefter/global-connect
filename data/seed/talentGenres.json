@@ -922,5 +922,85 @@
   {
     "talentId": "tal_adrian_elicopter",
     "genreId": "gen_gaming_challenge"
+  },
+  {
+    "talentId": "tal_iorga",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "talentId": "tal_iorga",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "talentId": "tal_iorga",
+    "genreId": "gen_film_fiction"
+  },
+  {
+    "talentId": "tal_iorga",
+    "genreId": "gen_comedy"
+  },
+  {
+    "talentId": "tal_zodier",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_bastien",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_bastien",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_jador",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_jador",
+    "genreId": "gen_pop"
+  },
+  {
+    "talentId": "tal_denis_ramniceanu",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "genreId": "gen_hip_hop"
   }
 ]

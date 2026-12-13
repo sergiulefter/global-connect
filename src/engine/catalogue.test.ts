@@ -25,11 +25,11 @@ describe("Cumulative Dataset — manual Queries from the 100 independent control
   });
 });
 
-it("retains NIBIRU credits, without creating strong links between the 85 programme-only pairs", () => {
+it("retains NIBIRU credits, without creating strong links between the 95 programme-only pairs", () => {
   const programmes = index.history.descendants("prj_nibiru");
-  expect(programmes.size).toBe(73);
+  expect(programmes.size).toBe(79);
   const ids = [...new Set([...programmes].flatMap((key) => [...index.talentsOn(key)]))];
-  expect(ids.length).toBe(35);
+  expect(ids.length).toBe(44);
   let count = 0;
   for (const a of ids) for (const b of ids) {
     if (a >= b) continue;
@@ -39,13 +39,13 @@ it("retains NIBIRU credits, without creating strong links between the 85 program
       count++;
     }
   }
-  expect(count).toBe(85);
+  expect(count).toBe(95);
 });
 
 const guest = fillQueryDefaults({ anchorType: "project", anchorId: "prj_a_fost_o_gluma",
   roles: ["guest"], periodStart: "2027-01-01", periodEnd: "2027-01-31" });
-it("reproduces all 42 Demo.csv positions before applying the interface limit", () => {
-  const { opportunities } = runEngine({ ...guest, limit: 105, profile: "baseline" }, data, today);
+it("preserves the cumulative Dataset baseline order before the interface limit", () => {
+  const { opportunities } = runEngine({ ...guest, limit: data.talents.length, profile: "baseline" }, data, today);
   expect(opportunities.map((o) => [o.members[0].name, o.score])).toEqual(baseline);
 });
 it("automatically selects Entertainment for the January demo and respects availability", () => {
@@ -86,8 +86,8 @@ it("retains all programme credits through negation and excludes evidence from fa
   const history = { projectId: "prj_nibiru", scope: "descendants" } as const;
   const facts = (condition: Condition) => runEngine(fillQueryDefaults({ intent: "facts", condition }), data, today).facts!;
   const expected = facts({ history });
-  expect(expected).toHaveLength(35);
-  expect(expected.flatMap((f) => f.credits)).toHaveLength(142);
+  expect(expected).toHaveLength(44);
+  expect(expected.flatMap((f) => f.credits)).toHaveLength(161);
   expect(facts({ not: { not: { history } } })).toEqual(expected);
   expect(facts({ not: { history: { ...history, max: 0 } } })).toEqual(expected);
   expect(facts({ or: [{ and: [

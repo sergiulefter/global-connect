@@ -77,8 +77,10 @@ describe("Talent page", () => {
       { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
     ]);
     const selly = page("tal_selly").collaborators;
-    expect(selly).toHaveLength(40);
-    expect(selly.slice(0, 6).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual(["Costi Max 7", "Adrian Elicopter 6", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Micutzu 3"]);
+    expect(selly).toHaveLength(49);
+    expect(selly.slice(0, 7).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual([
+      "Adrian Elicopter 7", "Costi Max 7", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Iorga 4", "Micutzu 3",
+    ]);
   });
 
   it("Brands worked with are counted from the Projects, largest count first", () => {

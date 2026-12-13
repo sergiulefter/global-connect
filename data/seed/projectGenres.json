@@ -1614,5 +1614,225 @@
   {
     "projectId": "prj_matros_dimineata_2023",
     "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_iorga_adrian_elicopter",
+    "genreId": "gen_podcast_interview"
+  },
+  {
+    "projectId": "prj_zodier_albastru_rasarit",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_zodier_the_motans_telefonul",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_zodier_holy_molly_fara_lacrimi",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_adi_erika_isac_rai",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_adi_holy_molly_totul_meu",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_adi_langa_tine_vreau_sa_stau",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_noua_unspe_zodiac",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_noua_unspe_oscar_angelina_jolie",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_ceva_gen",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_ceva_gen",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_cum_ma",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_alina_eremia_noua_unspe_cum_ma",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_emaa_bastien_luna_si_stelele",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_sickotoy_bastien_billie_jean",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_sickotoy_bastien_billie_jean",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_bastien_drama",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_nibiru_arena_2026_07_29",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_center_2026_08_15",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_poligraf_petre_stefan_ursaru",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_petre_stefan_ursaru",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_tzanca_uraganu_costel_biju",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_tzanca_uraganu_costel_biju",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_florin_salam_betty",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_florin_salam_betty",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_ursaru_madatorricelli",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_ursaru_madatorricelli",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_jador_oana",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_jador_oana",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_poligraf_nicolae_guta_alberto_guta",
+    "genreId": "gen_entertainment_reality"
+  },
+  {
+    "projectId": "prj_poligraf_nicolae_guta_alberto_guta",
+    "genreId": "gen_gaming_challenge"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_02",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_04",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_06",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_nibiru_beraria_2026_08_13",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_tzanca_costel_biju_meneaito",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_costel_biju_recunosc_omul_fals",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_florin_salam_inca_un_pacat",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_florin_salam_nicolae_guta_omul_ieftin",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nicolae_guta_viata_n_are_cale_intoarsa",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_nicolae_guta_tu_esti_motivul",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_loredana_fericire_buna_dimineata",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_loredana_fericire_buna_dimineata",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_alex_velea_tzanca_jador_bruneta",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_jador_mon_ami",
+    "genreId": "gen_pop"
+  },
+  {
+    "projectId": "prj_denis_ramniceanu_babasha_molotov",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_tzanca_denis_ia_de_aici_macinici",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_ursaru_tzanca_eu_plec_cu_ea",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_ursaru_tzanca_eu_plec_cu_ea",
+    "genreId": "gen_pop_oriental"
+  },
+  {
+    "projectId": "prj_ursaru_rava_putaria",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_alex_velea_ursaru_mala",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_alex_velea_madatorricelli_criminala",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_madatorricelli_simpatica",
+    "genreId": "gen_hip_hop"
+  },
+  {
+    "projectId": "prj_golden_cypher_criminal",
+    "genreId": "gen_hip_hop"
   }
 ]

@@ -906,5 +906,109 @@
   {
     "talentId": "tal_adrian_elicopter",
     "role": "comedian"
+  },
+  {
+    "talentId": "tal_iorga",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_iorga",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_iorga",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_zodier",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_adi_istrate",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_noua_unspe",
+    "role": "producer"
+  },
+  {
+    "talentId": "tal_bastien",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_bastien",
+    "role": "featured"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_florin_salam",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_jador",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_jador",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_denis_ramniceanu",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_nicolae_guta",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "role": "guest"
+  },
+  {
+    "talentId": "tal_ursaru",
+    "role": "producer"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "role": "lead"
+  },
+  {
+    "talentId": "tal_madatorricelli",
+    "role": "guest"
   }
 ]
