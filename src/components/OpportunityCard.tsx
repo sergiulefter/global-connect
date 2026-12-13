@@ -11,6 +11,7 @@ import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { differingFits, edgeOf, fitGroups, whyFirst } from "./compare";
 import { divisionVar } from "./division";
+import { FirstCardSurface } from "./FirstCardSurface";
 import { ScoreMark } from "./ScoreMark";
 
 const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
@@ -139,20 +140,16 @@ interface CardProps {
   pinned: boolean;
   onHover: (id: string | null) => void;
   onPin: (id: string) => void;
-  onOpen: (id: string, atPitch?: boolean) => void;
+  onOpen: (id: string) => void;
 }
 
 /** The first card: larger, glass-strong, glow in the active Division colour, "Why first". */
-export function FirstCard({ o, list, meta, t, names, aiOn, pinned, onHover, onPin, onOpen, countKey }: CardProps & { aiOn: boolean; countKey: string }) {
+export function FirstCard({ o, list, meta, t, names, pinned, onHover, onPin, onOpen, countKey }: CardProps & { countKey: string }) {
   const second = list[1];
   const w = second ? whyFirst(o, second) : null;
   const secondName = second ? (second.members.length === 1 ? second.members[0].name : t("card.numberTwo")) : "";
   return (
-    <article
-      onPointerEnter={() => onHover(o.id)}
-      onPointerLeave={() => onHover(null)}
-      className={`glass-strong glow-corner relative rounded-panel p-4 transition-[border-color] duration-200 ${pinned ? "border-text-subtle" : ""}`}
-    >
+    <FirstCardSurface pinned={pinned} onHover={(over) => onHover(over ? o.id : null)}>
       <button
         type="button"
         aria-pressed={pinned}
@@ -217,18 +214,11 @@ export function FirstCard({ o, list, meta, t, names, aiOn, pinned, onHover, onPi
         </div>
       )}
 
-      <div className="relative mt-4 flex gap-2">
-        {aiOn && (
-          <Button size="sm" variant="primary" onClick={() => onOpen(o.id, true)}>
-            {t("card.pitch")}
-          </Button>
-        )}
-        <Button size="sm" variant="ghost" onClick={() => onOpen(o.id)}>
-          <PanelRightOpen aria-hidden className="size-3.5" />
-          {t("card.openDetail")}
-        </Button>
-      </div>
-    </article>
+      <Button className="relative mt-4" size="sm" variant="ghost" onClick={() => onOpen(o.id)}>
+        <PanelRightOpen aria-hidden className="size-3.5" />
+        {t("card.openDetail")}
+      </Button>
+    </FirstCardSurface>
   );
 }
 

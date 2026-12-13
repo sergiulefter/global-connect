@@ -132,8 +132,11 @@ comparison with the second card on the applicable Reasons.
   every part: their order does not matter." (The Engine breaks such ties
   by id only.)
 - Up to two Risks, two lines each.
-- With the AI Switch on, a "Pitch" button opens the detail panel at the
-  Pitch.
+- Details opens the panel at the top. With the AI Switch on, the Pitch
+  stays inside that panel. The first card has no separate Pitch button.
+- On mouse hover, the first card tilts gently towards the pointer and
+  returns to rest on exit. Keep the list layout and hover area fixed.
+  Touch and reduced motion skip this effect. Rows 2 to 10 stay flat.
 
 These comparisons are pure functions over the answer received, with
 tests. Nothing is stored and nothing is scored again.

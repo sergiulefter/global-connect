@@ -205,15 +205,8 @@ export default function AskPage() {
       return s?.status === "ready" ? { ...p, [k]: { ...s, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
     });
   };
-  // Wait for the detail chunk and the list transition before scrolling to Pitch.
-  const pitchTarget = useRef<string | null>(null);
-  const detailReady = useCallback((id: string) => {
-    if (pitchTarget.current !== id) return;
-    pitchTarget.current = null;
-    document.getElementById("pitch")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  }, [reduce]);
   const openDetail = useCallback(
-    (id: string, atPitch = false) => {
+    (id: string) => {
       if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
       // Only a new opening retries a failed Pitch. Clearing it in the effect would loop on errors.
       const key = pitchKey(id);
@@ -226,7 +219,6 @@ export default function AskPage() {
       setOpenId(id);
       setPinnedId(id);
       setHoverId(null);
-      pitchTarget.current = atPitch ? id : null;
     },
     [openId, pitchKey],
   );
@@ -593,7 +585,6 @@ export default function AskPage() {
                       meta={meta}
                       t={t}
                       names={names}
-                      aiOn={aiOn}
                       active={active?.id === o.id}
                       pinned={pinnedId === o.id}
                       onHover={setHoverId}
@@ -813,7 +804,7 @@ export default function AskPage() {
                     </div>
                     <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                     <div className="mt-6">
-                      <CardDetail onReady={detailReady} o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                      <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                     </div>
                   </motion.div>
                 ) : (
@@ -870,7 +861,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail onReady={detailReady} o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

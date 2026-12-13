@@ -56,6 +56,7 @@ interface (data source, version links).
 | Score counting up | First card, detail panel | A new answer arrived |
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
+| Slight lift, tilt and soft reflection at the pointer | First Opportunity Card | The pointer is over the top result. Limit rotation to four degrees per axis and use the panel spring to follow the pointer and settle on exit. Disable for touch and reduced motion |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
 | Fast fade and chevron rotation | Anchor preview | Details open or close without moving the Globe title. Skip transitions with reduced motion |
 | Progress line and dotted Globe in the send button | Composer | Interpret is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
@@ -197,6 +198,7 @@ on hover.
 | EditBox | See `screens/edit.md` |
 | FilterChip | `raised` pill, label + value + remove button |
 | OpportunityCard | See `screens/ask.md` |
+| FirstCardSurface | Fixed hover area around the first card. Apply perspective to the card surface inside it. |
 | ScoreMark | The score number with a thin `meter` bar below, filled to the score |
 | Globe | Canvas projection, labels, catalogue key and camera controls in `disc.md` |
 | AnchorPreview | A stable summary of key facts beside the title with a chevron. Open a strong glass popover on the stage or a flat inline section below the answer line on smaller screens. See `screens/ask.md`. |
