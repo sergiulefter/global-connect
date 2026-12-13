@@ -754,7 +754,7 @@ export default function AskPage() {
               initial={reduce || !isLg ? false : { opacity: 0, x: -32 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ ...SPRING, delay: reduce ? 0 : 0.1 }}
-              className={`${detailInList ? "glass-strong glow-corner" : "glass"} scrollbar-quiet order-2 rounded-panel p-4 md:p-6 lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto`}
+              className={`${detailInList ? "glass-strong glow-corner scroll-pt-24" : "glass"} scrollbar-quiet order-2 rounded-panel lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 {detailInList ? (
@@ -765,7 +765,7 @@ export default function AskPage() {
                     exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <div className="mb-4 flex items-center justify-between gap-2">
+                    <div className="detail-glass sticky top-0 z-20 flex items-center justify-between gap-2 px-6 py-3">
                       <button
                         type="button"
                         onClick={closeDetail}
@@ -785,7 +785,7 @@ export default function AskPage() {
                           >
                             <ChevronLeft aria-hidden className="size-4" />
                           </button>
-                          <span className="tabular min-w-10 text-center text-xs text-text-subtle">
+                          <span className="tabular min-w-10 text-center text-xs text-text-muted">
                             {t("card.position", { n: openedIndex + 1, total: list.length })}
                           </span>
                           <button
@@ -800,14 +800,17 @@ export default function AskPage() {
                         </div>
                       )}
                     </div>
-                    <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
-                    <div className="mt-6">
-                      <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                    <div className="px-6 pt-8 pb-6">
+                      <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
+                      <div className="mt-6">
+                        <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                      </div>
                     </div>
                   </motion.div>
                 ) : (
                   <motion.div
                     key="list"
+                    className="p-4 md:p-6"
                     initial={reduce ? false : { opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}

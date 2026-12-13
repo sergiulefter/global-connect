@@ -23,8 +23,9 @@ again.
    first card and the glow of the detail panel
    take the Division colour of the first member of the active Opportunity.
    Active means: hovered, else pinned, else the first in the list.
-4. **Glass only on what floats over the stage:** header, result list,
-   Composer dock, popovers, side panels. What sits inside them is flat.
+4. **Glass only on what floats:** header, result list, Composer dock,
+   popovers and side panels. Inside panels, keep content flat except for
+   the desktop card detail navigation that floats above scrolling content.
 5. **The answer is the cards.** The Globe (`disc.md`) shows the same answer
    in space. It never shows a fact about an Opportunity that the cards and
    the detail panel do not show, and all selections on the Globe can be
@@ -52,6 +53,7 @@ interface (data source, version links).
 |--------|-------|---------------|
 | Moving mesh background (`Backdrop`) | Behind everything | Its colour is the Division of the active Opportunity (rule 3), changing over 700 ms; neutral graphite on other screens. Its slow drift is ambient |
 | Glass | Floating panels (rule 4) | "This floats over the stage" |
+| Fading glass | Desktop card detail navigation | Use a solid panel surface behind the controls, continuing the Division glow. Below the buttons, fade the surface into a band of blurred content, then into clear content. Omit the divider and shadow. |
 | Glow from one corner | First card; detail panel | Division of the active Opportunity |
 | Score counting up | First card, detail panel | A new answer arrived |
 | Rows entering one after another | Result list | A new answer arrived |

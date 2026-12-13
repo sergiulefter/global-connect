@@ -122,6 +122,30 @@
   border: 1px solid var(--color-line-strong);
 }
 
+/* Keep the scrolling text hidden under the buttons, then reveal it through glass. */
+@utility detail-glass {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -2rem;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  &::before {
+    backdrop-filter: blur(6px);
+    mask-image: linear-gradient(black 74%, transparent);
+  }
+
+  &::after {
+    @apply glow-corner;
+    background-color: var(--color-panel);
+    background-size: 100% 100dvh;
+    mask-image: linear-gradient(black 52%, transparent 78%);
+  }
+}
+
 /* Glow from one corner in the colour of the active Division (rule 3). */
 @utility glow-corner {
   background-image: radial-gradient(

@@ -7,7 +7,12 @@ left panel, so the Globe stays in view with this Opportunity active and its
 Connection Paths drawn. A
 "Back to the list" control and previous/next controls (`{n} / {total}`) at
 the top return to the list or step directly to an adjacent Opportunity.
-Below 1024 px it is a full-screen sheet (`Panel`).
+Keep this row pinned to the top of the panel. Scrolling text stays hidden
+behind the controls and comes into focus through a blur below them.
+At the top of the scroll, the title starts below the blur.
+Scroll the title and detail beneath it and leave room for
+keyboard focus to remain visible. Below 1024 px keep the close and
+previous/next controls in the fixed header of the full-screen sheet (`Panel`).
 
 ## Content, top to bottom
 
@@ -92,5 +97,8 @@ Division colour of its first member.
 2. The sum of the points shown equals the score shown.
 3. With the AI Switch off, block 4 is absent and no Pitch request is sent.
 4. The panel works for one member and for three.
+5. The navigation remains visible and usable through the last detail.
+   On desktop, switching results starts at the top and returning restores
+   the list position.
 
 Show assigned group Roles and the actual profile maxima in the Reasons.
