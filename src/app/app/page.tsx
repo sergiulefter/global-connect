@@ -588,7 +588,6 @@ export default function AskPage() {
                       active={active?.id === o.id}
                       pinned={pinnedId === o.id}
                       onHover={setHoverId}
-                      onPin={pin}
                       onOpen={openDetail}
                       countKey={answer?.key ?? ""}
                     />
@@ -603,7 +602,6 @@ export default function AskPage() {
                       active={active?.id === o.id}
                       pinned={pinnedId === o.id}
                       onHover={setHoverId}
-                      onPin={pin}
                       onOpen={openDetail}
                     />
                   )}

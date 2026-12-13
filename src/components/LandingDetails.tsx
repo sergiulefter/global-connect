@@ -22,7 +22,7 @@ export const ResultRows = memo(function ResultRows({ list, count, t, names, note
           <motion.div key={o.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: EASE }} className={i >= 3 ? "max-lg:hidden" : undefined}>
             <OpportunityRow o={o} list={list} meta={meta} t={t} names={names} rank={i + 1}
-              active={i === 0} pinned={false} onHover={() => {}} onPin={() => {}} onOpen={() => {}} />
+              active={i === 0} pinned={false} onHover={() => {}} onOpen={() => {}} />
           </motion.div>
         ))}
       </AnimatePresence>

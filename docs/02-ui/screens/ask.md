@@ -141,9 +141,11 @@ comparison with the second card on the applicable Reasons.
 These comparisons are pure functions over the answer received, with
 tests. Nothing is stored and nothing is scored again.
 
-A row is one button: hover makes its Opportunity active (light, Globe),
-click pins it, and "Open detail" (or double-click, or Enter on a pinned row)
-opens the detail panel. A sliding highlight marks the active row.
+Each ranked Opportunity Card, including the first, has one button covering
+the whole card. Hover or keyboard focus makes its Opportunity active on
+the Globe. A single click, tap, Enter or Space pins that Opportunity and
+opens the detail panel. The Details label or icon is part of the same
+button. A sliding highlight marks the active row.
 
 ## Behaviour
 

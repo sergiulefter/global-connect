@@ -139,31 +139,16 @@ interface CardProps {
   active: boolean;
   pinned: boolean;
   onHover: (id: string | null) => void;
-  onPin: (id: string) => void;
   onOpen: (id: string) => void;
 }
 
 /** The first card: larger, glass-strong, glow in the active Division colour, "Why first". */
-export function FirstCard({ o, list, meta, t, names, pinned, onHover, onPin, onOpen, countKey }: CardProps & { countKey: string }) {
+export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
   const second = list[1];
   const w = second ? whyFirst(o, second) : null;
   const secondName = second ? (second.members.length === 1 ? second.members[0].name : t("card.numberTwo")) : "";
   return (
     <FirstCardSurface pinned={pinned} onHover={(over) => onHover(over ? o.id : null)}>
-      <button
-        type="button"
-        aria-pressed={pinned}
-        onClick={() => onPin(o.id)}
-        onDoubleClick={() => onOpen(o.id)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && pinned) {
-            e.preventDefault();
-            onOpen(o.id);
-          }
-        }}
-        className="absolute inset-0 rounded-panel"
-        aria-label={t("card.pinLabel", { rank: 1, names: memberNames(o) })}
-      />
       <div className="pointer-events-none relative flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="tabular text-xs text-text-subtle">{t("card.rank", { n: 1 })}</div>
@@ -214,7 +199,16 @@ export function FirstCard({ o, list, meta, t, names, pinned, onHover, onPin, onO
         </div>
       )}
 
-      <Button className="relative mt-4" size="sm" variant="ghost" onClick={() => onOpen(o.id)}>
+      {/* The button stays in flow and its hit area covers the entire card. */}
+      <Button
+        className="mt-4 after:absolute after:inset-0 after:rounded-panel"
+        size="sm"
+        variant="ghost"
+        onFocus={() => onHover(o.id)}
+        onBlur={() => onHover(null)}
+        onClick={() => onOpen(o.id)}
+        aria-label={t("card.openDetailFor", { rank: 1, names: memberNames(o) })}
+      >
         <PanelRightOpen aria-hidden className="size-3.5" />
         {t("card.openDetail")}
       </Button>
@@ -223,7 +217,7 @@ export function FirstCard({ o, list, meta, t, names, pinned, onHover, onPin, onO
 }
 
 /** Rows 2 to 10: who, the Edge, what to check. One line each, cut with "…". */
-export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, onHover, onPin, onOpen }: CardProps & { rank: number }) {
+export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, onHover, onOpen }: CardProps & { rank: number }) {
   const edge = edgeOf(o, list);
   const edgeText = edge ? reasonSentence(edge.reason, o, names) : "";
   return (
@@ -235,22 +229,6 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
           className={`absolute inset-0 rounded-panel bg-mark ${pinned ? "ring-1 ring-line-strong ring-inset" : ""}`}
         />
       )}
-      <button
-        type="button"
-        aria-pressed={pinned}
-        onClick={() => onPin(o.id)}
-        onDoubleClick={() => onOpen(o.id)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && pinned) {
-            e.preventDefault();
-            onOpen(o.id);
-          }
-        }}
-        onFocus={() => onHover(o.id)}
-        onBlur={() => onHover(null)}
-        aria-label={t("card.pinLabel", { rank, names: memberNames(o) })}
-        className="absolute inset-0 rounded-panel"
-      />
       <div className="pointer-events-none relative grid grid-cols-[1.5rem_1fr_auto] gap-3 px-3 py-3">
         <span className="tabular pt-0.5 text-xs text-text-subtle">{String(rank).padStart(2, "0")}</span>
         <div className="min-w-0">
@@ -272,13 +250,17 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
       </div>
       <button
         type="button"
+        onFocus={() => onHover(o.id)}
+        onBlur={() => onHover(null)}
         onClick={() => onOpen(o.id)}
-        aria-label={t("card.openDetailFor", { names: memberNames(o) })}
-        className={`absolute right-2 bottom-2 grid size-11 place-items-center rounded-control text-text-subtle hover:bg-raised hover:text-text focus-visible:opacity-100 lg:size-9 ${
-          active || pinned ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-        }`}
+        aria-label={t("card.openDetailFor", { rank, names: memberNames(o) })}
+        className="absolute inset-0 rounded-panel text-text-subtle hover:text-text focus-visible:text-text"
       >
-        <PanelRightOpen aria-hidden className="size-4" />
+        <span className={`absolute right-2 bottom-2 grid size-11 place-items-center lg:size-9 ${
+          active || pinned ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+        }`}>
+          <PanelRightOpen aria-hidden className="size-4" />
+        </span>
       </button>
     </div>
   );

@@ -65,7 +65,10 @@ The Globe follows the active Opportunity on Ask.
   through Projects and any via Talent at their existing locations.
   The numbered rank selector below the sphere is a fixed control.
   Full names are in the detail panel.
-- Hover, pin and open follow the list. The Anchor select and cards provide
+- Hover follows the list. A click on a ranked portrait toggles pinning
+  and a double-click opens detail. With detail open, a single click
+  switches to the selected Opportunity. A single activation of a ranked
+  card pins and opens it. The Anchor select and cards provide
   keyboard equivalents. Drag on two axes, wheel or pinch to zoom through
   the Globe, or use camera buttons and arrow keys. Smooth wheel and pinch
   motion and amplify the pinch distance change by about a third. While
