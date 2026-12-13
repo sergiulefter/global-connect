@@ -120,6 +120,9 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `Result type: ${resultType}`,
     `Goal of the search: ${w.word("goal", query.goal)}`,
     `Planned project type: ${w.word("projectType", query.projectType) ?? "not given"}`,
+    ...(opportunity.ideaType ? [
+      "NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.",
+    ] : []),
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
     `Fits roles: ${fits}`,
@@ -129,7 +132,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
     `New audience:\n${brings.join("\n") || "none"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
-    `Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`,
+    ...(opportunity.ideaType ? [] : [`Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`]),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
 }

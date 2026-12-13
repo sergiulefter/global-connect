@@ -102,3 +102,10 @@ Division colour of its first member.
    the list position.
 
 Show assigned group Roles and the actual profile maxima in the Reasons.
+
+For Projects show the Project title linking to an Ask search with that Project as Anchor, its type, status,
+profile and any absence of listed Roles above the usual details for the
+fixed Talent. Keep navigation between Projects and Pitch for the selected Project.
+
+Show the new format and its partners, then the labelled Pitch for the
+idea when AI is on. Omit the existing-format shortcut on a Project Idea.

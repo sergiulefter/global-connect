@@ -120,17 +120,26 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   }
   // Before the cache: a request that would be refused is refused also when its Pitch is known.
   const opportunity = engineOpportunity(body, store.data, today);
-  const facts = pitchFacts({ ...body, opportunity }, store.data, today);
+  // Keep the original Query as cache key. The facts and platforms use the
+  // same Project Target the Engine used to evaluate this Talent.
+  const input: PitchBody = { ...body, opportunity };
+  if (opportunity.project) {
+    input.query = { ...body.query, resultType: "people", anchorType: "project", anchorId: opportunity.project.id };
+  }
+  if (opportunity.ideaType) {
+    input.query = { ...body.query, resultType: "groups", projectType: opportunity.ideaType };
+  }
+  const facts = pitchFacts(input, store.data, today);
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
 
-  if (body.revise !== undefined) return { pitch: await revised(body, facts, names, store.data, call), cached: false };
+  if (body.revise !== undefined) return { pitch: await revised(input, facts, names, store.data, call), cached: false };
 
   const key = JSON.stringify([opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
   if (known !== undefined && known.facts === facts) return { pitch: await known.asked, cached: true };
 
-  const platforms = ideaPlatformNames({ ...body, opportunity }, store.data);
+  const platforms = ideaPlatformNames(input, store.data);
   // The promise is kept, not the Pitch: two requests for one card make one model call.
   const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms) });
   cache.delete(key);

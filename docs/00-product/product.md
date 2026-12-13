@@ -58,7 +58,7 @@ Done means the same Query can be expressed in both languages and by hand.
 
 **F4 Ranked results.** A ranked list of up to 10 Opportunity Cards, highest
 Opportunity Score first. A card is one Talent (Result Type `people`) or a
-group of 2 or 3 Talents (Result Type `groups`).
+group of 2 or 3 Talents (Result Type `groups`), or an Open Project for a named Talent (Result Type `projects`).
 Done means: each card shows the Talents, their Divisions, the External
 mark where it applies, the Roles they fit when the Anchor has Open Roles,
 the score, the Reason that sets it apart from the rest of the list, and
@@ -162,3 +162,18 @@ Genres or Audience Segments.
 
 - 12 build hours, two developers, all code written during the event.
 - A non-technical person must complete the demo without help.
+
+## Ask outside the supported scope
+
+When the requested answer cannot be expressed as a search, explain the
+limit and show a supported question in the interface language. This includes
+price lookups, popularity rankings, campaign plans and general conversation.
+A casting budget or a request for people for a campaign remains supported.
+Done means no search is run, including when a previous search is on screen.
+
+## New Project for a Talent
+
+Ask for a Project Idea for one Talent. The Engine supplies a format and
+partners. Pitch supplies the creative concept on the selected card.
+Done means the format and group work in Manual Mode too, only Pitch
+requires the model after Interpret, and no Project is created.

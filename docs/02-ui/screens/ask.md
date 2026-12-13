@@ -216,3 +216,22 @@ no chat bubbles and no list of earlier questions or answers on the page.
 ## History and factual answers
 
 Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the total and dated supporting credits, without Pitch or Score. Explain limited ranking evidence when no Anchor supplies a Target.
+
+On `out_of_scope` show a localized Notice with a supported example,
+preserve the current filters and draft and skip the search. If there are
+earlier results, make clear they still belong to the previous search.
+
+With a Talent Anchor offer Projects in the Result Type control. Show the
+Project count and count hidden Projects. Rank Project markers on the Globe.
+Name each Project on its card and include type, status, scoring profile,
+Score, Fits Roles or an explicit indication that no Open Role is listed,
+Reasons and Risks. Keep the Project search when clearing other filters.
+
+With a Talent Anchor include Project Ideas for two or three members.
+Show the resolved type, its scoring profile and group on the answer.
+A Composer request for an idea opens the first card to show the concept.
+Manual selection shows the list. Clearing a filter never creates a Project.
+
+Use a question about collaborators for a request for past Project lists.
+For unclear placement or multiple fixed Talents, show a single-Talent
+example that distinguishes open Projects from new ideas.

@@ -9,13 +9,13 @@ filters edit it, the Engine consumes it. There is no other way to search.
 |---------------------|---------------------|------------|---------|
 | anchorType          | `talent`, `project`, `brand`, `genre`, `segment` or null | null | The kind of Anchor. |
 | anchorId            | id or null          | null       | The Anchor. An id of the kind named by `anchorType`. |
-| resultType          | `people`, `groups`  | see below  | What one Opportunity is. |
-| groupSize           | 2 or 3              | 2          | Number of Talents in a group. Used only by `groups`. |
+| resultType          | `people`, `groups`, `projects`, `ideas` | see below  | What one Opportunity is. |
+| groupSize           | 2 or 3              | 2          | Number of Talents in a group. Used by `groups` and `ideas`. |
 | periodStart         | date or null        | null       | Start of the period of the collaboration. |
 | periodEnd           | date or null        | null       | End of the period. |
 | goal                | `new_audience`, `similar_audience`, `balanced` | see below | What the audience part of the score rewards. |
 | collaboration       | `never_worked`, `worked_before`, `any` | `any` | Past collaboration. |
-| differentDivisions  | boolean             | false      | All Talents of a group must be in different Divisions. Used only by `groups`. |
+| differentDivisions  | boolean             | false      | All Talents of a group must be in different Divisions. Used by `groups` and `ideas`. |
 | includeExternal     | boolean             | true       | False removes External Talents. |
 | talentTypes         | list of TalentType  | empty      | Empty means all. |
 | divisionIds         | list of division ids| empty      | Empty means all. |
@@ -36,7 +36,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
 | Field        | Default |
 |--------------|---------|
 | `resultType` | `people` for facts or with an Anchor, otherwise `groups` |
-| `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`; `balanced` otherwise |
+| `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`, or for `projects`. Otherwise `balanced` |
 
 ## Rules
 
@@ -47,7 +47,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
    Anchor, a group is 2 or 3 Talents proposed together for the Project.
 4. `periodStart` and `periodEnd` are both null or both set, and start is not
    after end.
-5. The list filters apply to every Talent except a Talent Anchor.
+5. The list filters apply to every Talent except a Talent Anchor (unless it is the Candidate in `projects`).
 6. A Talent Anchor may not be in `excludeTalentIds`.
 7. Every id must exist in Active Data.
 8. A Query that breaks a rule is rejected with error `invalid_request`.
@@ -115,3 +115,20 @@ never worked together":
 - `unverified` is a list of excerpts from the question. Any entry pauses results until resolved or cleared.
 - `condition` defaults to null. Combine a field/value test or history test using and/or arrays or unary not, up to 6 levels and 64 nodes. Apply alongside ordinary filters. Profile fields use the list field names and a single value.
 - A history test can specify projectId with scope self, descendants or tree, types, roles, brandId, withTalentId, their Roles, status, link kind, inclusive from/to dates and min/max distinct Project counts. Minimum defaults to one, or zero with a maximum alone. Set max to zero for absence, both bounds to the same value for equality. All conditions on a credit apply to one Project. Only documented history supports a negative answer.
+
+An out-of-scope request never becomes an executable search. The API uses
+a paused Query for compatibility. It must not be installed as the current Query.
+
+## Projects for a Talent
+
+`projects` requires rank and a Talent Anchor. Default goal is
+`similar_audience`, as for a Project Anchor. No group constraints.
+Here the fixed Talent is the Candidate. Candidate filters including
+External and history test that Talent. Project Type narrows the Projects.
+An explicit Role requires a corresponding Open Role the Talent can play.
+
+## Project Ideas
+
+`ideas` requires rank and a Talent Anchor. Use the same group size,
+constraints, Role slots, goal and defaults as `groups` with a Talent Anchor.
+Leave projectType null for an automatic format. An explicit format wins.

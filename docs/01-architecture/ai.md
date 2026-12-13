@@ -352,3 +352,49 @@ versions of a card in the order they were written and shows one at a time
 ## Historical questions
 
 Interpret writes intent, condition, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
+
+### Out of scope
+
+Interpret can return `{"outOfScope":true}` instead of fields, even during a
+refinement. The server can recognize unambiguous price, popularity, plan and
+greeting requests before the model call. An empty interpretation of a new
+question also fails closed. Never repurpose a request for a different task
+as casting. A related search with an unverifiable filter still uses
+`unverified`. Only the Interface supplies the wording and example.
+
+For placement in existing Projects ("În ce proiect îl putem pune pe X?",
+"Where would X fit?") write `projects` and the named Talent Anchor.
+Preserve dates and explicit type or Role. Requests for partners still use
+people or groups. Never select a Project as an answer. Missing or unknown
+Talent is a refusal, never a stand-in. For Pitch validate the complete
+Opportunity by rerunning the Engine, then describe its Project as the
+Project Anchor with the Talent as Candidate.
+
+### Project Ideas
+
+For an explicit new concept with a named Talent use `ideas`, keeping the
+requested type (an unspecified new show is a video series). Leave format
+selection to the Engine when none is requested. Asking who could join a
+Talent for a song still requests people. Pitch writes a new concept only
+for the verified group and resolved type, including on revisions. Existing
+catalogue formats are excluded as destinations for an idea. A user asking
+for a plan, lyrics or a script still gets the out-of-scope warning.
+
+### Checks before presenting a search
+
+Asking for a list of past Projects is different from asking who took part.
+The former is outside the supported result shapes. Decline it and suggest
+a question about direct collaborators. A placement or idea requires one
+identifiable Talent. Decline ambiguous new versus existing requests, several
+fixed Talents or an unsupported answer shape. Do not lose the constraints
+of a refinement. Use the same rule for a model returning an incompatible
+search in response to an explicit placement or new concept request.
+
+For new ranked searches represent a single positive profile field using
+the corresponding list filter when it has no other value. Group size alone
+does not limit the number of groups. A separate number of options still
+sets the limit. No normalization of complex conditions or manual Queries.
+
+Reject a format invented by Interpret on an idea without a requested type
+by clearing it before ranking. Reject a model-selected Talent when the
+name was not supplied by the user or inherited from a refinement.

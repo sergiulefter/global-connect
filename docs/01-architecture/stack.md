@@ -149,6 +149,9 @@ Use request-local connections in the Worker. Keep the shared pool for
 local Next.js. The Worker reads runtime settings from Cloudflare. Keep
 secrets out of the build environment and the repository.
 
+The opt-in `npm run ai:check` command uses the same server modules and
+requires no running Interface. See `05-ops/models.md` for the demo check.
+
 ## Environment variables
 
 Use the runtime Neon DATABASE_URL in .env.local or .env.cloud.local for dev:cloud.

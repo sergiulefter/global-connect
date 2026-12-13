@@ -19,6 +19,7 @@ synonyms. Allowed values for typed fields are in
 |                  | a series, an episode, a festival, a campaign.              |
 | Parent Project   | The Project another Project belongs to: the series of an   |
 |                  | episode, the festival of an edition.                       |
+| Open Project | An active or proposed Project that has not ended. An Open Role is optional. |
 | Returning Guests | Whether a series may invite a Talent who was already on    |
 |                  | one of its episodes. When it may not, its past guests are  |
 |                  | never suggested for it.                                    |
@@ -78,8 +79,8 @@ synonyms. Allowed values for typed fields are in
 | Filter Chip  | The visible, editable form of a Filter that has a value.      |
 | Anchor       | The thing a Query starts from: a Talent, a Project, a Brand,  |
 |              | a Genre or an Audience Segment. A Query may have none.        |
-| Result Type  | What one Opportunity is: `people` (one Talent) or `groups`    |
-|              | (2 or 3 Talents).                                             |
+| Result Type  | What one Opportunity is: `people` (one Talent), `groups` (2 or 3), |
+|              | `projects` (one Open Project) or `ideas` (a Project Idea). |
 | Target       | What a Talent is compared with when scoring. Built by the     |
 |              | Engine from the Anchor.                                       |
 
@@ -90,7 +91,7 @@ synonyms. Allowed values for typed fields are in
 | Engine            | The deterministic code that turns a Query and Active     |
 |                   | Data into ranked Opportunities. Contains no AI.          |
 | Opportunity       | One proposed answer: one Talent for the Anchor, or a     |
-|                   | group of 2 or 3 Talents for one collaboration.           |
+|                   | group of 2 or 3 Talents, or a Project for a Talent.           |
 | Opportunity Score | A whole number from 0 to 100. It expresses calculated    |
 |                   | compatibility, not a probability of success.             |
 | Reason            | One explainable part of the score.                       |
@@ -117,3 +118,12 @@ synonyms. Allowed values for typed fields are in
 Do not use: Ask Bar, Ask mode, Update mode, Marketing Manager (as a role),
 Artist (as a role), Role Selector, Artist view. There is one view and no
 user roles. "Role" now means only a position on a Project.
+
+## Search scope
+
+**Out of scope** (`out_of_scope`) is an Interpret warning for a request the
+product cannot answer. A missing criterion of a supported search remains
+an unverified criterion.
+
+**Project Idea** is a proposed format and group including a named Talent.
+Its Pitch describes a new concept. It is never a Project record or a Proposal.

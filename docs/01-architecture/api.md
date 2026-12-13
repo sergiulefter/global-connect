@@ -152,3 +152,18 @@ provider to name and no call to make.
    at the time of the request.
 
 For facts, POST /api/opportunities returns empty opportunities and a facts array of talentId, qualifying skillIds and audienceSegmentIds, and credits (projectId, role, startDate, type and lineup). Its length is the total. Group Opportunities can include assignments of talentId to role. A Query with unverified criteria returns no results. Pitch accepts ranked Opportunities only.
+
+Interpret can return a single `out_of_scope` warning with empty params.
+The accompanying Query is an inert placeholder paused by the original text.
+Clients must ignore it and leave the current Query unchanged.
+
+For `projects`, each Opportunity has `project` (id, title, type and
+active or proposed status), and `profile` gives the resolved scoring profile. Its single member is the fixed Talent. The
+answer Anchor is that Talent. No other Result Type has this field.
+
+An `ideas` Opportunity contains `ideaType`, the resolved Project Type,
+alongside the normal group fields. Pitch verifies that field too.
+
+The out_of_scope warning can include a `reason` in params for a localized
+example. The supported reasons are `past_projects` and `one_talent`.
+No AI prose crosses this boundary.

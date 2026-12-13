@@ -29,7 +29,7 @@ import { Switch } from "@/components/Switch";
 import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
 import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/shared/api";
-import { anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
+import { fillQueryDefaults, anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "@/app/api-client";
 import { useApp } from "@/app/providers";
 
@@ -113,7 +113,7 @@ export default function AskPage() {
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | { firstIdea: Query } | null>(null);
   const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
@@ -144,14 +144,15 @@ export default function AskPage() {
   const loading = queryKey !== null && answer?.key !== queryKey && runError?.key !== queryKey;
   // Only a pending ranking may preview the previous ranking. Factual totals
   // and supporting credits must always belong to the current filters.
-  const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank";
+  const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank" && answer.data.query.resultType === query.resultType;
   const data = answer && (answer.key === queryKey || preview) ? answer.data : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
 
   /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
   const listPanelRef = useRef<HTMLElement>(null);
   const savedScrollRef = useRef(0);
-  const openedIndex = openId ? list.findIndex((o) => o.id === openId) : -1;
+  const openedIndex = typeof openId === "string" ? list.findIndex((o) => o.id === openId)
+    : openId?.firstIdea === query && !loading && list.length ? 0 : -1;
   const opened = openedIndex >= 0 ? list[openedIndex] : null;
   const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
   const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
@@ -272,7 +273,7 @@ export default function AskPage() {
       .then((r) => {
         if (id !== questionId.current) return;
         // A question about a name no one knows gets no results it did not ask for; the screen stays as it is.
-        if (!r.query.unverified.length && r.warnings.some((w) => w.code === "unknown_start")) {
+        if (r.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !r.query.unverified.length))) {
           setAsk({ status: "idle", warnings: r.warnings });
           return;
         }
@@ -280,7 +281,7 @@ export default function AskPage() {
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
         setQuery(r.query);
-        setOpenId(null);
+        setOpenId(r.query.resultType === "ideas" ? { firstIdea: r.query } : null);
         setPinnedId(null);
         setAsk({ status: "idle", warnings: r.warnings });
       })
@@ -349,8 +350,28 @@ export default function AskPage() {
     setOpenId(null);
   };
 
-  const resultValue = !query ? "explore" : query.resultType === "people" ? "people" : `g${query.groupSize}`;
+  const resultValue = !query ? "explore" : query.resultType === "ideas" ? `idea${query.groupSize}` : query.resultType === "groups" ? `g${query.groupSize}` : query.resultType;
   const groupsAllowed = !query?.anchorType || query.anchorType === "talent" || query.anchorType === "project";
+
+  const resultOptions = [
+    { value: "explore", label: t("globe.explore") },
+    { value: "people", label: t("ask.resultPeople") },
+    { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed },
+    { value: "g3", label: t("ask.resultGroup", { n: 3 }), disabled: !groupsAllowed },
+  ];
+  const changeResult = (v: string) => {
+    if (v === "explore") return explore();
+    setOpenId(null);
+    setPinnedId(null);
+    const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
+    if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], differentDivisions: false });
+    else if (v === "people") update({ resultType: v, goal, groupSize: 2, roleSlots: [], differentDivisions: false });
+    else {
+      const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
+      update({ intent: "rank", resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize,
+        roleSlots: query?.roleSlots.slice(0, groupSize) ?? [] });
+    }
+  };
 
   /* ---------- answer line ---------- */
   const hiddenTotal = data ? data.hidden.unavailable + data.hidden.exclusivity + data.hidden.restriction : 0;
@@ -368,12 +389,16 @@ export default function AskPage() {
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
-  const effectiveType = data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
+  const effectiveType = list[0]?.ideaType ?? data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
     : data?.anchor?.type === "project" ? meta?.projects.find((p) => p.id === data.anchor?.id)?.type ?? null : null);
   const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
   const answerLine = data
     ? data.query.unverified.length || missingCampaign ? t("history.paused")
     : data.facts ? t("history.total", { n: data.facts.length })
+    : data.query.resultType === "ideas"
+      ? t(list.length === 1 ? "results.ideaOne" : "results.ideas", { n: list.length, anchor: anchorName })
+    : data.query.resultType === "projects"
+      ? t(list.length === 1 ? "results.projectOne" : "results.projects", { n: list.length, anchor: anchorName })
     : !data.anchor && data.query.resultType === "people" ? t("history.people", { n: list.length })
     : data.query.resultType === "people"
       ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
@@ -407,22 +432,22 @@ export default function AskPage() {
           onChange={setAnchor}
           onClear={() => removeField("anchor")}
         />
-        <SegmentedControl
-          label={t("filters.resultType")}
-          className="max-md:order-last max-md:w-full max-md:[&_button]:flex-1 max-md:[&_button]:px-1 md:max-xl:[&_button]:px-2"
-          value={resultValue}
-          onChange={(v) => {
-            if (v === "explore") explore();
-            else if (v === "people") update({ resultType: "people", roleSlots: [], differentDivisions: false });
-            else update({ intent: "rank", resultType: "groups", groupSize: v === "g3" ? 3 : 2, roleSlots: query?.roleSlots.slice(0, v === "g3" ? 3 : 2) ?? [] });
-          }}
-          options={[
-            { value: "explore", label: t("globe.explore") },
-            { value: "people", label: t("ask.resultPeople") },
-            { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed },
-            { value: "g3", label: t("ask.resultGroup", { n: 3 }), disabled: !groupsAllowed },
-          ]}
-        />
+        {query?.anchorType === "talent" ? (
+          <Select
+            className="max-md:order-last max-md:w-full md:w-48 md:[&>div:last-child]:max-w-full"
+            label={t("filters.resultType")} placeholder={t("filters.resultType")}
+            searchPlaceholder={t("ask.searchResults")} emptyLabel={t("ask.anchorEmpty")} clearLabel={t("results.clearAll")}
+            items={[...resultOptions, { value: "projects", label: t("enum.resultType.projects") },
+              { value: "idea2", label: t("ask.ideas", { n: 2 }) }, { value: "idea3", label: t("ask.ideas", { n: 3 }) }]}
+            value={resultValue} onChange={changeResult}
+          />
+        ) : (
+          <SegmentedControl
+            label={t("filters.resultType")}
+            className="max-md:order-last max-md:w-full max-md:[&_button]:flex-1 max-md:[&_button]:px-1 md:max-xl:[&_button]:px-2"
+            value={resultValue} onChange={changeResult} options={resultOptions}
+          />
+        )}
         <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)} className="h-11 lg:h-9" disabled={!meta}>
           <SlidersHorizontal aria-hidden className="size-3.5" />
           {t("ask.filters")}
@@ -440,7 +465,7 @@ export default function AskPage() {
         onChange={(goal) => update({ goal })}
         options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
       />
-      {query.resultType === "groups" && (
+      {(query.resultType === "groups" || query.resultType === "ideas") && (
         <Switch checked={query.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
       )}
     </div>
@@ -455,7 +480,10 @@ export default function AskPage() {
       <div className="mt-2 flex flex-col gap-1">
         {ask.warnings.map((w) => (
           <Notice key={`${w.code}|${w.params.name}`} kind="info">
-            {t(`warnings.${w.code}`, { name: w.params.name })}
+            {w.code === "out_of_scope"
+              ? <>{query && <span>{t("warnings.outOfScopePrevious")} </span>}
+                {t(w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope")}</>
+              : t(`warnings.${w.code}`, { name: w.params.name })}
           </Notice>
         ))}
       </div>
@@ -497,14 +525,14 @@ export default function AskPage() {
           </h1>
           {!isLg && anchorPreview}
           <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
-          {data.query.intent === "rank" && !data.query.unverified.length && !missingCampaign && (
+          {data.query.intent === "rank" && data.query.resultType !== "projects" && !data.query.unverified.length && !missingCampaign && (
             <p className="mt-1 text-xs text-text-muted">
               {t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
               {!data.anchor && data.query.resultType === "people" && !data.query.projectType && <> · {t("history.limited")}</>}
             </p>
           )}
           {hiddenTotal > 0 && (
-            <p className="mt-1 text-xs text-text-muted">{t(hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
+            <p className="mt-1 text-xs text-text-muted">{t(data.query.resultType === "projects" ? "results.hiddenProjects" : hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
           )}
 
           {chips.length > 0 && (
@@ -558,8 +586,10 @@ export default function AskPage() {
             <FactList key={answer?.key} rows={data.facts} names={names} meta={meta} t={t} />
           ) : list.length === 0 ? (
             <EmptyState
-              text={t("results.empty")}
-              action={<Button onClick={() => query && setQuery(defaultQuery(query.anchorType, query.anchorId))}>{t("results.clearFilters")}</Button>}
+              text={t(data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}
+              action={<Button onClick={() => {
+                if (query) setQuery(fillQueryDefaults({ anchorType: query.anchorType, anchorId: query.anchorId, resultType: query.resultType, groupSize: query.groupSize }));
+              }}>{t("results.clearFilters")}</Button>}
             />
           ) : (
             <motion.ol

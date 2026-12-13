@@ -60,11 +60,14 @@ export function anchorLabel(query: Query, meta: Meta, names: Names): string {
 }
 
 export function resultTypeLabel(query: Query, t: Translate): string {
+  if (query.resultType === "ideas") return t("ask.ideas", { n: query.groupSize });
+  if (query.resultType === "projects") return t("enum.resultType.projects");
   return query.resultType === "people" ? t("ask.resultPeople") : t("ask.resultGroup", { n: query.groupSize });
 }
 
 export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): Chip[] {
   const d = defaultQuery(query.anchorType, query.anchorId);
+  if (query.resultType === "projects") d.goal = "similar_audience";
   const chips: Chip[] = [];
   const add = (field: ChipField, value: string, removable = true) =>
     chips.push({ field, label: t(`filters.${field}`), value, removable });
@@ -113,8 +116,10 @@ export function resetField(query: Query, field: ChipField): Query {
   }
   const d = defaultQuery(query.anchorType, query.anchorId);
   switch (field) {
+    case "goal":
+      return { ...query, goal: query.resultType === "projects" ? "similar_audience" : d.goal };
     case "resultType":
-      return { ...query, resultType: d.resultType, groupSize: d.groupSize, roleSlots: [] };
+      return { ...query, resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize, roleSlots: [] };
     case "period":
       return { ...query, periodStart: null, periodEnd: null };
     default:
