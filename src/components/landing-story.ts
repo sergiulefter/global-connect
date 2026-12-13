@@ -7,6 +7,23 @@ import type { Catalogue } from "./globe-map";
   The question and Pitch live in the two message files.
 */
 export const meta: Meta = metaSchema.parse(snapshot.meta);
+
+/** Repeated credits for the same pair count once, including shared lineups. */
+export function percentWithoutSharedProject(data: Pick<Meta, "talents" | "projects">) {
+  const internal = new Set(data.talents.filter((t) => !t.isExternal).map((t) => t.id));
+  const total = internal.size * (internal.size - 1) / 2;
+  if (!total) return 0;
+  const shared = new Set<string>();
+  for (const project of data.projects) {
+    const ids = project.talentIds.filter((id) => internal.has(id)).sort();
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) shared.add(`${ids[i]}+${ids[j]}`);
+    }
+  }
+  return Math.round(100 * (total - shared.size) / total);
+}
+
+export const unpairedPercent = percentWithoutSharedProject(meta);
 export const answer: Answer = answerSchema.parse(snapshot.answer);
 export const focus = answer.opportunities.find((o) => o.id === snapshot.focusId)!;
 export const afterApproval: Answer = {

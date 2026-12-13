@@ -24,7 +24,7 @@ function LandingRow({ o, list, rank, t, names, marked, compact }: { compact?: bo
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="size-2 shrink-0 self-center rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, member.divisionId)) }} />
           <span className="truncate text-base font-semibold">{member.name.split(" (")[0]}</span>
-          <span className="shrink-0 text-xs text-text-muted">{names.enumLabel("talentType", member.type)}</span>
+          <span className={`shrink-0 text-xs text-text-muted ${compact ? "max-lg:hidden" : ""}`}>{names.enumLabel("talentType", member.type)}</span>
           {member.isExternal && <Badge>{t("card.external")}</Badge>}
         </div>
         {edge && <p className="mt-0.5 truncate text-xs text-text-muted">{reasonSentence(edge.reason, o, names)}</p>}

@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import { SegmentedControl } from "./SegmentedControl";
-import { EXAMPLES, focus } from "./landing-story";
+import { EXAMPLES, unpairedPercent } from "./landing-story";
 
 // Leave bandwidth to the Globe until the visitor approaches a link to Ask.
 export function AppLink({ className, children }: { className: string; children: ReactNode }) {
@@ -76,18 +76,17 @@ export function QuestionPreview({ t }: { t: Translate }) {
 }
 
 export function Hero({ t }: { t: Translate }) {
-  const path = focus.connectionPaths[0];
   return (
     <div className="flex h-full flex-col lg:justify-center lg:pb-16">
       <h1 className="text-xl font-semibold tracking-tight text-balance lg:text-(length:--globe-display) lg:leading-[1.02]">
         {t("landing.headline")}
       </h1>
       <p className="mt-4 max-w-xl text-base text-pretty text-text-muted lg:mt-6 lg:text-md">{t("landing.sub")}</p>
-      <p className="mt-4 flex max-w-md items-center gap-4 text-base text-text-muted lg:mt-8">
-        <span className="tabular text-2xl font-semibold text-text lg:text-(length:--globe-display)">
-          {path.distance}
+      <p className="mt-4 flex max-w-lg items-center gap-4 text-base text-text-muted lg:mt-8">
+        <span className="tabular shrink-0 text-2xl font-semibold text-text lg:text-(length:--globe-display)">
+          {unpairedPercent}%
         </span>
-        {t("landing.stat.path")}
+        {t("landing.stat.pairs")}
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-10">
         <AppLink className="focus-ring group inline-flex h-11 items-center gap-2 rounded-control bg-text px-5 text-base font-medium text-text-on-light">

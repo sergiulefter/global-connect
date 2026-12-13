@@ -104,8 +104,16 @@ When both `anchorType` and `anchorId` are present at `/`, redirect to
 ### Landing story
 
 Keep fictional Brand names and their campaigns off the landing Globe.
-The opening screen shows one number from the featured Connection Path
-and previews three questions in the Composer. Type each question in turn.
+The NIBIRU story follows Andra and Smiley through their duet “Doar vina ta”.
+The landing snapshot omits the previous example’s three Talents and
+Projects named for them. The app keeps the full Dataset.
+The opening screen shows the percentage of pairs of the group's own
+Talents with no shared Project on record. Count each unordered pair
+once, exclude External Talents and round to the nearest whole percent.
+Calculate this from the landing snapshot when it loads. Sharing a lineup
+counts as a shared Project here. It does not imply a direct collaboration.
+
+Preview three questions in the Composer. Type each question in turn.
 With reduced motion, show the first in full and keep it still. The next
 screen pairs all three questions with their answer types and a short
 example of what the visitor can learn. These previews make no requests.

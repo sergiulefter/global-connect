@@ -1,29 +1,39 @@
 import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
-import { answer, EXAMPLES, focus, meta, span, waveCount } from "./landing-story";
+import { answer, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
 import { stageProgress } from "./useLandingStory";
 
-it("backs the landing introduction with two shared Projects and seven NIBIRU listings", () => {
-  expect(answer.opportunities[2]).toBe(focus);
+it("counts each internal pair once across Projects, regardless of billing order", () => {
+  const talents = meta.talents.filter((t) => !t.isExternal).slice(0, 3);
+  const external = meta.talents.find((t) => t.isExternal)!;
+  const talentIds = [talents[0].id, external.id, talents[1].id];
+  const projects = [
+    { ...meta.projects[0], talentIds },
+    { ...meta.projects[1], talentIds: [...talentIds].reverse() },
+  ];
+  expect(percentWithoutSharedProject({ talents: [...talents, external], projects })).toBe(67);
+  expect(percentWithoutSharedProject({ talents: [talents[0]], projects })).toBe(0);
+  expect(unpairedPercent).toBe(84);
+});
+
+it("connects the top result to NIBIRU through Andra and Smiley’s duet", () => {
+  expect(answer.opportunities[0]).toBe(focus);
   const path = focus.connectionPaths[0];
-  expect(path).toMatchObject({
-    fromId: "tal_iraffael", viaTalentId: "tal_theo_zeciu", toId: "tal_albert_nbn", distance: 2,
-    projectIds: ["prj_theo_zeciu_casa_bantuita", "prj_buzz_house_2"],
+  expect(path).toEqual({
+    fromId: "tal_andra", viaTalentId: null, toId: "tal_smiley", distance: 1,
+    projectIds: ["prj_andra_smiley_doar_vina_ta"],
   });
-  const ids = [path.fromId, path.viaTalentId, path.toId];
-  path.projectIds.forEach((id, i) => {
-    expect(meta.projects.find((p) => p.id === id)?.talentIds).toEqual(expect.arrayContaining(ids.slice(i, i + 2)));
-  });
+  const duet = meta.projects.find((p) => p.id === path.projectIds[0]);
+  expect(duet?.talentIds).toEqual(expect.arrayContaining([path.fromId, path.toId]));
   const shows = meta.projects.filter((p) => p.parentId === answer.anchor!.id);
-  expect(shows.filter((p) => p.talentIds.includes(path.toId) && p.title.includes("2026"))).toHaveLength(7);
-  expect(shows.some((p) => p.talentIds.includes(path.fromId))).toBe(false);
+  expect(shows.filter((p) => p.talentIds.includes(path.toId) && p.title.includes("2026"))).toHaveLength(9);
 });
 
 it.each(LANGS)("keeps %s landing copy within the brief's word limits", (lang) => {
   const copy = MESSAGES[lang];
   const words = (s: string) => s.trim().split(/\s+/).length;
   const limits = {
-    headline: 8, sub: 25, "stat.path": 18, scroll: 4, "examples.title": 6,
+    headline: 8, sub: 25, "stat.pairs": 18, scroll: 4, "examples.title": 6,
     "examples.sub": 15, "examples.close": 10, "ask.title": 7, "ask.body": 30,
   } as const;
   for (const key of Object.keys(limits) as (keyof typeof limits)[]) {

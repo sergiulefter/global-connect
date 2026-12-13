@@ -20,15 +20,15 @@ Change the audience, dates or Roles and the same deterministic Engine recalculat
 
 ### Follow the credits
 
-How is iRaffael connected to Albert NBN? The [guided tour](https://globalconnect.sergiulefter.com/) traces a Connection Path through two Projects.
+Who could introduce the NIBIRU team to Andra? The [guided tour](https://globalconnect.sergiulefter.com/) follows her duet with Smiley.
 
 ```mermaid
 flowchart LR
-    A["iRaffael"] ---|"Haunted house vlog · 2022"| B["Theo Zeciu"]
-    B ---|"Buzz House: The Movie 2 · 2025"| C["Albert NBN"]
+    A["Andra"] ---|"Doar vina ta · 2022"| B["Smiley"]
+    B ---|"9 programme listings · 2026"| C["NIBIRU"]
 ```
 
-The [credits](data/seed/projectTalents.json) list iRaffael as Theo's guest and Albert NBN as a featured cast member alongside Theo. A shared festival lineup counts as appearance history, but by itself it cannot establish a direct collaboration. Across NIBIRU's 79 programmes, that rule keeps [95 pairs](src/engine/catalogue.test.ts) from being counted as direct collaborators.
+The [credits](data/seed/projectTalents.json) link Andra and Smiley through the [music video](https://www.youtube.com/watch?v=h8YH3T7MYz4). A shared festival lineup counts as appearance history, but by itself it cannot establish a direct collaboration. Across NIBIRU's 79 programmes, that rule keeps [95 pairs](src/engine/catalogue.test.ts) from being counted as direct collaborators.
 
 The tour uses [illustrative scores](src/app/landing-snapshot.json) and a [sample Pitch labelled as AI-generated](messages/en.json). The [live app](https://globalconnect.sergiulefter.com/app) calculates results from the current approved data.
 

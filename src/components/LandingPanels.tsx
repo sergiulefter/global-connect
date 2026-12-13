@@ -37,11 +37,11 @@ export const StoryPanel = memo(function StoryPanel({ stage, local, t, names, app
         </>
       );
     case "why": {
-      const count = meta.projects.filter((p) => p.parentId === answer.anchor!.id && p.talentIds.includes(path.toId)).length;
+      const count = meta.projects.filter((p) => p.parentId === answer.anchor!.id && p.title.includes("2026") && p.talentIds.includes(path.toId)).length;
       return (
         <>
           <StepHead n={n} title={t("landing.why.title")}
-            body={t("landing.why.body", { name: names.talent(path.fromId).split(" (")[0], via: names.talent(path.viaTalentId ?? ""), to: names.talent(path.toId), anchor: answer.anchor!.name, count })} />
+            body={t("landing.why.body", { name: names.talent(path.fromId), to: names.talent(path.toId), anchor: answer.anchor!.name, count })} />
           <WhyPanel local={local} t={t} names={names} />
         </>
       );
