@@ -163,3 +163,7 @@ answer Anchor is that Talent. No other Result Type has this field.
 
 An `ideas` Opportunity contains `ideaType`, the resolved Project Type,
 alongside the normal group fields. Pitch verifies that field too.
+
+The out_of_scope warning can include a `reason` in params for a localized
+example. The supported reasons are `past_projects` and `one_talent`.
+No AI prose crosses this boundary.

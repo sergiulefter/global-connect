@@ -481,7 +481,8 @@ export default function AskPage() {
         {ask.warnings.map((w) => (
           <Notice key={`${w.code}|${w.params.name}`} kind="info">
             {w.code === "out_of_scope"
-              ? t(query ? "warnings.outOfScopePrevious" : "warnings.out_of_scope")
+              ? <>{query && <span>{t("warnings.outOfScopePrevious")} </span>}
+                {t(w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope")}</>
               : t(`warnings.${w.code}`, { name: w.params.name })}
           </Notice>
         ))}

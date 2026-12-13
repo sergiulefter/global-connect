@@ -379,3 +379,22 @@ Talent for a song still requests people. Pitch writes a new concept only
 for the verified group and resolved type, including on revisions. Existing
 catalogue formats are excluded as destinations for an idea. A user asking
 for a plan, lyrics or a script still gets the out-of-scope warning.
+
+### Checks before presenting a search
+
+Asking for a list of past Projects is different from asking who took part.
+The former is outside the supported result shapes. Decline it and suggest
+a question about direct collaborators. A placement or idea requires one
+identifiable Talent. Decline ambiguous new versus existing requests, several
+fixed Talents or an unsupported answer shape. Do not lose the constraints
+of a refinement. Use the same rule for a model returning an incompatible
+search in response to an explicit placement or new concept request.
+
+For new ranked searches represent a single positive profile field using
+the corresponding list filter when it has no other value. Group size alone
+does not limit the number of groups. A separate number of options still
+sets the limit. No normalization of complex conditions or manual Queries.
+
+Reject a format invented by Interpret on an idea without a requested type
+by clearing it before ranking. Reject a model-selected Talent when the
+name was not supplied by the user or inherited from a refinement.

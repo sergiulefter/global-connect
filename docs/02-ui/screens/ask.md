@@ -231,3 +231,7 @@ With a Talent Anchor include Project Ideas for two or three members.
 Show the resolved type, its scoring profile and group on the answer.
 A Composer request for an idea opens the first card to show the concept.
 Manual selection shows the list. Clearing a filter never creates a Project.
+
+Use a question about collaborators for a request for past Project lists.
+For unclear placement or multiple fixed Talents, show a single-Talent
+example that distinguishes open Projects from new ideas.

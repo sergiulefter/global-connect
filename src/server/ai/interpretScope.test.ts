@@ -34,3 +34,51 @@ it("keeps casting with a campaign budget", async () => {
   expect(answer.query).toMatchObject({ ...brand, budget: 5000 });
   expect(answer.warnings).toEqual([]);
 });
+
+it.each(["În ce proiecte a apărut Antonia?", "Care sunt proiectele la care a participat Micutzu?",
+  "Which projects has INNA worked on?", "What has Alex Velea been in?"])(
+  "does not substitute collaborators for titles in %s", async (text) => {
+    const model = fakeModel({ intent: "facts", condition: { history: { withTalentId: "tal_antonia" } } });
+    const reply = await interpret(text, data, today, model.callModel);
+    expect(reply.warnings).toEqual([{ code: "out_of_scope", params: { reason: "past_projects" } }]);
+    expect(model.sent).toHaveLength(0);
+  },
+);
+
+it("does not substitute one Talent for two, a guessed name or a list of partners for Projects", async () => {
+  const subject = { anchorType: "talent", anchorId: "tal_antonia" };
+  for (const [text, output] of [
+    ["În ce proiect îl putem pune pe Alex Velea?", { ...subject, resultType: "projects" }],
+    ["Unde s-ar potrivi Antonia?", subject],
+    ["În ce proiect ar merge Antonia și INNA?", { ...subject, resultType: "projects" }],
+  ] as const) {
+    const reply = await interpret(text, data, today, fakeModel(output).callModel);
+    expect(reply.warnings[0]?.code).toBe("out_of_scope");
+  }
+});
+
+it("distinguishes group size from result count and retains separately requested limits", async () => {
+  const model = fakeModel({ groupSize: 3, limit: 3 }, { groupSize: 3, limit: 3 });
+  const a = await interpret("Suggest three people for a festival.", data, today, model.callModel);
+  const b = await interpret("Suggest three groups of three people.", data, today, model.callModel);
+  expect(a.query.limit).toBe(10);
+  expect(b.query.limit).toBe(3);
+});
+
+it("normalizes a single casting criterion, preserving facts", async () => {
+  const condition = { field: "skillIds", value: "skl_live_singing" };
+  const model = fakeModel({ condition }, { intent: "facts", condition });
+  expect((await interpret("Recommend people who sing live", data, today, model.callModel)).query)
+    .toMatchObject({ condition: null, skillIds: [condition.value] });
+  expect((await interpret("Who can sing live?", data, today, model.callModel)).query.condition).toEqual(condition);
+});
+
+it("leaves an unspecified new format to the Engine and rejects a stale Talent on a new question", async () => {
+  const idea = { anchorType: "talent", anchorId: "tal_inna", resultType: "ideas", projectType: "film" };
+  const model = fakeModel(idea, { ...idea, mode: "new" });
+  const reply = await interpret("Ce proiect nou am putea face cu INNA?", data, today, model.callModel);
+  expect(reply.query.projectType).toBeNull();
+  expect(reply.query.resultType).toBe("ideas");
+  const next = await interpret("Ce proiect nou am putea face cu Antonia?", data, today, model.callModel, undefined, reply.query);
+  expect(next.warnings[0]?.code).toBe("out_of_scope");
+});

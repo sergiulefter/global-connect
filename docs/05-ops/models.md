@@ -118,3 +118,14 @@ The latter sends each Romanian question independently via the application's
 Interpret endpoint. Inspect both Query differences and exact Talent sets.
 Timing includes the HTTP requests and Engine. Stop on provider outages.
 Use the normal demo time targets and report measured accuracy separately.
+
+## Before the jury
+
+Run `npm run ai:check` on the machine with the same model settings as
+the demo. The command uses the current Neon Dataset and Bucharest date.
+It checks both models and exercises Interpret twice with the exact app
+prompt, without caching an answer or changing the Store. It allows up to
+120 seconds for the initial cold call in this process only. The second
+call must run under the configured app timeout. Repeat after changing
+the provider, lists, date or system instructions. This does not change
+the timeout of any app or guarantee a remote worker will stay warm.

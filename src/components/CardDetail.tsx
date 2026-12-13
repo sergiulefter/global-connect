@@ -231,7 +231,7 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
   return (
     <div>
       {o.project && <div className="mb-3">
-        <a className="text-xl font-semibold hover:underline" href={`/projects/${o.project.id}`}>{o.project.title}</a>
+        <a className="text-xl font-semibold hover:underline" href={`/app?anchorType=project&anchorId=${encodeURIComponent(o.project.id)}`} title={t("card.findForProject")}>{o.project.title}</a>
         <ProjectLine o={o} t={t} names={names} />
       </div>}
       {o.ideaType && <div className="mb-2">

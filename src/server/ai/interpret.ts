@@ -7,6 +7,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
+import { checkScope, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
 
@@ -28,7 +29,7 @@ const modelOutputSchema = queryInputSchema.extend({
 type ModelOutput = z.infer<typeof modelOutputSchema>;
 type QueryFields = Omit<ModelOutput, "outOfScope" | "unknownNames" | "unknownStart" | "mode">;
 
-export type Interpreted = { outOfScope?: boolean; query: Query; unknownNames: string[]; unknownStart: string | null };
+export type Interpreted = { refinement?: boolean; outOfScope?: boolean; query: Query; unknownNames: string[]; unknownStart: string | null };
 
 /** A request Interpret refuses before any model call: a current search that names a removed record. */
 export class InterpretRefusal extends Error {
@@ -105,7 +106,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
     }
-    if (!previous && individualCasting(question, fields)) fields.resultType = "people";
+    if (!previous) {
+      if (individualCasting(question, fields)) fields.resultType = "people";
+      normalizeCasting(question, fields);
+    }
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
     const recovered = history?.names ?? [];
@@ -164,20 +168,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       const query = { ...complete.data, anchorType: null, anchorId: null, goal: asked.goal ?? "balanced" as const };
       return { query, unknownNames, unknownStart: null };
     }
-    return { query: complete.data, unknownNames, unknownStart: unknownStart ?? null };
+    return { query: complete.data, unknownNames, unknownStart: unknownStart ?? null, ...(previous && { refinement: true }) };
   });
-}
-
-const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
-const refusal = (question: string): InterpretAnswer => ({
-  query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: {} }],
-});
-
-/** Unambiguous requests only. A casting budget or a campaign Anchor is valid. */
-function outsideScope(question: string) {
-  const text = plain(question);
-  return /\b(?:cat costa|cat cere|care (?:e|este) (?:pretul|onorariul)|how much (?:does|would|is)|what(?:'s| is) (?:the )?price|(?:campaign|marketing) plan|plan (?:de |pentru o )?(?:campanie|marketing)|most popular|(?:cel|cea) mai popular[a]?)\b/.test(text)
-    || /^(?:(?:salut|buna|hello|hi|hey)[!,.? ]*)?(?:ce (?:mai faci|poti (?:sa )?faci)|what can you do|how are you)?[!,.? ]*$/.test(text) && /[a-z]/.test(text);
 }
 
 /**
@@ -192,18 +184,21 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
-  if (outsideScope(question)) return refusal(question);
+  const unsupported = outsideScope(question);
+  if (unsupported) return unsupported;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
     return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
   }
-  const { outOfScope, query, unknownNames, unknownStart } = await call({
+  const { outOfScope, refinement, query, unknownNames, unknownStart } = await call({
     job: "interpret",
     system,
     user: interpretUserMessage(question, current),
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   if (outOfScope) return refusal(question);
+  const unsupportedAnswer = checkScope(question, query, data, refinement ? current : undefined);
+  if (unsupportedAnswer) return unsupportedAnswer;
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
   const warnings: InterpretAnswer["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
   if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null ? "unknown_start" : "stand_in", params: { name: unknownStart } });

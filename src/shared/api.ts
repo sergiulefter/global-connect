@@ -87,7 +87,9 @@ export const interpretAnswerSchema = z.strictObject({
   /** The complete Query, after defaults. */
   query: querySchema,
   warnings: z.array(z.union([unknownNameWarningSchema, z.strictObject({
-    code: z.literal("out_of_scope"), params: z.strictObject({ name: z.never().optional() }),
+    code: z.literal("out_of_scope"), params: z.strictObject({
+      name: z.never().optional(), reason: z.enum(["past_projects", "one_talent"]).optional(),
+    }),
   })])),
 });
 export type InterpretAnswer = z.infer<typeof interpretAnswerSchema>;

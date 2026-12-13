@@ -79,8 +79,8 @@ synonyms. Allowed values for typed fields are in
 | Filter Chip  | The visible, editable form of a Filter that has a value.      |
 | Anchor       | The thing a Query starts from: a Talent, a Project, a Brand,  |
 |              | a Genre or an Audience Segment. A Query may have none.        |
-| Result Type  | What one Opportunity is: `people` (one Talent), `groups` (2 or 3) or    |
-|              | `projects` (one Open Project) or `ideas` (a Project Idea).                                             |
+| Result Type  | What one Opportunity is: `people` (one Talent), `groups` (2 or 3), |
+|              | `projects` (one Open Project) or `ideas` (a Project Idea). |
 | Target       | What a Talent is compared with when scoring. Built by the     |
 |              | Engine from the Anchor.                                       |
 
