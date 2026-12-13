@@ -76,7 +76,7 @@ type AskState =
   | { status: "error"; code: string };
 
 export default function AskPage() {
-  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const { t, lang, setLang, provider, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
   const reduce = useReducedMotion();
   const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
@@ -175,11 +175,11 @@ export default function AskPage() {
   const pitchInFlightRef = useRef<Set<string>>(new Set());
   const dataQueryKey = data ? JSON.stringify(data.query) : "";
   const pitchKey = useCallback(
-    (id: string) => `${id}|${data?.dataVersion}|${lang}|${dataQueryKey}`,
-    [data?.dataVersion, lang, dataQueryKey],
+    (id: string) => `${provider}|${id}|${data?.dataVersion}|${lang}|${dataQueryKey}`,
+    [provider, data?.dataVersion, lang, dataQueryKey],
   );
   useEffect(() => {
-    if (!aiOn || !opened || !data) return;
+    if (!aiOn || !provider || !opened || !data) return;
     const k = pitchKey(opened.id);
     if (pitches[k] || pitchInFlightRef.current.has(k)) return;
     pitchInFlightRef.current.add(k);
@@ -189,7 +189,7 @@ export default function AskPage() {
       .finally(() => {
         pitchInFlightRef.current.delete(k);
       });
-  }, [aiOn, opened, data, pitchKey, lang, pitches]);
+  }, [aiOn, provider, opened, data, pitchKey, lang, pitches]);
   // Revising the idea (ai.md): a new version from the one shown, added after the others.
   const revisePitch = (request: string) => {
     if (!opened || !data) return;

@@ -1,54 +1,95 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { Translate } from "@/app/providers";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useApp, type Translate } from "@/app/providers";
 import { modelProviderBodySchema, type ModelProviderBody } from "@/shared/aiStatus";
 import { SegmentedControl } from "./SegmentedControl";
 
 type Provider = ModelProviderBody["provider"];
 
-/**
- * Local model or hosted LLM, for every AI job, always in the header. The
- * server keeps the choice in a cookie of this browser.
- */
-export function ModelProviderControl({ t }: { t: Translate }) {
-  const [provider, setProvider] = useState<Provider | null>(null);
-
-  useEffect(() => {
-    fetch("/api/ai/provider")
-      .then((r) => r.json())
-      .then((json) => {
-        const read = modelProviderBodySchema.safeParse(json);
-        if (read.success) setProvider(read.data.provider);
-      })
-      .catch(() => undefined);
-  }, []);
-
-  const choose = (next: Provider) => {
-    setProvider(next);
-    fetch("/api/ai/provider", {
+async function requestProvider(next?: Provider): Promise<Provider> {
+  const response = await fetch("/api/ai/provider", {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+    ...(next && {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ provider: next }),
-    })
-      .then((r) => r.json())
-      .then((json) => {
-        const read = modelProviderBodySchema.safeParse(json);
-        if (read.success) setProvider(read.data.provider);
-      })
-      .catch(() => undefined);
-  };
+    }),
+  });
+  if (!response.ok) throw new Error("Model Provider request failed");
+  return modelProviderBodySchema.parse(await response.json()).provider;
+}
 
-  if (provider === null) return null;
+/** Confirm the browser actually kept the cookie before changing the active model. */
+export function ModelProviderControl({ t }: { t: Translate }) {
+  const { provider, setProvider } = useApp();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const requests = useRef({ revision: 0, saving: false });
+
+  const refresh = useCallback(async (next?: Provider) => {
+    const state = requests.current;
+    if (state.saving) return;
+    const id = ++state.revision;
+    if (next) {
+      state.saving = true;
+      setPending(true);
+      setFailed(false);
+      // A lost response can still have set the cookie. Read it back even on failure.
+      await requestProvider(next).catch(() => undefined);
+    }
+    try {
+      const confirmed = await requestProvider();
+      if (state.revision !== id) return;
+      setProvider(confirmed);
+      setFailed(next !== undefined && confirmed !== next);
+    } catch {
+      if (state.revision !== id) return;
+      setFailed(true);
+      if (next) setProvider(null);
+    } finally {
+      if (next && state.revision === id) {
+        state.saving = false;
+        setPending(false);
+      }
+    }
+  }, [setProvider]);
+
+  useEffect(() => {
+    const state = requests.current;
+    const sync = () => { void refresh(); };
+    sync();
+    window.addEventListener("focus", sync);
+    return () => {
+      state.revision++;
+      window.removeEventListener("focus", sync);
+    };
+  }, [refresh]);
+
+  if (!provider && !failed) return null;
   return (
-    <SegmentedControl
-      label={t("nav.model")}
-      value={provider}
-      onChange={choose}
-      options={[
-        { value: "local", label: t("nav.modelLocal") },
-        { value: "hosted", label: t("nav.modelHosted") },
-      ]}
-    />
+    <div className="relative shrink-0" aria-busy={pending}>
+      {provider ? (
+        <SegmentedControl
+          label={t("nav.model")}
+          value={provider}
+          onChange={(next) => { if (next !== provider || failed) void refresh(next); }}
+          options={[
+            { value: "local", label: t("nav.modelLocal"), disabled: pending },
+            { value: "hosted", label: t("nav.modelHosted"), disabled: pending },
+          ]}
+        />
+      ) : (
+        <button type="button" className="h-9 px-2 text-xs" onClick={() => void refresh()}>
+          {t("nav.modelRetry")}
+        </button>
+      )}
+      {failed && (
+        <div role="alert" className="absolute right-0 top-full z-30 mt-1 w-48 rounded-control border border-line bg-panel p-2 text-xs text-text shadow-float">
+          {t("nav.modelError")}
+        </div>
+      )}
+    </div>
   );
 }
