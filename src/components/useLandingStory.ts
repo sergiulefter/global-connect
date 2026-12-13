@@ -1,13 +1,13 @@
-import { startTransition, use, useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, use, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { STAGES, type Stage } from "./landing-story";
+import { STAGES, waveCount, type Stage } from "./landing-story";
 
 type Panels = typeof import("./LandingPanels");
 type AnimatedStage = Exclude<Stage, "hero" | "close">;
 const DURATION = { ask: 5.4, engine: 2.4, why: 3.4, pitch: 4.6, approve: 4.4 };
 
 // Stop the clock after the last cue. Rows and Proposal decisions only need discrete changes.
-export function stageProgress(stage: AnimatedStage, time: number) {
+export function stageProgress(stage: AnimatedStage, time: number, last = 0) {
   switch (stage) {
     case "engine": return time > 0.4 ? 1 : Math.ceil(time * 10) / 10;
     case "approve":
@@ -15,9 +15,11 @@ export function stageProgress(stage: AnimatedStage, time: number) {
       if (time >= 0.5) return 0.5;
       if (time >= 0.3) return 0.3;
       return Math.min(time, 0.26);
-    case "ask": return time >= 0.97 ? 1 : time;
-    case "why": return time >= 0.6 ? 1 : time;
-    case "pitch": return time;
+    case "ask":
+      if (last >= 0.32 && time < 0.84 && waveCount(time) === waveCount(last)) return last;
+      return time >= 0.97 ? 1 : time;
+    case "why": return time < 0.2 ? 0 : time >= 0.6 ? 1 : time;
+    case "pitch": return time < 0.4 ? 0 : time;
   }
 }
 
@@ -51,10 +53,20 @@ export function useStory() {
     const next = typeof target === "number" ? target : target(previous);
     if (previous === next) return;
     requested.current = next;
-    const panels = loading.current ??= import("./LandingPanels");
-    // Keep the current view until the new section can start its own clock.
-    startTransition(() => setPlay({ index: next, local: next > previous ? 0 : 1, panels }));
-  }, []);
+    const local = next > previous ? 0 : 1;
+    // Only the first download can suspend. Subsequent gestures must take
+    // priority over the outgoing section's animation clock.
+    if (panels) {
+      setPlay({ index: next, local, panels });
+    } else {
+      const pending = loading.current ??= import("./LandingPanels");
+      startTransition(() => setPlay({ index: next, local, panels: pending }));
+    }
+  }, [panels]);
+  // Keep the gesture history intact when the panels finish loading.
+  const move = useEffectEvent((dir: number) => {
+    navigate((index) => Math.max(0, Math.min(STAGES.length - 1, index + dir)));
+  });
   const sections = panels && use(panels);
   const reduce = useReducedMotion() ?? false;
 
@@ -65,7 +77,7 @@ export function useStory() {
       if (now - lastStep < STEP_PAUSE) return false;
       lastStep = now;
       trough = Infinity;
-      navigate((index) => Math.max(0, Math.min(STAGES.length - 1, index + dir)));
+      move(dir);
       return true;
     };
     const onWheel = (e: WheelEvent) => {
@@ -114,7 +126,7 @@ export function useStory() {
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
     };
-  }, [navigate]);
+  }, []);
 
   const playing = !reduce && play.local < 1;
   useEffect(() => {
@@ -125,7 +137,7 @@ export function useStory() {
     let last = 0;
     const tick = (now: number) => {
       const time = Math.min(1, Math.max(0, (now - start) / duration));
-      const local = stageProgress(stage, time);
+      const local = stageProgress(stage, time, last);
       if (local !== last) {
         last = local;
         setPlay((p) => p.index === index ? { ...p, local } : p);

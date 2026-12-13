@@ -38,6 +38,24 @@ function paintText(
 
 export function createNames() {
   const names = new Map<string, Name>();
+  // The text and its available width repeat across hundreds of camera frames.
+  // Cache the fitted label, never its position or collision result.
+  const labels = new Map<string, { text: string; width: number }>();
+  function fit(ctx: CanvasRenderingContext2D, name: string, limit = Infinity) {
+    const key = limit + ":" + name;
+    const known = labels.get(key);
+    if (known) return known;
+    let text = name;
+    let width = ctx.measureText(text).width;
+    for (let end = name.length; width > limit && end > 1; end--) {
+      text = name.slice(0, end - 1) + "…";
+      width = ctx.measureText(text).width;
+    }
+    const label = { text, width };
+    if (labels.size >= 1024) labels.clear();
+    labels.set(key, label);
+    return label;
+  }
   let step = 1, moving = false;
   function begin(dt: number, instant: boolean) {
     step = instant ? 1 : Math.min(dt, 1 / 30) / 0.24;
@@ -153,6 +171,7 @@ export function createNames() {
   }
 
   return {
+    fit, resetMeasurements: () => labels.clear(),
     begin, follow, place, paint, clear: () => names.clear(),
     get: (id: string) => names.get(id), moving: () => moving, instant: () => step === 1,
   };
