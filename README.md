@@ -1,0 +1,169 @@
+<h1 align="center">Global Connect</h1>
+
+<p align="center">
+  <strong>Find the right collaborators for a show, festival or campaign.</strong><br>
+  Explore the credits behind each connection and see why a shortlist fits your brief.
+</p>
+
+<p align="center">
+  <a href="https://globalconnect.sergiulefter.com/app"><strong>Open the app</strong></a> ·
+  <a href="https://globalconnect.sergiulefter.com/">Take the tour</a> ·
+  <a href="https://globalconnect.sergiulefter.com/assets/global-connect.pptx">Presentation (PPTX)</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="docs/README.md">Technical docs</a>
+</p>
+
+## Who should we bring to NIBIRU next summer?
+
+Global Connect helps entertainment marketing teams turn a brief into a shortlist. Ask the question in Romanian or English and AI translates it into editable filters. You can also [open NIBIRU on the Globe](https://globalconnect.sergiulefter.com/app?anchorType=project&anchorId=prj_nibiru) and set the filters yourself.
+
+Change the audience, dates or Roles and the same deterministic Engine recalculates the ranking. Open an Opportunity Card to see where each point came from, which Risks need attention and what information is missing. The **0–100 Opportunity Score** measures fit with the brief.
+
+### Follow the credits
+
+How is iRaffael connected to Albert NBN? The [guided tour](https://globalconnect.sergiulefter.com/) traces a Connection Path through two Projects.
+
+```mermaid
+flowchart LR
+    A["iRaffael"] ---|"Haunted house vlog · 2022"| B["Theo Zeciu"]
+    B ---|"Buzz House: The Movie 2 · 2025"| C["Albert NBN"]
+```
+
+The [credits](data/seed/projectTalents.json) list iRaffael as Theo's guest and Albert NBN as a featured cast member alongside Theo. A shared festival lineup counts as appearance history, but by itself it cannot establish a direct collaboration. Across NIBIRU's 73 programmes, that rule keeps [85 pairs](src/engine/catalogue.test.ts) from being counted as direct collaborators.
+
+The tour uses [illustrative scores and a sample Pitch](src/app/landing-snapshot.json). The [live app](https://globalconnect.sergiulefter.com/app) calculates results from the current approved data.
+
+## Explore the catalogue
+
+| Start with a question | What you can inspect |
+| --- | --- |
+| Who appeared in at least three NIBIRU programmes? | Dated credits for each Talent who met the condition. [Try the API example](#query-the-api). |
+| Who could help INNA reach a new audience? | Ranked Talents, the audience each could add and their Connection Paths. |
+| Who could host a live show with a comedian? | Groups of two or three, with a Role for each member when the brief specifies them. |
+| Where could a particular Talent appear next? | Open Projects or a new Project Idea with a proposed format and collaborators. |
+
+On **Ask**, rotate the Globe and zoom through the catalogue before running a search. A Talent, Project, Brand, Genre or Audience Segment can serve as the starting point, called the Anchor.
+
+On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
+
+> [!IMPORTANT]
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 105 Talents, 272 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
+
+## How a search works
+
+1. **Build the Query.** Interpret turns a question into editable filters. Manual Mode lets you set the same filters with the AI Switch off.
+2. **Check the evidence.** The API validates the Query with Zod, checks its IDs against Active Data and supplies the date in Europe/Bucharest. Factual searches return supporting records without ranking.
+3. **Rank Opportunities.** For a shortlist, the Engine applies eligibility rules, scores eligible candidates and returns up to ten Opportunities with Reasons, Risks and Unknowns. For example, a series that disallows Returning Guests excludes guests from previous episodes.
+
+The [Engine](src/engine/engine.ts) is a pure TypeScript function. The same Query, Active Data and date produce the same result. It has no database, network, clock or model access.
+
+| AI job | Endpoint | Output |
+| --- | --- | --- |
+| Interpret | `POST /api/ai/interpret` | A Query and any warnings for review |
+| Extract | `POST /api/ai/extract` | Pending Proposals from an update written in plain language |
+| Pitch | `POST /api/ai/pitch` | A title and short pitch for an Opportunity the user selected |
+
+All three jobs use one [model client](src/server/ai/modelClient.ts). The Engine controls ranking. Only approved Proposals and authorised Dataset imports change Active Data.
+
+## Run locally
+
+Use **Node.js 24** and **npm 11**. The [stack guide](docs/01-architecture/stack.md) records the tool versions, and the [lockfile](package-lock.json) pins dependencies.
+
+```sh
+git clone https://github.com/sergiulefter/proiect-global.git
+cd proiect-global
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000) for the self-contained tour. It runs without a database or model. The development and build scripts generate the Globe's WebP portraits automatically.
+
+### Connect Ask and Edit
+
+Stop the development server. On a fresh checkout, copy [`.env.example`](.env.example) to `.env.local` and set `DATABASE_URL` to the pooled runtime URL of a populated Neon PostgreSQL 17 database. Keep credentials out of Git.
+
+<details>
+<summary><strong>Starting with an empty database?</strong></summary>
+
+Use a separate administrator connection to the empty database for these one-time commands.
+
+```sh
+npm run db:push
+npm run db:seed
+```
+
+Switch back to the runtime connection before starting the app. For an existing Store, follow the [cumulative import procedure](#maintain-the-store) instead.
+
+</details>
+
+```sh
+npm run db:up
+npm run dev
+```
+
+`db:up` checks connectivity. Open [Ask](http://localhost:3000/app) or [Edit](http://localhost:3000/app/edit). Turn the AI Switch off to search, use the edit form and review Proposals without a Model Provider.
+
+<details>
+<summary><strong>Enable Interpret, Extract and Pitch</strong></summary>
+
+Choose an OpenAI-compatible provider in `.env.local`. Base URLs end in `/v1`.
+
+| `MODEL_PROVIDER` | Settings |
+| --- | --- |
+| `local` | Set `LOCAL_BASE_URL`, `LOCAL_MODEL` and `LOCAL_API_KEY`. Use `LOCAL_FAST_BASE_URL` and `LOCAL_FAST_MODEL` for a separate Pitch and Extract model, or leave both empty to reuse the Interpret model. |
+| `hosted` | Set `HOSTED_BASE_URL`, `HOSTED_MODEL` and `HOSTED_API_KEY` for all three jobs. |
+
+The default timeout is `AI_TIMEOUT_MS=20000`. Reuse of completed Interpret responses is opt-in with `INTERPRET_RESPONSE_CACHE=true`. Restart after changing settings. See the [model setup and warm-up checks](docs/05-ops/models.md) before running live evaluations.
+
+</details>
+
+### Query the API
+
+*“Cine a apărut în cel puțin 3 programe NIBIRU?”* asks who appeared in at least three NIBIRU programmes. Send the structured Query directly to the running app to reproduce the search without a model.
+
+```sh
+curl -sS http://localhost:3000/api/opportunities \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "query": {
+      "intent": "facts",
+      "condition": {
+        "history": { "projectId": "prj_nibiru", "scope": "descendants", "min": 3 }
+      }
+    }
+  }'
+```
+
+With the bundled seed and a run date of 13 December 2026, `facts` contains **22 Talents** and their supporting credits. The `opportunities` array is empty because this is a factual search. See the [Query rules](docs/01-architecture/query-spec.md) and [API reference](docs/01-architecture/api.md) for ranked searches.
+
+## Verify and deploy
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Generate Next.js route types and run TypeScript in strict mode |
+| `npm run lint` | Check the code with ESLint |
+| `npm test` | Run the Vitest suite, including [100 catalogue cases](src/engine/catalogue.cases.json) |
+| `npm run build` | Build the production Next.js app |
+| `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
+| `npm run test:catalogue` | Test structured Queries against a running app. Add `-- --live` to start from Romanian questions and evaluate Interpret |
+
+### Maintain the Store
+
+Run `npm run db:import` to preview a cumulative Dataset. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
+
+### Deploy to Cloudflare Workers
+
+Production builds from `main` with OpenNext. Use `npm run build:cloudflare` to build and `npm run deploy:cloudflare` to publish with Wrangler. Configure the database and model credentials as Worker secrets. Deployments leave the schema and data intact. See the [deployment guide](docs/01-architecture/stack.md#public-deployment) for runtime privileges and build settings.
+
+## Find your way around the repository
+
+| Area | Implementation | Guide |
+| --- | --- | --- |
+| Next.js 16 App Router and React 19 | [Pages](src/app) · [API routes](src/app/api) | [Architecture](docs/01-architecture/overview.md) |
+| Tailwind CSS 4, Motion and Canvas 2D | [Components](src/components) · [Globe](src/components/Globe.tsx) | [Design system](docs/02-ui/design-system.md) · [Globe](docs/02-ui/disc.md) |
+| Romanian and English | [Messages](messages) · [Translation helpers](src/i18n) | [Internationalisation](docs/02-ui/i18n.md) |
+| Query validation and scoring | [Shared schemas](src/shared) · [Engine](src/engine) | [Scoring rules](docs/01-architecture/engine.md) |
+| PostgreSQL and Drizzle ORM | [Store](src/server/db) · [Proposals](src/server/proposals) · [Seed](data/seed) | [Data model](docs/01-architecture/data-model.md) |
+| Model integration | [AI jobs](src/server/ai) | [AI contracts](docs/01-architecture/ai.md) |
+
+Start with the [glossary](docs/00-product/glossary.md) for terminology or the [documentation index](docs/README.md) for the full reading order and dependency map.
