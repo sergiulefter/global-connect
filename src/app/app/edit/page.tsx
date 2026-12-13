@@ -146,18 +146,7 @@ export default function EditPage() {
   };
 
   const extractStatus =
-    extracting.status === "busy" ? (
-      <div className="mt-3 flex items-center gap-3 px-2 text-xs text-text-muted" role="status">
-        <span className="relative h-0.5 w-16 overflow-hidden rounded-full bg-meter-track">
-          <motion.span
-            className="absolute inset-y-0 w-1/3 rounded-full bg-meter-fill"
-            animate={reduce ? undefined : { left: ["-33%", "100%"] }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-        {t("edit.progress")}
-      </div>
-    ) : extracting.status === "empty" || extracting.status === "error" ? (
+    extracting.status === "empty" || extracting.status === "error" ? (
       <div className="mt-3">
         <Notice kind={extracting.status === "empty" ? "info" : "error"}>
           {extracting.status === "empty" ? t("edit.noChange") : t(`errors.${extracting.code}` as MessageKey)}

@@ -1,8 +1,10 @@
 "use client";
 
-import { ArrowUp, CornerDownLeft } from "lucide-react";
+import { CornerDownLeft } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
+import { ProgressLine } from "./ProgressLine";
+import { SendIcon } from "./SendIcon";
 
 export const EDIT_BOX_MAX = 4000;
 
@@ -70,14 +72,16 @@ export function EditBox({
             type="button"
             onClick={submit}
             disabled={!text.trim() || busy}
-            className="focus-ring inline-flex h-11 items-center gap-2 rounded-control bg-text px-4 text-base font-medium text-text-on-light transition-colors duration-150 hover:bg-text-muted disabled:opacity-40 lg:h-9 lg:text-xs"
+            aria-busy={busy}
+            className="focus-ring inline-flex h-11 items-center gap-1 rounded-control bg-text pr-3 pl-4 text-base font-medium text-text-on-light transition-[background-color,opacity] duration-150 enabled:hover:bg-text-muted disabled:cursor-default disabled:opacity-40 aria-busy:opacity-100 lg:h-9 lg:text-xs"
           >
             {t("edit.submit")}
-            <ArrowUp aria-hidden className="size-4" strokeWidth={2.25} />
+            <SendIcon busy={busy} />
           </button>
         </div>
       </div>
 
+      <ProgressLine busy={busy} label={t("edit.progress")} className="px-2 pt-3" />
       {status}
 
       {examples.length > 0 && (

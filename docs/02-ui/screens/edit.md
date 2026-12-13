@@ -14,6 +14,11 @@ purpose: asking never changes data, editing never searches.
    - A text field of three lines, `md` size. Accepts typed or pasted text
      up to 4000 characters.
    - Submit with the button or Ctrl/Cmd+Enter. Empty text does nothing.
+   - During Extract keep the text visible and the button in place. Disable
+     repeat submissions and replace the arrow with the Composer's dotted
+     Globe. Fade in “Pregătim propunerile…” / “Preparing proposals…” beside
+     the same progress line below the box. Announce the status once.
+     With reduced motion keep both indicators still.
    - Below it, two example sentences as muted text.
 4. **Tabs:** Pending ({count}) | History.
 

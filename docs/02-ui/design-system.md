@@ -61,7 +61,7 @@ interface (data source, version links).
 | Slight lift, tilt and soft reflection at the pointer | First Opportunity Card | The pointer is over the top result. Limit rotation to four degrees per axis and use the panel spring to follow the pointer and settle on exit. Disable for touch and reduced motion |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
 | Fast fade and chevron rotation | Anchor preview | Details open or close without moving the Globe title. Skip transitions with reduced motion |
-| Progress line and dotted Globe in the send button | Composer | Interpret is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
+| Progress line and dotted Globe in the send button | Composer and Edit Box | Interpret or Extract is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Smooth zoom | Globe in search and Edit | Travel through and beyond the catalogue |
 | Dark radial mask | Explore on entry | The Globe sits behind the greeting and Composer. Dim the centre most to keep the foreground readable |
 | Composer moves to the bottom, greeting and mask fade out | Explore | The catalogue becomes interactive. Use the layout spring and base fade duration. Ease the Globe's centre and size together with one critically damped spring, preserving velocity on reversals. Reverse on Reset and skip movement with reduced motion |
@@ -198,6 +198,8 @@ on hover.
 | SegmentedControl | Two or three options with a sliding highlight; Result Type with group size, goal |
 | Composer | See `screens/ask.md`. Centred on entry, docked while browsing and in search. The field grows with the draft |
 | EditBox | See `screens/edit.md` |
+| SendIcon | The Composer and Edit Box crossfade the arrow into a dotted Globe in the same space |
+| ProgressLine | Both fields show a short, localized status beside the sweep. Announce the status once to screen readers |
 | FilterChip | `raised` pill, label + value + remove button |
 | OpportunityCard | See `screens/ask.md` |
 | FirstCardSurface | Fixed hover area around the first card. Apply perspective to the card surface inside it. |
