@@ -164,7 +164,7 @@ export default function AskPage() {
   const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
   // While the detail is open, the Globe shows that Opportunity whatever the pointer hovers.
-  const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? list[0] ?? null;
+  const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? (view === "filtered" ? null : list[0] ?? null);
   const activeDivision = active && meta ? divisionIndexOf(meta, active.members[0].divisionId) : null;
   const pin = useCallback((id: string) => setPinnedId((p) => (p === id ? null : id)), []);
 
@@ -612,15 +612,14 @@ export default function AskPage() {
               {list.map((o, i) => (
                 <motion.li
                   key={o.id}
-                  className={i === 0 ? "mb-2" : ""}
+                  className={i === 0 && view !== "filtered" ? "mb-2" : ""}
                   variants={{
                     hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
                     shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
                   }}
                 >
-                  {i === 0 ? (
+                  {i === 0 && view !== "filtered" ? (
                     <FirstCard
-                      showScore={view !== "filtered"}
                       o={o}
                       list={list}
                       meta={meta}
@@ -634,13 +633,12 @@ export default function AskPage() {
                     />
                   ) : (
                     <OpportunityRow
-                      showScore={view !== "filtered"}
                       o={o}
                       list={list}
                       meta={meta}
                       t={t}
                       names={names}
-                      rank={i + 1}
+                      rank={view === "filtered" ? undefined : i + 1}
                       active={active?.id === o.id}
                       pinned={pinnedId === o.id}
                       onHover={setHoverId}

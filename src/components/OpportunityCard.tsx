@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, CircleHelp, Minus, PanelRightOpen, TrendingDown, TrendingUp, TriangleAlert } from "lucide-react";
-import { motion } from "motion/react";
+import { ResultRow } from "./ResultRow";
 import type { Meta } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
@@ -13,8 +13,6 @@ import { differingFits, edgeOf, fitGroups, whyFirst } from "./compare";
 import { divisionVar } from "./division";
 import { FirstCardSurface } from "./FirstCardSurface";
 import { ScoreMark } from "./ScoreMark";
-
-const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
 export function memberNames(o: Opportunity): string {
   return o.project?.title ?? o.members.map((m) => m.name).join(" · ");
@@ -30,22 +28,32 @@ function MemberUnits({ o, meta, t, names, nameClass }: { o: Opportunity; meta: M
     <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       {o.ideaType && <span className="w-full text-xs text-text-muted">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</span>}
       {o.members.map((m) => (
-        <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-1.5 overflow-hidden whitespace-nowrap">
-          <span
-            aria-label={m.divisionName}
-            title={m.divisionName}
-            className="size-2 shrink-0 self-center rounded-full"
-            style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
-          />
-          <span className={`max-w-full shrink-0 truncate ${nameClass}`}>{m.name}</span>
-          <span className="min-w-0 truncate text-xs font-normal text-text-muted">{names.enumLabel("talentType", m.type)}</span>
-          {m.isExternal && (
-            <span className="self-center">
-              <Badge>{t("card.external")}</Badge>
-            </span>
-          )}
-        </span>
+        <TalentUnit key={m.id} talent={m} meta={meta} t={t} names={names} nameClass={nameClass} />
       ))}
+    </span>
+  );
+}
+
+export function TalentUnit({ talent, meta, names, t, nameClass = "text-base font-semibold" }: {
+  talent: Meta["talents"][number]; meta: Meta; names: Names; t: Translate; nameClass?: string;
+}) {
+  const index = divisionIndexOf(meta, talent.divisionId);
+  const divisionName = meta.divisions[index]?.name;
+  return (
+    <span className="inline-flex max-w-full min-w-0 items-baseline gap-1.5 overflow-hidden whitespace-nowrap">
+      <span
+        aria-label={divisionName}
+        title={divisionName}
+        className="size-2 shrink-0 self-center rounded-full"
+        style={{ background: divisionVar(index) }}
+      />
+      <span className={`max-w-full shrink-0 truncate ${nameClass}`}>{talent.name}</span>
+      <span className="min-w-0 truncate text-xs font-normal text-text-muted">{names.enumLabel("talentType", talent.type)}</span>
+      {talent.isExternal && (
+        <span className="self-center">
+          <Badge>{t("card.external")}</Badge>
+        </span>
+      )}
     </span>
   );
 }
@@ -146,7 +154,6 @@ function CheckLine({ o, t, names, lines }: { o: Opportunity; t: Translate; names
 }
 
 interface CardProps {
-  showScore: boolean;
   o: Opportunity;
   list: Opportunity[];
   meta: Meta;
@@ -159,9 +166,9 @@ interface CardProps {
 }
 
 /** The first card: larger, glass-strong, glow in the active Division colour, "Why first". */
-export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey, showScore }: CardProps & { countKey: string }) {
+export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
   const second = list[1];
-  const w = showScore && second ? whyFirst(o, second) : null;
+  const w = second ? whyFirst(o, second) : null;
   const secondName = second ? (second.members.length === 1 ? memberNames(second) : t("card.numberTwo")) : "";
   return (
     <FirstCardSurface pinned={pinned} onHover={(over) => onHover(over ? o.id : null)}>
@@ -173,7 +180,7 @@ export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, co
           </h3>
           <ReachFeeLine o={o} t={t} names={names} />
         </div>
-        {showScore && <ScoreMark key={countKey} score={o.score} size="2xl" count />}
+        <ScoreMark key={countKey} score={o.score} size="2xl" count />
       </div>
 
       {w && (
@@ -232,52 +239,31 @@ export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, co
   );
 }
 
-/** Rows 2 to 10: who, the Edge, what to check. One line each, cut with "…". */
-export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, onHover, onOpen, showScore }: CardProps & { rank: number }) {
-  const edge = showScore ? edgeOf(o, list) : null;
+/** Flat rows are also used from the first Talent when there is no score. */
+export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, onHover, onOpen }: CardProps & { rank?: number }) {
+  const edge = rank ? edgeOf(o, list) : null;
   const edgeText = edge ? reasonSentence(edge.reason, o, names) : "";
   return (
-    <div onPointerEnter={() => onHover(o.id)} onPointerLeave={() => onHover(null)} className="group relative border-t border-line">
-      {active && (
-        <motion.span
-          layoutId="row-highlight"
-          transition={SPRING}
-          className={`absolute inset-0 rounded-panel bg-mark ${pinned ? "ring-1 ring-line-strong ring-inset" : ""}`}
-        />
+    <ResultRow
+      rank={rank}
+      score={rank ? o.score : undefined}
+      active={active}
+      pinned={pinned}
+      label={rank ? t("card.openDetailFor", { rank, names: memberNames(o) }) : t("ask.aboutAnchor", { name: memberNames(o) })}
+      onHover={(over) => onHover(over ? o.id : null)}
+      onOpen={() => onOpen(o.id)}
+    >
+      <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
+      <ReachFeeLine o={o} t={t} names={names} />
+      {edge && (
+        <p className="mt-2 truncate text-xs" title={edgeText}>
+          <span className="text-text-subtle">{t(edge.kind === "edge" ? "card.edge" : "card.strength")} · </span>
+          <span className="text-text">{edgeText}</span>
+        </p>
       )}
-      <div className="pointer-events-none relative grid grid-cols-[1.5rem_1fr_auto] gap-3 px-3 py-3">
-        <span className="tabular pt-0.5 text-xs text-text-subtle">{String(rank).padStart(2, "0")}</span>
-        <div className="min-w-0">
-          <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
-          <ReachFeeLine o={o} t={t} names={names} />
-          {edge && (
-            <p className="mt-2 truncate text-xs" title={edgeText}>
-              <span className="text-text-subtle">{t(edge.kind === "edge" ? "card.edge" : "card.strength")} · </span>
-              <span className="text-text">{edgeText}</span>
-            </p>
-          )}
-          <div className="mt-1">
-            <CheckLine o={o} t={t} names={names} lines={1} />
-          </div>
-        </div>
-        <div className="flex flex-col items-end justify-between gap-2">
-          {showScore && <ScoreMark score={o.score} />}
-        </div>
+      <div className="mt-1">
+        <CheckLine o={o} t={t} names={names} lines={1} />
       </div>
-      <button
-        type="button"
-        onFocus={() => onHover(o.id)}
-        onBlur={() => onHover(null)}
-        onClick={() => onOpen(o.id)}
-        aria-label={t("card.openDetailFor", { rank, names: memberNames(o) })}
-        className="absolute inset-0 rounded-panel text-text-subtle hover:text-text focus-visible:text-text"
-      >
-        <span className={`absolute right-2 bottom-2 grid size-11 place-items-center lg:size-9 ${
-          active || pinned ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-        }`}>
-          <PanelRightOpen aria-hidden className="size-4" />
-        </span>
-      </button>
-    </div>
+    </ResultRow>
   );
 }
