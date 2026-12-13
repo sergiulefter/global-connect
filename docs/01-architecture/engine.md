@@ -446,3 +446,18 @@ Unknowns: `availability_not_checked`.
 For campaign history scoped to a Project, require recorded campaign coverage in that scope. Otherwise return campaign_history_unavailable even under negation. A direct collaboration requires another credited Talent. A Talent cannot count as their own collaborator, including in an absence test.
 
 For factual answers collect evidence only from branches that qualify, including positive evidence under negation. Equivalent conditions such as double negation and a positive test give the same supporting credits.
+
+## Projects for a Talent
+
+For `projects`, take only Open Projects. Exclude an end date before today,
+a Project outside an explicit inclusive period, and a different requested
+Project Type. With an unavailable Talent in the requested period return
+`anchor_unavailable`. For each remaining Project run steps 1–5 with it as
+Project Anchor and the fixed Talent as the only Candidate, before any cut.
+Use the normal Project profile, period, team, Returning Guests, Restriction,
+Exclusivity, collaboration, Budget override, over_budget Risk and missing
+Fee rules. Counts in hidden count Projects. Require a compatible Open Role
+if any are listed, and an intersection with explicitly requested Roles.
+Without listed Roles allow exploratory fits only when no Role is requested.
+Order by score descending then Project id ascending, then cut to limit.
+The Opportunity id is the Project id. Do not write to Active Data.

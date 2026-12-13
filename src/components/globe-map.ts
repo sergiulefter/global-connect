@@ -22,7 +22,7 @@ export type Marker = Point & {
  * screen passes its Answer; the Edit screen passes its Proposals, each with
  * the Talents and Projects it touches.
  */
-export type GlobeEntry = { id: string; members: { id: string; name: string }[]; connectionPaths?: Opportunity["connectionPaths"] };
+export type GlobeEntry = { id: string; project?: Opportunity["project"]; members: { id: string; name: string }[]; connectionPaths?: Opportunity["connectionPaths"] };
 export type GlobeAnswer = { anchor?: Answer["anchor"]; opportunities: GlobeEntry[] };
 export const tau = Math.PI * 2;
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));

@@ -58,7 +58,7 @@ Done means the same Query can be expressed in both languages and by hand.
 
 **F4 Ranked results.** A ranked list of up to 10 Opportunity Cards, highest
 Opportunity Score first. A card is one Talent (Result Type `people`) or a
-group of 2 or 3 Talents (Result Type `groups`).
+group of 2 or 3 Talents (Result Type `groups`), or an Open Project for a named Talent (Result Type `projects`).
 Done means: each card shows the Talents, their Divisions, the External
 mark where it applies, the Roles they fit when the Anchor has Open Roles,
 the score, the Reason that sets it apart from the rest of the list, and

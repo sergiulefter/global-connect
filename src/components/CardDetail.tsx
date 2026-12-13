@@ -13,7 +13,7 @@ import { Button } from "./Button";
 import { differingFits } from "./compare";
 import { divisionVar } from "./division";
 import { Notice } from "./Notice";
-import { divisionIndexOf } from "./OpportunityCard";
+import { divisionIndexOf, ProjectLine } from "./OpportunityCard";
 import { ScoreMark } from "./ScoreMark";
 import { Skeleton } from "./Skeleton";
 
@@ -230,7 +230,11 @@ function Block({ title, children, id }: { title: string; children: ReactNode; id
 export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity; answer: Answer; meta: Meta; t: Translate; names: Names }) {
   return (
     <div>
-      {answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
+      {o.project && <div className="mb-3">
+        <a className="text-xl font-semibold hover:underline" href={`/projects/${o.project.id}`}>{o.project.title}</a>
+        <ProjectLine o={o} t={t} names={names} />
+      </div>}
+      {!o.project && answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
       <h2 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
         {o.members.map((m) => (
           <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-2 overflow-hidden whitespace-nowrap">

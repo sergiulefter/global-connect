@@ -9,7 +9,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
 |---------------------|---------------------|------------|---------|
 | anchorType          | `talent`, `project`, `brand`, `genre`, `segment` or null | null | The kind of Anchor. |
 | anchorId            | id or null          | null       | The Anchor. An id of the kind named by `anchorType`. |
-| resultType          | `people`, `groups`  | see below  | What one Opportunity is. |
+| resultType          | `people`, `groups`, `projects` | see below  | What one Opportunity is. |
 | groupSize           | 2 or 3              | 2          | Number of Talents in a group. Used only by `groups`. |
 | periodStart         | date or null        | null       | Start of the period of the collaboration. |
 | periodEnd           | date or null        | null       | End of the period. |
@@ -36,7 +36,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
 | Field        | Default |
 |--------------|---------|
 | `resultType` | `people` for facts or with an Anchor, otherwise `groups` |
-| `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`; `balanced` otherwise |
+| `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`, or for `projects`. Otherwise `balanced` |
 
 ## Rules
 
@@ -47,7 +47,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
    Anchor, a group is 2 or 3 Talents proposed together for the Project.
 4. `periodStart` and `periodEnd` are both null or both set, and start is not
    after end.
-5. The list filters apply to every Talent except a Talent Anchor.
+5. The list filters apply to every Talent except a Talent Anchor (unless it is the Candidate in `projects`).
 6. A Talent Anchor may not be in `excludeTalentIds`.
 7. Every id must exist in Active Data.
 8. A Query that breaks a rule is rejected with error `invalid_request`.
@@ -118,3 +118,11 @@ never worked together":
 
 An out-of-scope request never becomes an executable search. The API uses
 a paused Query for compatibility. It must not be installed as the current Query.
+
+## Projects for a Talent
+
+`projects` requires rank and a Talent Anchor. Default goal is
+`similar_audience`, as for a Project Anchor. No group constraints.
+Here the fixed Talent is the Candidate. Candidate filters including
+External and history test that Talent. Project Type narrows the Projects.
+An explicit Role requires a corresponding Open Role the Talent can play.

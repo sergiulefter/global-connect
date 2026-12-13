@@ -361,3 +361,11 @@ greeting requests before the model call. An empty interpretation of a new
 question also fails closed. Never repurpose a request for a different task
 as casting. A related search with an unverifiable filter still uses
 `unverified`. Only the Interface supplies the wording and example.
+
+For placement in existing Projects ("În ce proiect îl putem pune pe X?",
+"Where would X fit?") write `projects` and the named Talent Anchor.
+Preserve dates and explicit type or Role. Requests for partners still use
+people or groups. Never select a Project as an answer. Missing or unknown
+Talent is a refusal, never a stand-in. For Pitch validate the complete
+Opportunity by rerunning the Engine, then describe its Project as the
+Project Anchor with the Talent as Candidate.

@@ -27,7 +27,7 @@ export function cut(ctx: CanvasRenderingContext2D, name: string, width: number) 
 export function rankMembers(list: GlobeEntry[], active?: GlobeEntry) {
   const members = new Map<string, { rank: string; number: number; on: boolean }>();
   list.forEach((o, i) => {
-    for (const { id } of o.members) {
+    for (const { id } of o.project ? [o.project] : o.members) {
       if (!members.has(id) || o === active) members.set(id, { rank: o.id, number: i + 1, on: o === active });
     }
   });

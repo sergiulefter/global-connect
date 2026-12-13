@@ -59,7 +59,9 @@ function refined(current: Query, changes: QueryFields): QueryFields {
     delete base.goal;
     delete base.roleSlots;
   }
-  if (changes.resultType === "people") {
+  if (changes.resultType && changes.resultType !== current.resultType &&
+      (changes.resultType === "projects" || current.resultType === "projects")) delete base.goal;
+  if (changes.resultType === "people" || changes.resultType === "projects") {
     delete base.roleSlots;
     delete base.differentDivisions;
   }
@@ -70,6 +72,7 @@ function refined(current: Query, changes: QueryFields): QueryFields {
 export function currentSearchFields(query: Query): Partial<Query> {
   // The defaults of Result Type and goal depend on the Anchor; the Anchor itself is always written when there is one.
   const defaults = { ...fillQueryDefaults({ anchorType: query.anchorType }), anchorType: null };
+  if (query.resultType === "projects") defaults.goal = "similar_audience";
   return Object.fromEntries(
     Object.entries(query).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(defaults[key as keyof Query])),
   ) as Partial<Query>;
@@ -99,6 +102,9 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
 
     const previous = mode === "refine" ? current : undefined;
+    if (fields.resultType === "projects" && (fields.anchorType ?? previous?.anchorType) !== "talent") {
+      return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
+    }
     if (!previous && individualCasting(question, fields)) fields.resultType = "people";
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);

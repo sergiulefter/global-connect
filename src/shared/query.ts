@@ -17,7 +17,7 @@ import {
 export const anchorTypeSchema = z.enum(["talent", "project", "brand", "genre", "segment"]);
 export type AnchorType = z.infer<typeof anchorTypeSchema>;
 
-export const resultTypeSchema = z.enum(["people", "groups"]);
+export const resultTypeSchema = z.enum(["people", "groups", "projects"]);
 export type ResultType = z.infer<typeof resultTypeSchema>;
 
 export const goalSchema = z.enum(["new_audience", "similar_audience", "balanced"]);
@@ -80,6 +80,9 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
       q.periodStart !== null || q.budget !== null || q.collaboration !== "any" || q.projectType !== null || q.differentDivisions)) {
     issue("intent", "facts require people and historical conditions without casting constraints");
   }
+  if (q.resultType === "projects" && (q.anchorType !== "talent" || q.differentDivisions)) {
+    issue("resultType", "projects require a Talent Anchor without group constraints");
+  }
   if (q.roleSlots.length && (q.resultType !== "groups" || q.roleSlots.length > q.groupSize)) {
     issue("roleSlots", "assign at most one slot per group member");
   }
@@ -116,6 +119,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
     anchorType,
     anchorId: null,
     ...anchorDefaults(anchorType),
+    ...(input.resultType === "projects" ? { goal: "similar_audience" as const } : {}),
     ...(input.intent === "facts" ? { resultType: "people" as const } : {}),
     intent: "rank",
     condition: null,

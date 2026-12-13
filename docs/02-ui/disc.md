@@ -95,3 +95,6 @@ Done means the catalogue works without a Query, all links have a source,
 highlights follow catalogue points at every depth, zoom reveals interior
 links and continues past the Globe without turning the camera, the title
 follows the answer and all selections remain available from the list or Anchor select.
+
+For Projects the rank and active state belong to Project markers.
+Keep the Talent Anchor and the actual Connection Paths in detail.

@@ -66,6 +66,7 @@ export function selectCandidates(
   target: Target,
   index: DataIndex,
   today: string,
+  candidateIds: readonly string[] = index.talentIds,
 ): Candidates {
   const hidden: Hidden = { unavailable: 0, exclusivity: 0, restriction: 0 };
   const period: Period | null =
@@ -96,7 +97,7 @@ export function selectCandidates(
   const excluded = new Set(query.excludeTalentIds);
   const ids: string[] = [];
 
-  for (const id of index.talentIds) {
+  for (const id of candidateIds) {
     const talent = index.talent(id);
     if (attached.has(id)) continue; // rule 1
     if (excluded.has(id)) continue; // rule 2

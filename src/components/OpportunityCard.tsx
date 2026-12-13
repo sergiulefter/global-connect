@@ -17,7 +17,7 @@ import { ScoreMark } from "./ScoreMark";
 const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
 export function memberNames(o: Opportunity): string {
-  return o.members.map((m) => m.name).join(" · ");
+  return o.project?.title ?? o.members.map((m) => m.name).join(" · ");
 }
 
 /**
@@ -25,6 +25,7 @@ export function memberNames(o: Opportunity): string {
  * A unit never breaks; units wrap whole, with no separator between them.
  */
 function MemberUnits({ o, meta, t, names, nameClass }: { o: Opportunity; meta: Meta; t: Translate; names: Names; nameClass: string }) {
+  if (o.project) return <span className={nameClass}>{o.project.title}</span>;
   return (
     <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       {o.members.map((m) => (
@@ -64,8 +65,21 @@ function feeLine(o: Opportunity, t: Translate, names: Names): string {
 
 const TREND_ICON = { rising: TrendingUp, stable: Minus, falling: TrendingDown };
 
+export function ProjectLine({ o, t, names }: { o: Opportunity; t: Translate; names: Names }) {
+  const p = o.project;
+  if (!p) return null;
+  return (
+    <div className="mt-1 grid gap-1 text-xs text-text-muted">
+      <span>{names.enumLabel("projectType", p.type)} · {names.enumLabel("projectStatus", p.status)}</span>
+      <span>{o.fitsRoles.length ? t("card.fits", { roles: names.list(o.fitsRoles.map((role) => names.enumLabel("role", role))) }) : t("card.noListedRole")}</span>
+      <span className="text-text-subtle">{t("history.resolved", { name: t(`history.${p.profile}`) })}</span>
+    </div>
+  );
+}
+
 /** The line under the member units: total Reach (Trend for one member), Fee, Fits. */
 function ReachFeeLine({ o, t, names }: { o: Opportunity; t: Translate; names: Names }) {
+  if (o.project) return <ProjectLine o={o} t={t} names={names} />;
   const reachKnown = o.members.filter((m) => m.reach != null);
   const reach = reachKnown.reduce((s, m) => s + (m.reach ?? 0), 0);
   const single = o.members.length === 1 ? o.members[0] : null;
@@ -146,7 +160,7 @@ interface CardProps {
 export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
   const second = list[1];
   const w = second ? whyFirst(o, second) : null;
-  const secondName = second ? (second.members.length === 1 ? second.members[0].name : t("card.numberTwo")) : "";
+  const secondName = second ? (second.members.length === 1 ? memberNames(second) : t("card.numberTwo")) : "";
   return (
     <FirstCardSurface pinned={pinned} onHover={(over) => onHover(over ? o.id : null)}>
       <div className="pointer-events-none relative flex items-start justify-between gap-4">

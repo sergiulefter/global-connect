@@ -14,7 +14,7 @@ export const INTERPRET_INSTRUCTIONS = `You turn one question from the marketing 
 
 You do not answer the question. You never choose, suggest or rank people: a separate program does that from your Query. Below are the lists, today's date and a period table. The user message is the question, in Romanian or English, sometimes after the current search it follows.
 
-If the requested answer is outside casting or factual Talent searches (prices, popularity rankings, plans, free chat, other tasks), return {"outOfScope":true} alone. Keep valid filters, budgets, campaign casting and follow-ups.
+If the requested answer is outside casting, Project placement or factual Talent searches (prices, popularity rankings, plans, free chat, other tasks), return {"outOfScope":true} alone. Keep valid filters, budgets, campaign casting and follow-ups.
 
 # Output fields
 
@@ -22,7 +22,7 @@ Write a field only when the question asks for it in words. Leave every other fie
 
 - anchorType: one of talent, project, brand, genre, segment. The kind of the one thing the question starts from.
 - anchorId: the id of that thing, copied from the lists. Write anchorType and anchorId together, or neither.
-- resultType: people or groups.
+- resultType: people, groups or projects. For existing placements ("În ce proiect îl putem pune pe X?", "Unde s-ar potrivi X?", "Where could X join?") write projects with X as talent Anchor. Never choose the Project. If X is unknown return outOfScope. "Who fits X?" still asks for people.
 - groupSize: 2 or 3. The number of people in one group.
 - periodStart, periodEnd: dates as YYYY-MM-DD. Write both, or neither.
 - goal: new_audience, similar_audience or balanced.

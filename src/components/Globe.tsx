@@ -127,7 +127,7 @@ export function Globe({ meta, names, t, title, pinned, caption, anchorPreview, d
       )}
       {!detail && selected && (
         <div className="mx-6 mt-2 flex shrink-0 items-center justify-center gap-3 text-xs">
-          <span className="truncate text-text-muted">{selected.members.map((m) => m.name).join(" · ")}</span>
+          <span className="truncate text-text-muted">{selected.project?.title ?? selected.members.map((m) => m.name).join(" · ")}</span>
           {pinned === selected.id && <button className="shrink-0 py-2 text-text-muted" onClick={() => onPin(selected.id)}>{t("card.release")}</button>}
           <button className="shrink-0 rounded-full border border-line-strong bg-panel px-4 py-2 hover:bg-raised" onClick={() => onOpen(selected.id)}>
             {t("card.openDetail")}

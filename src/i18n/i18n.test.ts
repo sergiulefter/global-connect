@@ -23,7 +23,7 @@ const ENUMS: Record<string, string[]> = {
   proposalStatus: ["pending", "approved", "rejected"],
   proposalOrigin: ["ai", "form"],
   anchorType: ["talent", "project", "brand", "genre", "segment"],
-  resultType: ["people", "groups"],
+  resultType: ["people", "groups", "projects"],
   goal: ["new_audience", "similar_audience", "balanced"],
   collaboration: ["never_worked", "worked_before", "any"],
 };

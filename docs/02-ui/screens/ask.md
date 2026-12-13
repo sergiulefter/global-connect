@@ -220,3 +220,9 @@ Offer factual and ranked intent, anchorless people, profile selection with resol
 On `out_of_scope` show a localized Notice with a supported example,
 preserve the current filters and draft and skip the search. If there are
 earlier results, make clear they still belong to the previous search.
+
+With a Talent Anchor offer Projects in the Result Type control. Show the
+Project count and count hidden Projects. Rank Project markers on the Globe.
+Name each Project on its card and include type, status, scoring profile,
+Score, Fits Roles or an explicit indication that no Open Role is listed,
+Reasons and Risks. Keep the Project search when clearing other filters.

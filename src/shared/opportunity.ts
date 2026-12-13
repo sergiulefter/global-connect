@@ -11,6 +11,7 @@ import {
   talentTypeSchema,
   trendSchema,
 } from "./enums";
+import { profileSchema } from "./condition";
 import { goalSchema } from "./query";
 
 // What the Engine returns: docs/01-architecture/engine.md step 5 and the
@@ -142,6 +143,10 @@ export type Member = z.infer<typeof memberSchema>;
 export const opportunitySchema = z.strictObject({
   /** `people`: the Talent's id. `groups`: the member ids, ascending, joined with `+`. */
   id: z.string().min(1),
+  project: z.strictObject({
+    id: idSchema, title: z.string(), type: projectTypeSchema, status: z.enum(["active", "proposed"]),
+    profile: profileSchema.exclude(["auto"]),
+  }).optional(),
   score: z.number().int().min(0).max(100),
   members: z.array(memberSchema).min(1).max(3),
   fitsRoles: z.array(roleSchema),
