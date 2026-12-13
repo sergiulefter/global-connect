@@ -158,8 +158,8 @@ The accompanying Query is an inert placeholder paused by the original text.
 Clients must ignore it and leave the current Query unchanged.
 
 For `projects`, each Opportunity has `project` (id, title, type and
-active or proposed status), and `profile` gives the resolved scoring profile. Its single member is the fixed Talent. The
-answer Anchor is that Talent. No other Result Type has this field.
+active or proposed status), and `profile` gives the resolved scoring profile. Its members are exactly the Talent Anchor and the additional fixed Talents.
+The answer Anchor remains the first named Talent. No other Result Type has this field.
 
 An `ideas` Opportunity contains `ideaType`, the resolved Project Type,
 alongside the normal group fields. Pitch verifies that field too.

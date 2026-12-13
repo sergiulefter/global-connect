@@ -1,43 +1,65 @@
 import type { EngineResult, Opportunity } from "../shared/opportunity";
-import type { Query } from "../shared/query";
+import { projectPlacement, type Query } from "../shared/query";
 import type { Project } from "../shared/records";
 import { selectCandidates } from "./candidates";
 import type { DataIndex } from "./indexData";
 import { rank } from "./order";
 import { peopleOpportunities } from "./people";
+import { projectGroupOpportunities } from "./projectGroups";
 import { resolveProfile } from "./profiles";
 import { buildTarget } from "./target";
 
-/** Invert a Project search before ranking. A Talent can fit a Project
- * even if ten other Talents would score higher for that same Project. */
+/** Each fixed Talent needs a distinct slot. Backtrack for a flexible Talent
+ * when the next member can only play the Role we tried first. */
+function assignOpenRoles(ids: string[], projectId: string, query: Query, index: DataIndex) {
+  const slots = index.openRoles(projectId).filter(({ role }) => !query.roles.length || query.roles.includes(role))
+    .map(({ role, count }) => ({ role, count }));
+  const assignments: NonNullable<Opportunity["assignments"]> = [];
+  function visit(i: number): boolean {
+    if (i === ids.length) return true;
+    const talentId = ids[i];
+    for (const slot of slots) {
+      if (!slot.count || !index.rolesOf(talentId).has(slot.role)) continue;
+      assignments.push({ talentId, role: slot.role });
+      slot.count--;
+      if (visit(i + 1)) return true;
+      slot.count++;
+      assignments.pop();
+    }
+    return false;
+  }
+  return visit(0) ? assignments : null;
+}
+
+/** Evaluate the fixed set on each Open Project before cutting the list. */
 export function projectsForTalent(query: Query, projects: Project[], index: DataIndex, today: string): EngineResult {
   const hidden = { unavailable: 0, exclusivity: 0, restriction: 0 };
-  const talentId = query.anchorId!;
+  const ids = [query.anchorId!, ...query.additionalTalentIds].sort();
   const { periodStart, periodEnd } = query;
-  if (periodStart && periodEnd && index.unavailabilityOf(talentId)
-    .some((row) => row.startDate <= periodEnd && row.endDate >= periodStart)) {
+  if (periodStart && periodEnd && ids.some((id) => index.unavailabilityOf(id)
+    .some((row) => row.startDate <= periodEnd && row.endDate >= periodStart))) {
     return { opportunities: [], hidden, warnings: ["anchor_unavailable"] };
   }
   const opportunities: Opportunity[] = [];
-  const roles = index.rolesOf(talentId);
   for (const { id, title, type, status, startDate, endDate } of projects) {
     if (status === "finished" || (endDate && endDate < today)) continue;
     if (periodEnd && startDate > periodEnd) continue;
     if (periodStart && endDate && endDate < periodStart) continue;
     if (query.projectType && type !== query.projectType) continue;
-    const placement: Query = { ...query, anchorType: "project", anchorId: id, resultType: "people" };
+    const placement = projectPlacement(query, id);
     const target = buildTarget(placement, index);
-    if (target.roles || query.roles.length) {
-      if (![...roles].some((role) => target.roles?.has(role) &&
-        (!query.roles.length || query.roles.includes(role)))) continue;
-    }
-    const candidates = selectCandidates(placement, target, index, today, [talentId]);
-    hidden.exclusivity += candidates.hidden.exclusivity;
-    hidden.restriction += candidates.hidden.restriction;
-    const [fit] = peopleOpportunities(candidates.ids, target, placement, index, today);
+    const assignments = target.roles || query.roles.length ? assignOpenRoles(ids, id, query, index) : [];
+    if (!assignments) continue;
+    const candidates = selectCandidates(placement, target, index, today, ids);
+    if (candidates.hidden.exclusivity) hidden.exclusivity++;
+    else if (candidates.hidden.restriction) hidden.restriction++;
+    if (candidates.ids.length !== ids.length) continue;
+    const score = ids.length === 1 ? peopleOpportunities : projectGroupOpportunities;
+    const [fit] = score(candidates.ids, target, placement, index, today);
     if (!fit) continue;
     opportunities.push({
       ...fit, id, project: { id, title, type, status, profile: resolveProfile(query.profile, type) },
+      ...(assignments.length > 1 && { assignments }),
     });
   }
   return { opportunities: rank(opportunities, query.limit, () => 0), hidden, warnings: [] };

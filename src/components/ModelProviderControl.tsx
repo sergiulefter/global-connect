@@ -8,8 +8,8 @@ import { SegmentedControl } from "./SegmentedControl";
 type Provider = ModelProviderBody["provider"];
 
 /**
- * Local model or hosted LLM, for every AI job. Hidden: the header shows it
- * only after Alt + click on the AI Switch. The server keeps the choice.
+ * Local model or hosted LLM, for every AI job, always in the header. The
+ * server keeps the choice in a cookie of this browser.
  */
 export function ModelProviderControl({ t }: { t: Translate }) {
   const [provider, setProvider] = useState<Provider | null>(null);

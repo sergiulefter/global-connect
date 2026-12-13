@@ -3,7 +3,7 @@ import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
 import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
 import type { Opportunity } from "../../shared/opportunity";
-import { findUnknownQueryIds } from "../../shared/query";
+import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import type { callModel } from "./modelClient";
 import { nextStepsProblems, platformProblems, servicesNamed } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
@@ -124,7 +124,7 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   // same Project Target the Engine used to evaluate this Talent.
   const input: PitchBody = { ...body, opportunity };
   if (opportunity.project) {
-    input.query = { ...body.query, resultType: "people", anchorType: "project", anchorId: opportunity.project.id };
+    input.query = projectPlacement(body.query, opportunity.project.id);
   }
   if (opportunity.ideaType) {
     input.query = { ...body.query, resultType: "groups", projectType: opportunity.ideaType };

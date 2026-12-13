@@ -169,7 +169,7 @@ interface CardProps {
 export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
   const second = list[1];
   const w = second ? whyFirst(o, second) : null;
-  const secondName = second ? (second.members.length === 1 ? memberNames(second) : t("card.numberTwo")) : "";
+  const secondName = second ? (second.project || second.members.length === 1 ? memberNames(second) : t("card.numberTwo")) : "";
   return (
     <FirstCardSurface pinned={pinned} onHover={(over) => onHover(over ? o.id : null)}>
       <div className="pointer-events-none relative flex items-start justify-between gap-4">

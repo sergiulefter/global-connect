@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { aiStatusSchema } from "../../shared/aiStatus";
-import { AiError, createModelClient, type Job } from "./modelClient";
+import { AiError, createModelClient, currentProvider, forRequest, providerOf, type Job } from "./modelClient";
 import { pitchOutputSchema } from "./pitch";
 
 // No test here touches the network: `fetch` is replaced by a list of answers.
@@ -166,6 +166,35 @@ describe("the model client: the provider chosen in the interface", () => {
     const first = setup(LOCAL, []);
     first.chooseProvider("hosted");
     expect(setup(LOCAL, []).currentProvider()).toBe("local");
+  });
+});
+
+describe("the model client: the provider chosen in a browser", () => {
+  const requestWith = (cookie?: string) => new Request("http://app.test/", { headers: cookie ? { cookie } : {} });
+
+  it("reads the provider from its cookie and from nothing else", () => {
+    expect(providerOf(requestWith("theme=dark; gc_model_provider=hosted"))).toBe("hosted");
+    expect(providerOf(requestWith("gc_model_provider=local"))).toBe("local");
+    expect(providerOf(requestWith("gc_model_provider=other"))).toBeNull();
+    expect(providerOf(requestWith("x_gc_model_provider=hosted"))).toBeNull();
+    expect(providerOf(requestWith())).toBeNull();
+  });
+
+  it("each request keeps its own choice, also while they overlap, and none outlives its request", async () => {
+    vi.stubEnv("MODEL_PROVIDER", "local");
+    try {
+      const seen = await Promise.all([
+        forRequest(requestWith("gc_model_provider=hosted"), async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          return currentProvider();
+        }),
+        forRequest(requestWith(), async () => currentProvider()),
+      ]);
+      expect(seen).toEqual(["hosted", "local"]);
+      expect(currentProvider()).toBe("local");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

@@ -152,7 +152,7 @@ export const opportunitySchema = z.strictObject({
   members: z.array(memberSchema).min(1).max(3),
   fitsRoles: z.array(roleSchema),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
-  /** Only with `groups` and a Project Anchor: Fits Roles per member. No other Opportunity has the field. */
+  /** Fits Roles per member when a group is scored against a Project. */
   memberFitsRoles: z.array(memberFitsRolesSchema).optional(),
   reasons: z.array(reasonSchema).length(COMPONENTS.length),
   connectionPaths: z.array(connectionPathSchema),

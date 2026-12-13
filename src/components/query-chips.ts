@@ -12,6 +12,7 @@ import type { Query } from "@/shared/query";
 
 export type ChipField =
   | "intent" | "condition" | "roleSlots" | "profile" | "unverified"
+  | "additionalTalentIds"
   | "anchor"
   | "resultType"
   | "period"
@@ -83,6 +84,7 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
   if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
   if (query.profile !== "auto") add("profile", t(`history.${query.profile}`));
   if (query.anchorType) add("anchor", anchorLabel(query, meta, names));
+  if (query.additionalTalentIds.length) add("additionalTalentIds", list(query.additionalTalentIds, names.talent));
   if (query.intent === "rank" && (query.anchorType || query.resultType !== d.resultType || query.groupSize !== d.groupSize))
     add("resultType", resultTypeLabel(query, t), query.resultType !== d.resultType || query.groupSize !== d.groupSize);
   if (query.periodStart && query.periodEnd)
@@ -112,14 +114,14 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
 export function resetField(query: Query, field: ChipField): Query {
   if (field === "anchor") {
     const d = defaultQuery(null, null);
-    return { ...query, anchorType: null, anchorId: null, resultType: d.resultType, goal: d.goal };
+    return { ...query, anchorType: null, anchorId: null, additionalTalentIds: [], resultType: d.resultType, goal: d.goal };
   }
   const d = defaultQuery(query.anchorType, query.anchorId);
   switch (field) {
     case "goal":
       return { ...query, goal: query.resultType === "projects" ? "similar_audience" : d.goal };
     case "resultType":
-      return { ...query, resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize, roleSlots: [] };
+      return { ...query, additionalTalentIds: [], resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize, roleSlots: [] };
     case "period":
       return { ...query, periodStart: null, periodEnd: null };
     default:

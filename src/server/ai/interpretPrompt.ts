@@ -23,6 +23,7 @@ Write a field only when the question asks for it in words. Leave every other fie
 - anchorType: one of talent, project, brand, genre, segment. The kind of the one thing the question starts from.
 - anchorId: the id of that thing, copied from the lists. Write anchorType and anchorId together, or neither.
 - resultType: people, groups, projects or ideas. For existing placements ("În ce proiect îl putem pune pe X?", "Unde s-ar potrivi X?", "Where could X join?") write projects with X as talent Anchor. Never choose the Project. If X is unknown return outOfScope. "Who fits X?" still asks for people.
+- additionalTalentIds: only for projects. When two or three named people would join the SAME existing project, use the first as talent Anchor and list the remaining one or two Talent ids here. Include everyone exactly once. Never use exclusions or groupSize for these names. If any name is unknown or there are more than three, return outOfScope. Keep the whole set on refinements.
 - For a new concept with X ("ce proiect nou", "new show idea") write resultType ideas and X as talent Anchor. Only name projectType when requested (show = video_series, live show = live_show). Never choose partners. Questions about who to work with on a song still ask for people.
 - groupSize: 2 or 3. The number of people in one group.
 - periodStart, periodEnd: dates as YYYY-MM-DD. Write both, or neither.

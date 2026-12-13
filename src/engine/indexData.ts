@@ -40,6 +40,7 @@ export type DataIndex = {
   projectSkills: Lookup<string>;
   /** The Roles of a Project's Open Roles. */
   projectRoles: Lookup<Role>;
+  openRoles: Rows<ActiveData["projectRoles"][number]>;
   /** The Talents on a Project. */
   talentsOn: Lookup<string>;
   /** The Projects that have this one as Parent Project. */
@@ -145,6 +146,7 @@ export function indexData(data: ActiveData, today = "9999-12-31"): DataIndex {
     projectPlatforms: sets(data.projectPlatforms, (r) => r.projectId, (r) => r.platform),
     projectSkills: sets(data.projectSkills, (r) => r.projectId, (r) => r.skillId),
     projectRoles: sets(data.projectRoles, (r) => r.projectId, (r) => r.role),
+    openRoles: rowsBy(data.projectRoles, (r) => r.projectId),
     talentsOn,
     childrenOf: sets(
       data.projects.filter((p) => p.parentId !== null),

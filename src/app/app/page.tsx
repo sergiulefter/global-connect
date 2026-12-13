@@ -58,7 +58,7 @@ const PANEL_FIELDS: ChipField[] = [
   "communicationStyles",
   "projectType",
   "budget",
-  "excludeTalentIds",
+  "additionalTalentIds", "excludeTalentIds",
 ];
 
 const LG = "(min-width: 1024px)";
@@ -150,7 +150,9 @@ export default function AskPage() {
   // Only a pending ranking may preview the previous ranking. Factual totals
   // and supporting credits must always belong to the current filters.
   const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank"
-    && answer.data.query.resultType === query.resultType && peopleView(answer.data.query) === view;
+    && answer.data.query.resultType === query.resultType && peopleView(answer.data.query) === view
+    && (query.resultType !== "projects" || (answer.data.query.anchorId === query.anchorId
+      && answer.data.query.additionalTalentIds.join() === query.additionalTalentIds.join()));
   const data = answer && (answer.key === queryKey || preview) ? answer.data : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
 
@@ -354,7 +356,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, intent: "rank", roleSlots: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, intent: "rank", additionalTalentIds: [], roleSlots: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -374,10 +376,10 @@ export default function AskPage() {
     setPinnedId(null);
     const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
     if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], differentDivisions: false });
-    else if (v === "people") update({ resultType: v, goal, groupSize: 2, roleSlots: [], differentDivisions: false });
+    else if (v === "people") update({ resultType: v, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], differentDivisions: false });
     else {
       const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
-      update({ intent: "rank", resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize,
+      update({ intent: "rank", additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize,
         roleSlots: query?.roleSlots.slice(0, groupSize) ?? [] });
     }
   };
@@ -392,8 +394,13 @@ export default function AskPage() {
             .map((k) => t(`results.hiddenReason.${k}`)),
         )
       : "";
-  const anchorName = data && meta && names ? anchorLabel(data.query, meta, names) : "";
+  const anchorName = data && meta && names
+    ? names.list([anchorLabel(data.query, meta, names), ...data.query.additionalTalentIds.map(names.talent)]) : "";
   const anchor = data?.anchor;
+  const placementGroup = data && data.query.additionalTalentIds.length > 0;
+  // The Globe should not single out one member of a fixed group. Keep the
+  // answer stable on hover so the Project markers animate only once.
+  const globeAnswer = useMemo(() => placementGroup ? { opportunities: list } : data, [placementGroup, list, data]);
   const title = data?.anchor
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
@@ -414,7 +421,7 @@ export default function AskPage() {
       ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
       : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
     : "";
-  const anchorPreview = names && anchor && anchor.id === query?.anchorId &&
+  const anchorPreview = names && anchor && !placementGroup && anchor.id === query?.anchorId &&
     (anchor.type === "talent" || anchor.type === "project") ? (
       <AnchorPreview key={`${anchor.id}:${data.dataVersion}`} type={anchor.type} id={anchor.id}
         name={anchor.name} names={names} t={t} desktop={isLg} showName={isLg || !answerLine.endsWith(anchor.name)} />
@@ -579,7 +586,7 @@ export default function AskPage() {
 
           {data.warnings.includes("anchor_unavailable") && (
             <div className="mt-4">
-              <Notice kind="info">{t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
+              <Notice kind="info">{data.query.additionalTalentIds.length ? t("warnings.groupUnavailable") : t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
             </div>
           )}
 
@@ -598,7 +605,7 @@ export default function AskPage() {
             <EmptyState
               text={t(data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}
               action={<Button onClick={() => {
-                if (query) setQuery(fillQueryDefaults({ anchorType: query.anchorType, anchorId: query.anchorId, resultType: query.resultType, groupSize: query.groupSize }));
+                if (query) setQuery(fillQueryDefaults({ anchorType: query.anchorType, anchorId: query.anchorId, resultType: query.resultType, additionalTalentIds: query.additionalTalentIds, groupSize: query.groupSize }));
               }}>{t("results.clearFilters")}</Button>}
             />
           ) : (
@@ -695,11 +702,12 @@ export default function AskPage() {
               names={names}
               t={t}
               title={title}
+              caption={placementGroup ? t("ask.resultGroup", { n: data.query.additionalTalentIds.length + 1 }) : undefined}
               anchorPreview={anchorPreview}
               hero={exploring}
               decorative={homepage}
               onResetView={exploring && !query ? resetBrowsing : undefined}
-              answer={data}
+              answer={globeAnswer}
               detail={!!opened}
               activeId={active?.id ?? null}
               pinned={pinned?.id ?? null}
