@@ -21,6 +21,7 @@ import { Header } from "@/components/Header";
 import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
+import { peopleView } from "@/components/people-view";
 import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/query-chips";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Select, type SelectItem } from "@/components/Select";
@@ -112,7 +113,8 @@ export default function AskPage() {
     }
   }, [restored, setQuery]);
 
-  const queryKey = query ? JSON.stringify(query) : null;
+  const view = query && peopleView(query);
+  const queryKey = query && view !== "browse" ? JSON.stringify(query) : null;
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
@@ -147,7 +149,8 @@ export default function AskPage() {
   const loading = queryKey !== null && answer?.key !== queryKey && runError?.key !== queryKey;
   // Only a pending ranking may preview the previous ranking. Factual totals
   // and supporting credits must always belong to the current filters.
-  const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank" && answer.data.query.resultType === query.resultType;
+  const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank"
+    && answer.data.query.resultType === query.resultType && peopleView(answer.data.query) === view;
   const data = answer && (answer.key === queryKey || preview) ? answer.data : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
 
@@ -405,6 +408,7 @@ export default function AskPage() {
       ? t(list.length === 1 ? "results.ideaOne" : "results.ideas", { n: list.length, anchor: anchorName })
     : data.query.resultType === "projects"
       ? t(list.length === 1 ? "results.projectOne" : "results.projects", { n: list.length, anchor: anchorName })
+    : view === "filtered" ? t("history.filteredPeople", { n: list.length })
     : !data.anchor && data.query.resultType === "people" ? t("history.people", { n: list.length })
     : data.query.resultType === "people"
       ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
@@ -417,8 +421,8 @@ export default function AskPage() {
     ) : null;
 
   const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
-  const exploring = restored && !query;
-  const homepage = exploring && !browsing;
+  const exploring = restored && !queryKey;
+  const homepage = exploring && !query && !browsing;
   const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
 
   /* ---------- render ---------- */
@@ -462,7 +466,7 @@ export default function AskPage() {
       </>
     ) : null;
 
-  const dockRow = query && query.intent === "rank" && (
+  const dockRow = query && query.intent === "rank" && view === "results" && (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SegmentedControl
         label={t("filters.goal")}
@@ -495,7 +499,7 @@ export default function AskPage() {
       </div>
     ) : null;
 
-  const resume = exploring && savedQuery && (
+  const resume = exploring && !query && savedQuery && (
     <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto min-w-11 bg-glass">
       <History aria-hidden className="size-4" /><span className={browsing ? "max-[360px]:sr-only" : undefined}>{t("globe.resume")}</span>
     </Button>
@@ -533,8 +537,8 @@ export default function AskPage() {
           <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
           {data.query.intent === "rank" && data.query.resultType !== "projects" && !data.query.unverified.length && !missingCampaign && (
             <p className="mt-1 text-xs text-text-muted">
-              {t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
-              {!data.anchor && data.query.resultType === "people" && !data.query.projectType && <> · {t("history.limited")}</>}
+              {view === "filtered" ? t("history.limited")
+                : t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
             </p>
           )}
           {hiddenTotal > 0 && (
@@ -616,6 +620,7 @@ export default function AskPage() {
                 >
                   {i === 0 ? (
                     <FirstCard
+                      showScore={view !== "filtered"}
                       o={o}
                       list={list}
                       meta={meta}
@@ -629,6 +634,7 @@ export default function AskPage() {
                     />
                   ) : (
                     <OpportunityRow
+                      showScore={view !== "filtered"}
                       o={o}
                       list={list}
                       meta={meta}
@@ -694,7 +700,7 @@ export default function AskPage() {
               anchorPreview={anchorPreview}
               hero={exploring}
               decorative={homepage}
-              onResetView={exploring ? resetBrowsing : undefined}
+              onResetView={exploring && !query ? resetBrowsing : undefined}
               answer={data}
               detail={!!opened}
               activeId={active?.id ?? null}
@@ -838,7 +844,7 @@ export default function AskPage() {
                     <div className="px-6 pt-8 pb-6">
                       <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                       <div className="mt-6">
-                        <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                        <CardDetail o={opened} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                       </div>
                     </div>
                   </motion.div>
@@ -897,7 +903,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail o={opened} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail o={opened} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

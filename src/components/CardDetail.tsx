@@ -265,6 +265,7 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
 
 export function CardDetail({
   o,
+  showScore,
   meta,
   aiOn,
   pitch,
@@ -274,6 +275,7 @@ export function CardDetail({
   onShowVersion,
 }: {
   o: Opportunity;
+  showScore: boolean;
   meta: Meta;
   aiOn: boolean;
   pitch: PitchState | undefined;
@@ -297,10 +299,12 @@ export function CardDetail({
 
   return (
     <div>
-      <div className="flex items-end justify-between gap-4 pb-6">
-        <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
-        <ScoreMark score={o.score} size="2xl" count />
-      </div>
+      {showScore && (
+        <div className="flex items-end justify-between gap-4 pb-6">
+          <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
+          <ScoreMark score={o.score} size="2xl" count />
+        </div>
+      )}
 
       {o.connectionPaths.length > 0 && (
         <Block title={t("card.connected")}>
@@ -369,7 +373,7 @@ export function CardDetail({
           <p key={talentId}>{nameOf(talentId)} · {names.enumLabel("role", role)}</p>
         ))}
       </Block>}
-      <Block title={t("card.whyScore")}>
+      {showScore && <Block title={t("card.whyScore")}>
         <ul className="flex flex-col gap-4">
           {o.reasons.map((r, i) => (
             <li key={r.component} className={r.applicable ? "" : "text-text-subtle"}>
@@ -394,7 +398,7 @@ export function CardDetail({
             </li>
           ))}
         </ul>
-      </Block>
+      </Block>}
 
       {showRoles && (
         <Block title={t("card.rolesSkills")}>

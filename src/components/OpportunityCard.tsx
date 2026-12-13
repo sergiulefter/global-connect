@@ -146,6 +146,7 @@ function CheckLine({ o, t, names, lines }: { o: Opportunity; t: Translate; names
 }
 
 interface CardProps {
+  showScore: boolean;
   o: Opportunity;
   list: Opportunity[];
   meta: Meta;
@@ -158,9 +159,9 @@ interface CardProps {
 }
 
 /** The first card: larger, glass-strong, glow in the active Division colour, "Why first". */
-export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
+export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, countKey, showScore }: CardProps & { countKey: string }) {
   const second = list[1];
-  const w = second ? whyFirst(o, second) : null;
+  const w = showScore && second ? whyFirst(o, second) : null;
   const secondName = second ? (second.members.length === 1 ? memberNames(second) : t("card.numberTwo")) : "";
   return (
     <FirstCardSurface pinned={pinned} onHover={(over) => onHover(over ? o.id : null)}>
@@ -172,7 +173,7 @@ export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, co
           </h3>
           <ReachFeeLine o={o} t={t} names={names} />
         </div>
-        <ScoreMark key={countKey} score={o.score} size="2xl" count />
+        {showScore && <ScoreMark key={countKey} score={o.score} size="2xl" count />}
       </div>
 
       {w && (
@@ -232,8 +233,8 @@ export function FirstCard({ o, list, meta, t, names, pinned, onHover, onOpen, co
 }
 
 /** Rows 2 to 10: who, the Edge, what to check. One line each, cut with "…". */
-export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, onHover, onOpen }: CardProps & { rank: number }) {
-  const edge = edgeOf(o, list);
+export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, onHover, onOpen, showScore }: CardProps & { rank: number }) {
+  const edge = showScore ? edgeOf(o, list) : null;
   const edgeText = edge ? reasonSentence(edge.reason, o, names) : "";
   return (
     <div onPointerEnter={() => onHover(o.id)} onPointerLeave={() => onHover(null)} className="group relative border-t border-line">
@@ -260,7 +261,7 @@ export function OpportunityRow({ o, list, meta, t, names, rank, active, pinned, 
           </div>
         </div>
         <div className="flex flex-col items-end justify-between gap-2">
-          <ScoreMark score={o.score} />
+          {showScore && <ScoreMark score={o.score} />}
         </div>
       </div>
       <button
