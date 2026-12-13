@@ -50,7 +50,7 @@ it("does not substitute one Talent for two, a guessed name or a list of partners
   for (const [text, output] of [
     ["În ce proiect îl putem pune pe Alex Velea?", { ...subject, resultType: "projects" }],
     ["Unde s-ar potrivi Antonia?", subject],
-    ["În ce proiect ar merge Antonia și INNA?", { ...subject, resultType: "projects" }],
+    ["În ce proiect ar merge Antonia și INNA luna viitoare?", { ...subject, resultType: "projects" }],
   ] as const) {
     const reply = await interpret(text, data, today, fakeModel(output).callModel);
     expect(reply.warnings[0]?.code).toBe("out_of_scope");

@@ -14,7 +14,7 @@ const input: TestData = {
 const search = (data: TestData, patch: QueryInput = {}) =>
   engineResultSchema.parse(runEngine(fillQueryDefaults({ ...fixed, ...patch }), testData(data), today));
 
-it("requires a single ranked Talent and uses the forward Project score and Risks", () => {
+it("requires a ranked Talent Anchor and uses the forward Project score and Risks", () => {
   for (const patch of [{ anchorType: null }, { anchorType: "project" }, { intent: "facts" }, { differentDivisions: true }]) {
     expect(parseQuery({ ...fixed, ...patch }).success).toBe(false);
   }
@@ -25,6 +25,44 @@ it("requires a single ranked Talent and uses the forward Project score and Risks
   } });
   expect(fit.risks.some((r) => r.code === "over_budget")).toBe(true);
   expect(search(input, { budget: 100 }).opportunities[0].risks).toEqual([]);
+});
+
+it("scores the fixed trio as a Project group, including combined fees, before the cut", () => {
+  const trio: TestData = {
+    talents: ["tal_z", "tal_y", "tal_x"].map((id) => ({ id, fee: 100 })),
+    projects: [{ ...open, budget: 250 }],
+  };
+  const [fit] = search(trio, { additionalTalentIds: ["tal_z", "tal_y"], limit: 1 }).opportunities;
+  const forward = runEngine(fillQueryDefaults({ anchorType: "project", anchorId: open.id, resultType: "groups", groupSize: 3 }), testData(trio), today);
+  expect(fit).toMatchObject({ ...forward.opportunities[0], id: open.id });
+  expect(fit.members.map((m) => m.id)).toEqual(["tal_x", "tal_y", "tal_z"]);
+  expect(fit.risks.some((r) => r.code === "over_budget")).toBe(true);
+  expect(search(trio, { additionalTalentIds: ["tal_y", "tal_z"] }).opportunities).toEqual([fit]);
+});
+
+it("uses separate Open Role slots and never fills in a different member", () => {
+  const pair = { additionalTalentIds: ["tal_y"] };
+  const data: TestData = {
+    talents: [{ id: "tal_x", roles: ["guest", "host"] }, { id: "tal_y", roles: ["guest"] }, { id: "tal_z", roles: ["host"] }],
+    projects: [{ ...open, openRoles: [["guest", 1], ["host", 1]] }],
+  };
+  expect(search(data, pair).opportunities[0].assignments).toEqual([
+    { talentId: "tal_x", role: "host" }, { talentId: "tal_y", role: "guest" },
+  ]);
+  expect(search(data, { ...pair, roles: ["guest"] }).opportunities).toEqual([]);
+  expect(search({ ...data, projects: [{ ...open, openRoles: [["guest", 1]] }] }, pair).opportunities).toEqual([]);
+  expect(search({ ...data, projects: [{ ...open, talents: ["tal_y"] }] }, pair).opportunities).toEqual([]);
+  expect(search({ ...data, restrictions: [["tal_x", "tal_y"]] }, pair).opportunities).toEqual([]);
+  expect(search({ ...data, restrictions: [["tal_x", "tal_z"], ["tal_y", "tal_z"]],
+    projects: [{ ...open, talents: ["tal_z"] }] }, pair).hidden.restriction).toBe(1);
+});
+
+it("checks availability and filters on every additional Talent", () => {
+  const data: TestData = { talents: [{ id: "tal_x" }, { id: "tal_y", isExternal: true, divisionId: "div_external",
+    unavailable: [["2027-01-03", "2027-01-04"]] }], projects: [open] };
+  const pair = { additionalTalentIds: ["tal_y"] };
+  expect(search(data, { ...pair, periodStart: "2027-01-01", periodEnd: "2027-01-03" }).warnings).toEqual(["anchor_unavailable"]);
+  expect(search(data, { ...pair, includeExternal: false }).opportunities).toEqual([]);
 });
 
 it("tests the fixed Talent before the limit and breaks equal Project scores by id", () => {

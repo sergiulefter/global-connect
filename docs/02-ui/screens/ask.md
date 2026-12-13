@@ -233,5 +233,6 @@ A Composer request for an idea opens the first card to show the concept.
 Manual selection shows the list. Clearing a filter never creates a Project.
 
 Use a question about collaborators for a request for past Project lists.
-For unclear placement or multiple fixed Talents, show a single-Talent
-example that distinguishes open Projects from new ideas.
+For existing Projects show all fixed Talents in the answer, with up to two
+additional Talents editable in Filters. For unclear placement, show an
+example distinguishing existing Projects from new ideas.

@@ -34,6 +34,7 @@ const queryFields = z.strictObject({
   unverified: z.array(z.string().trim().min(1).max(500)).max(32).default([]),
   anchorType: anchorTypeSchema.nullable(),
   anchorId: idSchema.nullable(),
+  additionalTalentIds: z.array(idSchema).max(2).default([]),
   resultType: resultTypeSchema,
   groupSize: z.union([z.literal(2), z.literal(3)]),
   periodStart: dateSchema.nullable(),
@@ -60,6 +61,7 @@ const queryFields = z.strictObject({
 /** A Query before defaults: any field may be missing. */
 // Do not inject defaults into a refinement patch (Zod defaults inside optional fields).
 export const queryInputSchema = queryFields.extend({
+  additionalTalentIds: queryFields.shape.additionalTalentIds.removeDefault(),
   intent: queryFields.shape.intent.removeDefault(),
   profile: profileSchema,
   condition: conditionSchema.nullable(),
@@ -83,6 +85,13 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   if (q.resultType === "projects" && (q.anchorType !== "talent" || q.differentDivisions)) {
     issue("resultType", "projects require a Talent Anchor without group constraints");
   }
+  if (q.additionalTalentIds.length) {
+    const ids = [q.anchorId, ...q.additionalTalentIds];
+    if (q.resultType !== "projects" || new Set(ids).size !== ids.length ||
+        q.additionalTalentIds.some((id) => q.excludeTalentIds.includes(id))) {
+      issue("additionalTalentIds", "only projects accept additional Talents, all distinct and not excluded");
+    }
+  }
   if (q.resultType === "ideas" && q.anchorType !== "talent") {
     issue("resultType", "ideas require a Talent Anchor");
   }
@@ -103,6 +112,13 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
 });
 export type Query = z.infer<typeof querySchema>;
 
+/** The same Project Anchor and fixed group size for scoring and Pitch. */
+export function projectPlacement(query: Query, projectId: string): Query {
+  const count = 1 + query.additionalTalentIds.length;
+  return { ...query, anchorType: "project", anchorId: projectId, additionalTalentIds: [],
+    resultType: count === 1 ? "people" : "groups", groupSize: count === 3 ? 3 : 2 };
+}
+
 /** The two defaults that depend on the Anchor. Also used when the Anchor changes (rule 9). */
 export function anchorDefaults(anchorType: AnchorType | null): {
   resultType: ResultType;
@@ -121,6 +137,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
   const defaults: Query = {
     anchorType,
     anchorId: null,
+    additionalTalentIds: [],
     ...anchorDefaults(anchorType),
     ...(input.resultType === "projects" ? { goal: "similar_audience" as const } : {}),
     ...(input.intent === "facts" ? { resultType: "people" as const } : {}),
@@ -198,6 +215,7 @@ export function findUnknownQueryIds(query: Query, lists: QueryIdLists): string[]
     ["audienceSegmentIds", query.audienceSegmentIds, lists.audienceSegments],
     ["skillIds", query.skillIds, lists.skills],
     ["excludeTalentIds", query.excludeTalentIds, lists.talents],
+    ["additionalTalentIds", query.additionalTalentIds, lists.talents],
   ];
   if (query.anchorType !== null && query.anchorId !== null) {
     checks.unshift(["anchorId", [query.anchorId], anchorList[query.anchorType]]);

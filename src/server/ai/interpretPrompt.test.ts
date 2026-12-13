@@ -21,7 +21,7 @@ describe("the Interpret prompt: what it contains", () => {
       ...["anchorType", "anchorId", "resultType", "groupSize", "periodStart", "periodEnd", "goal", "collaboration"],
       ...["differentDivisions", "includeExternal", "talentTypes", "divisionIds", "genreIds", "audienceSegmentIds"],
       ...["skillIds", "roles", "platforms", "energyLevels", "communicationStyles", "projectType", "budget"],
-      ...["excludeTalentIds", "limit", "unknownNames"],
+      ...["additionalTalentIds", "excludeTalentIds", "limit", "unknownNames"],
     ];
     for (const field of fields) expect(INTERPRET_INSTRUCTIONS).toContain(field);
     const lists = [e.talentTypeSchema, e.projectTypeSchema, e.roleSchema, e.platformSchema, e.energyLevelSchema, e.communicationStyleSchema];

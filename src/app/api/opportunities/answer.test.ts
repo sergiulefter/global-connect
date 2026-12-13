@@ -43,7 +43,8 @@ describe("POST /api/opportunities: the answer", () => {
 
   it("returns the complete Query, with the defaults of its Anchor", () => {
     expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
-    expect(Object.keys(answer.query)).toHaveLength(28);
+    expect(answer.query.additionalTalentIds).toEqual([]);
+    expect(Object.keys(answer.query)).toHaveLength(29);
   });
 
   it("carries the Data Version of the data it was calculated from", () => {

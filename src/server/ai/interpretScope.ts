@@ -1,13 +1,57 @@
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
+import { leaves } from "../../shared/condition";
 import { fillQueryDefaults, type Query, type QueryInput } from "../../shared/query";
-import { hasWords, plain } from "./interpretEvidence";
+import { plain, wordPattern } from "./interpretEvidence";
 
 export const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
 type Reason = "past_projects" | "one_talent";
 
 export function refusal(question: string, reason?: Reason): InterpretAnswer {
   return { query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: reason ? { reason } : {} }] };
+}
+
+function talentNames(name: string) {
+  const full = plain(name);
+  const alias = /^(.+?) \(([^()]+)\)$/.exec(full);
+  return alias ? [full, alias[1], alias[2]] : [full];
+}
+
+// Consume longer names first so e.g. Andra Gogan doesn't also select Andra.
+function mentionedTalents(text: string, data: ActiveData) {
+  const names = data.talents.flatMap(({ id, name }) => talentNames(name)
+    .flatMap((n) => n.endsWith("a") ? [n, n.slice(0, -1) + "ei"] : [n])
+    .filter((n) => text.includes(n)).map((n) => ({ id, name: n })));
+  const ids = new Set<string>();
+  for (const { id, name } of names.sort((a, b) => b.name.length - a.name.length)) {
+    text = text.replace(wordPattern(name), () => {
+      ids.add(id);
+      return " ";
+    });
+  }
+  return ids;
+}
+
+// Only a complete, bare list can skip the model. Leave periods, filters
+// and references to other collaborators to the full interpretation.
+export function namedPlacement(question: string, data: ActiveData): InterpretAnswer | undefined {
+  const text = plain(question).replace(/[?!.]+$/, "").trim();
+  const subject = /^(?:(?:in|pe) ce proiecte? (?:s-ar potrivi|ar merge|ar putea intra)|unde s-ar potrivi|(?:which|what) projects? (?:would|could) suit) (.+)$/.exec(text)?.[1]
+    ?? /^(?:where would|(?:which|what) projects? (?:could|can|would)) (.+?) (?:fit|join)(?: together)?$/.exec(text)?.[1];
+  if (!subject) return;
+  const parts = subject.replace(/ (?:impreuna|together)$/, "").split(/\s*,\s*(?:(?:si|and) )?| (?:si|and|&) /);
+  if (parts.length < 2) return;
+  const ids = parts.map((part) => {
+    const found = data.talents.filter((t) => talentNames(t.name).includes(part));
+    return found.length === 1 ? found[0].id : null;
+  });
+  if (ids.some((id) => !id)) {
+    if (/\b(?:luna|anul|next|this|pentru|in|cu|fara|with|without|as|ca|for|care|who|from|din|buget|budget)\b|\d{4}/.test(subject)) return;
+    return refusal(question, "one_talent");
+  }
+  const [anchorId, ...additionalTalentIds] = ids.filter((id) => id !== null);
+  if (ids.length > 3 || new Set(ids).size !== ids.length) return refusal(question, "one_talent");
+  return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds }), warnings: [] };
 }
 
 // These ask for titles or an individual history, not the Talents sharing credits.
@@ -40,14 +84,18 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   if ((placement.test(text) && !idea.test(text) && query.resultType !== "projects") ||
       (idea.test(text) && query.resultType !== "ideas")) return refusal(question, "one_talent");
   if (query.resultType !== "projects" && query.resultType !== "ideas") return;
-  const named = data.talents.filter((t) => {
-    const name = plain(t.name).replace(/ \(.+\)$/, "");
-    return hasWords(text, name) || (name.endsWith("a") && hasWords(text, name.slice(0, -1) + "ei"));
-  });
-  const retained = previous?.anchorType === "talent" && previous.anchorId === query.anchorId && !named.length;
-  if (!retained && !named.some((t) => t.id === query.anchorId)) return refusal(question, "one_talent");
-  if (named.length > 1 && /\b(?:impreuna|together|si|and)\b/.test(text) &&
-      !(query.condition && "history" in query.condition) && !query.excludeTalentIds.length) return refusal(question, "one_talent");
+  const named = mentionedTalents(text, data);
+  const fixed = [query.anchorId, ...query.additionalTalentIds];
+  const retained = previous?.anchorType === "talent" && previous.anchorId === query.anchorId;
+  if (retained && previous.resultType === "projects" && query.resultType === "projects" &&
+      previous.additionalTalentIds.some((id) => !fixed.includes(id))) return refusal(question, "one_talent");
+  const prior = retained ? [previous.anchorId, ...previous.additionalTalentIds] : [];
+  if (fixed.some((id) => !id || (!prior.includes(id) && !named.has(id)))) return refusal(question, "one_talent");
+  const references = (query.condition ? leaves(query.condition) : []).flatMap((leaf) =>
+    "history" in leaf && leaf.history.withTalentId ? [leaf.history.withTalentId] : []);
+  if ([...named].some((id) => !fixed.includes(id) && !references.includes(id) && !query.excludeTalentIds.includes(id))) {
+    return refusal(question, "one_talent");
+  }
 }
 
 /** Normalize equivalent simple filters. Leave refinements and nested conditions intact. */
