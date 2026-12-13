@@ -28,6 +28,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
 | communicationStyles | list of CommunicationStyle | empty | Empty means all. |
 | projectType         | ProjectType or null | null       | The kind of project planned. |
 | budget              | integer or null     | null       | Money available. Replaces the Anchor Project's Budget when set. |
+| additionalTalentIds | list of talent ids | empty | Up to two more fixed Talents for `projects`. |
 | excludeTalentIds    | list of talent ids  | empty      | Never included. |
 | limit               | 1 to 10             | 10         | Maximum number of results. |
 
@@ -123,9 +124,12 @@ a paused Query for compatibility. It must not be installed as the current Query.
 
 `projects` requires rank and a Talent Anchor. Default goal is
 `similar_audience`, as for a Project Anchor. No group constraints.
-Here the fixed Talent is the Candidate. Candidate filters including
-External and history test that Talent. Project Type narrows the Projects.
-An explicit Role requires a corresponding Open Role the Talent can play.
+The Talent Anchor and zero to two additionalTalentIds are the complete
+set of Candidates. All must be distinct, known and not excluded.
+Only `projects` allows additionalTalentIds. Candidate filters including
+External and history apply to each member. Project Type narrows the Projects.
+An explicit Role requires a corresponding Open Role for each Talent.
+The number of fixed Talents determines the group size for scoring.
 
 ## Project Ideas
 

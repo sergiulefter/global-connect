@@ -453,7 +453,13 @@ For `projects`, take only Open Projects. Exclude an end date before today,
 a Project outside an explicit inclusive period, and a different requested
 Project Type. With an unavailable Talent in the requested period return
 `anchor_unavailable`. For each remaining Project run steps 1–5 with it as
-Project Anchor and the fixed Talent as the only Candidate, before any cut.
+Project Anchor and only the fixed Talents as Candidates, before any cut.
+For two or three, use the Project Anchor group rules and score the entire
+group. Never return a subset or fill it with a substitute. When Open Roles
+are listed, each member must fit a slot within the recorded counts. Use
+Talent id order and backtrack if a flexible member blocks a specialist.
+An unavailable member blocks the group. Count a hidden Project once,
+using Exclusivity before Restriction if both apply.
 Use the normal Project profile, period, team, Returning Guests, Restriction,
 Exclusivity, collaboration, Budget override, over_budget Risk and missing
 Fee rules. Counts in hidden count Projects. Require a compatible Open Role

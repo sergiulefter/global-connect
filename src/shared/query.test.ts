@@ -13,6 +13,7 @@ const ALL_DEFAULTS: Query = {
   intent: "rank", profile: "auto", condition: null, roleSlots: [], unverified: [],
   anchorType: null,
   anchorId: null,
+  additionalTalentIds: [],
   resultType: "groups",
   groupSize: 2,
   periodStart: null,

@@ -44,14 +44,18 @@ export function requiredNames(question: string, intent: Query["intent"] | undefi
 }
 
 /** Whether `words` stand in `text` as whole words: "Toni" is not in "Antonia". Both are `plain`. */
-export function hasWords(text: string, words: string): boolean {
+export function wordPattern(words: string) {
   const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "gu");
+}
+
+export function hasWords(text: string, words: string): boolean {
+  return wordPattern(words).test(text);
 }
 
 /** The names of the Talents, the Project and the Brand a Query names. */
 function namesUsedBy(query: Query, data: ActiveData): string[] {
-  const talentIds = new Set(query.excludeTalentIds);
+  const talentIds = new Set([...query.excludeTalentIds, ...query.additionalTalentIds]);
   if (query.anchorType === "talent" && query.anchorId !== null) talentIds.add(query.anchorId);
   return [
     ...data.talents.filter((t) => talentIds.has(t.id)).map((t) => t.name),

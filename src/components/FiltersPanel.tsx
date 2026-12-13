@@ -101,7 +101,7 @@ export function FiltersPanel({
   const valid = querySchema.safeParse(draft).success;
   const reset = () => {
     const d = defaultQuery(draft.anchorType, draft.anchorId);
-    setDraft({ ...d, intent: draft.intent, resultType: draft.resultType, groupSize: draft.groupSize, goal: draft.goal, differentDivisions: draft.differentDivisions });
+    setDraft({ ...d, intent: draft.intent, additionalTalentIds: draft.additionalTalentIds, resultType: draft.resultType, groupSize: draft.groupSize, goal: draft.goal, differentDivisions: draft.differentDivisions });
   };
 
   return (
@@ -132,7 +132,7 @@ export function FiltersPanel({
         <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
           options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
           onChange={(intent) => set(intent === "facts" ? {
-            intent, resultType: "people", anchorType: null, anchorId: null, roleSlots: [], differentDivisions: false,
+            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], differentDivisions: false,
             projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
           } : { intent })} />
       </Group>
@@ -264,37 +264,41 @@ export function FiltersPanel({
       </Group>
 
       </>}
-      <Group title={t("filters.excludeTalentIds")}>
-        <Select
-          label={t("filters.excludeAdd")}
-          placeholder=""
-          searchPlaceholder={t("ask.anchorSearch")}
-          clearLabel={t("card.close")}
-          emptyLabel={t("ask.anchorEmpty")}
-          value={null}
-          items={meta.talents
-            .filter((x) => !draft.excludeTalentIds.includes(x.id) && x.id !== (draft.anchorType === "talent" ? draft.anchorId : null))
-            .map((x) => ({ value: x.id, label: x.name, detail: names.enumLabel("talentType", x.type) }))}
-          onChange={(id) => set({ excludeTalentIds: [...draft.excludeTalentIds, id] })}
-        />
-        {draft.excludeTalentIds.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {draft.excludeTalentIds.map((id) => (
-              <li key={id} className="inline-flex h-8 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-xs">
-                {names.talent(id)}
-                <button
-                  type="button"
-                  aria-label={t("filters.removeValue", { value: names.talent(id) })}
-                  onClick={() => set({ excludeTalentIds: draft.excludeTalentIds.filter((x) => x !== id) })}
-                  className="grid size-6 place-items-center rounded-full text-text-subtle hover:bg-line-strong hover:text-text"
-                >
-                  <X aria-hidden className="size-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Group>
+      {(["additionalTalentIds", "excludeTalentIds"] as const).map((field) =>
+        (field === "excludeTalentIds" || draft.resultType === "projects") && (
+          <Group key={field} title={t(`filters.${field}`)}>
+            {(field === "excludeTalentIds" || draft.additionalTalentIds.length < 2) && <Select
+              label={t(field === "additionalTalentIds" ? "filters.addTalent" : "filters.excludeAdd")}
+              placeholder=""
+              searchPlaceholder={t("ask.anchorSearch")}
+              clearLabel={t("card.close")}
+              emptyLabel={t("ask.anchorEmpty")}
+              value={null}
+              items={meta.talents
+                .filter((x) => !draft.excludeTalentIds.includes(x.id) && !draft.additionalTalentIds.includes(x.id) && x.id !== (draft.anchorType === "talent" ? draft.anchorId : null))
+                .map((x) => ({ value: x.id, label: x.name, detail: names.enumLabel("talentType", x.type) }))}
+              onChange={(id) => set({ [field]: [...draft[field], id] })}
+            />}
+            {draft[field].length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {draft[field].map((id) => (
+                  <li key={id} className="inline-flex h-8 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-xs">
+                    {names.talent(id)}
+                    <button
+                      type="button"
+                      aria-label={t("filters.removeValue", { value: names.talent(id) })}
+                      onClick={() => set({ [field]: draft[field].filter((x) => x !== id) })}
+                      className="grid size-6 place-items-center rounded-full text-text-subtle hover:bg-line-strong hover:text-text"
+                    >
+                      <X aria-hidden className="size-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Group>
+        )
+      )}
     </Panel>
   );
 }

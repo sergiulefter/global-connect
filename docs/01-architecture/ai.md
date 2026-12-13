@@ -364,11 +364,15 @@ as casting. A related search with an unverifiable filter still uses
 
 For placement in existing Projects ("În ce proiect îl putem pune pe X?",
 "Where would X fit?") write `projects` and the named Talent Anchor.
-Preserve dates and explicit type or Role. Requests for partners still use
+For two or three named Talents joining together, use the first as Anchor
+and put the others in additionalTalentIds. Preserve the complete set on
+refinements. Clear it for a new subject or another Result Type. The server
+can resolve a direct placement question containing only a list of known
+Talent names without a model call. Preserve dates and explicit type or Role. Requests for partners still use
 people or groups. Never select a Project as an answer. Missing or unknown
 Talent is a refusal, never a stand-in. For Pitch validate the complete
 Opportunity by rerunning the Engine, then describe its Project as the
-Project Anchor with the Talent as Candidate.
+Project Anchor with all fixed Talents as Candidates.
 
 ### Project Ideas
 
@@ -384,9 +388,9 @@ for a plan, lyrics or a script still gets the out-of-scope warning.
 
 Asking for a list of past Projects is different from asking who took part.
 The former is outside the supported result shapes. Decline it and suggest
-a question about direct collaborators. A placement or idea requires one
-identifiable Talent. Decline ambiguous new versus existing requests, several
-fixed Talents or an unsupported answer shape. Do not lose the constraints
+a question about direct collaborators. A placement requires one to three
+identifiable Talents. An idea requires one. Decline ambiguous new versus
+existing requests, partial groups or an unsupported answer shape. Do not lose the constraints
 of a refinement. Use the same rule for a model returning an incompatible
 search in response to an explicit placement or new concept request.
 

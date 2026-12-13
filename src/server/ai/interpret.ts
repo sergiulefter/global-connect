@@ -7,7 +7,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { checkScope, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { checkScope, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
 
@@ -59,7 +59,9 @@ function refined(current: Query, changes: QueryFields): QueryFields {
     delete base.resultType;
     delete base.goal;
     delete base.roleSlots;
+    delete base.additionalTalentIds;
   }
+  if (changes.resultType && changes.resultType !== "projects") delete base.additionalTalentIds;
   if (changes.resultType && changes.resultType !== current.resultType &&
       (changes.resultType === "projects" || current.resultType === "projects")) delete base.goal;
   if (changes.resultType === "people" || changes.resultType === "projects") {
@@ -125,7 +127,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const asked = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
-        projectType: null, budget: null, differentDivisions: false, roleSlots: [], collaboration: "any" });
+        projectType: null, budget: null, differentDivisions: false, roleSlots: [], additionalTalentIds: [], collaboration: "any" });
     }
     for (const phrase of fields.unverified ?? []) {
       if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {
@@ -184,8 +186,8 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
-  const unsupported = outsideScope(question);
-  if (unsupported) return unsupported;
+  const direct = outsideScope(question) ?? namedPlacement(question, data);
+  if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
     return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
