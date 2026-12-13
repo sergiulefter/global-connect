@@ -3,9 +3,8 @@ import snapshot from "@/app/landing-snapshot.json";
 import type { Catalogue } from "./globe-map";
 
 /*
-  The landing page: one real search from the app, told by the scroll.
-  The data is a snapshot of the API (meta, the answer to the demo question
-  and its Pitch), so the page needs no database and no model.
+  The landing story combines public credits with illustrative scores.
+  The question and Pitch live in the two message files.
 */
 export const meta: Meta = metaSchema.parse(snapshot.meta);
 export const answer: Answer = answerSchema.parse(snapshot.answer);
@@ -15,8 +14,9 @@ export const afterApproval: Answer = {
   opportunities: answer.opportunities.filter((o) => !o.members.some((m) => m.id === snapshot.unavailableId)),
 };
 
+export const EXAMPLES = ["facts", "projects", "groups"] as const;
 export const STEPS = ["ask", "engine", "why", "pitch", "approve"] as const;
-export const STAGES = ["hero", ...STEPS, "close"] as const;
+export const STAGES = ["hero", "examples", ...STEPS, "close"] as const;
 export type Stage = (typeof STAGES)[number];
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -60,26 +60,3 @@ export function waveFrom(map: Catalogue): [string, string][] {
 export function waveCount(local: number) {
   return Math.ceil(span(local, 0.3, 0.95) * WAVE);
 }
-
-/*
-  The size of the gap, computed from the data on this page: of all pairs of
-  the group's own Talents, how many share no Project, and how many of those
-  already have someone in common (a Talent who shares a Project with each:
-  distance 2, as the Engine counts it).
-*/
-export const GAP = (() => {
-  const circle = new Map<string, Set<string>>();
-  for (const p of meta.projects) {
-    for (const a of p.talentIds) for (const b of p.talentIds) if (a !== b) circle.set(a, (circle.get(a) ?? new Set<string>()).add(b));
-  }
-  const own = meta.talents.filter((x) => !x.isExternal).map((x) => x.id);
-  let pairs = 0, apart = 0, bridged = 0;
-  own.forEach((a, i) => own.slice(i + 1).forEach((b) => {
-    pairs++;
-    const ofA = circle.get(a) ?? new Set<string>(), ofB = circle.get(b) ?? new Set<string>();
-    if (ofA.has(b)) return;
-    apart++;
-    if ([...ofA].some((id) => ofB.has(id))) bridged++;
-  }));
-  return { apartShare: Math.round((apart / pairs) * 100), bridged };
-})();

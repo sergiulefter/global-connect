@@ -1,9 +1,9 @@
 import { startTransition, use, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { STAGES, waveCount, type Stage } from "./landing-story";
+import { STAGES, STEPS, waveCount } from "./landing-story";
 
 type Panels = typeof import("./LandingPanels");
-type AnimatedStage = Exclude<Stage, "hero" | "close">;
+type AnimatedStage = (typeof STEPS)[number];
 const DURATION = { ask: 5.4, engine: 2.4, why: 3.4, pitch: 4.6, approve: 4.4 };
 
 // Stop the clock after the last cue. Rows and Proposal decisions only need discrete changes.
@@ -130,7 +130,7 @@ export function useStory() {
 
   const playing = !reduce && play.local < 1;
   useEffect(() => {
-    if (!playing || stage === "hero" || stage === "close") return;
+    if (!playing || stage === "hero" || stage === "examples" || stage === "close") return;
     const start = performance.now();
     const duration = DURATION[stage] * 1000;
     let raf = 0;

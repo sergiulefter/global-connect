@@ -7,7 +7,7 @@ import { makeNames } from "@/i18n/sentences";
 import { Backdrop as StageBackdrop } from "@/components/Backdrop";
 import { catalogue } from "@/components/globe-map";
 import { LandingGlobe } from "@/components/LandingGlobe";
-import { Hero, TopBar } from "@/components/LandingHero";
+import { Hero, QuestionPreview, TopBar } from "@/components/LandingHero";
 import { afterApproval, answer, DIVE_CARD, DIVE_QUESTION, EASE, focus, meta, READ_CARD, span, STAGES, waveCount, waveFrom } from "@/components/landing-story";
 import { useStory } from "@/components/useLandingStory";
 
@@ -20,7 +20,9 @@ export default function LandingPage() {
   const { index, stage, sections, local, goTo } = useStory();
 
   useEffect(() => { document.title = t("landing.pageTitle"); }, [t]);
-  const map = useMemo(() => catalogue(meta, names, t), [names, t]);
+  const map = useMemo(() => catalogue({
+    ...meta, brands: [], projects: meta.projects.filter((project) => !project.brandId),
+  }, names, t), [names, t]);
   const wave = useMemo(() => waveFrom(map), [map]);
   // Keep the canvas still between link reveals while the Composer types.
   const count = stage === "ask" ? waveCount(local) : 0;
@@ -45,7 +47,9 @@ export default function LandingPage() {
       <TopBar t={t} lang={lang} setLang={setLang} />
       <SectionRail t={t} index={index} goTo={goTo} quiet={net} />
       <main className="fixed inset-0 h-svh overflow-hidden">
-        <div className="grid h-full grid-rows-[44%_1fr] pt-14 lg:grid-cols-[minmax(460px,44%)_1fr] lg:grid-rows-1">
+        <div className={`grid h-full pt-14 lg:grid-cols-[minmax(460px,44%)_1fr] lg:grid-rows-1 ${
+          stage === "hero" || stage === "ask" ? "grid-rows-[44%_1fr]" : "grid-rows-[clamp(120px,calc(100%_-_416px),44%)_1fr]"
+        }`}>
           {/* The stage: the Globe of the app, the Composer and the model. */}
           <div className="relative min-h-0 lg:order-2">
             {withAnswer && !net && (
@@ -57,7 +61,7 @@ export default function LandingPage() {
             )}
             {/* Inside the Globe, a round vignette replaces the square edges of the canvas. */}
             <motion.div
-              className="absolute inset-x-0 top-20 bottom-4 lg:top-28 lg:bottom-28"
+              className={`absolute inset-x-0 bottom-4 lg:top-28 lg:bottom-28 ${withAnswer && !net ? "top-20" : "top-0"}`}
               style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
               initial={false}
               animate={{
@@ -72,19 +76,20 @@ export default function LandingPage() {
                 turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null}
                 glow={glow} />
             </motion.div>
+            {stage === "hero" && <QuestionPreview key={lang} t={t} />}
             <AnimatePresence>
               {sections && stage === "ask" && (
                 <motion.div className="absolute inset-x-4 bottom-3 z-20 flex justify-center lg:bottom-10"
                   initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
                   transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}>
-                  <sections.ComposerReplay t={t} names={names} lang={lang} typed={typed} chips={span(local, 0.84, 0.97)} />
+                  <sections.ComposerReplay t={t} names={names} typed={typed} chips={span(local, 0.84, 0.97)} />
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
           {/* The story: what happens, in words, with the piece of the app that shows it. */}
-          <div className="relative min-h-0 px-4 pt-4 lg:order-1 lg:px-10 lg:pt-12">
+          <div className="relative min-h-0 px-4 pt-4 lg:order-1 lg:px-10 lg:pt-12 lg:[@media(max-height:800px)]:pt-4">
             <AnimatePresence initial={false} mode="wait">
               <motion.div key={stage} className="flex h-full flex-col"
                 initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }}
@@ -105,7 +110,7 @@ export default function LandingPage() {
 const SectionRail = memo(function SectionRail({ t, index, goTo, quiet }: { t: Translate; index: number; goTo: (index: number) => void; quiet: boolean }) {
   const reduce = useReducedMotion() ?? false;
   return (
-    <nav aria-label={t("landing.sections")} className="fixed top-1/2 right-3 z-40 -translate-y-1/2 lg:right-6">
+    <nav aria-label={t("landing.sections")} className="fixed top-1/2 right-1 z-40 -translate-y-1/2 lg:right-6">
       <ol className="flex flex-col items-end">
         {STAGES.map((s, i) => {
           const on = i === index;
@@ -120,7 +125,7 @@ const SectionRail = memo(function SectionRail({ t, index, goTo, quiet }: { t: Tr
                   {t(`landing.section.${s}`)}
                 </span>
                 <motion.span
-                  className="block h-0.5 rounded-full"
+                  className="block h-0.5 origin-right rounded-full max-lg:scale-x-30"
                   initial={false}
                   animate={{ width: on ? 28 : 12, backgroundColor: on ? "var(--color-text)" : i < index ? "var(--color-text-muted)" : "var(--color-line-strong)" }}
                   transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 32, mass: 0.9 }}

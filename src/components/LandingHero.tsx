@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowRight, Search } from "lucide-react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import { SegmentedControl } from "./SegmentedControl";
-import { GAP } from "./landing-story";
+import { EXAMPLES, focus } from "./landing-story";
 
 // Leave bandwidth to the Globe until the visitor approaches a link to Ask.
 export function AppLink({ className, children }: { className: string; children: ReactNode }) {
@@ -43,55 +43,62 @@ export const TopBar = memo(function TopBar({ t, lang, setLang }: { t: Translate;
   );
 });
 
-export function Hero({ t }: { t: Translate }) {
-  const stats = [
-    [GAP.apartShare, "%", t("landing.stat.apart")],
-    [GAP.bridged, "", t("landing.stat.bridged")],
-  ] as const;
+/** Static examples only. Keep typing updates local to the preview, away from the Globe. */
+export function QuestionPreview({ t }: { t: Translate }) {
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [length, setLength] = useState(0);
+  const question = t(`landing.examples.${EXAMPLES[index]}.question`);
+  useEffect(() => {
+    if (reduce) return;
+    const complete = length >= question.length;
+    const timer = setTimeout(() => {
+      if (complete) {
+        setIndex((i) => (i + 1) % EXAMPLES.length);
+        setLength(0);
+      } else setLength(length + 1);
+    }, complete ? 3000 : 38);
+    return () => clearTimeout(timer);
+  }, [length, question, reduce]);
+
   return (
-    <div className="flex h-full flex-col lg:justify-center lg:pb-16">
-      <h1 className="text-xl font-semibold tracking-tight text-balance lg:text-(length:--globe-display) lg:leading-[1.02]">
-        {t("landing.headline")}
-      </h1>
-      <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-8 lg:mt-10">
-        {stats.map(([value, unit, label]) => (
-          <div key={label} className="flex flex-col">
-            <dt className="order-2 mt-1 text-xs text-text-muted">{label}</dt>
-            <dd className="tabular order-1 text-xl font-semibold lg:text-2xl"><ScoreCount value={value} />{unit}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-8 max-w-xl text-base text-text-muted lg:text-md">{t("landing.sub")}</p>
-      <div className="mt-10 max-lg:[@media(max-height:700px)]:mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <AppLink className="focus-ring group inline-flex h-11 items-center gap-2 rounded-control bg-text px-5 text-base font-medium text-text-on-light">
-          {t("landing.enter")}
-          <ArrowRight aria-hidden className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-        </AppLink>
-        <span className="flex items-center gap-2 text-xs text-text-muted max-lg:hidden">
-          <ArrowDown aria-hidden className="size-4 animate-bounce" />
-          {t("landing.scroll")}
+    <div aria-hidden className="absolute inset-x-4 bottom-3 flex justify-center lg:bottom-10">
+      <div className="glass flex min-h-16 w-full max-w-xl items-center gap-3 rounded-composer px-4 py-2 text-base lg:text-md">
+        <Search className="size-4 shrink-0 text-text-muted" />
+        <span className="motion-reduce:hidden">
+          {question.slice(0, length)}
+          <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 bg-text" />
         </span>
+        <span className="hidden motion-reduce:inline">{t("landing.examples.facts.question")}</span>
       </div>
     </div>
   );
 }
 
-/** A count that rises once when it appears. */
-function ScoreCount({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduce) return;
-    const start = performance.now();
-    let raf = 0;
-    const step = (now: number) => {
-      const k = Math.min(1, (now - start) / 900);
-      el.textContent = String(Math.round(value * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [value, reduce]);
-  return <span ref={ref}>{value}</span>;
+export function Hero({ t }: { t: Translate }) {
+  const path = focus.connectionPaths[0];
+  return (
+    <div className="flex h-full flex-col lg:justify-center lg:pb-16">
+      <h1 className="text-xl font-semibold tracking-tight text-balance lg:text-(length:--globe-display) lg:leading-[1.02]">
+        {t("landing.headline")}
+      </h1>
+      <p className="mt-4 max-w-xl text-base text-pretty text-text-muted lg:mt-6 lg:text-md">{t("landing.sub")}</p>
+      <p className="mt-4 flex max-w-md items-center gap-4 text-base text-text-muted lg:mt-8">
+        <span className="tabular text-2xl font-semibold text-text lg:text-(length:--globe-display)">
+          {path.distance}
+        </span>
+        {t("landing.stat.path")}
+      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-10">
+        <AppLink className="focus-ring group inline-flex h-11 items-center gap-2 rounded-control bg-text px-5 text-base font-medium text-text-on-light">
+          {t("landing.open")}
+          <ArrowRight aria-hidden className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+        </AppLink>
+        <span className="flex items-center gap-2 text-xs text-text-muted max-lg:hidden">
+          <ArrowDown aria-hidden className="size-4 motion-safe:animate-bounce" />
+          {t("landing.scroll")}
+        </span>
+      </div>
+    </div>
+  );
 }

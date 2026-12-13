@@ -101,6 +101,21 @@ Redirect old links from `/landing` to `/` and from `/edit` to `/app/edit`.
 When both `anchorType` and `anchorId` are present at `/`, redirect to
 `/app` with the query parameters so shared searches still work.
 
+### Landing story
+
+Keep fictional Brand names and their campaigns off the landing Globe.
+The opening screen shows one number from the featured Connection Path
+and previews three questions in the Composer. Type each question in turn.
+With reduced motion, show the first in full and keep it still. The next
+screen pairs all three questions with their answer types and a short
+example of what the visitor can learn. These previews make no requests.
+
+One gesture advances one screen. Keep the five numbered steps of the
+NIBIRU example together, followed by the closing invitation and data note.
+Label the illustrative Pitch as AI-generated. Explain that the scores and
+idea were written for the page and distinguish public facts, fictional
+Brands and demonstration values. Keep the story copy in both message files.
+
 ## Static assets and freshness
 
 Run `npm run portraits` to regenerate the two WebP sizes from the local
