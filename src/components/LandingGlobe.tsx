@@ -16,11 +16,17 @@ const noop = () => {};
  * pointer: same map, same drawing, no camera controls. The page scrolls over
  * it, so the canvas takes no pointer events (a wheel would zoom it).
  */
-export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning }: {
+export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning, dive, glow, named }: {
   meta: Meta; names: Names; t: Translate;
   answer: GlobeAnswer | null; activeId: string | null; detail: boolean;
   /** The catalogue turns slowly while no answer holds the eye. */
   turning: boolean;
+  /** While the model works, the camera goes `depth` times closer, towards the markers `towards`. */
+  dive: { depth: number; towards?: string[] } | null;
+  /** Project → Talent links lit while the model reads them. */
+  glow?: [string, string][];
+  /** Markers whose names always show. */
+  named?: string[];
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const loader = useRef<ReturnType<typeof loadPortraits> | null>(null);
@@ -28,7 +34,7 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
   const reduced = useReducedMotion() ?? false;
   const map = useMemo(() => catalogue(meta, names, t), [meta, names, t]);
   const next: GlobeState = {
-    map, answer, activeId, detail, reduced, hero: false, decorative: true, paused: !turning,
+    map, answer, activeId, detail, glow, named, reduced, hero: false, decorative: true, paused: !turning,
     onHover: noop, onPin: noop, onOpen: noop, onSelect: noop,
   };
   const state = useRef(next);
@@ -44,6 +50,12 @@ export function LandingGlobe({ meta, names, t, answer, activeId, detail, turning
       camera.current = null;
     };
   }, []);
+  useEffect(() => {
+    const instance = camera.current;
+    if (!instance) return;
+    if (dive) instance.diveTo(dive.depth, dive.towards);
+    else instance.reset("zoom");
+  }, [dive]);
   useEffect(() => {
     const portraits = loadPortraits(map, () => camera.current?.update());
     loader.current = portraits;

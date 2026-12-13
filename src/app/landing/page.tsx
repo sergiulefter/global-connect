@@ -14,8 +14,9 @@ import { Badge } from "@/components/Badge";
 import { RouteView } from "@/components/CardDetail";
 import { FilterChip } from "@/components/FilterChip";
 import { LandingGlobe } from "@/components/LandingGlobe";
-import { NeuralNet } from "@/components/NeuralNet";
-import { divisionIndexOf, OpportunityRow } from "@/components/OpportunityCard";
+import { catalogue, type Catalogue } from "@/components/globe-map";
+import { divisionIndexOf } from "@/components/OpportunityCard";
+import { edgeOf } from "@/components/compare";
 import { ScoreMark } from "@/components/ScoreMark";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { chipsFor } from "@/components/query-chips";
@@ -35,15 +36,76 @@ const afterApproval: Answer = {
   opportunities: answer.opportunities.filter((o) => !o.members.some((m) => m.id === snapshot.unavailableId)),
 };
 
-const STEPS = ["ask", "interpret", "engine", "why", "pitch", "approve"] as const;
+const STEPS = ["ask", "engine", "why", "pitch", "approve"] as const;
 const STAGES = ["hero", ...STEPS, "close"] as const;
 type Stage = (typeof STAGES)[number];
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** How long each stage plays once it is reached, in seconds. */
-const DURATION: Record<Stage, number> = { hero: 1, ask: 2.2, interpret: 3.2, engine: 2.4, why: 3, pitch: 4.6, approve: 4, close: 1 };
+const DURATION: Record<Stage, number> = { hero: 1, ask: 5.4, engine: 2.4, why: 3.4, pitch: 4.6, approve: 4.4, close: 1 };
 
 const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
+
+/*
+  What the model reads, as real Project → Talent links of the Globe.
+  The question: the Anchor, NIBIRU, and the people of its shows, lit in a
+  wave that spreads out from NIBIRU. The Pitch: the Connection Path of the
+  card, the one "Drumul" shows, kept lit while the camera goes in.
+*/
+const anchorId = answer.anchor!.id;
+const READ_QUESTION: [string, string][] = meta.projects
+  .filter((p) => p.id === anchorId || p.parentId === anchorId)
+  .flatMap((p) => p.talentIds.map((id): [string, string] => [p.id, id]));
+const READ_CARD: [string, string][] = (() => {
+  const path = focus.connectionPaths[0];
+  const ids = [path.fromId, ...(path.viaTalentId ? [path.viaTalentId] : []), path.toId];
+  return path.projectIds.flatMap((project, i): [string, string][] => [[project, ids[i]], [project, ids[i + 1]]]);
+})();
+/** Where the camera goes: towards NIBIRU for the question, towards the people of the path for the Pitch. */
+const DIVE_QUESTION = { depth: 2.4, towards: [anchorId] };
+const DIVE_CARD = { depth: 2, towards: [...new Set(READ_CARD.map(([, talent]) => talent))] };
+/** How many of the question's links light up: the ones around NIBIRU, in view once the camera is inside. */
+const WAVE = 48;
+/** The question's links, nearest to the Anchor on the Globe first. */
+function waveFrom(map: Catalogue): [string, string][] {
+  const at = new Map(map.markers.map((m) => [m.id, m]));
+  const origin = at.get(anchorId)!;
+  const distance = ([project]: [string, string]) => {
+    const m = at.get(project)!;
+    return Math.hypot(m.x - origin.x, m.y - origin.y, m.z - origin.z);
+  };
+  return [...READ_QUESTION].sort((a, b) => distance(a) - distance(b)).slice(0, WAVE);
+}
+/**
+ * The links lit at a moment of a stage where the model works. An empty list
+ * still counts: from the first frame inside, the other links stay quiet.
+ */
+function glowAt(stage: Stage, local: number, wave: [string, string][]): [string, string][] {
+  if (stage === "pitch") return READ_CARD;
+  return wave.slice(0, Math.ceil(span(local, 0.3, 0.95) * wave.length));
+}
+/*
+  The size of the gap, computed from the data on this page: of all pairs of
+  the group's own Talents, how many share no Project, and how many of those
+  already have someone in common (a Talent who shares a Project with each:
+  distance 2, as the Engine counts it).
+*/
+const GAP = (() => {
+  const circle = new Map<string, Set<string>>();
+  for (const p of meta.projects) {
+    for (const a of p.talentIds) for (const b of p.talentIds) if (a !== b) circle.set(a, (circle.get(a) ?? new Set<string>()).add(b));
+  }
+  const own = meta.talents.filter((x) => !x.isExternal).map((x) => x.id);
+  let pairs = 0, apart = 0, bridged = 0;
+  own.forEach((a, i) => own.slice(i + 1).forEach((b) => {
+    pairs++;
+    const ofA = circle.get(a) ?? new Set<string>(), ofB = circle.get(b) ?? new Set<string>();
+    if (ofA.has(b)) return;
+    apart++;
+    if ([...ofA].some((id) => ofB.has(id))) bridged++;
+  }));
+  return { apartShare: Math.round((apart / pairs) * 100), bridged };
+})();
 /** Part of a stage's timeline, from `a` to `b`, as 0 to 1. */
 const span = (local: number, a: number, b: number) => clamp01((local - a) / (b - a));
 
@@ -158,61 +220,60 @@ export default function LandingPage() {
   const { index, stage, local: l, goTo } = useStory();
 
   useEffect(() => { document.title = t("landing.pageTitle"); }, [t]);
+  const wave = useMemo(() => waveFrom(catalogue(meta, names, t)), [names, t]);
 
   // What the Globe shows in each stage.
-  const approved = stage === "approve" && l >= 0.6;
-  const shown = stage === "approve" ? (approved ? afterApproval : answer) : answer;
-  const withAnswer = stage === "engine" || stage === "why" || stage === "pitch" || stage === "approve";
-  const detail = stage === "why" || stage === "pitch";
-  const activeId = detail ? focus.id : withAnswer ? shown.opportunities[0]?.id ?? null : null;
+  const approved = (stage === "approve" && l >= 0.6) || stage === "close";
+  const shown = approved ? afterApproval : answer;
+  const withAnswer = stage === "engine" || stage === "why" || stage === "pitch" || stage === "approve" || stage === "close";
+  const detail = stage === "why";
+  const activeId = stage === "why" || stage === "pitch" ? focus.id : withAnswer ? shown.opportunities[0]?.id ?? null : null;
   const active = shown.opportunities.find((o) => o.id === activeId);
-  const net = stage === "interpret" || stage === "pitch";
+  // While the model works, the camera is inside the Globe: no answer, the real links it reads light up.
+  const net = stage === "ask" || stage === "pitch";
+  // The question types itself, then the model reads it, then its filters land in the Composer.
+  const typed = stage === "ask" ? span(l, 0.02, 0.32) : 1;
 
   return (
     <>
       <Backdrop divisionIndex={withAnswer && active ? divisionIndexOf(meta, active.members[0].divisionId) : null} globe />
       <TopBar t={t} lang={lang} setLang={setLang} />
-      <SectionRail t={t} index={index} goTo={goTo} />
+      <SectionRail t={t} index={index} goTo={goTo} quiet={net} />
       <main>
           <div className="fixed inset-0 h-svh overflow-hidden">
-            <div className="grid h-full grid-rows-[44%_1fr] pt-14 lg:grid-cols-[minmax(400px,480px)_1fr] lg:grid-rows-1">
+            <div className="grid h-full grid-rows-[44%_1fr] pt-14 lg:grid-cols-[minmax(460px,44%)_1fr] lg:grid-rows-1">
               {/* The stage: the Globe of the app, the Composer and the model. */}
               <div className="relative min-h-0 lg:order-2">
-                {withAnswer && (
+                {withAnswer && !net && (
                   <div className="absolute inset-x-6 top-4 z-10 flex flex-col items-center text-center lg:top-8">
                     <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", answer.anchor!.type)}</div>
                     <h2 className="mt-2 max-w-full truncate text-lg font-semibold lg:text-xl">{answer.anchor!.name}</h2>
                     <span className="mt-3 size-3 rounded-full border border-text bg-stage ring-4 ring-mark" />
                   </div>
                 )}
+                {/* Inside the Globe, a round vignette replaces the square edges of the canvas. */}
                 <motion.div
                   className="absolute inset-x-0 top-20 bottom-4 lg:top-28 lg:bottom-28"
-                  animate={{ opacity: net ? 0.16 : 1, scale: stage === "hero" || stage === "close" ? 1.06 : 1 }}
+                  style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
+                  initial={false}
+                  animate={{
+                    scale: stage === "hero" || stage === "close" ? 1.06 : 1,
+                    "--reach": net ? "52%" : "75%",
+                    "--solid": net ? "35%" : "100%",
+                  }}
                   transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
                 >
                   <LandingGlobe meta={meta} names={names} t={t}
-                    answer={withAnswer ? shown : null} activeId={activeId} detail={detail}
-                    turning={!withAnswer} />
+                    answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
+                    turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null} glow={net ? glowAt(stage, l, wave) : undefined}
+                    named={stage === "ask" ? [anchorId] : stage === "pitch" ? DIVE_CARD.towards : undefined} />
                 </motion.div>
                 <AnimatePresence>
-                  {net && (
-                    <motion.div key={stage} className="absolute inset-0 z-10 grid place-items-center px-4 pt-16 pb-24 lg:px-12 lg:pb-40"
-                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                      transition={{ duration: reduce ? 0 : 0.4 }}>
-                      {stage === "interpret"
-                        ? <InterpretNet t={t} names={names} local={l} />
-                        : <PitchNet t={t} names={names} local={l} />}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-                <AnimatePresence>
-                  {(stage === "ask" || stage === "interpret") && (
-                    <motion.div className={`absolute inset-x-4 bottom-3 z-20 flex justify-center lg:bottom-10 ${stage === "interpret" ? "max-lg:hidden" : ""}`}
+                  {stage === "ask" && (
+                    <motion.div className="absolute inset-x-4 bottom-3 z-20 flex justify-center lg:bottom-10"
                       initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
                       transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}>
-                      <ComposerReplay t={t} names={names} lang={lang}
-                        typed={stage === "ask" ? span(l, 0.05, 0.6) : 1}
-                        chips={stage === "interpret" ? span(l, 0.62, 0.82) : 0} />
+                      <ComposerReplay t={t} names={names} lang={lang} typed={typed} chips={span(l, 0.84, 0.97)} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -260,8 +321,8 @@ function TopBar({ t, lang, setLang }: { t: Translate; lang: "ro" | "en"; setLang
   );
 }
 
-/** Where the story is: one tick per section, the current one longer and named. */
-function SectionRail({ t, index, goTo }: { t: Translate; index: number; goTo: (index: number) => void }) {
+/** Where the story is: one tick per section, the current one longer and named. Quiet: the name only on hover, so it never covers the model's network. */
+function SectionRail({ t, index, goTo, quiet }: { t: Translate; index: number; goTo: (index: number) => void; quiet: boolean }) {
   const reduce = useReducedMotion() ?? false;
   return (
     <nav aria-label={t("landing.sections")} className="fixed top-1/2 right-3 z-40 -translate-y-1/2 lg:right-6">
@@ -273,7 +334,7 @@ function SectionRail({ t, index, goTo }: { t: Translate; index: number; goTo: (i
               <button type="button" onClick={() => goTo(i)} aria-current={on ? "step" : undefined} aria-label={t(`landing.section.${s}`)}
                 className="focus-ring group flex h-7 items-center justify-end gap-3 rounded-control pl-2">
                 <span className={`hidden text-xs whitespace-nowrap transition-[opacity,transform] duration-200 ease-out lg:inline ${
-                  on ? "translate-x-0 text-text opacity-100" : "translate-x-1 text-text-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                  on && !quiet ? "translate-x-0 text-text opacity-100" : on ? "translate-x-0 text-text opacity-0 group-hover:opacity-100" : "translate-x-1 text-text-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                 }`}>
                   <span className="tabular mr-2 text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
                   {t(`landing.section.${s}`)}
@@ -294,54 +355,52 @@ function SectionRail({ t, index, goTo }: { t: Translate; index: number; goTo: (i
 }
 
 /** The words of a step. Alone (no piece of the app beside it), it is larger and centred. */
-function StepHead({ n, tag, title, body, solo = false }: { n: number; tag?: string; title: string; body: ReactNode; solo?: boolean }) {
+function StepHead({ n, title, body, solo = false }: { n: number; title: string; body: ReactNode; solo?: boolean }) {
   return (
     <div className={solo ? "flex h-full flex-col lg:justify-center lg:pb-24" : "shrink-0"}>
-      <div className="globe-caption flex items-center gap-3 text-text-muted">
-        <span className="tabular">{String(n).padStart(2, "0")}</span>
-        {tag && <span className="rounded-full border border-line-strong px-2 py-0.5 tracking-[0.1em]">{tag}</span>}
-      </div>
-      <h2 className={`mt-3 text-xl font-semibold ${solo ? "lg:mt-4 lg:text-(length:--globe-display) lg:leading-[1.05] lg:tracking-tight" : ""}`}>{title}</h2>
-      <p className={`mt-3 max-w-md text-base text-text-muted max-lg:line-clamp-2 ${solo ? "lg:mt-6 lg:text-md" : ""}`}>{body}</p>
+      <div className="globe-caption tabular text-text-muted">{String(n).padStart(2, "0")}</div>
+      <h2 className={`mt-3 text-xl font-semibold text-balance ${solo ? "lg:mt-4 lg:text-(length:--globe-display) lg:leading-[1.05] lg:tracking-tight" : "lg:text-2xl lg:tracking-tight"}`}>{title}</h2>
+      <p className={`mt-3 max-w-lg text-base text-pretty text-text-muted max-lg:line-clamp-3 ${solo ? "lg:mt-6 lg:text-md" : ""}`}>{body}</p>
     </div>
   );
 }
 
 function StoryPanel({ stage, local, t, names, approved }: { stage: Stage; local: number; t: Translate; names: Names; approved: boolean }) {
   const n = STEPS.indexOf(stage as (typeof STEPS)[number]) + 1;
+  const path = focus.connectionPaths[0];
   switch (stage) {
     case "hero":
       return <Hero t={t} />;
     case "ask":
       return <StepHead solo n={n} title={t("landing.ask.title")} body={t("landing.ask.body")} />;
-    case "interpret":
-      return <StepHead solo n={n} tag={t("landing.interpret.tag")} title={t("landing.interpret.title")} body={t("landing.interpret.body")} />;
     case "engine":
       return (
         <>
-          <StepHead n={n} tag={t("landing.engine.tag")} title={t("landing.engine.title")} body={t("landing.engine.body")} />
+          <StepHead n={n} title={t("landing.engine.title")} body={t("landing.engine.body")} />
           <ResultRows list={answer.opportunities} count={Math.ceil(span(local, 0, 0.5) * 5)} t={t} names={names} />
         </>
       );
-    case "why":
+    case "why": {
+      const count = meta.projects.filter((p) => p.parentId === answer.anchor!.id && p.talentIds.includes(path.toId)).length;
       return (
         <>
           <StepHead n={n} title={t("landing.why.title")}
-            body={t("landing.why.body", { name: names.talent(focus.connectionPaths[0].fromId), via: names.talent(focus.connectionPaths[0].viaTalentId ?? ""), anchor: answer.anchor!.name })} />
+            body={t("landing.why.body", { name: names.talent(path.fromId), via: names.talent(path.viaTalentId ?? ""), to: names.talent(path.toId), anchor: answer.anchor!.name, count })} />
           <WhyPanel local={local} t={t} names={names} />
         </>
       );
+    }
     case "pitch":
       return (
         <>
-          <StepHead n={n} tag={t("landing.pitch.tag")} title={t("landing.pitch.title")} body={t("landing.pitch.body")} />
+          <StepHead n={n} title={t("landing.pitch.title")} body={t("landing.pitch.body")} />
           <PitchCard local={local} t={t} names={names} />
         </>
       );
     case "approve":
       return (
         <>
-          <StepHead n={n} tag={t("landing.approve.tag")} title={t("landing.approve.title")} body={t("landing.approve.body")} />
+          <StepHead n={n} title={t("landing.approve.title")} body={t("landing.approve.body", { name: names.talent(snapshot.unavailableId) })} />
           <ApprovePanel local={local} t={t} names={names} approved={approved} />
         </>
       );
@@ -351,27 +410,25 @@ function StoryPanel({ stage, local, t, names, approved }: { stage: Stage; local:
 }
 
 function Hero({ t }: { t: Translate }) {
-  const counts = [
-    [meta.talents.length, t("landing.countTalents")],
-    [meta.projects.length, t("landing.countProjects")],
-    [meta.brands.length, t("landing.countBrands")],
+  const stats = [
+    [GAP.apartShare, "%", t("landing.stat.apart")],
+    [GAP.bridged, "", t("landing.stat.bridged")],
   ] as const;
   return (
-    <div className="flex h-full flex-col lg:justify-center lg:pb-24">
-      <div className="globe-caption text-text-muted">{t("landing.eyebrow")}</div>
-      <h1 className="mt-4 text-xl font-semibold tracking-tight lg:text-(length:--globe-display) lg:leading-[1.02]">
+    <div className="flex h-full flex-col lg:justify-center lg:pb-16">
+      <h1 className="text-xl font-semibold tracking-tight text-balance lg:text-(length:--globe-display) lg:leading-[1.02]">
         {t("landing.headline")}
       </h1>
-      <p className="mt-4 max-w-md text-base text-text-muted lg:mt-6 lg:text-md">{t("landing.sub")}</p>
-      <dl className="mt-6 flex gap-6 lg:mt-8">
-        {counts.map(([value, label]) => (
+      <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-8 lg:mt-10">
+        {stats.map(([value, unit, label]) => (
           <div key={label} className="flex flex-col">
-            <dt className="order-2 text-xs text-text-subtle">{label}</dt>
-            <dd className="tabular order-1 text-lg font-semibold lg:text-xl"><ScoreCount value={value} /></dd>
+            <dt className="order-2 mt-1 text-xs text-text-muted">{label}</dt>
+            <dd className="tabular order-1 text-xl font-semibold lg:text-2xl"><ScoreCount value={value} />{unit}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <p className="mt-8 max-w-xl text-base text-text-muted lg:text-md">{t("landing.sub")}</p>
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Link href="/" className="focus-ring group inline-flex h-11 items-center gap-2 rounded-control bg-text px-5 text-base font-medium text-text-on-light">
           {t("landing.enter")}
           <ArrowRight aria-hidden className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -432,45 +489,36 @@ function ComposerReplay({ t, names, lang, typed, chips }: { t: Translate; names:
   );
 }
 
-function InterpretNet({ t, names, local }: { t: Translate; names: Names; local: number }) {
-  const chips = chipsFor(answer.query, meta, names, t);
-  const short = (s: string) => (s.length > 26 ? s.slice(0, 25) + "…" : s);
+/** One line of the ranking, without the controls of the app. */
+function LandingRow({ o, list, rank, t, names, marked }: { o: Opportunity; list: Opportunity[]; rank: number; t: Translate; names: Names; marked?: boolean }) {
+  const member = o.members[0];
+  const edge = edgeOf(o, list);
   return (
-    <div className="aspect-[720/380] w-full max-w-3xl">
-      <NeuralNet label={t("landing.interpret.net")} live progress={span(local, 0.05, 0.7)}
-        inputs={t("landing.interpret.tokens").split("|")}
-        outputs={chips.map((c) => short(c.value))} />
+    <div className={`grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 rounded-panel px-3 py-2.5 transition-colors duration-300 ${marked ? "bg-mark" : ""}`}>
+      <span className="tabular text-xs text-text-subtle">{String(rank).padStart(2, "0")}</span>
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span className="size-2 shrink-0 self-center rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, member.divisionId)) }} />
+          <span className="truncate text-base font-semibold">{member.name}</span>
+          <span className="shrink-0 text-xs text-text-muted">{names.enumLabel("talentType", member.type)}</span>
+          {member.isExternal && <Badge>{t("card.external")}</Badge>}
+        </div>
+        {edge && <p className="mt-0.5 truncate text-xs text-text-muted">{reasonSentence(edge.reason, o, names)}</p>}
+      </div>
+      <ScoreMark score={o.score} />
     </div>
   );
 }
 
-function PitchNet({ t, names, local }: { t: Translate; names: Names; local: number }) {
-  const path = focus.connectionPaths[0];
-  const facts = [
-    names.talent(path.fromId),
-    names.talent(path.viaTalentId ?? ""),
-    names.talent(path.toId),
-    ...path.projectIds.map((id) => names.project(id)),
-    names.enumLabel("platform", "youtube"),
-  ].map((s) => (s.length > 22 ? s.slice(0, 21) + "…" : s));
+function ResultRows({ list, count, t, names, note, markedId }: { list: Opportunity[]; count: number; t: Translate; names: Names; note?: string; markedId?: string }) {
   return (
-    <div className="aspect-[720/380] w-full max-w-3xl">
-      <NeuralNet label={t("landing.pitch.net")} live progress={span(local, 0.0, 0.45)}
-        inputs={facts} outputs={[t("landing.pitch.outTitle"), t("landing.pitch.outText")]} />
-    </div>
-  );
-}
-
-function ResultRows({ list, count, t, names, note }: { list: Opportunity[]; count: number; t: Translate; names: Names; note?: string }) {
-  return (
-    <div inert className="glass mt-6 min-h-0 overflow-hidden rounded-panel px-1 pb-1 lg:mt-8">
-      {note && <p className="px-3 pt-3 pb-2 text-xs text-text-muted">{note}</p>}
+    <div inert className="glass mt-6 min-h-0 shrink-0 overflow-hidden rounded-panel p-1 lg:mt-8">
+      {note && <p className="px-3 pt-2 pb-1 text-xs text-text-muted">{note}</p>}
       <AnimatePresence initial={false}>
         {list.slice(0, count).map((o, i) => (
           <motion.div key={o.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: EASE }} className={i >= 3 ? "max-lg:hidden" : undefined}>
-            <OpportunityRow o={o} list={list} meta={meta} t={t} names={names} rank={i + 1}
-              active={i === 0} pinned={false} onHover={() => {}} onPin={() => {}} onOpen={() => {}} />
+            transition={{ duration: 0.36, ease: EASE }} className={`${i > 0 ? "border-t border-line" : ""} ${i >= 3 ? "max-lg:hidden" : ""}`}>
+            <LandingRow o={o} list={list} rank={i + 1} t={t} names={names} marked={o.members.some((m) => m.id === markedId)} />
           </motion.div>
         ))}
       </AnimatePresence>
@@ -482,6 +530,7 @@ function WhyPanel({ local, t, names }: { local: number; t: Translate; names: Nam
   const reduce = useReducedMotion() ?? false;
   const member = focus.members[0];
   const rank = answer.opportunities.indexOf(focus) + 1;
+  const strongest = focus.reasons.filter((r) => r.applicable).sort((a, b) => b.points - a.points).slice(0, 3);
   return (
     <div inert className="glass-strong glow-corner mt-6 min-h-0 overflow-hidden rounded-panel p-4 lg:mt-8"
       style={{ ["--active-division" as string]: divisionVar(divisionIndexOf(meta, member.divisionId)) }}>
@@ -503,20 +552,15 @@ function WhyPanel({ local, t, names }: { local: number; t: Translate; names: Nam
         <RouteView path={focus.connectionPaths[0]} delay={0.2} o={focus} meta={meta} t={t} names={names} reduce={reduce} />
       </div>
       <div className="mt-4 border-t border-line pt-4 max-lg:hidden">
-        <h3 className="mb-3 text-xs font-medium text-text-subtle">{t("card.whyScore")}</h3>
+        <h3 className="mb-3 text-xs font-medium text-text-subtle">{t("landing.why.reasons")}</h3>
         <ul className="flex flex-col gap-2.5">
-          {focus.reasons.map((r, i) => {
-            const fill = span(local, 0.15 + i * 0.05, 0.4 + i * 0.05);
-            return (
-              <li key={r.component} className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-xs" title={reasonSentence(r, focus, names)}>
-                <span className="truncate text-text-muted">{t(`reason.${r.component}.label`)}</span>
-                <span className="h-0.5 overflow-hidden rounded-full bg-meter-track">
-                  <span className="block h-full origin-left bg-meter-fill" style={{ width: `${(r.points / r.maxPoints) * 100}%`, transform: `scaleX(${fill})` }} />
-                </span>
-                <span className="tabular text-right text-text-muted">{t("card.points", { points: r.points, maxPoints: r.maxPoints })}</span>
-              </li>
-            );
-          })}
+          {strongest.map((r, i) => (
+            <li key={r.component} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 text-base transition-opacity duration-300"
+              style={{ opacity: span(local, 0.2 + i * 0.12, 0.35 + i * 0.12) }}>
+              <span>{reasonSentence(r, focus, names)}</span>
+              <span className="tabular text-xs text-text-subtle">{t("card.points", { points: r.points, maxPoints: r.maxPoints })}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
@@ -546,63 +590,72 @@ function PitchCard({ local, t, names }: { local: number; t: Translate; names: Na
 function ApprovePanel({ local, t, names, approved }: { local: number; t: Translate; names: Names; approved: boolean }) {
   const name = names.talent(snapshot.unavailableId);
   const sentence = t("landing.approve.typed", { name });
-  const typed = sentence.slice(0, Math.round(span(local, 0.02, 0.28) * sentence.length));
-  const proposal = local >= 0.32;
-  const pressing = local >= 0.52 && !approved;
+  const typed = sentence.slice(0, Math.round(span(local, 0.02, 0.26) * sentence.length));
+  const proposal = local >= 0.3;
+  const pressing = local >= 0.5 && !approved;
   const hidden = t("results.hiddenOne", { reasons: t("results.hiddenReason.unavailable") });
   return (
     <div inert className="mt-6 flex min-h-0 flex-col gap-3 lg:mt-8">
-      <div className="rounded-panel border border-line bg-raised px-4 py-3 text-md">
+      <div className="rounded-panel border border-line bg-raised px-4 py-3 text-base">
         {typed}
         {typed.length < sentence.length && <span aria-hidden className="ml-0.5 inline-block h-5 w-px translate-y-1 animate-pulse bg-text" />}
       </div>
       <AnimatePresence>
         {proposal && (
           <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}
-            className="glass-strong rounded-panel p-4">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-base font-semibold">{name}</span>
-              <Badge>{approved ? <span className="inline-flex items-center gap-1"><Check className="size-3" aria-hidden />{t("landing.approve.approved")}</span> : t("landing.approve.pending")}</Badge>
+            className="glass-strong flex items-center gap-4 rounded-panel px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs text-text-subtle">{name} · {t("landing.approve.field")}</div>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-base">
+                <span className="text-text-muted line-through decoration-text-subtle">{t("landing.approve.available")}</span>
+                <ArrowRight aria-hidden className="size-3.5 self-center text-text-subtle" />
+                <span className="font-medium">{t("landing.approve.unavailable")}</span>
+              </div>
             </div>
-            <div className="mt-3 text-xs text-text-subtle">{t("landing.approve.field")}</div>
-            <div className="mt-1 grid grid-cols-2 gap-3 text-xs">
-              <div><div className="text-text-subtle">{t("landing.approve.before")}</div><div className="mt-0.5 text-base">{t("landing.approve.available")}</div></div>
-              <div className="rounded-control bg-mark px-2 py-1"><div className="text-text-subtle">{t("landing.approve.after")}</div><div className="mt-0.5 text-base">{t("landing.approve.unavailable")}</div></div>
-            </div>
-            {!approved && (
-              <div className="mt-4 flex">
-                <span className={`inline-flex h-9 items-center rounded-control bg-text px-4 text-xs font-medium text-text-on-light transition-transform duration-150 ${pressing ? "scale-95" : ""}`}>
+            {approved
+              ? <Badge><span className="inline-flex items-center gap-1"><Check className="size-3" aria-hidden />{t("landing.approve.approved")}</span></Badge>
+              : (
+                <span className={`inline-flex h-9 shrink-0 items-center rounded-control bg-text px-4 text-xs font-medium text-text-on-light transition-transform duration-150 ${pressing ? "scale-95" : ""}`}>
                   {t("landing.approve.button")}
                 </span>
-              </div>
-            )}
+              )}
           </motion.div>
         )}
       </AnimatePresence>
-      {approved && <ResultRows list={afterApproval.opportunities} count={3} t={t} names={names} note={hidden} />}
+      <ResultRows list={(approved ? afterApproval : answer).opportunities} count={3} t={t} names={names}
+        note={approved ? hidden : undefined} markedId={proposal && !approved ? snapshot.unavailableId : undefined} />
     </div>
   );
 }
 
 function Close({ t }: { t: Translate }) {
-  const lines = [t("landing.close.line1"), t("landing.close.line2"), t("landing.close.line3")];
+  const gains = [t("landing.close.gain1"), t("landing.close.gain2"), t("landing.close.gain3")];
   return (
-    <div className="flex h-full flex-col lg:justify-center lg:pb-24">
+    <div className="flex h-full flex-col lg:justify-center lg:pb-16">
       <h2 className="text-xl font-semibold tracking-tight lg:text-(length:--globe-display) lg:leading-[1.05]">
-        {lines.map((line, i) => (
-          <motion.span key={i} className={`block ${i === 2 ? "text-text" : "text-text-muted"}`}
+        {[t("landing.close.line1"), t("landing.close.line2")].map((line, i) => (
+          <motion.span key={i} className={`block ${i === 0 ? "text-text-muted" : "text-text"}`}
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.12 * i, ease: EASE }}>
             {line}
           </motion.span>
         ))}
       </h2>
-      <p className="mt-6 max-w-md text-base text-text-muted">{t("landing.close.facts")}</p>
+      <ul className="mt-10 flex max-w-xl flex-col gap-3">
+        {gains.map((p, i) => (
+          <motion.li key={i} className="flex gap-3 text-base text-text-muted"
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, delay: 0.3 + 0.1 * i, ease: EASE }}>
+            <Check aria-hidden className="mt-1 size-4 shrink-0 text-text" />
+            {p}
+          </motion.li>
+        ))}
+      </ul>
       <div className="mt-8">
-        <Link href="/" className="focus-ring inline-flex h-11 items-center rounded-control bg-text px-5 text-base font-medium text-text-on-light">
-          {t("landing.open")}
+        <Link href="/" className="focus-ring group inline-flex h-11 items-center gap-2 rounded-control bg-text px-5 text-base font-medium text-text-on-light">
+          {t("landing.close.cta")}
+          <ArrowRight aria-hidden className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
         </Link>
       </div>
-      <p className="mt-8 max-w-md text-xs text-text-subtle">{t("landing.close.data")} {t("landing.snapshot")}.</p>
+      <p className="mt-10 max-w-xl text-xs text-text-subtle">{t("landing.close.data")} {t("landing.snapshot")}.</p>
     </div>
   );
 }
