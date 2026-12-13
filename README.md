@@ -8,7 +8,6 @@
 <p align="center">
   <a href="https://globalconnect.sergiulefter.com/app"><strong>Open the app</strong></a> ·
   <a href="https://globalconnect.sergiulefter.com/">Take the tour</a> ·
-  <a href="https://globalconnect.sergiulefter.com/assets/global-connect.pptx">Presentation (PPTX)</a> ·
   <a href="#run-locally">Run locally</a> ·
   <a href="docs/README.md">Technical docs</a>
 </p>

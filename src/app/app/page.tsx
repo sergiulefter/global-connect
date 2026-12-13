@@ -18,7 +18,6 @@ import { resolveProfile } from "@/engine/profiles";
 import { FactList } from "@/components/FactList";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { Header } from "@/components/Header";
-import { HomepageLinks } from "@/components/HomepageLinks";
 import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
@@ -76,7 +75,7 @@ type AskState =
   | { status: "error"; code: string };
 
 export default function AskPage() {
-  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion, linksDismissed, dismissLinks } = useApp();
+  const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
   const reduce = useReducedMotion();
   const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
@@ -707,8 +706,6 @@ export default function AskPage() {
             />
           </section>
         )}
-
-        {homepage && !linksDismissed && <HomepageLinks t={t} onClose={dismissLinks} />}
 
         {exploring && (
           <h1 aria-hidden={!homepage}

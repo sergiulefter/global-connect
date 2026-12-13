@@ -189,7 +189,6 @@ on hover.
 |-----------|-------|
 | Backdrop | Moving mesh background (`@paper-design/shaders-react`, `MeshGradient`); colours read from the tokens, mixed with the active Division colour |
 | Header | Glass. On the left, the logo and product name form one link to the landing page (`/`) on Ask and Edit. Keep the link accessible by product name when only the logo is visible. Ask and Edit navigation follows, with the pending count on Edit. Centre, on the Ask screen: Anchor select, Explore and Result Type control, "Filters" button with a count. Right: AI Switch, language selector |
-| HomepageLinks | Strong glass popup at the top right of the centred Explore homepage below the Header. Show the GitHub mark beside the repository link at every width, the presentation and an X to dismiss. Keep the links in one compact row on phones and short screens. |
 | Button | `primary` (`text` fill, `text-on-light` text), `secondary` (`line` border), `ghost` (text only). A destructive action is `secondary` with an icon and a clear verb |
 | TextInput | Label above, 44 px high, `raised` |
 | Select | Searchable popover version for Talents and for the Anchor (grouped by kind) |

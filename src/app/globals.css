@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* Leave enough space above the centred greeting for the full links popup. */
-@custom-variant tall (@media (height >= 38rem));
-
 /*
   Theme: the only place with colour values, font names and type sizes
   (docs/02-ui/design-system.md). Tailwind's default palette and type scale
