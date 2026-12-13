@@ -369,3 +369,13 @@ people or groups. Never select a Project as an answer. Missing or unknown
 Talent is a refusal, never a stand-in. For Pitch validate the complete
 Opportunity by rerunning the Engine, then describe its Project as the
 Project Anchor with the Talent as Candidate.
+
+### Project Ideas
+
+For an explicit new concept with a named Talent use `ideas`, keeping the
+requested type (an unspecified new show is a video series). Leave format
+selection to the Engine when none is requested. Asking who could join a
+Talent for a song still requests people. Pitch writes a new concept only
+for the verified group and resolved type, including on revisions. Existing
+catalogue formats are excluded as destinations for an idea. A user asking
+for a plan, lyrics or a script still gets the out-of-scope warning.

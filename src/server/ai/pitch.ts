@@ -126,6 +126,9 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   if (opportunity.project) {
     input.query = { ...body.query, resultType: "people", anchorType: "project", anchorId: opportunity.project.id };
   }
+  if (opportunity.ideaType) {
+    input.query = { ...body.query, resultType: "groups", projectType: opportunity.ideaType };
+  }
   const facts = pitchFacts(input, store.data, today);
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];

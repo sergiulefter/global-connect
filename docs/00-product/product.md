@@ -170,3 +170,10 @@ limit and show a supported question in the interface language. This includes
 price lookups, popularity rankings, campaign plans and general conversation.
 A casting budget or a request for people for a campaign remains supported.
 Done means no search is run, including when a previous search is on screen.
+
+## New Project for a Talent
+
+Ask for a Project Idea for one Talent. The Engine supplies a format and
+partners. Pitch supplies the creative concept on the selected card.
+Done means the format and group work in Manual Mode too, only Pitch
+requires the model after Interpret, and no Project is created.

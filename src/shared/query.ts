@@ -17,7 +17,7 @@ import {
 export const anchorTypeSchema = z.enum(["talent", "project", "brand", "genre", "segment"]);
 export type AnchorType = z.infer<typeof anchorTypeSchema>;
 
-export const resultTypeSchema = z.enum(["people", "groups", "projects"]);
+export const resultTypeSchema = z.enum(["people", "groups", "projects", "ideas"]);
 export type ResultType = z.infer<typeof resultTypeSchema>;
 
 export const goalSchema = z.enum(["new_audience", "similar_audience", "balanced"]);
@@ -83,7 +83,10 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   if (q.resultType === "projects" && (q.anchorType !== "talent" || q.differentDivisions)) {
     issue("resultType", "projects require a Talent Anchor without group constraints");
   }
-  if (q.roleSlots.length && (q.resultType !== "groups" || q.roleSlots.length > q.groupSize)) {
+  if (q.resultType === "ideas" && q.anchorType !== "talent") {
+    issue("resultType", "ideas require a Talent Anchor");
+  }
+  if (q.roleSlots.length && ((q.resultType !== "groups" && q.resultType !== "ideas") || q.roleSlots.length > q.groupSize)) {
     issue("roleSlots", "assign at most one slot per group member");
   }
   if (q.resultType === "groups" && q.anchorType !== null && q.anchorType !== "talent" && q.anchorType !== "project") {

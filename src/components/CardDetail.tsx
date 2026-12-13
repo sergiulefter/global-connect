@@ -24,7 +24,7 @@ export type PitchState =
   | { status: "error"; code: string };
 
 /** Revising the idea (ai.md): three ready requests and one typed in. */
-function PitchRequests({ t, disabled, onRevise }: { t: Translate; disabled: boolean; onRevise: (request: string) => void }) {
+function PitchRequests({ t, disabled, onRevise, newIdea }: { t: Translate; newIdea: boolean; disabled: boolean; onRevise: (request: string) => void }) {
   const [text, setText] = useState("");
   const ready = ["card.pitchAnother", "card.pitchBolder", "card.pitchExisting"] as const;
   const send = () => {
@@ -36,7 +36,7 @@ function PitchRequests({ t, disabled, onRevise }: { t: Translate; disabled: bool
   return (
     <div className="mt-4 flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {ready.map((key) => (
+        {ready.filter((key) => !newIdea || key !== "card.pitchExisting").map((key) => (
           <Button key={key} size="sm" disabled={disabled} onClick={() => onRevise(t(key))}>
             {t(key)}
           </Button>
@@ -234,7 +234,11 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
         <a className="text-xl font-semibold hover:underline" href={`/projects/${o.project.id}`}>{o.project.title}</a>
         <ProjectLine o={o} t={t} names={names} />
       </div>}
-      {!o.project && answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
+      {o.ideaType && <div className="mb-2">
+        <p className="text-md font-semibold">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</p>
+        {!answer.query.projectType && <p className="text-xs text-text-muted">{t("card.ideaFormat")}</p>}
+      </div>}
+      {!o.ideaType && !o.project && answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
       <h2 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
         {o.members.map((m) => (
           <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-2 overflow-hidden whitespace-nowrap">
@@ -357,7 +361,7 @@ export function CardDetail({
                   <Notice kind="error">{t(`errors.${pitch.reviseError}` as "errors.internal")}</Notice>
                 </div>
               )}
-              <PitchRequests t={t} disabled={pitch.revising} onRevise={onRevise} />
+              <PitchRequests t={t} newIdea={!!o.ideaType} disabled={pitch.revising} onRevise={onRevise} />
             </div>
           )}
         </Block>

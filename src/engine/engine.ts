@@ -3,6 +3,7 @@ import type { EngineResult } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { evidenceFor, missingCampaignHistory } from "./conditions";
 import { selectCandidates } from "./candidates";
+import { ideaType } from "./ideas";
 import { groupOpportunities } from "./groups";
 import { indexData } from "./indexData";
 import { rank } from "./order";
@@ -29,6 +30,16 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
     return { opportunities: [], hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: ["campaign_history_unavailable"] };
   }
   if (query.resultType === "projects") return projectsForTalent(query, data.projects, index, today);
+  if (query.resultType === "ideas") {
+    const projectType = query.projectType ?? ideaType(query.anchorId!, index);
+    const group: Query = { ...query, resultType: "groups", projectType };
+    const target = buildTarget(group, index);
+    const candidates = selectCandidates(group, target, index, today);
+    if (candidates.anchorUnavailable) return { opportunities: [], hidden: candidates.hidden, warnings: ["anchor_unavailable"] };
+    const opportunities = groupOpportunities(candidates.ids, target, group, index, today)
+      .map((o) => ({ ...o, ideaType: projectType }));
+    return { opportunities, hidden: candidates.hidden, warnings: [] };
+  }
   const target = buildTarget(query, index);
   const candidates = selectCandidates(query, target, index, today);
 

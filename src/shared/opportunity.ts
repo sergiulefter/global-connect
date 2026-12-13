@@ -143,6 +143,7 @@ export type Member = z.infer<typeof memberSchema>;
 export const opportunitySchema = z.strictObject({
   /** `people`: the Talent's id. `groups`: the member ids, ascending, joined with `+`. */
   id: z.string().min(1),
+  ideaType: projectTypeSchema.optional(),
   project: z.strictObject({
     id: idSchema, title: z.string(), type: projectTypeSchema, status: z.enum(["active", "proposed"]),
     profile: profileSchema.exclude(["auto"]),

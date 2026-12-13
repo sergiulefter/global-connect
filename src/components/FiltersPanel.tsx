@@ -149,7 +149,7 @@ export function FiltersPanel({
         <Toggles single values={profileSchema.options} selected={[draft.profile]} label={(v) => t(`history.${v}`)}
           onChange={(v) => set({ profile: v[0] ?? "auto" })} />
       </Group>
-      {draft.resultType === "groups" && <Group title={t("filters.roleSlots")}>
+      {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.roleSlots")}>
         <div className="grid gap-2">
           {Array.from({ length: Math.min(draft.groupSize, draft.roleSlots.length + 1) }, (_, i) =>
             <Choice key={i} label={t("history.slot", { n: i + 1 })} value={draft.roleSlots[i]}

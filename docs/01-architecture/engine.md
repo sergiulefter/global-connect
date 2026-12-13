@@ -461,3 +461,12 @@ if any are listed, and an intersection with explicitly requested Roles.
 Without listed Roles allow exploratory fits only when no Role is requested.
 Order by score descending then Project id ascending, then cut to limit.
 The Opportunity id is the Project id. Do not write to Active Data.
+
+## Project Ideas
+
+For `ideas` take the requested Project Type. If omitted, use the Talent’s
+most frequent realized Project Type, counting each credited Project once
+and treating an episode as video_series. Break ties by latest credited
+start date then type in ascending order. Without credits use video_series.
+Run the unmodified Talent Anchor group search with this type. Include
+the resolved type on each Opportunity. The Engine never creates a Project.

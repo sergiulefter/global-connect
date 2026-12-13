@@ -28,6 +28,7 @@ function MemberUnits({ o, meta, t, names, nameClass }: { o: Opportunity; meta: M
   if (o.project) return <span className={nameClass}>{o.project.title}</span>;
   return (
     <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      {o.ideaType && <span className="w-full text-xs text-text-muted">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</span>}
       {o.members.map((m) => (
         <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-1.5 overflow-hidden whitespace-nowrap">
           <span

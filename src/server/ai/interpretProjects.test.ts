@@ -50,3 +50,16 @@ it("builds Pitch for the selected Project only after checking the exact Engine c
   body.opportunity.project!.title = "Something else";
   await expect(pitch(body, store, TODAY, model.callModel)).rejects.toMatchObject({ code: "invalid_request" });
 });
+
+it("Pitch gets the Engine format and group for a new concept, never a catalogue placement", async () => {
+  const body = pitchBodySchema.parse(cardOf({ ...placement, resultType: "ideas", anchorId: "tal_micutzu", projectType: "video_series" }));
+  const platform = ideaPlatformNames(body, data)[0];
+  const model = fakeModel({ title: "Dublaj", text: `Micutzu prezintă un serial pe ${platform}. Publicul alege finalul.` });
+  await expect(pitch(body, store, TODAY, model.callModel)).resolves.toMatchObject({ cached: false });
+  expect(model.sent[0].user).toContain("NEW CONCEPT ONLY");
+  expect(model.sent[0].user).toContain("Planned project type: Serie video");
+  expect(model.sent[0].user).not.toContain("Formats that already exist");
+  for (const m of body.opportunity.members) expect(model.sent[0].user).toContain(m.name);
+  body.opportunity.ideaType = "film";
+  await expect(pitch(body, store, TODAY, model.callModel)).rejects.toMatchObject({ code: "invalid_request" });
+});

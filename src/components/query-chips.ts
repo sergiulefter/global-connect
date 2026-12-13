@@ -60,6 +60,7 @@ export function anchorLabel(query: Query, meta: Meta, names: Names): string {
 }
 
 export function resultTypeLabel(query: Query, t: Translate): string {
+  if (query.resultType === "ideas") return t("ask.ideas", { n: query.groupSize });
   if (query.resultType === "projects") return t("enum.resultType.projects");
   return query.resultType === "people" ? t("ask.resultPeople") : t("ask.resultGroup", { n: query.groupSize });
 }

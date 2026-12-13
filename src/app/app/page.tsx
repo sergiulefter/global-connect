@@ -113,7 +113,7 @@ export default function AskPage() {
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | { firstIdea: Query } | null>(null);
   const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
@@ -151,7 +151,8 @@ export default function AskPage() {
   /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
   const listPanelRef = useRef<HTMLElement>(null);
   const savedScrollRef = useRef(0);
-  const openedIndex = openId ? list.findIndex((o) => o.id === openId) : -1;
+  const openedIndex = typeof openId === "string" ? list.findIndex((o) => o.id === openId)
+    : openId?.firstIdea === query && !loading && list.length ? 0 : -1;
   const opened = openedIndex >= 0 ? list[openedIndex] : null;
   const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
   const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
@@ -280,7 +281,7 @@ export default function AskPage() {
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
         setQuery(r.query);
-        setOpenId(null);
+        setOpenId(r.query.resultType === "ideas" ? { firstIdea: r.query } : null);
         setPinnedId(null);
         setAsk({ status: "idle", warnings: r.warnings });
       })
@@ -349,7 +350,7 @@ export default function AskPage() {
     setOpenId(null);
   };
 
-  const resultValue = !query ? "explore" : query.resultType === "groups" ? `g${query.groupSize}` : query.resultType;
+  const resultValue = !query ? "explore" : query.resultType === "ideas" ? `idea${query.groupSize}` : query.resultType === "groups" ? `g${query.groupSize}` : query.resultType;
   const groupsAllowed = !query?.anchorType || query.anchorType === "talent" || query.anchorType === "project";
 
   const resultOptions = [
@@ -360,10 +361,16 @@ export default function AskPage() {
   ];
   const changeResult = (v: string) => {
     if (v === "explore") return explore();
+    setOpenId(null);
+    setPinnedId(null);
     const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
     if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], differentDivisions: false });
     else if (v === "people") update({ resultType: v, goal, groupSize: 2, roleSlots: [], differentDivisions: false });
-    else update({ intent: "rank", resultType: "groups", goal, groupSize: v === "g3" ? 3 : 2, roleSlots: query?.roleSlots.slice(0, v === "g3" ? 3 : 2) ?? [] });
+    else {
+      const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
+      update({ intent: "rank", resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize,
+        roleSlots: query?.roleSlots.slice(0, groupSize) ?? [] });
+    }
   };
 
   /* ---------- answer line ---------- */
@@ -382,12 +389,14 @@ export default function AskPage() {
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
-  const effectiveType = data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
+  const effectiveType = list[0]?.ideaType ?? data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
     : data?.anchor?.type === "project" ? meta?.projects.find((p) => p.id === data.anchor?.id)?.type ?? null : null);
   const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
   const answerLine = data
     ? data.query.unverified.length || missingCampaign ? t("history.paused")
     : data.facts ? t("history.total", { n: data.facts.length })
+    : data.query.resultType === "ideas"
+      ? t(list.length === 1 ? "results.ideaOne" : "results.ideas", { n: list.length, anchor: anchorName })
     : data.query.resultType === "projects"
       ? t(list.length === 1 ? "results.projectOne" : "results.projects", { n: list.length, anchor: anchorName })
     : !data.anchor && data.query.resultType === "people" ? t("history.people", { n: list.length })
@@ -428,7 +437,8 @@ export default function AskPage() {
             className="max-md:order-last max-md:w-full md:w-48 md:[&>div:last-child]:max-w-full"
             label={t("filters.resultType")} placeholder={t("filters.resultType")}
             searchPlaceholder={t("ask.searchResults")} emptyLabel={t("ask.anchorEmpty")} clearLabel={t("results.clearAll")}
-            items={[...resultOptions, { value: "projects", label: t("enum.resultType.projects") }]}
+            items={[...resultOptions, { value: "projects", label: t("enum.resultType.projects") },
+              { value: "idea2", label: t("ask.ideas", { n: 2 }) }, { value: "idea3", label: t("ask.ideas", { n: 3 }) }]}
             value={resultValue} onChange={changeResult}
           />
         ) : (
@@ -455,7 +465,7 @@ export default function AskPage() {
         onChange={(goal) => update({ goal })}
         options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
       />
-      {query.resultType === "groups" && (
+      {(query.resultType === "groups" || query.resultType === "ideas") && (
         <Switch checked={query.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
       )}
     </div>
@@ -577,7 +587,7 @@ export default function AskPage() {
             <EmptyState
               text={t(data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}
               action={<Button onClick={() => {
-                if (query) setQuery(fillQueryDefaults({ anchorType: query.anchorType, anchorId: query.anchorId, resultType: query.resultType }));
+                if (query) setQuery(fillQueryDefaults({ anchorType: query.anchorType, anchorId: query.anchorId, resultType: query.resultType, groupSize: query.groupSize }));
               }}>{t("results.clearFilters")}</Button>}
             />
           ) : (

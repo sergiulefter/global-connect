@@ -80,7 +80,7 @@ synonyms. Allowed values for typed fields are in
 | Anchor       | The thing a Query starts from: a Talent, a Project, a Brand,  |
 |              | a Genre or an Audience Segment. A Query may have none.        |
 | Result Type  | What one Opportunity is: `people` (one Talent), `groups` (2 or 3) or    |
-|              | `projects` (one Open Project for a Talent).                                             |
+|              | `projects` (one Open Project) or `ideas` (a Project Idea).                                             |
 | Target       | What a Talent is compared with when scoring. Built by the     |
 |              | Engine from the Anchor.                                       |
 
@@ -124,3 +124,6 @@ user roles. "Role" now means only a position on a Project.
 **Out of scope** (`out_of_scope`) is an Interpret warning for a request the
 product cannot answer. A missing criterion of a supported search remains
 an unverified criterion.
+
+**Project Idea** is a proposed format and group including a named Talent.
+Its Pitch describes a new concept. It is never a Project record or a Proposal.

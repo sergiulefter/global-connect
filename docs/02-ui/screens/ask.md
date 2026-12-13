@@ -226,3 +226,8 @@ Project count and count hidden Projects. Rank Project markers on the Globe.
 Name each Project on its card and include type, status, scoring profile,
 Score, Fits Roles or an explicit indication that no Open Role is listed,
 Reasons and Risks. Keep the Project search when clearing other filters.
+
+With a Talent Anchor include Project Ideas for two or three members.
+Show the resolved type, its scoring profile and group on the answer.
+A Composer request for an idea opens the first card to show the concept.
+Manual selection shows the list. Clearing a filter never creates a Project.

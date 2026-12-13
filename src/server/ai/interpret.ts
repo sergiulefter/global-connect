@@ -102,7 +102,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
 
     const previous = mode === "refine" ? current : undefined;
-    if (fields.resultType === "projects" && (fields.anchorType ?? previous?.anchorType) !== "talent") {
+    if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
     }
     if (!previous && individualCasting(question, fields)) fields.resultType = "people";
