@@ -176,3 +176,18 @@ describe("Globe names", () => {
     expect(names.moving()).toBe(false);
   });
 });
+
+it("reuses fitted labels until the width or loaded font changes", () => {
+  const names = createNames();
+  const measureText = vi.fn(ctx.measureText);
+  const stage = { ...ctx, measureText } as CanvasRenderingContext2D;
+  const name = "NIBIRU";
+  expect(names.fit(stage, name, 28)).toEqual({ text: "NIB…", width: 28 });
+  measureText.mockClear();
+  expect(names.fit(stage, name, 28).text).toBe("NIB…");
+  expect(measureText).not.toHaveBeenCalled();
+  expect(names.fit(stage, name, 60).text).toBe(name);
+  measureText.mockImplementation((text) => ({ width: text.length * 4 }) as TextMetrics);
+  names.resetMeasurements();
+  expect(names.fit(stage, name, 28)).toEqual({ text: name, width: 24 });
+});

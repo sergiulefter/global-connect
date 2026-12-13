@@ -219,7 +219,11 @@ export function attachCamera(
     if (e.shiftKey && zooming.target.zoom > 1) pan(dx * 48, dy * 48);
     else turn(dx * 0.18, dy * 0.18);
   }, options);
-  document.fonts.ready.then(() => { if (!controller.signal.aborted) update(); });
+  document.fonts.ready.then(() => {
+    if (controller.signal.aborted) return;
+    visibility.names.resetMeasurements();
+    update();
+  });
   return { zoom, diveTo, reset, resetView, update, destroy() {
     controller.abort();
     viewport.destroy();

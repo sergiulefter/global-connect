@@ -1,5 +1,5 @@
 import { clamp, type Marker, type Projection } from "./globe-map";
-import { cut, overlaps, type Hit } from "./globe-ranks";
+import { overlaps, type Hit } from "./globe-ranks";
 import type { NamesLayout } from "./globe-names";
 
 export type Visible = Marker & {
@@ -15,8 +15,8 @@ export function catalogueLabels(
   function place(m: Visible, hot = false) {
     const id = key(m);
     const previous = names.get(id);
-    const text = cut(ctx, m.name, hot ? view.width * 0.52 : 158);
-    const w = ctx.measureText(text).width + 20;
+    const { text, width } = names.fit(ctx, m.name, hot ? view.width * 0.52 : 158);
+    const w = width + 20;
     const h = 26;
     const gap = m.r + 9;
     const x = explore ? m.x - w / 2 : clamp(m.x - w / 2, 4, view.width - w - 4);
@@ -42,7 +42,7 @@ export function catalogueLabels(
         const placed = label.box;
         const left = slot === 1;
         const extra = left ? m.type + " · " : " · " + m.type;
-        const width = ctx.measureText(extra).width;
+        const { width } = names.fit(ctx, extra);
         const expanded = { ...placed, x: placed.x - (left ? width : 0), w: placed.w + width };
         if (fits(expanded)) {
           label.extension = { text: extra, width, left };
