@@ -1,3 +1,4 @@
+import { conditionSchema, leaves, profileSchema } from "./condition";
 import { z } from "zod";
 import {
   communicationStyleSchema,
@@ -26,6 +27,11 @@ export const collaborationSchema = z.enum(["never_worked", "worked_before", "any
 export type Collaboration = z.infer<typeof collaborationSchema>;
 
 const queryFields = z.strictObject({
+  intent: z.enum(["rank", "facts"]).default("rank"),
+  profile: profileSchema.default("auto"),
+  condition: conditionSchema.nullable().default(null),
+  roleSlots: z.array(roleSchema).max(3).default([]),
+  unverified: z.array(z.string().trim().min(1).max(500)).max(32).default([]),
   anchorType: anchorTypeSchema.nullable(),
   anchorId: idSchema.nullable(),
   resultType: resultTypeSchema,
@@ -52,7 +58,14 @@ const queryFields = z.strictObject({
 });
 
 /** A Query before defaults: any field may be missing. */
-export const queryInputSchema = queryFields.partial();
+// Do not inject defaults into a refinement patch (Zod defaults inside optional fields).
+export const queryInputSchema = queryFields.extend({
+  intent: queryFields.shape.intent.removeDefault(),
+  profile: profileSchema,
+  condition: conditionSchema.nullable(),
+  roleSlots: queryFields.shape.roleSlots.removeDefault(),
+  unverified: queryFields.shape.unverified.removeDefault(),
+}).partial();
 export type QueryInput = z.infer<typeof queryInputSchema>;
 
 /** A complete Query that keeps rules 1, 2, 3, 4 and 6. Rule 7 needs Active Data: `findUnknownQueryIds`. */
@@ -63,8 +76,12 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   if ((q.anchorType === null) !== (q.anchorId === null)) {
     issue("anchorId", "rule 1: anchorType and anchorId are both null or both set");
   }
-  if (q.resultType === "people" && q.anchorType === null) {
-    issue("resultType", "rule 2: resultType people needs an Anchor");
+  if (q.intent === "facts" && (q.resultType !== "people" || q.anchorType !== null ||
+      q.periodStart !== null || q.budget !== null || q.collaboration !== "any" || q.projectType !== null || q.differentDivisions)) {
+    issue("intent", "facts require people and historical conditions without casting constraints");
+  }
+  if (q.roleSlots.length && (q.resultType !== "groups" || q.roleSlots.length > q.groupSize)) {
+    issue("roleSlots", "assign at most one slot per group member");
   }
   if (q.resultType === "groups" && q.anchorType !== null && q.anchorType !== "talent" && q.anchorType !== "project") {
     issue("resultType", "rule 3: resultType groups is allowed only with no Anchor, a Talent Anchor or a Project Anchor");
@@ -99,6 +116,12 @@ export function fillQueryDefaults(input: QueryInput): Query {
     anchorType,
     anchorId: null,
     ...anchorDefaults(anchorType),
+    ...(input.intent === "facts" ? { resultType: "people" as const } : {}),
+    intent: "rank",
+    condition: null,
+    profile: "auto",
+    roleSlots: [],
+    unverified: [],
     groupSize: 2,
     periodStart: null,
     periodEnd: null,
@@ -171,6 +194,21 @@ export function findUnknownQueryIds(query: Query, lists: QueryIdLists): string[]
   ];
   if (query.anchorType !== null && query.anchorId !== null) {
     checks.unshift(["anchorId", [query.anchorId], anchorList[query.anchorType]]);
+  }
+  const sources: Partial<Record<string, Ids>> = {
+    talentId: lists.talents, divisionIds: lists.divisions, genreIds: lists.genres,
+    audienceSegmentIds: lists.audienceSegments, skillIds: lists.skills,
+  };
+  for (const leaf of query.condition ? leaves(query.condition) : []) {
+    if ("field" in leaf) {
+      const source = sources[leaf.field];
+      if (source) checks.push([leaf.field, [leaf.value], source]);
+    } else {
+      const { projectId, brandId, withTalentId } = leaf.history;
+      if (projectId) checks.push(["projectId", [projectId], lists.projects]);
+      if (brandId) checks.push(["brandId", [brandId], lists.brands]);
+      if (withTalentId) checks.push(["withTalentId", [withTalentId], lists.talents]);
+    }
   }
   return checks.flatMap(([field, ids, list]) => {
     const known = new Set(list.map((item) => item.id));

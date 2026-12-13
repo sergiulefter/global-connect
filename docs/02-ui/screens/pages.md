@@ -10,7 +10,7 @@ Segment as the Anchor. This is how the user moves through the data from
 any starting point.
 
 Every page has, next to the title, the button "Find people for this". It
-opens the Ask screen at `/?anchorType={kind}&anchorId={id}`.
+opens the Ask screen at `/app?anchorType={kind}&anchorId={id}`.
 
 ## Talent page
 
@@ -85,3 +85,5 @@ Loading: Skeleton. Unknown id: EmptyState "Not found" with a link back.
 4. The lists "Worked with" and "Brands worked with" change after an
    approved Proposal adds a Project, with no stored copy.
 5. No graph or diagram is drawn.
+
+Count only realized direct credits in collaborators. Keep co-participation and proposed Projects visible as labelled history, without implying collaboration.

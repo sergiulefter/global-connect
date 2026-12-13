@@ -42,7 +42,7 @@ Interface assigns longitude bands and Division colours in this order.
 **POST /api/opportunities**
 Body: `query` (may omit fields that have defaults).
 Returns: `query` (complete, after defaults), `dataVersion`, `warnings`
-(list of codes; only `anchor_unavailable` exists), `hidden` (`unavailable`,
+(list of codes including `anchor_unavailable` and `campaign_history_unavailable`), `hidden` (`unavailable`,
 `exclusivity`, `restriction`: three counts), `anchor` (null, or `type`,
 `id`, `name`), `opportunities`.
 `anchor.name` is the name of the Talent or the Brand, the title of the
@@ -150,3 +150,5 @@ provider to name and no call to make.
    cause a model call.
 5. The three page endpoints return only values calculated from Active Data
    at the time of the request.
+
+For facts, POST /api/opportunities returns empty opportunities and a facts array of talentId, qualifying skillIds and audienceSegmentIds, and credits (projectId, role, startDate, type and lineup). Its length is the total. Group Opportunities can include assignments of talentId to role. A Query with unverified criteria returns no results. Pitch accepts ranked Opportunities only.

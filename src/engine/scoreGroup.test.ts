@@ -11,7 +11,7 @@ import { testData, type TestData } from "./testData";
 /** The Reasons of the group made of all the Talents named, by component. */
 function reasonsOf(data: TestData, input: QueryInput = {}, memberIds = ["tal_a", "tal_b", "tal_c"]) {
   const index = indexData(testData(data));
-  const query = fillQueryDefaults(input);
+  const query = fillQueryDefaults({ profile: "baseline", ...input });
   const target = buildTarget(query, index);
   const table = pairTable(target, query, index);
   const pairs = pairsOf(memberIds).map(([a, b]) => table(a, b));

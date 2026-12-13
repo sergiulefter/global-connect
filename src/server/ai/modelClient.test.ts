@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { aiStatusSchema } from "../../shared/aiStatus";
 import { AiError, createModelClient, type Job } from "./modelClient";
+import { pitchOutputSchema } from "./pitch";
 
 // No test here touches the network: `fetch` is replaced by a list of answers.
 
@@ -169,6 +170,28 @@ describe("the model client: the provider chosen in the interface", () => {
 });
 
 describe("the model client: the answer", () => {
+  it("records both failed Pitch attempts without logging the question, fields or output", async () => {
+    const bad = { title: "Hidden".repeat(12), text: "Costă 1500 de euro. Pasul următor: altă idee." };
+    const client = setup(LOCAL, ['{"hidden_key": "private text"}', JSON.stringify(bad)]);
+    const request = { ...ask("pitch"), user: "private question", schema: pitchOutputSchema("YouTube", "ro", [], ["YouTube"]) };
+    expect(await codeOf(client.callModel(request))).toBe("ai_invalid_output");
+    expect(client.sent).toHaveLength(2);
+    expect(client.logs).toHaveLength(1);
+    const [log] = client.logs;
+    expect(log).toContain("outcome=ai_invalid_output attempt1=");
+    expect(log).toContain("unrecognized_keys");
+    expect(log).toMatch(/attempt2=\S*title_too_big/);
+    for (const rule of ["platform", "next_steps", "number", "money"]) expect(log).toContain(rule);
+    expect(log).not.toMatch(/hidden|private|1500|euro|YouTube|Pasul|secret/i);
+  });
+
+  it("keeps the first rejection label after a successful Pitch retry", async () => {
+    const good = { title: "Un duet", text: "Un duet pe YouTube. Publicul alege piesa." };
+    const client = setup(LOCAL, ['{"title": bad}', JSON.stringify(good)]);
+    expect(await client.callModel({ ...ask("pitch"), schema: pitchOutputSchema("YouTube", "ro") })).toEqual(good);
+    expect(client.logs[0]).toMatch(/outcome=ok attempt1=invalid_json$/);
+  });
+
   it("accepts an answer in a code fence or after a <think> block", async () => {
     const client = setup(LOCAL, ['```json\n{"ok": true}\n```', '<think>hm {"ok": false}</think>{"ok": true}']);
     expect(await client.callModel(ask("interpret"))).toEqual({ ok: true });

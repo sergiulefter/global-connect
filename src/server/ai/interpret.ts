@@ -2,7 +2,11 @@ import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
+import { individualCasting, separateHistory } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
+import {
+  hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
+} from "./interpretEvidence";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
 
@@ -30,55 +34,6 @@ export class InterpretRefusal extends Error {
   readonly code = "invalid_request" as const;
 }
 
-/** Text as people compare it: no case, no diacritics, one kind of apostrophe, single spaces. */
-const plain = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[\u2018\u2019`]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-
-/** Whether `words` stand in `text` as whole words: "Toni" is not in "Antonia". Both are `plain`. */
-function hasWords(text: string, words: string): boolean {
-  const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
-}
-
-/** The names of the Talents, the Project and the Brand a Query names. */
-function namesUsedBy(query: Query, data: ActiveData): string[] {
-  const talentIds = new Set(query.excludeTalentIds);
-  if (query.anchorType === "talent" && query.anchorId !== null) talentIds.add(query.anchorId);
-  return [
-    ...data.talents.filter((t) => talentIds.has(t.id)).map((t) => t.name),
-    ...data.projects.filter((p) => query.anchorType === "project" && p.id === query.anchorId).map((p) => p.title),
-    ...data.brands.filter((b) => query.anchorType === "brand" && b.id === query.anchorId).map((b) => b.name),
-  ];
-}
-
-/**
- * An unknown name is shown to the user, so it may only be words of the user
- * about something the lists do not have: it is written in the question, it
- * is not a name of the lists, and it is not a piece of a name the Query
- * itself uses ("A fost o Glumă" next to the Anchor "A fost o Glumă cu ...").
- */
-function unknownNameProblems(names: string[], question: string, query: Query, data: ActiveData): string[] {
-  const asked = plain(question);
-  const known = new Set([...data.talents, ...data.brands].map((r) => plain(r.name)));
-  for (const project of data.projects) known.add(plain(project.title));
-  const used = namesUsedBy(query, data);
-  return names.flatMap((name) => {
-    const words = plain(name);
-    if (!hasWords(asked, words)) return [`unknownNames: "${name}" is not written in the question; list only names copied from the question`];
-    if (known.has(words)) return [`unknownNames: "${name}" is a name of the lists; use its id instead`];
-    // Only a piece of a used name. A longer name is another person: "Antonia Bennett" is not Antonia.
-    const sameAs = used.find((usedName) => hasWords(plain(usedName), words));
-    if (sameAs !== undefined) return [`unknownNames: "${name}" is "${sameAs}", which your answer already uses; it is not unknown`];
-    return [];
-  });
-}
-
 /** ai.md: the Anchor is not repeated in a filter. There it would widen the filter to everything the Anchor already has. */
 function withoutRepeatedAnchor(fields: QueryFields): QueryFields {
   const { anchorType, anchorId } = fields;
@@ -101,6 +56,11 @@ function refined(current: Query, changes: QueryFields): QueryFields {
   if (anchorType !== current.anchorType || anchorId !== current.anchorId) {
     delete base.resultType;
     delete base.goal;
+    delete base.roleSlots;
+  }
+  if (changes.resultType === "people") {
+    delete base.roleSlots;
+    delete base.differentDivisions;
   }
   return { ...base, ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)) };
 }
@@ -119,32 +79,61 @@ export function interpretUserMessage(question: string, current?: Query): string 
   return current === undefined ? question : `Current search: ${JSON.stringify(currentSearchFields(current))}\nQuestion: ${question}`;
 }
 
-/** ai.md, a name the data does not have: it stands in only through a Segment or a Genre Anchor. */
-function unknownStartProblems(start: string | undefined, names: string[], query: Query): string[] {
-  if (start === undefined) return [];
-  if (!names.some((name) => plain(name) === plain(start))) return [`unknownStart: "${start}" is not in unknownNames; write it there too`];
-  if (query.anchorType !== null && query.anchorType !== "segment" && query.anchorType !== "genre") {
-    return [`unknownStart: for "${start}" the Anchor is the Audience Segment of its public or a Genre, or there is no Anchor`];
-  }
-  return [];
-}
-
 /**
  * The schema the model client validates with. Defaults, the rules of
  * query-spec.md, "every id exists" and "an unknown name comes from the
  * question" are part of it, so an answer that breaks one goes back to the
  * model once, with the rule that failed.
  */
-export function interpretedSchema(data: ActiveData, question: string, current?: Query) {
+export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
   return modelOutputSchema.transform((output, ctx): Interpreted => {
-    const { unknownNames = [], unknownStart, mode, ...fields } = output;
+    const { unknownNames: reported = [], unknownStart, mode, ...fields } = output;
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
     if (current !== undefined && mode === undefined) {
       problem("mode: the message gives a current search; write mode new or refine");
       return z.NEVER;
     }
 
-    const asked = current !== undefined && mode === "refine" ? refined(current, fields) : fields;
+    const previous = mode === "refine" ? current : undefined;
+    if (!previous && individualCasting(question, fields)) fields.resultType = "people";
+    const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
+    const history = fields.condition && separateHistory(fields.condition, data, today);
+    const recovered = history?.names ?? [];
+    for (const id of recovered) {
+      // Only a literal name from this question may replace an invalid id.
+      if (!hasWords(plain(question), plain(id)) || /^(brd|prj|tal)_/.test(id)) {
+        problem(`rule 7: ${id} is not an id of the lists; copy ids from the lists only`);
+        return z.NEVER;
+      }
+    }
+    const unknownNames = [...new Set([...reported, ...recovered])];
+    if (history) fields.condition = history.condition ?? previous?.condition ?? null;
+    const asked = previous ? refined(previous, fields) : fields;
+    if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
+      Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
+        projectType: null, budget: null, differentDivisions: false, roleSlots: [], collaboration: "any" });
+    }
+    for (const phrase of fields.unverified ?? []) {
+      if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {
+        problem("unverified: copy the exact words of the question");
+        return z.NEVER;
+      }
+    }
+    const missing = [...new Set([...required, ...recovered])];
+    const paused = new Set(asked.unverified);
+    for (const name of missing) {
+      if (![...paused].some((phrase) => hasWords(plain(phrase), plain(name)))) paused.add(name);
+    }
+    if (missingCampaign && ![...paused].some((phrase) => /nibiru/i.test(phrase))) paused.add(question);
+    if (history?.campaign && !paused.size) paused.add(question);
+    if (paused.size) asked.unverified = [...paused];
+    // An unresolved name occasionally becomes a bare EXISTS. Do not retain
+    // this placeholder or erase an earlier search on a paused refinement.
+    if (missing.length && fields.condition && "history" in fields.condition) {
+      const { min = 1, ...criteria } = fields.condition.history;
+      if (min === 1 && !Object.keys(criteria).length) asked.condition = previous?.condition ?? null;
+    }
+    if (paused.size && fields.condition === null && previous) asked.condition = previous.condition;
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
@@ -159,7 +148,13 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       problems.forEach(problem);
       return z.NEVER;
     }
-    return { query: complete.data, unknownNames: [...new Set(unknownNames)], unknownStart: unknownStart ?? null };
+    // A stand-in for an unknown historical subject must not survive when
+    // the user removes that requirement from a paused ranking.
+    if (unknownStart && missing.some((name) => plain(name) === plain(unknownStart))) {
+      const query = { ...complete.data, anchorType: null, anchorId: null, goal: asked.goal ?? "balanced" as const };
+      return { query, unknownNames, unknownStart: null };
+    }
+    return { query: complete.data, unknownNames, unknownStart: unknownStart ?? null };
   });
 }
 
@@ -175,11 +170,15 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
+  const missingCampaign = missingNibiruCampaign(question, data, today);
+  if (!current && missingCampaign && standaloneCampaign(question)) {
+    return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
+  }
   const { query, unknownNames, unknownStart } = await call({
     job: "interpret",
     system,
     user: interpretUserMessage(question, current),
-    schema: interpretedSchema(data, question, current),
+    schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
   const warnings: InterpretAnswer["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));

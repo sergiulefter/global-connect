@@ -150,11 +150,12 @@ export function Select({
                 aria-controls={`${id}-list`}
                 aria-expanded
                 aria-activedescendant={filtered[cursor] ? `${id}-${cursor}` : undefined}
+                aria-label={searchPlaceholder}
                 placeholder={searchPlaceholder}
-                className="h-11 min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-text-subtle"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-text-subtle max-md:text-md"
               />
             </div>
-            <div ref={listRef} id={`${id}-list`} role="listbox" className="scrollbar-quiet max-h-96 overflow-y-auto p-1">
+            <div ref={listRef} id={`${id}-list`} role="listbox" className="scrollbar-quiet max-h-96 overflow-y-auto p-1 max-md:max-h-[45dvh]">
               {filtered.length === 0 && <p className="px-3 py-4 text-xs text-text-muted">{emptyLabel}</p>}
               {filtered.map((item, i) => {
                 const header = item.group && item.group !== filtered[i - 1]?.group ? item.group : null;
@@ -169,7 +170,7 @@ export function Select({
                       aria-selected={on}
                       onPointerMove={() => setCursor(i)}
                       onClick={() => choose(item)}
-                      className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-3 text-base ${
+                      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-3 text-base md:min-h-10 ${
                         i === cursor ? "bg-raised text-text" : "text-text-muted"
                       }`}
                     >

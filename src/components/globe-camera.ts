@@ -1,4 +1,4 @@
-import { clamp, initialCamera, projection } from "./globe-map";
+import { clamp, initialCamera, projection, type Marker } from "./globe-map";
 import type { loadPortraits } from "./globe-portraits";
 import { createShell } from "./globe-surface";
 import { draw, type Frame } from "./globe-draw";
@@ -13,12 +13,14 @@ export type GlobeState = Omit<Frame, "hover" | "font" | "dots" | "progress"> & {
   onOpen: (id: string) => void; onSelect: (id: string) => void;
 };
 
+const ROTATION_INTERVAL = 1000 / 60;
+
 export function attachCamera(
   canvas: HTMLCanvasElement, read: () => GlobeState, getPortraits: () => ReturnType<typeof loadPortraits> | null,
 ) {
   const ctx = canvas.getContext("2d")!;
   const shell = createShell();
-  let continuous = false;
+  let continuous = false, firstPaint = true, nextRotation = 0;
   const visibility = createVisibility();
   const style = getComputedStyle(canvas);
   const font = `500 ${style.fontSize} ${style.fontFamily}`;
@@ -48,6 +50,13 @@ export function attachCamera(
     const state = read();
     const portraits = getPortraits();
     if (!portraits) return;
+    // Keep the decorative rotation at 60 FPS on high-refresh screens.
+    // Carry fractional frames forward without catching up after a pause.
+    if (state.landing && !state.paused && !state.reduced) {
+      if (now + 0.5 < nextRotation) return update();
+      if (now - nextRotation > ROTATION_INTERVAL) nextRotation = now;
+      nextRotation += ROTATION_INTERVAL;
+    }
     if (portraits.advance(now, state.reduced)) update();
     const elapsed = now - last;
     const dt = clamp(elapsed / 1000, 0, 0.05);
@@ -74,7 +83,12 @@ export function attachCamera(
     if (progress < 1) update();
     visibility.begin(dt, state.reduced);
     const dots = shell(width, continuous ? elapsed : 0);
-    hits = draw(ctx, view, { ...state, font, dots, progress, hover: hover?.marker?.id }, visibility, portraits.request);
+    // Only the visible first batch competes with the rest of the landing page.
+    const request = firstPaint && state.landing
+      ? (marker: Marker, large: boolean) => portraits.request(marker, large, true)
+      : portraits.request;
+    hits = draw(ctx, view, { ...state, font, dots, progress, hover: hover?.marker?.id }, visibility, request);
+    firstPaint = false;
     if (visibility.finish()) update();
     continuous = !!raf;
   }

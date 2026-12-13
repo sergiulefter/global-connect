@@ -1,3 +1,4 @@
+import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
 import { ideaPlatformNames } from "./pitchPlatforms";
@@ -23,6 +24,7 @@ const FORMAT_PEOPLE = 6;
 
 export function pitchFacts(body: PitchBody, data: ActiveData, today: string): string {
   const { opportunity, query, language } = body;
+  const history = projectHistory(data.projects, today);
   const groups = query.resultType === "groups";
   const w = pitchWords(data, language);
   const linked = <T>(rows: T[], talentId: string, of: (row: T) => { talentId: string; id: string }) =>
@@ -105,8 +107,8 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     .map((p) => {
       const about = (p.description ?? "").replace(/\s+/g, " ").trim();
       const short = about.length > FORMAT_DESCRIPTION ? `${about.slice(0, FORMAT_DESCRIPTION).replace(/\s\S*$/, "")}…` : about;
-      const parts = new Set([p.id, ...data.projects.filter((c) => c.parentId === p.id).map((c) => c.id)]);
-      const onIt = [...new Set(data.projectTalents.filter((l) => parts.has(l.projectId)).map((l) => w.talent(l.talentId).name))];
+      const parts = new Set([p.id, ...history.descendants(p.id)]);
+      const onIt = [...new Set(data.projectTalents.filter((l) => parts.has(l.projectId) && history.realized(l.projectId)).map((l) => w.talent(l.talentId).name))];
       const shown = onIt.length > FORMAT_PEOPLE ? `${onIt.slice(0, FORMAT_PEOPLE).join(", ")} and others` : onIt.join(", ");
       const kind = `${w.word("projectType", p.type)}${isPlanned(p, today) ? ", proposed, not made yet" : ""}`;
       return `- "${p.title}" (${kind})${short ? `: ${short}` : ""}${shown ? ` People already on it: ${shown}.` : ""}`;
@@ -121,11 +123,13 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
     `Fits roles: ${fits}`,
+    ...(opportunity.assignments ?? []).map(({ talentId, role }) => `Required role for ${w.talent(talentId).name}: ${w.word("role", role)}`),
+    "A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.",
     `What speaks for the proposal, the strongest first:\n${reasons.strong.join("\n") || "none"}`,
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
     `New audience:\n${brings.join("\n") || "none"}`,
-    `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
     `Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`,
+    `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
 }

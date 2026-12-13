@@ -109,13 +109,15 @@ it("requests only chosen portraits, deduplicates across paints and releases outs
   try {
     const loader = loadPortraits({ markers } as Catalogue, vi.fn());
     expect(images).toHaveLength(0);
-    loader.request(markers[20]);
+    loader.request(markers[20], false, true);
     loader.request(markers[20]);
     expect(images).toHaveLength(1);
+    expect(images[0].fetchPriority).toBe("high");
     const hash = assets[markers[20].id as keyof typeof assets][96];
     expect(images[0].src).toBe(`/assets/talents/thumbs/96-${hash}.webp`);
     markers.forEach((m) => loader.request(m));
     expect(images).toHaveLength(12);
+    expect(images.slice(1).every((image) => image.fetchPriority !== "high")).toBe(true);
     loader.destroy();
     expect(images.every((image) => image.onload === null && image.onerror === null)).toBe(true);
     expect(images[0].removeAttribute).toHaveBeenCalledWith("src");

@@ -90,3 +90,13 @@ pitch says so honestly.
 
 The table above is filled in, the checklist was done on Saturday morning,
 and the demo script has passed once on each of local and hosted.
+
+## Cumulative Dataset evaluation
+
+Run the app on localhost:3000 or set APP_ORIGIN to its origin.
+Run `npm run test:catalogue` for the 100 manual cases, then
+`npm run test:catalogue -- --live` with Interpret response caching disabled.
+The latter sends each Romanian question independently via the application's
+Interpret endpoint. Inspect both Query differences and exact Talent sets.
+Timing includes the HTTP requests and Engine. Stop on provider outages.
+Use the normal demo time targets and report measured accuracy separately.

@@ -8,7 +8,7 @@ import type { Visibility } from "./globe-visibility";
 
 export type Frame = {
   map: Catalogue; dots: Point[]; answer: GlobeAnswer | null; activeId: string | null;
-  hero: boolean; decorative?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
+  hero: boolean; decorative?: boolean; landing?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
   /** Project → Talent links lit from outside (the landing page). */
   glow?: [string, string][];
   /** Markers whose names always show, before any other (the landing page). */
@@ -39,7 +39,7 @@ export function draw(
   }
   const points = new Map(map.markers.map((m) => [m.id, project(m)]));
   visibility.names.follow(points);
-  surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1);
+  surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1, frame.landing);
   const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail, frame.glow);
   // Inside the Globe, a decorative Globe names what it shows, as Explore does.
   const quiet = frame.decorative && zoom < 1.2;

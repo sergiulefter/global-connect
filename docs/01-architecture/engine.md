@@ -18,6 +18,10 @@ database, no clock.
 - **Check period**: the Query's period when set; otherwise the single day
   `today`.
 
+## History and intent
+
+Pause on unverified criteria. Facts evaluate profile and historical conditions over all Talents without casting exclusions, returning Talent ids and supporting dated credits in stable id order. Ranked searches apply the same predicates before eligibility. History uses finished and started active Projects. Periods overlap the documented interval up to today. Proposed and future work stays separate. Use direct credits only for collaboration, paths, recent work and pair scoring. Experience and past guest exclusions traverse descendants, omitting the entire Anchor subtree for experience. Group slots require a complete one-to-one assignment, taking the first valid assignment in Talent id order.
+
 ## Step 1: the Target
 
 Built once from the Anchor. "–" means not set.
@@ -92,13 +96,20 @@ counts are then 0.
 
 Drop an Opportunity when:
 1. any compared pair has a Restriction (`groups`);
-2. `collaboration` is `never_worked` and any compared pair shares a Project;
-3. `collaboration` is `worked_before` and no compared pair shares a Project;
+2. `collaboration` is `never_worked` and any compared pair shares a direct credit;
+3. `collaboration` is `worked_before` and no compared pair shares a direct credit;
 4. `differentDivisions` is true and two members share a Division (`groups`).
 
 With `people` and an empty Team, rules 2 and 3 do nothing.
 
 ## Step 4: score
+
+Choose a profile from the effective Project type or use a manual override.
+In the component order below, music (song, music_video) uses 15/15/20/15/20/5/5/5,
+entertainment (series, episode, film, festival, live show) 20/20/15/15/10/10/5/5,
+marketing (Brand or campaign) 35/10/15/10/5/10/10/5.
+Use the baseline table when unclear and for the worked examples. Normalize
+the Project group connection formula against 20 before applying the profile.
 
 Eight components, each a value between 0 and 1. With `groups`, compute each
 value for every compared pair and take the mean. `groups` with a Project
@@ -141,13 +152,12 @@ other Talent of a compared pair.
 - a Talent Anchor with no Audience Segment (so not applicable): add
   Unknown `audience_missing` for the Anchor.
 
-**connection.** Distance counts shared Projects only (strong links).
+**connection.** Distance counts direct credits only (data-model.md rule 4).
 - `people` with an empty Team: not applicable
 - `people`: use the smallest distance from the Candidate to any Talent of
   the Team
-- distance 1 (they share a Project): value = 0.6
-- distance 2 (no shared Project, but a third Talent shares a Project with
-  each): value = 1.0
+- distance 1 (a direct credit): value = 0.6
+- distance 2 (a third Talent has a direct credit with each, without a direct credit between the pair): value = 1.0
 - otherwise: value = 0.2
 
 **skills.** Target skills not set, or `groups`: not applicable. Otherwise
@@ -432,3 +442,7 @@ Unknowns: `availability_not_checked`.
 3. Running the Engine twice with the same input gives identical output.
 4. With 60 Talents and `groupSize` 3 without an Anchor it returns in under
    300 ms on a laptop.
+
+For campaign history scoped to a Project, require recorded campaign coverage in that scope. Otherwise return campaign_history_unavailable even under negation. A direct collaboration requires another credited Talent. A Talent cannot count as their own collaborator, including in an absence test.
+
+For factual answers collect evidence only from branches that qualify, including positive evidence under negation. Equivalent conditions such as double negation and a positive test give the same supporting credits.

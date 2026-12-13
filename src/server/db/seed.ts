@@ -14,7 +14,7 @@ async function main(): Promise<void> {
     const existing = await rowCounts(db);
     if (Object.keys(existing).length > 0) {
       const tables = Object.entries(existing).map(([name, count]) => `${name} (${count})`);
-      throw new Error(`The tables are not empty: ${tables.join(", ")}.\nUse "npm run db:reset" to empty them and seed again.`);
+      throw new Error(`The tables are not empty: ${tables.join(", ")}.\nPreview cumulative additions with "npm run db:import".`);
     }
     await db.transaction((tx) => fillStore(tx, data));
     const counts = await rowCounts(db);

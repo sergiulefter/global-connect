@@ -1602,5 +1602,17 @@
   {
     "projectId": "prj_dracea_vlog_el_torito",
     "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_emaa_1586586481",
+    "genreId": "gen_dance_electronic"
+  },
+  {
+    "projectId": "prj_boca_finala_vlog_2018",
+    "genreId": "gen_vlog_lifestyle"
+  },
+  {
+    "projectId": "prj_matros_dimineata_2023",
+    "genreId": "gen_podcast_interview"
   }
 ]

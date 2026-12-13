@@ -48,10 +48,10 @@ function projectConnectionValue(
 
   const shared = index.sharedProjects(a, b);
   // A host can be credited on both a series and each of its episodes.
-  const parents = new Set(shared.map((id) => index.project(id).parentId));
+  const parents = new Set(shared.flatMap((id) => [...index.history.ancestors(id)]));
   let points = 6;
   for (const id of shared) {
-    if (parents.has(id) || id === anchorId || index.project(id).parentId === anchorId) continue;
+    if (parents.has(id) || id === anchorId || index.history.ancestors(id).has(anchorId)) continue;
     points += index.talentsOn(id).size <= 3 ? 6 : 1;
   }
   return fraction(Math.min(points, max), max);

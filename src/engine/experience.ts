@@ -19,11 +19,13 @@ export function hasExperience(
 ): boolean {
   for (const projectId of index.projectsOf(talentId)) {
     const project = index.project(projectId);
-    if (anchorProjectId !== null && (project.id === anchorProjectId || project.parentId === anchorProjectId)) {
+    if (anchorProjectId !== null && (project.id === anchorProjectId || index.history.ancestors(project.id).has(anchorProjectId))) {
       continue;
     }
-    const parentType = project.parentId === null ? null : index.project(project.parentId).type;
-    if (project.type === projectType || parentType === projectType) return true;
+    if (project.type === projectType) return true;
+    for (const id of index.history.ancestors(project.id)) {
+      if (index.history.realized(id) && index.project(id).type === projectType) return true;
+    }
   }
   return false;
 }

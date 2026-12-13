@@ -16,7 +16,7 @@ export function createShell() {
   };
 }
 
-export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Catalogue, dots: Point[], opacity: number) {
+export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Catalogue, dots: Point[], opacity: number, batch = false) {
   const { cx, cy, radius: r, project, width, height, zoom } = view;
   const { white } = map;
   opacity *= 1 - view.interior;
@@ -35,6 +35,9 @@ export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Ca
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = white;
   const dotScale = Math.sqrt(zoom);
+  // Group the landing page's thousands of same-colour dots by opacity.
+  // Keep the full projection and subpixel positions as the Globe turns.
+  const paths = batch ? new Map<number, Path2D>() : null;
   const point = { x: 0, y: 0, z: 0 };
   for (const dot of dots) {
     if (!view.projectInto(dot, point, true)) continue;
@@ -42,8 +45,25 @@ export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Ca
     if (x < 0 || x > width || y < 0 || y > height) continue;
     const light = (cx - x + cy - y) / r;
     const size = (1.48 + z * 0.48) * dotScale;
-    ctx.globalAlpha = opacity * (0.62 - 0.29 * z + 0.18 * light);
-    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    const alpha = opacity * (0.62 - 0.29 * z + 0.18 * light);
+    if (paths) {
+      const bucket = Math.round(alpha * 64);
+      let path = paths.get(bucket);
+      if (!path) {
+        path = new Path2D();
+        paths.set(bucket, path);
+      }
+      path.rect(x - size / 2, y - size / 2, size, size);
+    } else {
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+  }
+  if (paths) {
+    for (const [bucket, path] of paths) {
+      ctx.globalAlpha = bucket / 64;
+      ctx.fill(path);
+    }
   }
   ctx.strokeStyle = white;
   ctx.lineWidth = 1.1;

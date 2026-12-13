@@ -1,6 +1,7 @@
 import type { ActiveData } from "../shared/activeData";
 import type { EngineResult } from "../shared/opportunity";
 import type { Query } from "../shared/query";
+import { evidenceFor, missingCampaignHistory } from "./conditions";
 import { selectCandidates } from "./candidates";
 import { groupOpportunities } from "./groups";
 import { indexData } from "./indexData";
@@ -19,10 +20,20 @@ import { buildTarget } from "./target";
  * @param today The date of the run, `YYYY-MM-DD`.
  */
 export function runEngine(query: Query, data: ActiveData, today: string): EngineResult {
-  const index = indexData(data);
+  if (query.unverified.length) {
+    return { opportunities: [], hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: [] };
+  }
+  const index = indexData(data, today);
+  if (query.condition && missingCampaignHistory(query.condition, index)) {
+    return { opportunities: [], hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: ["campaign_history_unavailable"] };
+  }
   const target = buildTarget(query, index);
   const candidates = selectCandidates(query, target, index, today);
 
+  if (query.intent === "facts") {
+    const facts = candidates.ids.map((id) => evidenceFor(id, query, index));
+    return { opportunities: [], facts, warnings: [], hidden: candidates.hidden };
+  }
   if (candidates.anchorUnavailable) {
     return { opportunities: [], hidden: candidates.hidden, warnings: ["anchor_unavailable"] };
   }

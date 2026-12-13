@@ -32,10 +32,10 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 | talents | 105 | Real Talents in the catalog: 30 in Global Talent United, 21 in Global Records, 54 External |
 | genres | 12 | Real genre words are fine (pop, trap, folk, comedy...) |
 | audienceSegments | 12 | E.g. "Gen Z, urban": age band 18_24, geography urban, interest "music and gaming" |
-| skills | 15 | E.g. interviewing, improvisation, singing live, dancing, acting, editing, hosting, challenges, comedy writing |
+| skills | 39 | E.g. interviewing, improvisation, singing live, dancing, acting, editing, hosting, challenges, comedy writing |
 | brandCategories | 5 | E.g. soft drinks, telecom, fashion, banking, snacks |
 | brands | 10 | Fictional names (rule 1); 2 Brands in each category |
-| projects | 257 | 242 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
+| projects | 272 | 257 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
 | restrictions | 0 | None: an invented Restriction between real people suggests a real conflict between them |
 | unavailability | 5 | Demonstration Values. None touching January 2027 for a Talent who can play guest |
 | exclusivities | 4 | Demonstration Values, held by fictional Brands. Each still running on 13 December 2026 |
@@ -44,13 +44,13 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 
 | What | Count | Notes |
 |------|-------|-------|
-| video_series | 25 | 9 active, 16 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
+| video_series | 27 | 9 active, 18 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
 | episode | 66 | Each links to its parent and includes every Talent credited as a host on that parent. One BT Talks episode is held for host verification. |
 | festival and live_show | 78 | NIBIRU and 73 programs, Beach, Please! and its two editions, and the 2024 Bucharest Gaming Week broadcast. |
 | brand_campaign | 10 | One per fictional Brand. Each has one Talent and Demonstration Values. |
-| song, music_video, film | 73 | Includes 11 songs, 43 music videos and 19 films. |
+| song, music_video, film | 86 | Includes 24 songs, 43 music videos and 19 films. |
 | proposed Projects | 5 | Dated 2027, with Open Roles, required Skills and a Budget. Demonstration Values. |
-| Total | 257 | 627 Project–Talent credits. |
+| Total | 272 | 645 Project–Talent credits. |
 
 For the next Testul Poligraf casting, Returning Guests is off. Exclude
 each Talent already credited on an episode from both single and group
@@ -144,11 +144,13 @@ Talents currently have Persona populated (43 new Talents proposed for review).
 
 ## Done means
 
-1. `npm run db:seed` loads it with no error (checked on the day).
+1. The checked Dataset loads into an empty Store with db:seed or a populated Neon Store with the approved cumulative import.
 2. Every rule of `data-model.md` holds: unique names, existing ids, every
    `brand_campaign` has a Brand, every `episode` has a Parent Project, the
    Graph rules.
 3. The demo cast table in `demo-script.md` has real names.
-4. The Engine returns B, E, C in that order for the step 1 Query, and B,
-   C with External Talents switched off. Every item in "What the Dataset
+4. With automatic scoring the Engine returns B first, C second and E fourth for step 1,
+   and B then C with External Talents switched off. Every item in "What the Dataset
    must contain" in the demo script holds.
+
+The cumulative export contains 645 Project credits and 443 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.

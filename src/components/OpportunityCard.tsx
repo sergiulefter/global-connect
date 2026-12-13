@@ -84,6 +84,9 @@ function ReachFeeLine({ o, t, names }: { o: Opportunity; t: Translate; names: Na
         </span>
       )}
       <span className="tabular">{feeLine(o, t, names)}</span>
+      {o.assignments?.map(({ talentId, role }) => (
+        <span key={talentId}>{nameOf(talentId)} · {names.enumLabel("role", role)}</span>
+      ))}
       {perMember
         ? fitGroups(perMember).map((group) => (
             <span key={group.roles.join()}>

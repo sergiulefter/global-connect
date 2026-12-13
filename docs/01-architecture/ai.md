@@ -44,7 +44,10 @@ One module, one function. It:
 4. parses it as JSON and validates it with the Zod schema given by the job;
 5. on failure, calls once more, adding the validation errors to the user
    message; a second failure is `ai_invalid_output`;
-6. logs provider, model, job name, duration and outcome. Never logs keys.
+6. logs provider, model, job name, duration and outcome. For Pitch, log
+   the validation rules that failed on each rejected attempt, even if the
+   retry succeeds. Use fixed labels only. Never log keys, request text,
+   model answers or validation messages.
 
 Temperature: 0 for Interpret and Extract, 0.7 for Pitch.
 
@@ -80,7 +83,7 @@ Output from the model: any subset of the Query fields, plus `unknownNames`
 it starts from one), plus `mode` (`new` or `refine`) when a current search
 was given.
 
-The model chooses the Anchor: the one thing the question starts from. A
+For ranked results the model chooses the Anchor when one is requested. Facts use profile filters and historical conditions. A
 question may start from a Talent, a Project, a Brand, a Genre or an
 Audience Segment, or from nothing. The model never chooses or ranks
 Talents as an answer; that is the Engine's work.
@@ -94,6 +97,11 @@ leaves every other field to its default. In particular:
   invitați", "a duo", "two guests who know each other"), with `groupSize`
   from that number (2 or 3). "Who should be on the next episode" alone
   stays `people`.
+- For a new ranked search without an Anchor, Interpret selects `people`
+  for individual casting even if the model omits Result Type. A plural
+  Talent type alone requests individual options. Preserve group requests,
+  group-specific constraints, and the current Result Type on refinements.
+  The shared defaults for manual and saved Queries stay unchanged.
 - The Anchor is not repeated in a filter: a Genre Anchor is not also in
   `genreIds`, a Segment Anchor is not also in `audienceSegmentIds`.
 - A named time ("luna viitoare", "next month") always gives a period.
@@ -111,6 +119,17 @@ After validation the server fills defaults, checks the rules of
 validation failure (step 5 of the client).
 
 ### A name the data does not have
+
+For facts or historical criteria, including requirements on ranked searches, report missing evidence in unverified and pause the search. Keep the other filters when refining. An unknown name cannot silently drop a requirement. Explicit exclusions may remain warnings. Only future casting uses the following stand-in rules.
+If the model puts an unknown name from the question in a historical id
+field, report it as unverified. Invented ids still fail validation.
+Represent an unverifiable historical requirement once. Keep its explanation
+in `unverified` and omit the corresponding history test, including under
+negation. Retain independent conditions and restore the earlier condition
+when an unverifiable refinement would otherwise erase it. Removing the
+explanation then resumes the remaining search in one action.
+
+Treat campaign history scoped to NIBIRU separately from an appearance in a NIBIRU programme plus an independent campaign criterion or a planned campaign.
 
 When the question starts from a company, brand, festival or show that is
 in no list ("o campanie eMAG"), the model writes that name in
@@ -143,7 +162,7 @@ the current Query with the next question. The model writes `mode`:
   martie", "scoate-l pe X"). The fields written are the changes. The
   server starts from the current search and replaces each field the model
   wrote; a list written replaces the whole current list, so the model
-  copies the items it keeps. When a refine changes the Anchor, `resultType`
+  copies the items it keeps. When a refine changes the Anchor, `roleSlots` clears and `resultType`
   and `goal` return to their defaults unless the model wrote them
   (`query-spec.md` rule 9).
 
@@ -260,15 +279,15 @@ Talent with only a planned one is given as on a planned one. For the Risk
 `recent_collaboration` on a planned Project the two Talents are given as
 both on it, not as having worked together.
 
-Output: `title` (at most 60 characters), `text` (2 or 3 sentences, at most
-400 characters: why these people, then one concrete idea, a format and one
-of the Platforms the idea may name, or no Platform when there is none).
-Nothing else: the Pitch has no next steps, and the text ends with the
-idea.
+The output contains only `title` (at most 60 characters) and `text`
+(2 to 5 sentences, at most 700 characters). The idea gives a concrete
+format, what the members do and one of the Platforms the idea may name,
+or no Platform when there is none. The Pitch ends with the idea and has
+no next steps.
 
 Checked before a Pitch is returned or kept; an answer that fails goes back
 to the model once, like any other invalid output: the lengths above; the
-2 or 3 sentences; no number that is not in the input; no word about money;
+2 to 5 sentences; no number that is not in the input; no word about money;
 when there are Platforms the idea may name, `text` names at least one of
 them; no name of a Platform (TV and Live included) or of another online
 service that the input does not contain, read as a whole word: "YouTubers"
@@ -281,8 +300,9 @@ people: nothing the model knows about them from elsewhere), numbers not in
 the input, Fees and Budgets, promises of success, names of people or brands
 that are not in the input.
 
-Cache: in memory, keyed by Opportunity id + the Query as text + Data
-Version + language.
+The in-memory cache uses Opportunity id, the Query as text, Data Version
+and language. Concurrent requests share the same call. Keep only successful
+answers. A failed request can be retried by reopening the card.
 
 ### Revising the idea
 
@@ -320,3 +340,7 @@ versions of a card in the order they were written and shows one at a time
    is accepted.
 4. Searching the code for the model URL variables finds them in the model
    client only.
+
+## Historical questions
+
+Interpret writes intent, condition, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.

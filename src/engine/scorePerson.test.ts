@@ -17,7 +17,7 @@ function score<C extends Component>(
   candidateId = "tal_c",
 ): ReasonOf<C> {
   const index = indexData(testData(data));
-  const query = fillQueryDefaults(input);
+  const query = fillQueryDefaults({ profile: "baseline", ...input });
   const target = buildTarget(query, index);
   const path = pathToTeam(candidateId, target.team, index);
   const reasons = scorePerson(candidateId, path, target, query, index);

@@ -1,3 +1,4 @@
+import { projectHistory } from "@/engine/history";
 import type { ActiveData } from "@/shared/activeData";
 import type { TalentPage } from "@/shared/pages";
 import type { Proposal, ProposalValues } from "@/shared/proposal";
@@ -23,7 +24,7 @@ function names(proposal: Proposal, talentId: string): boolean {
  * @param pending The pending Proposals, newest first, read in the same snapshot as `data`.
  * @returns The page, or null when no Talent has this id.
  */
-export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[]): TalentPage | null {
+export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[], today = "9999-12-31"): TalentPage | null {
   const talent = data.talents.find((t) => t.id === id);
   const division = data.divisions.find((d) => d.id === talent?.divisionId);
   if (talent === undefined || division === undefined) return null;
@@ -41,8 +42,9 @@ export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[
   const history = data.projects.filter((p) => roleOn.has(p.id));
   const othersOn = (projectId: string) => data.projectTalents.filter((l) => l.projectId === projectId && l.talentId !== id).map((l) => l.talentId);
 
-  const brandProjects = countOf(history.flatMap((p) => (p.brandId === null ? [] : [p.brandId])));
-  const shared = countOf(history.flatMap((p) => othersOn(p.id)));
+  const credits = projectHistory(data.projects, today);
+  const brandProjects = countOf(history.filter((p) => credits.realized(p.id)).flatMap((p) => (p.brandId === null ? [] : [p.brandId])));
+  const shared = countOf(history.filter((p) => credits.direct(p.id)).flatMap((p) => othersOn(p.id)));
 
   return {
     ...talent,
@@ -57,6 +59,7 @@ export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[
       return {
         ...projectItem(p),
         parentId: p.parentId,
+        ...(credits.lineup(p.id) && { lineup: true }),
         role: roleOn.get(p.id)!,
         brand: brand === undefined ? null : { id: brand.id, name: brand.name },
         otherTalents: othersOn(p.id).map(link).sort(byName),

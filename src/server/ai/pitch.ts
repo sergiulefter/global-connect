@@ -37,7 +37,7 @@ const moneyWordsOf = (text: string): string[] =>
   (text.normalize("NFD").replace(/\p{M}/gu, "").match(MONEY_WORDS) ?? []).map((word) => word.toLowerCase());
 
 /**
- * The schema the model client validates with: the lengths of ai.md, 2 or 3
+ * The schema the model client validates with: the lengths of ai.md, 2 to 5
  * sentences, no number that the facts do not contain, no word about money,
  * and, for a card, the Platform of the idea. An answer that breaks one goes
  * back to the model once.
@@ -49,23 +49,25 @@ const moneyWordsOf = (text: string): string[] =>
 export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], platforms?: string[]) {
   const givenNumbers = new Set(numbersOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
+    const problem = (rule: string, message: string, path: string[] = []) =>
+      ctx.addIssue({ code: "custom", path, message, params: { rule } });
     if (platforms !== undefined) {
-      for (const message of platformProblems(pitch, platforms, facts)) ctx.addIssue({ code: "custom", path: ["text"], message });
+      for (const message of platformProblems(pitch, platforms, facts)) problem("platform", message, ["text"]);
     }
-    for (const message of nextStepsProblems(pitch)) ctx.addIssue({ code: "custom", path: ["text"], message });
+    for (const message of nextStepsProblems(pitch)) problem("next_steps", message, ["text"]);
     const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {
       const message = `${sentences} sentences; write ${PITCH_SENTENCES.min} to ${PITCH_SENTENCES.max} sentences`;
-      ctx.addIssue({ code: "custom", path: ["text"], message });
+      problem("sentences", message, ["text"]);
     }
     const written = `${pitch.title} ${pitch.text}`;
     const numbers = [...new Set(factNumbersOf(written).filter((n) => !givenNumbers.has(n)))];
     if (numbers.length > 0) {
-      ctx.addIssue({ code: "custom", message: `the numbers ${numbers.join(", ")} are not in the message; write no audience size, share or other figure that is not there` });
+      problem("number", `the numbers ${numbers.join(", ")} are not in the message; write no audience size, share or other figure that is not there`);
     }
     const money = [...new Set(moneyWordsOf(written))];
     if (money.length > 0) {
-      ctx.addIssue({ code: "custom", message: `"${money.join('", "')}": never write about money, fees or budgets` });
+      problem("money", `"${money.join('", "')}": never write about money, fees or budgets`);
     }
   });
 }
@@ -73,8 +75,7 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
 /**
  * ai.md: in memory, keyed by Opportunity id, the Query as text, the Data
  * Version and the language. Each Pitch is kept with the facts it was written
- * from: `db:reset` starts the Data Version again at 1, so the same key can
- * come back with other data behind it.
+ * from. A restored Store could reuse the same Data Version.
  */
 const cache = new Map<string, { facts: string; asked: Promise<Pitch> }>();
 /** Far more than one demo opens; the oldest goes first. */

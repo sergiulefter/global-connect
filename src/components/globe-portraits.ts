@@ -23,7 +23,7 @@ export function loadPortraits(map: Catalogue, redraw: () => void, paintAnchor?: 
     return fading.size > 0;
   }
 
-  function request(marker: Marker, large = false) {
+  function request(marker: Marker, large = false, priority = false) {
     if (marker.kind !== "talent" || (marker.portrait && (!large || upgraded.has(marker)))) return;
     if (loading.has(marker) || loading.size >= 12) return;
     const finish = (tile: Portrait) => {
@@ -46,6 +46,7 @@ export function loadPortraits(map: Catalogue, redraw: () => void, paintAnchor?: 
     const image = new Image();
     loading.set(marker, image);
     image.decoding = "async";
+    if (priority) image.fetchPriority = "high";
     image.onload = () => finish(preparePortrait(image, marker.color));
     image.onerror = () => {
       if (large && !marker.portrait) {
