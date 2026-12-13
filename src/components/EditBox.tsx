@@ -81,7 +81,7 @@ export function EditBox({
         </div>
       </div>
 
-      <ProgressLine busy={busy} label={t("edit.progress")} className="px-2 pt-3" />
+      <ProgressLine t={t} kind={busy ? "proposals" : null} className="px-2 pt-3" />
       {status}
 
       {examples.length > 0 && (

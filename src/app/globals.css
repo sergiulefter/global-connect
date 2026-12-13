@@ -209,7 +209,14 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(200%); }
 }
+@keyframes progress-label {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .progress-label {
+    animation: progress-label var(--duration-base) ease-out;
+  }
   /* Hold the current frame while the status fades away. */
   .composer-sweep {
     animation: composer-sweep 2.4s linear -0.3s infinite paused;

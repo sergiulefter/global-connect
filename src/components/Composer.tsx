@@ -4,6 +4,7 @@ import { CornerDownLeft, History } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import { ProgressLine } from "./ProgressLine";
+import type { SearchProgress } from "./search-progress";
 import { SendIcon } from "./SendIcon";
 
 /**
@@ -14,6 +15,7 @@ import { SendIcon } from "./SendIcon";
 export function Composer({
   t,
   busy,
+  progressKind,
   examples,
   recent,
   onSubmit,
@@ -24,6 +26,7 @@ export function Composer({
 }: {
   t: Translate;
   busy: boolean;
+  progressKind: SearchProgress | null;
   examples: string[];
   recent: string[];
   onSubmit: (text: string) => void;
@@ -53,8 +56,9 @@ export function Composer({
 
   const progress = (
     <ProgressLine
-      busy={busy}
-      label={t("ask.progress")}
+      t={t}
+      kind={progressKind}
+      announce={busy}
       className={explore ? "rounded-panel bg-glass px-4 py-3" : "px-2 pt-2 lg:pt-1 lg:pb-3"}
     />
   );
