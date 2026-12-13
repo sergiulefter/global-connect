@@ -4,7 +4,7 @@ import { STAGES, type Stage } from "./landing-story";
 
 type Panels = typeof import("./LandingPanels");
 type AnimatedStage = Exclude<Stage, "hero" | "close">;
-const DURATION = { ask: 2.2, interpret: 3.2, engine: 2.4, why: 3, pitch: 4.6, approve: 4 };
+const DURATION = { ask: 5.4, engine: 2.4, why: 3.4, pitch: 4.6, approve: 4.4 };
 
 // Stop the clock after the last cue. Rows and Proposal decisions only need discrete changes.
 export function stageProgress(stage: AnimatedStage, time: number) {
@@ -12,12 +12,11 @@ export function stageProgress(stage: AnimatedStage, time: number) {
     case "engine": return time > 0.4 ? 1 : Math.ceil(time * 10) / 10;
     case "approve":
       if (time >= 0.6) return 1;
-      if (time >= 0.52) return 0.52;
-      if (time >= 0.32) return 0.32;
-      return Math.min(time, 0.28);
-    case "ask": return time >= 0.6 ? 1 : time;
-    case "interpret": return time >= 0.82 ? 1 : time;
-    case "why": return time >= 0.75 ? 1 : time;
+      if (time >= 0.5) return 0.5;
+      if (time >= 0.3) return 0.3;
+      return Math.min(time, 0.26);
+    case "ask": return time >= 0.97 ? 1 : time;
+    case "why": return time >= 0.6 ? 1 : time;
     case "pitch": return time;
   }
 }

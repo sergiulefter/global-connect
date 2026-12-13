@@ -9,6 +9,10 @@ import type { Visibility } from "./globe-visibility";
 export type Frame = {
   map: Catalogue; dots: Point[]; answer: GlobeAnswer | null; activeId: string | null;
   hero: boolean; decorative?: boolean; landing?: boolean; progress: number; detail: boolean; hover: string | undefined; font: string;
+  /** Project → Talent links lit from outside (the landing page). */
+  glow?: [string, string][];
+  /** Markers whose names always show, before any other (the landing page). */
+  named?: string[];
 };
 
 export function draw(
@@ -30,19 +34,21 @@ export function draw(
   }
   if (view.pastGlobe) {
     visibility.names.clear();
-    if (detail) rankSelector(ctx, map, view, list, active, hits);
+    if (detail && !frame.decorative) rankSelector(ctx, map, view, list, active, hits);
     return hits;
   }
   const points = new Map(map.markers.map((m) => [m.id, project(m)]));
   visibility.names.follow(points);
   surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1, frame.landing);
-  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail);
+  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail, frame.glow);
+  // Inside the Globe, a decorative Globe names what it shows, as Explore does.
+  const quiet = frame.decorative && zoom < 1.2;
 
   if (!frame.decorative && (!frame.hero || width >= 1024)) {
     hits.push({ x: width - 78, y: height / 2 - 144, w: 78, h: 248 });
   }
-  // Only the detail rank selector is painted inside the canvas.
-  if (detail) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
+  // Only the detail rank selector is painted inside the canvas; the landing page has none.
+  if (detail && !frame.decorative) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
   const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
   for (const m of ranked.shown) if (m.on) requestPortrait(m.marker, true);
   for (const m of ranked.shown) if (!m.on) requestPortrait(m.marker, true);
@@ -69,6 +75,8 @@ export function draw(
   // Reserve the hovered name before laying out lower-priority markers.
   const hot = visible.find((m) => m.id === hover && !pendingPortrait(m));
   if (hot) labels.place(hot, true);
+  const named = new Set(frame.named);
+  for (const m of visible) if (named.has(m.id) && m !== hot && !pendingPortrait(m)) labels.place(m, true);
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;
     const gap = kept || m.focus ? 0 : 3;
@@ -91,14 +99,14 @@ export function draw(
     else primary.push(m);
   }
   // Keep the decorative catalogue quiet around the Composer.
-  let budget = frame.decorative ? (width < 768 ? 0 : 3) : detail ? 0 : Math.round((list.length ? 0 : 8) + (zoom - 1) * 9);
+  let budget = quiet ? (width < 768 || list.length ? 0 : 3) : detail ? 0 : Math.round((list.length ? 0 : 8) + (zoom - 1) * 9);
   for (const group of [portraits, primary, projects]) {
     if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
     for (const m of group) reserve(m);
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
     for (const m of group) {
-      if (m === hot || pendingPortrait(m)) continue;
-      if (frame.decorative && (m.kind !== "talent" || Math.abs(m.y - view.cy) < height * 0.22)) continue;
+      if (m === hot || named.has(m.id) || pendingPortrait(m)) continue;
+      if (quiet && (m.kind !== "talent" || Math.abs(m.y - view.cy) < height * 0.22)) continue;
       const wanted = m.focus || (budget > 0 && m.clarity >= (labels.retained(m) ? 0.58 : 0.66));
       if (m.shown && wanted && labels.place(m) && !m.focus) budget--;
     }
@@ -134,7 +142,7 @@ export function draw(
   for (const m of visible) if (m.alpha && m.shown) paint(m);
   ctx.globalAlpha = 1;
   ranked.paint();
-  if (detail) rankSelector(ctx, map, view, list, active, hits);
+  if (detail && !frame.decorative) rankSelector(ctx, map, view, list, active, hits);
   return hits.filter((h) => !h.inactive && (h.marker || h.rank));
 }
 

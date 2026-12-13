@@ -130,6 +130,24 @@ export function attachCamera(
     vx = vy = 0;
     update();
   }
+  /**
+   * Go up to `depth` times closer, from the unzoomed view. With `ids`, the
+   * camera centres their markers and stops closer only while they all fit.
+   */
+  function diveTo(depth: number, ids: string[] = []) {
+    reset("zoom");
+    const hero = read().hero;
+    const view = projection(width, height, { ...camera, zoom: 1, x: 0, y: 0 }, hero);
+    const points = read().map.markers.filter((m) => ids.includes(m.id)).map((m) => view.project(m));
+    if (!points.length || !width) return zoom(Math.log(depth));
+    const x = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+    const y = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+    const spread = Math.max(1, ...points.map((p) => Math.hypot(p.x - x, p.y - y)));
+    const fit = clamp((0.42 * Math.min(width, height)) / spread, 1.4, depth);
+    zooming.travel(Math.log(fit), x, y, width, height, hero);
+    zooming.pan(width / 2 - x, height / 2 - y, view.radius);
+    update();
+  }
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     zoom(wheelDistance(e.deltaY, e.deltaMode, e.ctrlKey), e.offsetX, e.offsetY);
@@ -202,7 +220,7 @@ export function attachCamera(
     else turn(dx * 0.18, dy * 0.18);
   }, options);
   document.fonts.ready.then(() => { if (!controller.signal.aborted) update(); });
-  return { zoom, reset, resetView, update, destroy() {
+  return { zoom, diveTo, reset, resetView, update, destroy() {
     controller.abort();
     viewport.destroy();
     cancelAnimationFrame(raf);

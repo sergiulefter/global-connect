@@ -14,12 +14,12 @@ it("updates the Engine list once per row without changing its reveal times", () 
 });
 
 it("keeps the typed Proposal, pending, press and approval cues in order", () => {
-  const times = [0.2, 0.31, 0.32, 0.51, 0.52, 0.59, 0.6, 0.98];
-  expect(times.map((time) => stageProgress("approve", time))).toEqual([0.2, 0.28, 0.32, 0.32, 0.52, 0.52, 1, 1]);
+  const times = [0.2, 0.29, 0.3, 0.49, 0.5, 0.59, 0.6, 0.98];
+  expect(times.map((time) => stageProgress("approve", time))).toEqual([0.2, 0.26, 0.3, 0.3, 0.5, 0.5, 1, 1]);
 });
 
 it("finishes each replay once its last animated value reaches the end", () => {
-  for (const [stage, end] of [["ask", 0.6], ["interpret", 0.82], ["why", 0.75], ["pitch", 1]] as const) {
+  for (const [stage, end] of [["ask", 0.97], ["why", 0.6], ["pitch", 1]] as const) {
     expect(stageProgress(stage, end - 0.01)).toBeLessThan(1);
     expect(stageProgress(stage, end)).toBe(1);
   }
