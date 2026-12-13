@@ -120,7 +120,12 @@ example of what the visitor can learn. These previews make no requests.
 
 One gesture advances one screen. Keep the five numbered steps of the
 NIBIRU example together, followed by the closing invitation and data note.
-Label the illustrative Pitch as AI-generated. Explain that the scores and
+Replay the Card detail Pitch on the fourth step. Keep its AI badge visible
+while the skeleton and progress line give way to the complete example and
+its revision controls. The controls are illustrative and inert. Use the
+authored Pitch in both languages and make no model or API request.
+Show the finished Pitch immediately on return or with reduced motion.
+Explain that the scores and
 idea were written for the page and distinguish public facts, fictional
 Brands and demonstration values. Keep the story copy in both message files.
 

@@ -42,16 +42,17 @@ export default function LandingPage() {
   const typed = stage === "ask" ? span(local, 0.02, 0.32) : 1;
 
   return (
-    <>
+    <div className="landing-story contents text-base">
       <Backdrop divisionIndex={withAnswer && active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
       <TopBar t={t} lang={lang} setLang={setLang} />
       <SectionRail t={t} index={index} goTo={goTo} quiet={net} />
       <main className="fixed inset-0 h-svh overflow-hidden">
         <div className={`grid h-full pt-14 lg:grid-cols-[minmax(460px,44%)_1fr] lg:grid-rows-1 ${
-          stage === "hero" || stage === "ask" ? "grid-rows-[44%_1fr]" : "grid-rows-[clamp(120px,calc(100%_-_416px),44%)_1fr]"
+          stage === "pitch" ? "max-lg:landing-pitch"
+            : stage === "hero" || stage === "ask" ? "grid-rows-[44%_1fr]" : "grid-rows-[clamp(120px,calc(100%_-_416px),44%)_1fr]"
         }`}>
           {/* The stage: the Globe of the app, the Composer and the model. */}
-          <div className="relative min-h-0 lg:order-2">
+          <div className="landing-visual relative min-h-0 lg:order-2">
             {withAnswer && !net && (
               <div className="absolute inset-x-6 top-4 z-10 flex flex-col items-center text-center lg:top-8">
                 <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", answer.anchor!.type)}</div>
@@ -89,9 +90,9 @@ export default function LandingPage() {
           </div>
 
           {/* The story: what happens, in words, with the piece of the app that shows it. */}
-          <div className="relative min-h-0 px-4 pt-4 lg:order-1 lg:px-10 lg:pt-12 lg:[@media(max-height:800px)]:pt-4">
+          <div className={`relative min-h-0 px-4 pt-4 lg:order-1 lg:px-10 lg:pt-12 lg:[@media(max-height:800px)]:pt-4 ${stage === "pitch" ? "max-lg:pb-4" : ""}`}>
             <AnimatePresence initial={false} mode="wait">
-              <motion.div key={stage} className="flex h-full flex-col"
+              <motion.div key={stage} className="landing-panel flex h-full flex-col"
                 initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }}
                 transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
                 {stage === "hero" || !sections ? <Hero t={t} /> : (
@@ -102,7 +103,7 @@ export default function LandingPage() {
           </div>
         </div>
       </main>
-    </>
+    </div>
   );
 }
 

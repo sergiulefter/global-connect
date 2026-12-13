@@ -9,6 +9,7 @@ import { Badge } from "./Badge";
 import { RouteView } from "./CardDetail";
 import { edgeOf } from "./compare";
 import { divisionIndexOf } from "./OpportunityCard";
+import { PitchDraft, PitchLoading } from "./PitchContent";
 import { ScoreMark } from "./ScoreMark";
 import { divisionVar } from "./division";
 import { afterApproval, answer, EASE, focus, meta, span } from "./landing-story";
@@ -90,22 +91,24 @@ export function WhyPanel({ local, t, names }: { local: number; t: Translate; nam
 }
 
 export function PitchCard({ local, t }: { local: number; t: Translate }) {
-  const text = t("landing.pitch.text");
-  const sentences = text.match(/[^.!?]+[.!?]+["”]?\s*/g) ?? [text];
-  const out = span(local, 0.4, 0.55);
+  const ready = local === 1;
+  const pitch = { title: t("landing.pitch.name"), text: t("landing.pitch.text") };
   return (
-    <div className="glass-strong mt-3 min-h-0 rounded-panel p-3 lg:mt-8 lg:p-5">
-      <div className="flex items-center justify-between gap-3">
+    <section className="glass-strong mt-3 shrink-0 rounded-panel p-3 lg:mt-8 lg:p-5 [&_input]:text-ellipsis">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="truncate text-xs font-medium text-text-muted">
+          {t("card.pitch")} · {focus.members[0].name} · {answer.anchor!.name}
+        </h3>
         <Badge>{t("card.aiLabel")}</Badge>
-        <span className="truncate text-xs text-text-subtle">{focus.members[0].name} · {answer.anchor!.name}</span>
       </div>
-      <h3 className="mt-4 text-lg font-semibold transition-opacity duration-300" style={{ opacity: out }}>{t("landing.pitch.name")}</h3>
-      <p className="mt-3 text-base text-text-muted">
-        {sentences.map((s, i) => (
-          <span key={i} className="transition-opacity duration-300" style={{ opacity: span(local, 0.5 + i * 0.1, 0.6 + i * 0.1) }}>{s}</span>
-        ))}
-      </p>
-    </div>
+      {/* Keep the finished draft in layout while the skeleton is visible. */}
+      <div className="relative">
+        {!ready && <div className="absolute inset-0 flex flex-col justify-center"><PitchLoading t={t} /></div>}
+        <div className={`transition-opacity duration-(--duration-base) ${ready ? "opacity-100" : "invisible opacity-0"}`}>
+          <PitchDraft t={t} pitch={pitch} newIdea={!!focus.ideaType} />
+        </div>
+      </div>
+    </section>
   );
 }
 

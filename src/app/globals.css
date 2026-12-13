@@ -95,6 +95,49 @@
   --globe-display: clamp(44px, 4vw, 64px);
   color-scheme: dark;
 }
+
+.landing-story {
+  --text-xs: 14px;
+  --text-xs--line-height: 19px;
+  --text-base: 16px;
+  --text-base--line-height: 23px;
+  --text-md: 18px;
+  --text-md--line-height: 25px;
+  --text-lg: 22px;
+  --text-lg--line-height: 28px;
+  --text-xl: 30px;
+  --text-xl--line-height: 34px;
+  --text-2xl: 48px;
+  --text-2xl--line-height: 49px;
+  --globe-caption: 12px;
+  --globe-display: clamp(48px, 4.35vw, 70px);
+}
+
+/* Give the Pitch its full height before allocating space to the Globe. */
+@utility landing-pitch {
+  grid-template-rows: minmax(0, 1fr) max-content;
+
+  & section button { height: 2rem; }
+  & section input { height: 2.25rem; }
+
+  @media (height < 768px) {
+    grid-template-rows: 0 1fr;
+    & .landing-visual { visibility: hidden; }
+    & .landing-panel { justify-content: center; }
+    & .landing-panel > div:first-child {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      & h2 { margin: 0; }
+      & p { display: none; }
+    }
+  }
+
+  @media (height < 620px) {
+    & section form, & section button:last-child { display: none; }
+  }
+}
+
 @media (width >= 1280px) {
   :root {
     --list-width: 460px;

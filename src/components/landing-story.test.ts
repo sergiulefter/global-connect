@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
+import { pitchOutputSchema } from "../server/ai/pitch";
 import { answer, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
 import { stageProgress } from "./useLandingStory";
 
@@ -27,6 +28,12 @@ it("connects the top result to NIBIRU through Andra and Smiley’s duet", () => 
   expect(duet?.talentIds).toEqual(expect.arrayContaining([path.fromId, path.toId]));
   const shows = meta.projects.filter((p) => p.parentId === answer.anchor!.id);
   expect(shows.filter((p) => p.talentIds.includes(path.toId) && p.title.includes("2026"))).toHaveLength(9);
+});
+
+it.each(LANGS)("accepts the %s landing example under the app's Pitch rules", (lang) => {
+  const copy = MESSAGES[lang];
+  const schema = pitchOutputSchema("Andra, Smiley, NIBIRU, Live, YouTube", lang, [], ["Live", "YouTube"]);
+  schema.parse({ title: copy["landing.pitch.name"], text: copy["landing.pitch.text"] });
 });
 
 it.each(LANGS)("keeps %s landing copy within the brief's word limits", (lang) => {
@@ -62,7 +69,7 @@ it("keeps the typed Proposal, pending, press and approval cues in order", () => 
 });
 
 it("finishes each replay once its last animated value reaches the end", () => {
-  for (const [stage, end] of [["ask", 0.97], ["why", 0.6], ["pitch", 1]] as const) {
+  for (const [stage, end] of [["ask", 0.97], ["why", 0.6], ["pitch", 0.4]] as const) {
     expect(stageProgress(stage, end - 0.01)).toBeLessThan(1);
     expect(stageProgress(stage, end)).toBe(1);
   }
@@ -83,9 +90,11 @@ it("updates the question between typing and chips only when a new link lights up
   expect(updates).toBeLessThanOrEqual(waveCount(1));
 });
 
-it("keeps the story still before the first reason and Pitch fades", () => {
+it("keeps the story still before the first reason appears", () => {
   expect(stageProgress("why", 0.19)).toBe(0);
   expect(stageProgress("why", 0.21)).toBe(0.21);
-  expect(stageProgress("pitch", 0.39)).toBe(0);
-  expect(stageProgress("pitch", 0.41)).toBe(0.41);
+});
+
+it("replaces Pitch loading with the complete draft in a single update", () => {
+  expect([0, 0.39, 0.4, 0.7, 1].map(time => stageProgress("pitch", time))).toEqual([0, 0, 1, 1, 1]);
 });

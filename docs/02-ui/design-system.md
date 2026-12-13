@@ -62,6 +62,7 @@ interface (data source, version links).
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
 | Fast fade and chevron rotation | Anchor preview | Details open or close without moving the Globe title. Skip transitions with reduced motion |
 | Progress line and dotted Globe in the send button | Composer and Edit Box | Interpret or Extract is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
+| Pitch skeleton and progress line | Landing Pitch replay | Use the Card detail loading state, then fade in the whole Pitch and revision controls at base duration. Reserve space so the card stays still. Skip loading and fading with reduced motion |
 | Smooth zoom | Globe in search and Edit | Travel through and beyond the catalogue |
 | Dark radial mask | Explore on entry | The Globe sits behind the greeting and Composer. Dim the centre most to keep the foreground readable |
 | Composer moves to the bottom, greeting and mask fade out | Explore | The catalogue becomes interactive. Use the layout spring and base fade duration. Ease the Globe's centre and size together with one critically damped spring, preserving velocity on reversals. Reverse on Reset and skip movement with reduced motion |
@@ -123,6 +124,11 @@ three weights may replace it, if the type scale and rule 7 still hold.
 | `lg` | 20 / 26 | Section and panel titles |
 | `xl` | 28 / 32 | Page titles, the answer line |
 | `2xl` | 44 / 44 | Score number on the first card and in the detail panel |
+
+On the public landing page only, enlarge the same steps for reading at a
+distance. Use 14 / 19, 16 / 23, 18 / 25, 22 / 28, 30 / 34 and 48 / 49
+from `xs` through `2xl`, with 12 px Globe captions and a 48–70 px display.
+Keep the app scale unchanged.
 
 Sizes from `md` up have slightly negative letter spacing (−0.01 to
 −0.03 em). Numbers (scores, ranks, Reach) use tabular figures. 600 only for

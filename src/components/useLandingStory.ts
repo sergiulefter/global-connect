@@ -19,7 +19,7 @@ export function stageProgress(stage: AnimatedStage, time: number, last = 0) {
       if (last >= 0.32 && time < 0.84 && waveCount(time) === waveCount(last)) return last;
       return time >= 0.97 ? 1 : time;
     case "why": return time < 0.2 ? 0 : time >= 0.6 ? 1 : time;
-    case "pitch": return time < 0.4 ? 0 : time;
+    case "pitch": return time < 0.4 ? 0 : 1;
   }
 }
 
