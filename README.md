@@ -30,7 +30,7 @@ flowchart LR
 
 The [credits](data/seed/projectTalents.json) list iRaffael as Theo's guest and Albert NBN as a featured cast member alongside Theo. A shared festival lineup counts as appearance history, but by itself it cannot establish a direct collaboration. Across NIBIRU's 79 programmes, that rule keeps [95 pairs](src/engine/catalogue.test.ts) from being counted as direct collaborators.
 
-The tour uses [illustrative scores and a sample Pitch](src/app/landing-snapshot.json). The [live app](https://globalconnect.sergiulefter.com/app) calculates results from the current approved data.
+The tour uses [illustrative scores](src/app/landing-snapshot.json) and a [sample Pitch labelled as AI-generated](messages/en.json). The [live app](https://globalconnect.sergiulefter.com/app) calculates results from the current approved data.
 
 ## Explore the catalogue
 

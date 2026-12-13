@@ -1,6 +1,39 @@
 import { expect, it } from "vitest";
-import { span, waveCount } from "./landing-story";
+import { LANGS, MESSAGES } from "../i18n/messages";
+import { answer, EXAMPLES, focus, meta, span, waveCount } from "./landing-story";
 import { stageProgress } from "./useLandingStory";
+
+it("backs the landing introduction with two shared Projects and seven NIBIRU listings", () => {
+  expect(answer.opportunities[2]).toBe(focus);
+  const path = focus.connectionPaths[0];
+  expect(path).toMatchObject({
+    fromId: "tal_iraffael", viaTalentId: "tal_theo_zeciu", toId: "tal_albert_nbn", distance: 2,
+    projectIds: ["prj_theo_zeciu_casa_bantuita", "prj_buzz_house_2"],
+  });
+  const ids = [path.fromId, path.viaTalentId, path.toId];
+  path.projectIds.forEach((id, i) => {
+    expect(meta.projects.find((p) => p.id === id)?.talentIds).toEqual(expect.arrayContaining(ids.slice(i, i + 2)));
+  });
+  const shows = meta.projects.filter((p) => p.parentId === answer.anchor!.id);
+  expect(shows.filter((p) => p.talentIds.includes(path.toId) && p.title.includes("2026"))).toHaveLength(7);
+  expect(shows.some((p) => p.talentIds.includes(path.fromId))).toBe(false);
+});
+
+it.each(LANGS)("keeps %s landing copy within the brief's word limits", (lang) => {
+  const copy = MESSAGES[lang];
+  const words = (s: string) => s.trim().split(/\s+/).length;
+  const limits = {
+    headline: 8, sub: 25, "stat.path": 18, scroll: 4, "examples.title": 6,
+    "examples.sub": 15, "examples.close": 10, "ask.title": 7, "ask.body": 30,
+  } as const;
+  for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
+    expect(words(copy[`landing.${key}`]), key).toBeLessThanOrEqual(limits[key]);
+  }
+  for (const key of EXAMPLES) {
+    expect(words(copy[`landing.examples.${key}.type`])).toBeLessThanOrEqual(2);
+    expect(words(copy[`landing.examples.${key}.line`])).toBeLessThanOrEqual(8);
+  }
+});
 
 it("updates the Engine list once per row without changing its reveal times", () => {
   const values = new Set<number>();
