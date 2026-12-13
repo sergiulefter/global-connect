@@ -14,6 +14,7 @@ import { differingFits } from "./compare";
 import { divisionVar } from "./division";
 import { Notice } from "./Notice";
 import { divisionIndexOf, ProjectLine } from "./OpportunityCard";
+import { ProgressLine } from "./ProgressLine";
 import { ScoreMark } from "./ScoreMark";
 import { Skeleton } from "./Skeleton";
 
@@ -348,14 +349,7 @@ export function CardDetail({
                 <h4 className="text-lg font-semibold text-balance">{pitch.versions[pitch.shown].title}</h4>
                 <p className="mt-2 text-base text-text-muted">{pitch.versions[pitch.shown].text}</p>
               </div>
-              {pitch.revising && (
-                <div className="mt-3 flex items-center gap-3 text-xs font-medium text-text-muted">
-                  <span>{t("card.pitchWriting")}</span>
-                  <span className="h-0.5 flex-1 overflow-hidden rounded-full bg-meter-track">
-                    <span className="composer-sweep block h-full w-1/2" />
-                  </span>
-                </div>
-              )}
+              <ProgressLine t={t} kind={pitch.revising ? "revision" : null} className="pt-3" />
               {pitch.reviseError && (
                 <div className="mt-3">
                   <Notice kind="error">{t(`errors.${pitch.reviseError}` as "errors.internal")}</Notice>
@@ -363,6 +357,9 @@ export function CardDetail({
               )}
               <PitchRequests t={t} newIdea={!!o.ideaType} disabled={pitch.revising} onRevise={onRevise} />
             </div>
+          )}
+          {(!pitch || pitch.status === "loading") && (
+            <ProgressLine key={o.id} t={t} kind="pitch" className="pt-3" />
           )}
         </Block>
       )}

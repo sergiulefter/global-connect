@@ -9,6 +9,7 @@ import { AnchorPreview } from "@/components/AnchorPreview";
 import { Button } from "@/components/Button";
 import type { PitchState } from "@/components/CardDetail";
 import { Composer } from "@/components/Composer";
+import { queryProgress, searchProgress, type SearchProgress } from "@/components/search-progress";
 import { seasonName } from "@/components/globe-map";
 import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
@@ -69,7 +70,10 @@ const subscribeLg = (cb: () => void) => {
 const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
 type AskWarning = InterpretAnswer["warnings"][number];
-type AskState = { status: "idle"; warnings: AskWarning[] } | { status: "busy" } | { status: "error"; code: string };
+type AskState =
+  | { status: "idle"; warnings: AskWarning[]; submitted?: Query }
+  | { status: "busy"; progress: SearchProgress }
+  | { status: "error"; code: string };
 
 export default function AskPage() {
   const { t, lang, setLang, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion, linksDismissed, dismissLinks } = useApp();
@@ -262,12 +266,15 @@ export default function AskPage() {
   const [browsing, setBrowsing] = useState(false);
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: "idle", warnings: [] });
+  const progress = ask.status === "busy" ? ask.progress
+    : ask.status === "idle" && loading && query && ask.submitted === query && !query.unverified.length
+      ? queryProgress(query) : null;
   const questionId = useRef(0);
   const [composerKey, setComposerKey] = useState(0);
   const submitQuestion = (text: string) => {
     const id = ++questionId.current;
     addRecentQuestion(text);
-    setAsk({ status: "busy" });
+    setAsk({ status: "busy", progress: searchProgress(text, query) });
     // With results on screen, the question may refine them (ai.md): the conversation is the Query on screen.
     interpret(text, lang, query ?? undefined)
       .then((r) => {
@@ -283,7 +290,7 @@ export default function AskPage() {
         setQuery(r.query);
         setOpenId(r.query.resultType === "ideas" ? { firstIdea: r.query } : null);
         setPinnedId(null);
-        setAsk({ status: "idle", warnings: r.warnings });
+        setAsk({ status: "idle", warnings: r.warnings, submitted: r.query });
       })
       .catch((e) => {
         if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
@@ -738,6 +745,7 @@ export default function AskPage() {
                       key={composerKey}
                       t={t}
                       busy={ask.status === "busy"}
+                      progressKind={progress}
                       examples={examples}
                       recent={recentQuestions}
                       onSubmit={submitQuestion}
