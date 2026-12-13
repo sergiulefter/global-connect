@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import { SegmentedControl } from "./SegmentedControl";
-import { meta } from "./landing-story";
+import { GAP } from "./landing-story";
 
 // Leave bandwidth to the Globe until the visitor approaches a link to Ask.
 export function AppLink({ className, children }: { className: string; children: ReactNode }) {
@@ -44,27 +44,25 @@ export const TopBar = memo(function TopBar({ t, lang, setLang }: { t: Translate;
 });
 
 export function Hero({ t }: { t: Translate }) {
-  const counts = [
-    [meta.talents.length, t("landing.countTalents")],
-    [meta.projects.length, t("landing.countProjects")],
-    [meta.brands.length, t("landing.countBrands")],
+  const stats = [
+    [GAP.apartShare, "%", t("landing.stat.apart")],
+    [GAP.bridged, "", t("landing.stat.bridged")],
   ] as const;
   return (
-    <div className="flex h-full flex-col lg:justify-center lg:pb-24">
-      <div className="globe-caption text-text-muted">{t("landing.eyebrow")}</div>
-      <h1 className="mt-4 text-xl font-semibold tracking-tight lg:text-(length:--globe-display) lg:leading-[1.02]">
+    <div className="flex h-full flex-col lg:justify-center lg:pb-16">
+      <h1 className="text-xl font-semibold tracking-tight text-balance lg:text-(length:--globe-display) lg:leading-[1.02]">
         {t("landing.headline")}
       </h1>
-      <p className="mt-4 max-w-md text-base text-text-muted lg:mt-6 lg:text-md">{t("landing.sub")}</p>
-      <dl className="mt-6 flex gap-6 lg:mt-8">
-        {counts.map(([value, label]) => (
+      <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-8 lg:mt-10">
+        {stats.map(([value, unit, label]) => (
           <div key={label} className="flex flex-col">
-            <dt className="order-2 text-xs text-text-subtle">{label}</dt>
-            <dd className="tabular order-1 text-lg font-semibold lg:text-xl"><ScoreCount value={value} /></dd>
+            <dt className="order-2 mt-1 text-xs text-text-muted">{label}</dt>
+            <dd className="tabular order-1 text-xl font-semibold lg:text-2xl"><ScoreCount value={value} />{unit}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-8 max-lg:[@media(max-height:700px)]:mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <p className="mt-8 max-w-xl text-base text-text-muted lg:text-md">{t("landing.sub")}</p>
+      <div className="mt-10 max-lg:[@media(max-height:700px)]:mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
         <AppLink className="focus-ring group inline-flex h-11 items-center gap-2 rounded-control bg-text px-5 text-base font-medium text-text-on-light">
           {t("landing.enter")}
           <ArrowRight aria-hidden className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />

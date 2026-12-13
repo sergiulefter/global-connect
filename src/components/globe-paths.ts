@@ -18,8 +18,11 @@ export function connectionEdges(active?: GlobeEntry) {
 export function network(
   ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, points: Map<string, Point>,
   hover: string | undefined, active: GlobeEntry | undefined, detail: boolean,
+  /** Project → Talent links lit from outside, as on the landing page. Even empty, the other links stay quiet. */
+  glow?: [string, string][],
 ) {
   const edges = connectionEdges(detail ? active : undefined);
+  for (const [project, talent] of glow ?? []) edges.set(project, (edges.get(project) ?? new Set<string>()).add(talent));
   const projects = new Set<string>();
   const linked = new Set<string>();
   const selected = new Set(active?.members.map((m) => m.id));
@@ -40,7 +43,7 @@ export function network(
     const depth = (view.clarity(from.z) + view.clarity(to.z)) / 2;
     // Inside the Globe, separate in-focus branches from distant crossings.
     const focus = depth * (1 - 0.55 * interior * (1 - depth));
-    const intensity = lit ? 1 : detail ? 0.1 : hover ? 0.24 : selected.has(b) ? 0.92 : active ? 0.48 : 0.78;
+    const intensity = lit ? 1 : detail ? 0.1 : hover || glow ? 0.24 : selected.has(b) ? 0.92 : active ? 0.48 : 0.78;
     return { from, to, lit, color: map.colors.get(b)!, strength: intensity * (0.12 + 0.88 * focus) };
   });
   for (const { from, to, color, strength, lit } of branches.sort((a, b) => a.strength - b.strength)) {

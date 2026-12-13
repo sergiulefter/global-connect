@@ -5,9 +5,8 @@ import type { Translate } from "@/app/providers";
 import type { Names } from "@/i18n/sentences";
 import snapshot from "@/app/landing-snapshot.json";
 import { FilterChip } from "./FilterChip";
-import { NeuralNet } from "./NeuralNet";
 import { chipsFor } from "./query-chips";
-import { answer, EASE, focus, meta, span } from "./landing-story";
+import { answer, EASE, meta } from "./landing-story";
 
 export const ComposerReplay = memo(function ComposerReplay({ t, names, lang, typed, chips }: { t: Translate; names: Names; lang: "ro" | "en"; typed: number; chips: number }) {
   const question = snapshot.question[lang];
@@ -32,35 +31,6 @@ export const ComposerReplay = memo(function ComposerReplay({ t, names, lang, typ
           </motion.span>
         ))}
       </div>
-    </div>
-  );
-});
-
-export const InterpretNet = memo(function InterpretNet({ t, names, local }: { t: Translate; names: Names; local: number }) {
-  const chips = chipsFor(answer.query, meta, names, t);
-  const short = (s: string) => (s.length > 26 ? s.slice(0, 25) + "…" : s);
-  return (
-    <div className="aspect-[720/380] w-full max-w-3xl">
-      <NeuralNet label={t("landing.interpret.net")} live progress={span(local, 0.05, 0.7)}
-        inputs={t("landing.interpret.tokens").split("|")}
-        outputs={chips.map((c) => short(c.value))} />
-    </div>
-  );
-});
-
-export const PitchNet = memo(function PitchNet({ t, names, local }: { t: Translate; names: Names; local: number }) {
-  const path = focus.connectionPaths[0];
-  const facts = [
-    names.talent(path.fromId),
-    names.talent(path.viaTalentId ?? ""),
-    names.talent(path.toId),
-    ...path.projectIds.map((id) => names.project(id)),
-    names.enumLabel("platform", "youtube"),
-  ].map((s) => (s.length > 22 ? s.slice(0, 21) + "…" : s));
-  return (
-    <div className="aspect-[720/380] w-full max-w-3xl">
-      <NeuralNet label={t("landing.pitch.net")} live progress={span(local, 0.0, 0.45)}
-        inputs={facts} outputs={[t("landing.pitch.outTitle"), t("landing.pitch.outText")]} />
     </div>
   );
 });

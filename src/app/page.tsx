@@ -5,9 +5,10 @@ import { memo, useEffect, useMemo } from "react";
 import { useApp, type Translate } from "@/app/providers";
 import { makeNames } from "@/i18n/sentences";
 import { Backdrop as StageBackdrop } from "@/components/Backdrop";
+import { catalogue } from "@/components/globe-map";
 import { LandingGlobe } from "@/components/LandingGlobe";
 import { Hero, TopBar } from "@/components/LandingHero";
-import { afterApproval, answer, EASE, focus, meta, span, STAGES } from "@/components/landing-story";
+import { afterApproval, anchorId, answer, DIVE_CARD, DIVE_QUESTION, EASE, focus, glowAt, meta, span, STAGES, waveFrom } from "@/components/landing-story";
 import { useStory } from "@/components/useLandingStory";
 
 const Backdrop = memo(StageBackdrop);
@@ -19,59 +20,60 @@ export default function LandingPage() {
   const { index, stage, sections, local, goTo } = useStory();
 
   useEffect(() => { document.title = t("landing.pageTitle"); }, [t]);
+  const wave = useMemo(() => waveFrom(catalogue(meta, names, t)), [names, t]);
 
   // What the Globe shows in each stage.
-  const approved = stage === "approve" && local >= 0.6;
+  const approved = (stage === "approve" && local >= 0.6) || stage === "close";
   const shown = approved ? afterApproval : answer;
-  const withAnswer = stage === "engine" || stage === "why" || stage === "pitch" || stage === "approve";
-  const detail = stage === "why" || stage === "pitch";
-  const active = detail ? focus : withAnswer ? shown.opportunities[0] : null;
-  const net = stage === "interpret" || stage === "pitch";
+  const withAnswer = stage === "engine" || stage === "why" || stage === "pitch" || stage === "approve" || stage === "close";
+  const detail = stage === "why";
+  const activeId = stage === "why" || stage === "pitch" ? focus.id : withAnswer ? shown.opportunities[0]?.id ?? null : null;
+  const active = shown.opportunities.find((o) => o.id === activeId);
+  // While the model works, the camera is inside the Globe: no answer, the real links it reads light up.
+  const net = stage === "ask" || stage === "pitch";
+  // The question types itself, then the model reads it, then its filters land in the Composer.
+  const typed = stage === "ask" ? span(local, 0.02, 0.32) : 1;
 
   return (
     <>
-      <Backdrop divisionIndex={active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
+      <Backdrop divisionIndex={withAnswer && active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
       <TopBar t={t} lang={lang} setLang={setLang} />
-      <SectionRail t={t} index={index} goTo={goTo} />
+      <SectionRail t={t} index={index} goTo={goTo} quiet={net} />
       <main className="fixed inset-0 h-svh overflow-hidden">
-        <div className="grid h-full grid-rows-[44%_1fr] pt-14 lg:grid-cols-[minmax(400px,480px)_1fr] lg:grid-rows-1">
+        <div className="grid h-full grid-rows-[44%_1fr] pt-14 lg:grid-cols-[minmax(460px,44%)_1fr] lg:grid-rows-1">
           {/* The stage: the Globe of the app, the Composer and the model. */}
           <div className="relative min-h-0 lg:order-2">
-            {withAnswer && (
+            {withAnswer && !net && (
               <div className="absolute inset-x-6 top-4 z-10 flex flex-col items-center text-center lg:top-8">
                 <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", answer.anchor!.type)}</div>
                 <h2 className="mt-2 max-w-full truncate text-lg font-semibold lg:text-xl">{answer.anchor!.name}</h2>
                 <span className="mt-3 size-3 rounded-full border border-text bg-stage ring-4 ring-mark" />
               </div>
             )}
+            {/* Inside the Globe, a round vignette replaces the square edges of the canvas. */}
             <motion.div
               className="absolute inset-x-0 top-20 bottom-4 lg:top-28 lg:bottom-28"
-              animate={{ opacity: net ? 0.16 : 1, scale: stage === "hero" || stage === "close" ? 1.06 : 1 }}
+              style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
+              initial={false}
+              animate={{
+                scale: stage === "hero" || stage === "close" ? 1.06 : 1,
+                "--reach": net ? "52%" : "75%",
+                "--solid": net ? "35%" : "100%",
+              }}
               transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
             >
               <LandingGlobe meta={meta} names={names} t={t}
-                answer={withAnswer ? shown : null} activeId={active?.id ?? null} detail={detail}
-                turning={!withAnswer} />
+                answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
+                turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null}
+                glow={net ? glowAt(stage, local, wave) : undefined}
+                named={stage === "ask" ? [anchorId] : stage === "pitch" ? DIVE_CARD.towards : undefined} />
             </motion.div>
             <AnimatePresence>
-              {sections && net && (
-                <motion.div key={stage} className="absolute inset-0 z-10 grid place-items-center px-4 pt-16 pb-24 lg:px-12 lg:pb-40"
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.4 }}>
-                  {stage === "interpret"
-                    ? <sections.InterpretNet t={t} names={names} local={Math.min(local, 0.7)} />
-                    : <sections.PitchNet t={t} names={names} local={Math.min(local, 0.45)} />}
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <AnimatePresence>
-              {sections && (stage === "ask" || stage === "interpret") && (
-                <motion.div className={`absolute inset-x-4 bottom-3 z-20 flex justify-center lg:bottom-10 ${stage === "interpret" ? "max-lg:hidden" : ""}`}
+              {sections && stage === "ask" && (
+                <motion.div className="absolute inset-x-4 bottom-3 z-20 flex justify-center lg:bottom-10"
                   initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
                   transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}>
-                  <sections.ComposerReplay t={t} names={names} lang={lang}
-                    typed={stage === "ask" ? span(local, 0.05, 0.6) : 1}
-                    chips={stage === "interpret" ? span(local, 0.62, 0.82) : 0} />
+                  <sections.ComposerReplay t={t} names={names} lang={lang} typed={typed} chips={span(local, 0.84, 0.97)} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -84,7 +86,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }}
                 transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
                 {stage === "hero" || !sections ? <Hero t={t} /> : (
-                  <sections.StoryPanel stage={stage} local={stage === "ask" || stage === "interpret" ? 1 : local} t={t} names={names} approved={approved} />
+                  <sections.StoryPanel stage={stage} local={stage === "ask" ? 1 : local} t={t} names={names} approved={approved} />
                 )}
               </motion.div>
             </AnimatePresence>
@@ -95,8 +97,8 @@ export default function LandingPage() {
   );
 }
 
-/** Where the story is: one tick per section, the current one longer and named. */
-const SectionRail = memo(function SectionRail({ t, index, goTo }: { t: Translate; index: number; goTo: (index: number) => void }) {
+/** Where the story is: one tick per section, the current one longer and named. Quiet: the name only on hover, so it never covers the model's network. */
+const SectionRail = memo(function SectionRail({ t, index, goTo, quiet }: { t: Translate; index: number; goTo: (index: number) => void; quiet: boolean }) {
   const reduce = useReducedMotion() ?? false;
   return (
     <nav aria-label={t("landing.sections")} className="fixed top-1/2 right-3 z-40 -translate-y-1/2 lg:right-6">
@@ -108,7 +110,7 @@ const SectionRail = memo(function SectionRail({ t, index, goTo }: { t: Translate
               <button type="button" onClick={() => goTo(i)} aria-current={on ? "step" : undefined} aria-label={t(`landing.section.${s}`)}
                 className="focus-ring group flex h-7 items-center justify-end gap-3 rounded-control pl-2">
                 <span className={`hidden text-xs whitespace-nowrap transition-[opacity,transform] duration-200 ease-out lg:inline ${
-                  on ? "translate-x-0 text-text opacity-100" : "translate-x-1 text-text-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                  on && !quiet ? "translate-x-0 text-text opacity-100" : on ? "translate-x-0 text-text opacity-0 group-hover:opacity-100" : "translate-x-1 text-text-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                 }`}>
                   <span className="tabular mr-2 text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
                   {t(`landing.section.${s}`)}
