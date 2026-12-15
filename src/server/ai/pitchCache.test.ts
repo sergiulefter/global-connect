@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runEngine } from "../../engine/engine";
 import { fakeModel } from "./fakeModel";
+import { unlockHosted } from "./providerSession";
 import { forRequest } from "./modelClient";
 import { clearPitchCache, pitch } from "./pitch";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
@@ -21,12 +22,16 @@ const codeOf = (promise: Promise<unknown>) =>
   );
 
 beforeEach(() => clearPitchCache());
+afterEach(() => { vi.unstubAllEnvs(); });
 
 it("keeps pending and completed Pitches separate for each browser's Model Provider", async () => {
+  vi.stubEnv("HOSTED_ACCESS_PASSWORD", "test access");
+  const session = unlockHosted(new Request("https://app.test/"), "test access");
+  if (session.error) throw new Error(session.error);
   const local = fakeModel(GOOD);
   const hosted = fakeModel({ ...GOOD, title: "Altă idee cu Drăcea" });
   const ask = (provider: "local" | "hosted") => {
-    const headers = { cookie: "gc_model_provider=" + provider };
+    const headers = { cookie: provider === "hosted" ? session.cookie.split(";")[0] : "" };
     const model = provider === "local" ? local : hosted;
     return forRequest(new Request("https://app.test/", { headers }), () => pitch(B, store, TODAY, model.callModel));
   };

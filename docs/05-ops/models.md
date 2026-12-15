@@ -83,8 +83,8 @@ Record the results:
 |       |         |           |         |            |       |       | spare     |
 |       |         |           |         |            |       |       | hosted    |
 
-If no local model passes, the hosted model becomes the default and the
-pitch says so honestly.
+If no local model passes, unlock the hosted model on the demo browser
+and say so in the pitch. New browsers still start on Local.
 
 ## Before leaving home on Saturday
 
@@ -100,9 +100,11 @@ pitch says so honestly.
 1. Open the tunnel; check `GET /api/ai/status` (both models reachable);
    ask one question to warm up the Interpret model.
 2. If the venue network blocks it, use a phone hotspot for the tunnel.
-3. If the local model is unreachable for more than 5 minutes, set
-   `MODEL_PROVIDER=hosted`, restart, continue. Decide once; do not switch
-   back and forth during the demo.
+3. If the local model is unreachable for more than 5 minutes, select LLM
+   and enter the hosted access password. For the public demo configure
+   `HOSTED_ACCESS_PASSWORD` as a Worker secret. Use a long random value
+   and rate-limit POST /api/ai/provider at the edge as well. In-memory
+   limits are local to a single Worker instance.
 
 ## Done means
 

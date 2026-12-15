@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { aiStatusSchema } from "../../shared/aiStatus";
-import { AiError, createModelClient, currentProvider, forRequest, providerOf, type Job } from "./modelClient";
+import { AiError, createModelClient, currentProvider, forRequest, type Job } from "./modelClient";
+import { unlockHosted } from "./providerSession";
 import { pitchOutputSchema } from "./pitch";
 
 // No test here touches the network: `fetch` is replaced by a list of answers.
@@ -172,26 +173,21 @@ describe("the model client: the provider chosen in the interface", () => {
 describe("the model client: the provider chosen in a browser", () => {
   const requestWith = (cookie?: string) => new Request("http://app.test/", { headers: cookie ? { cookie } : {} });
 
-  it("reads the provider from its cookie and from nothing else", () => {
-    expect(providerOf(requestWith("theme=dark; gc_model_provider=hosted"))).toBe("hosted");
-    expect(providerOf(requestWith("gc_model_provider=local"))).toBe("local");
-    expect(providerOf(requestWith("gc_model_provider=other"))).toBeNull();
-    expect(providerOf(requestWith("x_gc_model_provider=hosted"))).toBeNull();
-    expect(providerOf(requestWith())).toBeNull();
-  });
-
   it("each request keeps its own choice, also while they overlap, and none outlives its request", async () => {
-    vi.stubEnv("MODEL_PROVIDER", "local");
+    vi.stubEnv("MODEL_PROVIDER", "hosted");
+    vi.stubEnv("HOSTED_ACCESS_PASSWORD", "test access");
     try {
+      const session = unlockHosted(requestWith(), "test access");
+      if (session.error) throw new Error(session.error);
       const seen = await Promise.all([
-        forRequest(requestWith("gc_model_provider=hosted"), async () => {
+        forRequest(requestWith(session.cookie.split(";")[0]), async () => {
           await new Promise((resolve) => setTimeout(resolve, 5));
           return currentProvider();
         }),
         forRequest(requestWith(), async () => currentProvider()),
       ]);
       expect(seen).toEqual(["hosted", "local"]);
-      expect(currentProvider()).toBe("local");
+      expect(currentProvider()).toBe("hosted");
     } finally {
       vi.unstubAllEnvs();
     }

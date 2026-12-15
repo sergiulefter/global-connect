@@ -5,6 +5,9 @@ import { z } from "zod";
 
 export const ERROR_STATUS = {
   invalid_request: 400,
+  hosted_denied: 403,
+  hosted_limited: 429,
+  hosted_disabled: 503,
   not_found: 404,
   already_decided: 409,
   proposal_stale: 409,

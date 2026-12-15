@@ -7,7 +7,7 @@ the prompt and returns JSON. It is not given tools to call.
 
 | Variable          | Meaning |
 |-------------------|---------|
-| `MODEL_PROVIDER`  | `local` or `hosted` |
+| `MODEL_PROVIDER`  | `local` or `hosted` for direct command-line model runs |
 | `LOCAL_BASE_URL`  | Base URL of the local server for Interpret, ending in `/v1` |
 | `LOCAL_MODEL`     | Model for Interpret, as the local server knows it |
 | `LOCAL_FAST_BASE_URL` | Base URL of the local server for Pitch and Extract; empty means `LOCAL_BASE_URL` |
@@ -16,11 +16,18 @@ the prompt and returns JSON. It is not given tools to call.
 | `HOSTED_BASE_URL` | Base URL of the hosted provider's OpenAI-compatible API |
 | `HOSTED_MODEL`    | Model name |
 | `HOSTED_API_KEY`  | Required when provider is `hosted` |
+| `HOSTED_ACCESS_PASSWORD` | Strong, unique shared password for hosted web access. Configure on the server only, separately from the API key. Missing or blank keeps hosted access locked. |
 | `AI_TIMEOUT_MS`   | Default 20000 |
 | `INTERPRET_RESPONSE_CACHE` | Set to `true` to reuse completed Interpret answers. Defaults to `false`. Restart the app after changing it. |
 
-Switching provider means changing `MODEL_PROVIDER` and restarting. No code
-depends on which provider is active.
+Web requests default to Local regardless of `MODEL_PROVIDER`. The Header
+can unlock the hosted Model Provider for this browser with a password.
+Verify the signed session cookie on every Interpret, Extract, Pitch and
+status request before selecting a model or reading its cache. Ignore
+unsigned, invalid or expired cookies. Switching to Local deletes the cookie.
+The session lasts at most eight hours. Changing the password invalidates
+existing signatures. Never log the password or store it in browser storage,
+the cookie or Neon. No account or database session is created.
 
 With the local provider, Interpret uses the more accurate model, because a
 question read wrong gives wrong cards; Pitch and Extract use the faster

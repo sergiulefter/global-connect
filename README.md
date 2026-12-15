@@ -14,8 +14,10 @@
 
 <p align="center">
   Built for the <strong>HACKSTAGE 2026</strong> hackathon.<br>
-  <a href="https://github.com/sergiulefter/global-connect/commit/b447f5079754e57ba5e133f8b29776002196b9ae"><code>b447f50</code></a>
-  was the last commit on <code>main</code> before the submission deadline on 13 December 2026.
+  The <a href="https://github.com/sergiulefter/global-connect/tree/hackathon-submission"><code>hackathon-submission</code></a> branch is frozen at
+  <a href="https://github.com/sergiulefter/global-connect/commit/b447f5079754e57ba5e133f8b29776002196b9ae"><code>b447f50</code></a>,
+  the last commit on <code>main</code> before the submission deadline on 13 December 2026.<br>
+  Development continues on <code>main</code>.
 </p>
 
 ## Who should we bring to NIBIRU next summer?
@@ -111,12 +113,15 @@ npm run dev
 <details>
 <summary><strong>Enable Interpret, Extract and Pitch</strong></summary>
 
-Choose an OpenAI-compatible provider in `.env.local`. Base URLs end in `/v1`.
+Configure OpenAI-compatible providers in `.env.local`. Base URLs end in `/v1`.
+The app starts on **Local**. `MODEL_PROVIDER` selects the provider for direct command-line model runs.
 
-| `MODEL_PROVIDER` | Settings |
+| Provider | Settings |
 | --- | --- |
 | `local` | Set `LOCAL_BASE_URL`, `LOCAL_MODEL` and `LOCAL_API_KEY`. Use `LOCAL_FAST_BASE_URL` and `LOCAL_FAST_MODEL` for a separate Pitch and Extract model, or leave both empty to reuse the Interpret model. |
-| `hosted` | Set `HOSTED_BASE_URL`, `HOSTED_MODEL` and `HOSTED_API_KEY` for all three jobs. |
+| `hosted` | Set `HOSTED_BASE_URL`, `HOSTED_MODEL` and `HOSTED_API_KEY` for all three jobs. Set a separate, strong `HOSTED_ACCESS_PASSWORD` to enable the **LLM** switch. |
+
+Select **LLM** in Ask or Edit and enter the shared access password. The browser keeps a signed session cookie for up to eight hours. Selecting **Local** clears it. Leaving the password blank disables hosted access. For the public demo, set the password as a Cloudflare Worker secret.
 
 The default timeout is `AI_TIMEOUT_MS=20000`. Reuse of completed Interpret responses is opt-in with `INTERPRET_RESPONSE_CACHE=true`. Restart after changing settings. See the [model setup and warm-up checks](docs/05-ops/models.md) before running live evaluations.
 

@@ -15,6 +15,9 @@ Every error response has this body and nothing else:
 | Code | HTTP | When |
 |------|------|------|
 | `invalid_request`   | 400 | Body or Query breaks a rule |
+| `hosted_denied`     | 403 | Incorrect or missing hosted password |
+| `hosted_limited`    | 429 | Too many failed attempts in one minute |
+| `hosted_disabled`   | 503 | Hosted access password is unset |
 | `not_found`         | 404 | Unknown id |
 | `already_decided`   | 409 | Proposal is not pending |
 | `proposal_stale`    | 409 | Target record no longer exists |
@@ -129,6 +132,16 @@ A `dataVersion` that is not the current Data Version is refused with
 Opportunity sent, so the Interface runs the Query again first. A member of
 the Opportunity that is no longer a Talent in Active Data is `not_found`.
 
+**GET and POST /api/ai/provider**
+
+GET returns the effective `provider` and, for `hosted`, the remaining
+`expiresInMs`. POST accepts JSON with `provider: local` to clear the
+choice or `provider: hosted` and `password` to unlock it. Only a correct
+password issues a signed eight-hour HttpOnly session cookie, with SameSite
+Strict and Secure over HTTPS. Failed attempts never set a cookie. Limit
+repeated failures per client within a server instance. Confirm the choice
+with GET after POST. Neither endpoint contacts a model or the Store.
+
 **GET /api/ai/status**
 Returns `provider` (`local` or `hosted`), `model`, `reachable` (boolean),
 `latencyMs` for the model of Interpret, and `fastModel`, `fastReachable`,
@@ -137,9 +150,7 @@ to each model; when both settings name the same server and model, one
 call, and the fast fields repeat it. For a model that does not answer,
 `reachable` is false and `latencyMs` is null; a model whose settings
 cannot be used (`ai.md`, the model client, step 2) counts as one that does
-not answer. Only an unknown `MODEL_PROVIDER` or an unusable
-`AI_TIMEOUT_MS` gives the error `ai_unreachable` instead: there is then no
-provider to name and no call to make.
+not answer. An unusable `AI_TIMEOUT_MS` gives the error `ai_unreachable`.
 
 ## Done means
 

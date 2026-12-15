@@ -200,6 +200,7 @@ on hover.
 | Select | Searchable popover version for Talents and for the Anchor (grouped by kind) |
 | DateRange | Two native date inputs |
 | Switch | For booleans and the AI Switch |
+| Model Provider | In the Ask and Edit Header, Local is the default. Selecting LLM opens a centred strong glass dialog over a scrim. Explain that an external provider processes requests and relevant data using the team's API key. Every request costs money. Focus a masked password field with a show/hide button inside its right edge. Mask it again on submission and each time the dialog opens. Enter confirms, Escape and Cancel dismiss. Show errors inline and keep Local selected until the server confirms access. Return focus to the control. Selecting Local clears access without a password. |
 | SegmentedControl | Two or three options with a sliding highlight; Result Type with group size, goal |
 | Composer | See `screens/ask.md`. Centred on entry, docked while browsing and in search. The field grows with the draft |
 | EditBox | See `screens/edit.md` |

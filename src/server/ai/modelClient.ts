@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { AiStatus } from "../../shared/aiStatus";
 import type { AiErrorCode } from "../../shared/errors";
 import { readAnswer } from "./modelOutput";
+import { providerSession } from "./providerSession";
 
 // The model client of docs/01-architecture/ai.md: the only file that knows
 // where the Model Provider is. Every model call of the app goes through
@@ -45,7 +46,7 @@ function readSettings(env: Env, chosen: ModelProvider | null): Settings {
   const filled = Object.fromEntries(
     Object.keys(settingsSchema.shape).map((name) => [name, env[name]?.trim() || undefined]),
   );
-  // The provider chosen in the interface wins over MODEL_PROVIDER until the server restarts.
+  // Web requests always provide a verified choice. CLI runs use MODEL_PROVIDER.
   const parsed = settingsSchema.safeParse(chosen === null ? filled : { ...filled, MODEL_PROVIDER: chosen });
   if (parsed.success) return parsed.data;
   // Names only: a message must never carry a value, which may be a key.
@@ -103,23 +104,9 @@ const requestStore: ProviderStore = {
   },
 };
 
-/** The cookie that keeps the provider chosen in the interface. */
-export const PROVIDER_COOKIE = "gc_model_provider";
-const providerSchema = z.enum(["local", "hosted"]);
-
-/** The provider named by the cookie of the request, or null when there is none. */
-export function providerOf(request: Request): ModelProvider | null {
-  const cookie = (request.headers.get("cookie") ?? "")
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${PROVIDER_COOKIE}=`));
-  const read = providerSchema.safeParse(cookie?.slice(PROVIDER_COOKIE.length + 1));
-  return read.success ? read.data : null;
-}
-
 /** Runs the handling of one request with the provider its browser chose. */
 export function forRequest<T>(request: Request, run: () => Promise<T>): Promise<T> {
-  return requestChoice.run({ provider: providerOf(request) }, run);
+  return requestChoice.run({ provider: providerSession(request).provider }, run);
 }
 /** A store of its own, for a client made in a test. */
 export function memoryProviderStore(): ProviderStore {

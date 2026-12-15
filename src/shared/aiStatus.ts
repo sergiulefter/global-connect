@@ -18,6 +18,14 @@ export const aiStatusSchema = z.strictObject({
 });
 export type AiStatus = z.infer<typeof aiStatusSchema>;
 
-/** The body and the answer of `/api/ai/provider`: the provider every AI job uses. */
-export const modelProviderBodySchema = z.strictObject({ provider: z.enum(["local", "hosted"]) });
+export const modelProviderBodySchema = z.discriminatedUnion("provider", [
+  z.strictObject({ provider: z.literal("local") }),
+  z.strictObject({ provider: z.literal("hosted"), password: z.string().max(512).optional() }),
+]);
 export type ModelProviderBody = z.infer<typeof modelProviderBodySchema>;
+
+export const modelProviderAnswerSchema = z.discriminatedUnion("provider", [
+  z.strictObject({ provider: z.literal("local") }),
+  z.strictObject({ provider: z.literal("hosted"), expiresInMs: z.number().int().positive() }),
+]);
+export type ModelProviderAnswer = z.infer<typeof modelProviderAnswerSchema>;
