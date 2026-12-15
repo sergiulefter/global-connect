@@ -12,6 +12,12 @@
   <a href="docs/README.md">Technical docs</a>
 </p>
 
+<p align="center">
+  Built for the <strong>HACKSTAGE 2026</strong> hackathon.<br>
+  <a href="https://github.com/sergiulefter/global-connect/commit/b447f5079754e57ba5e133f8b29776002196b9ae"><code>b447f50</code></a>
+  was the last commit on <code>main</code> before the submission deadline on 13 December 2026.
+</p>
+
 ## Who should we bring to NIBIRU next summer?
 
 Global Connect helps entertainment marketing teams turn a brief into a shortlist. Ask the question in Romanian or English and AI translates it into editable filters. You can also [open NIBIRU on the Globe](https://globalconnect.sergiulefter.com/app?anchorType=project&anchorId=prj_nibiru) and set the filters yourself.
