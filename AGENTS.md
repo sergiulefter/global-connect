@@ -68,9 +68,13 @@ If two docs disagree, stop and tell the human. Do not pick one.
     If unsure whether it is warm, warm it first. Use `npm run ai:check`
     for Interpret. Warm Extract and Pitch separately through the model
     client when testing those jobs. Measure and report only warm requests.
-    The local prompt cache keeps up to three Interpret versions and one
-    each for Extract and Pitch. Entries never expire with time. An unchanged
-    prompt stays warm until evicted (`docs/05-ops/models.md`).
+    Read [Mac model operations](docs/05-ops/models.md#managed-mac) before
+    changing prompts, model settings, deployment or worker startup.
+    No time expiry applies to saved prefixes. Idle workers still exit,
+    and a new Bucharest date changes Interpret and Extract. The managed
+    Mac can reuse the instructions and lists from SSD. Verify the full
+    dated prompt is ready before timing it. The December 16 cold trials
+    were one-time exceptions. The private manager runs outside this repo.
 
 ## 4. Your knowledge may be older than the installed libraries
 

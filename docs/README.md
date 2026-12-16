@@ -4,6 +4,11 @@ Everything needed to build Global Connect in 12 hours. Every file is FINAL
 unless it says otherwise. Terms in Capitals are defined in
 `00-product/glossary.md`.
 
+For **Local AI operations**, start with [Managed Mac](05-ops/models.md#managed-mac).
+It covers page visits, idle release, daily prompt changes, SSD recovery,
+deployment checks and measured startup times. The private manager's
+README on the Mac covers service maintenance and rollback.
+
 ## Reading order
 
 1. `00-product/glossary.md`

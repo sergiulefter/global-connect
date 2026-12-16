@@ -159,7 +159,7 @@ Engine tests. Never ship model evaluation answers in runtime code.
 The Worker `globalconnect` serves `globalconnect.sergiulefter.com` over
 HTTPS. Build with Node 24, `npm ci` and `npm run build:cloudflare`.
 Deploy with `npm run deploy:cloudflare`. In Workers Builds, connect
-`sergiulefter/proiect-global` at the repository root, set `NODE_VERSION=24.18.0`
+`sergiulefter/global-connect` at the repository root, set `NODE_VERSION=24.18.0`
 and use `main` as production branch with previews disabled. Use
 `npm run build:cloudflare` and `npm run deploy:cloudflare` as the build and
 deploy commands. Leave the path filters empty so every push to `main`,
@@ -181,7 +181,9 @@ secrets out of the build environment and the repository.
 The opt-in `npm run ai:check` command uses the same server modules and
 requires no running Interface. See `05-ops/models.md` for the demo check.
 The optional Mac model manager is maintained separately from the web app.
-It runs under launchd and uses the existing model environments.
+It runs under launchd and uses the existing model environments. Follow
+[Managed Mac](../05-ops/models.md#managed-mac) to enable and verify
+preparation on the deployed Worker.
 
 ## Environment variables
 

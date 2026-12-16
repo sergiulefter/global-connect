@@ -68,6 +68,12 @@ missing prefixes with a one-token completion. An active page renews the
 idle timer even when its prompts are already cached. Closing one tab cannot
 release a model another tab uses. A suspended browser resumes on return.
 
+The managed Mac can restore the unchanged part of Interpret and Extract
+up to the date value from SSD. It processes the current date and periods
+before publishing the exact full system message in memory. Keep the
+prompt order and the full answer cache key intact. See
+[Mac operations](../05-ops/models.md#managed-mac).
+
 For managed Local calls an explicit HTTP 202 preparation response means
 generation has not started. Allow up to four minutes for preparation,
 then apply the normal response timeout. Never replay a submitted generation

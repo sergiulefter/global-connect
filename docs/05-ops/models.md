@@ -1,87 +1,213 @@
 # Models
 
-## Setup
+## Managed Mac
 
-With the optional standalone Mac manager, the public gate and
-SSH ports stay in place while MLX workers can exit. Ask keeps the 31B
-Interpret and 26B Pitch workers loaded. Edit needs only the 26B worker
-and warms Extract. Renewals use the exact current prompts, including
-changes to the Bucharest date and approved lists. A managed worker skips
-automatic replay of old prompts at startup. The replay instructions below
-apply to standalone workers. Stopping a worker clears its in-memory caches.
-Allow 30 minutes idle for Interpret and 20 minutes for the shared fast
-worker. Never unload during a request or preparation.
+The public site and local development can use the same Mac Studio.
+The [app](https://globalconnect.sergiulefter.com/app) runs on Cloudflare.
+The Mac runs the models. The standalone manager lives in
+`~/model-residency` under each service owner on the Mac. It works without
+a Git remote or a running laptop. A separate laptop copy named
+`mac-model-residency` holds source and documentation. Runbooks, service
+owners, launchd labels, private ports and rollback steps are in the
+Mac's `~/model-residency/README.md`. Keep the manager and machine-specific
+files outside the public app repository.
 
-Managed workers can restore the processed system prefix from private
-SSD storage on the Mac. Look it up only when that exact prompt is
-requested. Require the same job, model snapshot, runtime, template
-settings, system text and token sequence. Check integrity before loading.
-Keep at most three Interpret versions and one each for Extract and Pitch,
-with no clock expiry. A missing, incompatible or damaged entry uses
-normal preparation. A failed disk write must leave generation available.
-Never persist user inputs, completions or full conversations in this cache.
-An SSD hit still requires loading the model weights after an idle exit.
-This is independent of completed answer reuse.
+### What loads and when
 
-For the approved one-time SSD comparison, use the same synthetic input
-on a fresh worker with no saved prefix and after restarting with the
-saved prefix. Measure through the model client, check the worker logs
-and validate the answers without writing to the Store. Use the usual
-warm-only procedure for all other testing.
+| Page with Local AI enabled | System prompts requested | MLX worker | Normal idle release |
+|---|---|---|---|
+| Ask (`/app`) | Interpret | Gemma 4 31B | 30 minutes |
+| Ask (`/app`) | Pitch | Gemma 4 26B A4B | 20 minutes |
+| Edit (`/app/edit`) | Extract | Same 26B worker | 20 minutes |
+| Landing (`/`), Manual Mode or hosted session | None | None requested | Existing idle timers continue |
 
-For the approved December 16 lifecycle experiment only, compare a stopped
-worker (cold), a loaded worker without the job's prefix (warm), and a
-loaded worker with that prefix cached (hot). Use synthetic inputs, the
-model client and read-only data. Disable answer reuse and check cache
-events separately. This does not change the usual warm-only testing rule.
+Both models use 8-bit weights with thinking off. Opening Edit alone
+does not prepare Pitch. Ask and Edit can keep the same worker loaded
+with different prompts. Multiple tabs share workers. Closing a tab
+stops its renewals. It cannot evict another tab's prompt.
 
-- The models run at home on the Mac Studio, behind servers that offer the
-  OpenAI-compatible chat completions API (several common local model
-  servers do). Two servers, one model each, so each keeps its model
-  loaded and its prompt cache: Gemma 4 31B (8-bit) for Interpret, Gemma 4
-  26B A4B (8-bit) for Pitch and Extract, both with thinking off. Chosen on
-  2026-12-10 and 12 from the Interpret test: the 31B got 20 of 20 in about
-  7 s, the 26B 17 of 20 in about 2 s; a Pitch takes about 3.5 s on the 26B
-  and 10 to 16 s on the 31B. If Extract fails its test on the 26B, it moves
-  to the 31B by changing `LOCAL_FAST_MODEL`.
-- The second machine runs the same or another model as a spare.
-- The laptop reaches them through an SSH tunnel with one port per server,
-  so that `LOCAL_BASE_URL` and `LOCAL_FAST_BASE_URL` are
-  `http://localhost:{port}/v1`.
-- Teammates without access to the Mac reach both servers through one
-  Tailscale Funnel address on the Mac,
-  `https://admins-mac-studio.tailcacdf9.ts.net:10000/v1`, used for both
-  `LOCAL_BASE_URL` and `LOCAL_FAST_BASE_URL`. Behind it, a small gate
-  accepts only requests with the team's key (`LOCAL_API_KEY`, shared
-  privately, never in the repository) and sends each request to the
-  server of the model it names. Only that port is public; nothing else on
-  the Mac is reachable.
-- The Mac protects up to three Interpret system messages and one each
-  for Extract and Pitch. These have no time limit. A new version replaces
-  the least recently used one when the slots for that job are full.
-  At startup each standalone worker warms the last saved system message
-  for each job. Only system messages are saved for standalone replay.
-- Local and deployed apps use the same Bucharest calendar day. When the
-  day, instructions or lists change the system message, the first normal
-  request warms it. Concurrent requests for that exact cold message wait
-  until the worker caches the prefix or the first attempt fails. They
-  keep separate inputs and answers. The worker limits this wait to 240
-  seconds and returns HTTP 503 if the prompt is still cold. The app's
-  own timeout still applies and can end a request much sooner.
+1. After restoring the AI Switch and confirming the Model Provider,
+   [the page layout](../../src/app/app/layout.tsx) renews on entry,
+   return to the tab and every 60 seconds. A suspended tab may miss
+   renewals. Loading the page does not wait for inference.
+2. [The preparation route](../../src/app/api/ai/prepare/route.ts)
+   reads current Active Data and the Bucharest date. The browser sends
+   only the page. The [model client](../../src/server/ai/modelClient.ts)
+   sends the required system messages through the authenticated gate.
+3. The manager starts a missing worker and checks each exact prefix.
+   Concurrent requests for the same prefix share preparation. A missing
+   RAM entry triggers a one-token warm-up that can restore from SSD.
+   A real request can also start the worker before a heartbeat arrives.
+4. Idle time counts from the last request, preparation or renewal.
+   Workers stay loaded during work. Memory pressure can shorten idle
+   time to two minutes, with four minutes of protection after a renewal.
+   A worker exit releases its weights and RAM cache. The gate and
+   managers remain available.
 
-  [The worker patch](mlx-warmup.patch) targets the existing Mac prompt
-  cache extension for MLX-LM 0.32.2. In `~/global-connect-llm`, back up
-  the Python files in `prompt-cache`, check the patch with
-  `patch --dry-run -p1 < mlx-warmup.patch`, then apply with
-  `patch -p1 < mlx-warmup.patch`. Run
-  `HF_HUB_OFFLINE=1 .venv/bin/python prompt-cache/test_protection.py 8090`
-  and repeat for 8092. Restart one idle worker at a time using its existing
-  command. Check for `GC pinned` and a subsequent `GC hit` in its log.
-  Restore the backup and restart that worker to roll back.
-- The hosted fallback is any provider with an OpenAI-compatible endpoint,
-  with a paid key ready in `.env.local`.
+### Why a saved prompt can still require warming
+
+| State | What the next request needs |
+|---|---|
+| Cold, no usable snapshot | Load weights, process the full prefix, save it and generate |
+| Cold, SSD hit | Load weights, verify and restore the prefix, process any date section, then generate |
+| Weights loaded, prefix absent from RAM | Restore the prefix and apply the current date section if available, otherwise process the full prompt |
+| Hot | Use the exact prefix in RAM and process the request |
+
+**No time expiry** means an unchanged snapshot can survive an idle
+exit. Each cache holds up to three Interpret versions and one each
+for Extract and Pitch. New versions can evict older ones. A developer
+branch has no separate namespace or reserved production slot. Identical
+prompts can be shared across branches. A different Extract or Pitch
+version can replace the only slot for that job.
+
+[Interpret](../../src/server/ai/interpretPrompt.ts) and
+[Extract](../../src/server/ai/extractPrompt.ts) include approved lists,
+today's date in `Europe/Bucharest` and a table of periods. The app
+always sends the full system message. For these two jobs the managed
+Mac saves the unchanged instructions and lists through the `# Today`
+heading on SSD. The saved token sequence stops before the date value.
+The date and period table remain part of the system message. The worker
+processes them before reporting that the complete prompt is ready in
+RAM. [Pitch](../../src/server/ai/pitchPrompt.ts) puts the date in the
+user message and keeps its complete system prefix on SSD.
+
+At midnight the next renewal or request supplies the new Bucharest
+date and periods. A date change alone can reuse the same SSD entry,
+even after an idle exit or several days with no visitors. No midnight
+job, laptop watcher or scheduled GPU work is required. A new complete
+prompt can occupy a RAM slot without creating a new SSD version. An
+unchanged hot prompt skips this work entirely. Concurrent calls for
+the same full message share preparation.
+
+For example, the first visitor after midnight may have to wait for
+weights to load, a snapshot to be read and the date section to be
+processed. The earlier 70–80 second Interpret trial measured a full
+rebuild. That can still happen after a change to instructions or lists,
+eviction, a failed save or an incompatible snapshot. A Data Version
+change alone need not affect the prefix when the lists stay identical.
+For a demo, open Ask and check for `ready`. Prepare Edit separately.
+
+SSD entries require the exact job, saved prefix text and tokens, model
+snapshot, template options and runtime versions. Never substitute
+yesterday's full prompt. If the date boundary cannot be verified,
+use exact full-message caching. A missing, incompatible or damaged file
+falls back to processing the prompt. A failed write leaves RAM usable.
+Only system segments are saved. User questions and completions stay
+out of these snapshots.
+
+**Answer reuse is independent.** With `INTERPRET_RESPONSE_CACHE=false`
+(the default), repeating a finished question requests fresh generation.
+Simultaneous identical calls can still share work within an app process.
+The optional completed Interpret cache and the separate Pitch cache
+live in app memory. See [AI jobs and cache keys](../01-architecture/ai.md).
+
+### Configuration and deployment
+
+- Use the model IDs in [the example environment](../../.env.example).
+  For managed Local AI set `LOCAL_MODEL_MANAGER=true` on each app server.
+  The example defaults to `false` for other providers. Restart local
+  Next.js after changing its environment. With the flag off, ordinary
+  calls can still wake the Mac but wait under the normal request timeout.
+- The two Local base URLs end in `/v1`. An SSH tunnel can forward each
+  manager separately. Remote app servers use the same authenticated
+  Tailscale Funnel gateway in [the example environment](../../.env.example)
+  for both URLs. It routes by model ID. Obtain `LOCAL_API_KEY` privately.
+  Keep credentials out of Git.
+- For production use the `globalconnect` Worker runtime settings, including
+  `LOCAL_MODEL_MANAGER`. Follow [Public deployment](../01-architecture/stack.md#public-deployment).
+  Check the active version with `npx wrangler deployments status` and
+  verify the page requests below. A Git commit alone cannot confirm
+  deployment. Deploying the app leaves the Mac installation untouched.
+- The laptop uses `AI_TIMEOUT_MS=30000`. The client default is 20000.
+  Check the target environment separately. For a managed request, only
+  HTTP 202 with exactly `{"state":"preparing"}` permits waiting for
+  preparation. The client polls with the system prompt every 2.5 seconds
+  for up to four minutes, then submits once more with the normal answer
+  timeout. A transport failure never authorizes replay. See
+  [Local model preparation](../01-architecture/ai.md#local-model-preparation).
+
+### Verify without changing Active Data
+
+1. To inspect without waking anything, use the passive health checks
+   in the Mac README. The app's `GET /api/ai/status` runs inference on
+   both models. Reachability alone cannot confirm a particular prefix.
+2. With Local AI on, open Ask or Edit and inspect `POST /api/ai/prepare`
+   in the browser's Network panel. For a deliberate warm-up of both pages
+   through the app, run the following against the intended deployment.
+   These calls can start models. They do not create Proposals.
+
+   ```sh
+   origin=https://globalconnect.sergiulefter.com
+   curl -fsS -H 'Content-Type: application/json' --data '{"page":"/app"}' "$origin/api/ai/prepare"
+   curl -fsS -H 'Content-Type: application/json' --data '{"page":"/app/edit"}' "$origin/api/ai/prepare"
+   ```
+
+3. A page is `ready` when all its requested prefixes are in RAM. For
+   `preparing`, wait and check again. For `disabled`, check the provider
+   session and manager flag. A 404 suggests the route is missing from
+   the deployment. For `ai_unreachable`, check the Store, gateway,
+   model settings and manager logs. Check for no page renewals on
+   Landing and in Manual Mode.
+4. Follow [AGENTS.md rule 17](../../AGENTS.md#3-hard-rules) for live
+   tests. Use `npm run ai:check` for Interpret on the same settings
+   and Dataset. Warm Pitch and Extract separately through the model
+   client. Never use `POST /api/ai/extract` as a health check because
+   it stores pending Proposals. Recheck after a change of date or data.
+5. For a slow call, separate startup, prefix processing, queue time,
+   generation and validation retries. Look for `GC SSD restored`,
+   `GC pinned` and `GC hit` with the expected token count. A saved file
+   or running process alone proves neither a hit nor a latency bound.
+   GPU scheduling is separate from memory management. Check the private
+   scheduler notes before assuming throttling is active. A busy GPU
+   alone does not identify which job is running.
+
+### Deployment record and timing
+
+On December 16, 2026, [app commit 8c4802f](https://github.com/sergiulefter/global-connect/commit/8c4802fc5d65178420d68b3209a327163dff9656)
+was deployed as Worker version `a6a8e298-6e7d-4ced-8a70-073cda13ccd4`.
+Both pages returned `ready` in production. Landing and Manual Mode sent
+no preparation calls. An Interpret check returned the expected INNA Anchor.
+
+The [lifecycle measurements](#december-16-2026-lifecycle-measurements)
+and [SSD comparison](#december-16-2026-ssd-restart-comparison) were
+one-time exceptions to the warm-only rule. Both predate the change to
+save the stable prefix separately. See the [date rollover test](#date-rollover-test)
+for the managed path after that change. In the first table “warm”
+means weights only, with no usable snapshot. For routine testing the
+exact system prompt must already be hot. Neither the 8.87-second restart
+sample nor the five-second target is an upper bound. An immediate paste
+can overlap startup. Browser polling, network time, GPU contention and
+answer length affect the wait.
+
+## Standalone workers and historical setup
+
+Managed workers skip automatic replay of old prompts. The older standalone
+launcher warms the last saved system message per job at startup. The
+following patch applies to the existing pinning extension on an older
+installation. Check the installed version before applying it. The managed
+Mac already includes the patch.
+
+[The worker patch](mlx-warmup.patch) targets the existing Mac prompt
+cache extension for MLX-LM 0.32.2. In `~/global-connect-llm`, back up
+the Python files in `prompt-cache`, check the patch with
+`patch --dry-run -p1 < mlx-warmup.patch`, then apply with
+`patch -p1 < mlx-warmup.patch`. Run
+`HF_HUB_OFFLINE=1 .venv/bin/python prompt-cache/test_protection.py 8090`
+and repeat for 8092. Restart one idle worker at a time using its existing
+command. Check for `GC pinned` and a subsequent `GC hit` in its log.
+Restore the backup and restart that worker to roll back.
+
+The hosted fallback is any provider with an OpenAI-compatible endpoint,
+with a paid key ready in `.env.local`.
 
 ## Choosing the models (before the event)
+
+On December 10 and 12, 2026 the team chose the 31B model for Interpret
+after it passed 20 of 20 questions in about seven seconds per answer.
+The 26B passed 17 of 20 in about two seconds. Pitch took about 3.5
+seconds on the 26B and 10 to 16 seconds on the 31B. The event plan
+allowed a spare machine and switching Extract to the 31B through
+`LOCAL_FAST_MODEL` if needed. That setting also affects Pitch.
 
 Testing is done by hand, in the model server's own chat window or with a
 single request tool. No project code is written for it.
@@ -160,7 +286,7 @@ Run `npm run ai:check` on the machine with the same model settings as
 the demo. The command uses the current Neon Dataset and Bucharest date.
 It checks both models and exercises Interpret twice with the exact app
 prompt, without caching an answer or changing the Store. It allows up to
-120 seconds for the initial cold call in this process only. The second
+120 seconds for initial preparation in this process only. The second
 call must run under the configured app timeout. Repeat after changing
 the provider, lists, date or system instructions. This does not change
 the timeout of any app or guarantee a remote worker will stay warm.
@@ -223,3 +349,25 @@ All three prompts were then ready through the configured app connection.
 The warm casting question in `npm run ai:check` took 6.60 seconds.
 The SSD cache reduces restart cost. It does not accelerate generation
 on a worker that already has the prompt in memory.
+
+## Date rollover test
+
+On December 16, 2026 the Mac saved each stable prefix using Data
+Version 5. Each worker then restarted before receiving a synthetic
+request with December 17 supplied to the normal app prompt builder.
+The Mac clock stayed unchanged. Both jobs correctly interpreted “the
+next two months” as December 17, 2026 through February 17, 2027.
+Extract produced one draft in memory. No Proposal was stored.
+
+| Job | Tokens restored from SSD | System tokens processed after restore | SSD read and validation | Time to validated result |
+|---|---:|---:|---:|---:|
+| Interpret | 16,506 of 16,698 | 192 | 1.058 s | 14.067 s |
+| Extract | 14,726 of 14,918 | 192 | 0.274 s | 6.568 s |
+
+These are individual measurements under a one-time exception. They
+include startup, managed preparation polling, generation and validation
+through the model client over SSH. They exclude the Store read, public
+network and browser. The older SSD comparison used different inputs
+and skipped managed polling. The evidence for reuse is the worker log
+showing the same saved prefix restored and a new full prompt hash pinned.
+For routine testing, prepare the exact current prompt first.
