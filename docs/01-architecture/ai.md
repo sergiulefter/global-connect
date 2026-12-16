@@ -13,6 +13,7 @@ the prompt and returns JSON. It is not given tools to call.
 | `LOCAL_FAST_BASE_URL` | Base URL of the local server for Pitch and Extract; empty means `LOCAL_BASE_URL` |
 | `LOCAL_FAST_MODEL` | Model for Pitch and Extract; empty means `LOCAL_MODEL` |
 | `LOCAL_API_KEY`   | Optional |
+| `LOCAL_MODEL_MANAGER` | Set to `true` for the Mac's on-demand workers. Off by default for other OpenAI-compatible servers. |
 | `HOSTED_BASE_URL` | Base URL of the hosted provider's OpenAI-compatible API |
 | `HOSTED_MODEL`    | Model name |
 | `HOSTED_API_KEY`  | Required when provider is `hosted` |
@@ -57,6 +58,20 @@ One module, one function. It:
    model answers or validation messages.
 
 Temperature: 0 for Interpret and Extract, 0.7 for Pitch.
+
+## Local model preparation
+
+The model client sends only the configured model and the exact system
+messages required by the current page to `POST {baseUrl}/gc/prepare`.
+The Mac coalesces identical work, starts missing workers and prepares
+missing prefixes with a one-token completion. An active page renews the
+idle timer even when its prompts are already cached. Closing one tab cannot
+release a model another tab uses. A suspended browser resumes on return.
+
+For managed Local calls an explicit HTTP 202 preparation response means
+generation has not started. Allow up to four minutes for preparation,
+then apply the normal response timeout. Never replay a submitted generation
+on a network error. Hosted calls and unmanaged settings are unchanged.
 
 ## What every prompt must contain
 

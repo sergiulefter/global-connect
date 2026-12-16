@@ -71,6 +71,7 @@ chart or graph library, no 3D library, no animation library other than
         page.tsx                Landing page   route /
         landing-snapshot.json   Static example for the landing page
         app/page.tsx            Ask screen     route /app
+        app/layout.tsx          Local model lease for Ask and Edit
         app/edit/page.tsx       Edit screen    route /app/edit
         talents/[id]/page.tsx   Talent page    route /talents/{id}
         projects/[id]/page.tsx  Project page   route /projects/{id}
@@ -179,6 +180,8 @@ secrets out of the build environment and the repository.
 
 The opt-in `npm run ai:check` command uses the same server modules and
 requires no running Interface. See `05-ops/models.md` for the demo check.
+The optional Mac model manager is maintained separately from the web app.
+It runs under launchd and uses the existing model environments.
 
 ## Environment variables
 

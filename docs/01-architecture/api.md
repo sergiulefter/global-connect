@@ -142,6 +142,17 @@ Strict and Secure over HTTPS. Failed attempts never set a cookie. Limit
 repeated failures per client within a server instance. Confirm the choice
 with GET after POST. Neither endpoint contacts a model or the Store.
 
+**POST /api/ai/prepare**
+
+Accept only same-site JSON with exactly `page` set to `/app` or
+`/app/edit`. The app sends this on entry, on return to a tab and once
+per minute while Local AI is enabled. Return `{state}` with `ready`,
+`preparing` or `disabled`. Verify the provider cookie before reading
+the Store. Hosted and disabled configurations do no work. The server
+chooses the jobs and builds their system messages from Active Data and
+today's date. Clients cannot supply a model, prompt or timeout.
+Failures use the normal error body. The next heartbeat can retry.
+
 **GET /api/ai/status**
 Returns `provider` (`local` or `hosted`), `model`, `reachable` (boolean),
 `latencyMs` for the model of Interpret, and `fastModel`, `fastReachable`,
@@ -157,8 +168,8 @@ not answer. An unusable `AI_TIMEOUT_MS` gives the error `ai_unreachable`.
 1. Every endpoint rejects a wrong body with `invalid_request`.
 2. `POST /api/opportunities` never calls the model.
 3. After an approval, the next `POST /api/opportunities` reflects it.
-4. No endpoint other than the three under `/api/ai/` (and `status`) can
-   cause a model call.
+4. Only the three AI jobs, `status` and Local preparation can contact
+   a model. Preparation uses synthetic input and discards the output.
 5. The three page endpoints return only values calculated from Active Data
    at the time of the request.
 

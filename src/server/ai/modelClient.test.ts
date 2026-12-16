@@ -388,3 +388,34 @@ describe("modelStatus: GET /api/ai/status", () => {
     expect(await codeOf(setup({}, []).modelStatus())).toBe("ai_unreachable");
   });
 });
+
+describe("managed Local workers", () => {
+  const managed = { ...LOCAL, LOCAL_MODEL_MANAGER: "true" };
+  const preparing = { status: 202, body: '{"state":"preparing"}' };
+
+  it("only waits for explicit preparation and polls without the question", async () => {
+    vi.useFakeTimers();
+    try {
+      const client = setup(managed, [preparing, preparing, { status: 200, body: '{"state":"ready"}' }, '{"ok":true}']);
+      const input = ask("interpret");
+      const answer = client.callModel(input);
+      await vi.advanceTimersByTimeAsync(5100);
+      expect(await answer).toEqual({ ok: true });
+      expect(client.sent.map(s => s.url.split("/").pop())).toEqual(["completions", "prepare", "prepare", "completions"]);
+      expect(client.sent[1].body).toEqual({ model: managed.LOCAL_MODEL, system: input.system });
+      expect(client.sent[0].body).toEqual(client.sent[3].body);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("does not submit an ambiguous generation twice", async () => {
+    const client = setup(managed, [{ status: 202, body: '{"state":"unknown"}' }]);
+    expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_unreachable");
+    expect(client.sent).toHaveLength(1);
+  });
+
+  it("never prepares hosted models", async () => {
+    const client = setup({ ...HOSTED, LOCAL_MODEL_MANAGER: "true" }, []);
+    expect(await client.prepareModel("pitch", "hello")).toBe("disabled");
+    expect(client.sent).toHaveLength(0);
+  });
+});

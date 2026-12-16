@@ -26,6 +26,13 @@ can open the public demo can submit and decide Proposals. Use demo data only.
 
 Nothing else. The Interface never calls the Model Provider or the Store.
 
+On Ask and Edit the Interface can renew a Local model lease through the
+API. Ask prepares Interpret and Pitch, Edit prepares Extract. Each lease
+keeps the needed worker in memory. All tabs share the same workers. The
+landing page, Manual Mode and hosted sessions do not request preparation.
+Preparation is independent of searches, never creates Proposals and
+never blocks the Interface.
+
 ## Flow 1: question (AI Switch on)
 
 1. Interface sends the text to `POST /api/ai/interpret`.

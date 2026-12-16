@@ -116,15 +116,33 @@ export function memoryProviderStore(): ProviderStore {
 
 export function createModelClient(deps: ModelClientDeps & { providers?: ProviderStore }) {
   const providers = deps.providers ?? memoryProviderStore();
+  const managedLocal = () => deps.env.LOCAL_MODEL_MANAGER === "true" &&
+    (providers.get() ?? deps.env.MODEL_PROVIDER) === "local";
+
+  async function prepareModel(job: Job, system: string) {
+    if (!managedLocal()) return "disabled";
+    const { baseUrl, apiKey, model } = targetOf(job, readSettings(deps.env, "local"));
+    if (!baseUrl || !model) throw new AiError("ai_unreachable", "Missing Local configuration");
+    const response = await deps.fetch(`${baseUrl}/gc/prepare`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+      body: JSON.stringify({ model, system }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new AiError("ai_unreachable", "Local preparation failed");
+    return z.strictObject({ state: z.enum(["preparing", "ready"]) }).parse(await response.json()).state;
+  }
+
   /** Steps 1 and 2: one request, and the text of the first choice ("" when there is none). */
-  async function chat(target: Target, system: string, user: string, temperature: number, timeoutMs: number) {
+  async function chat(target: Target, system: string, user: string, temperature: number, timeoutMs: number, job?: Job) {
     const { provider, baseUrl, model, apiKey } = target;
     if (!baseUrl || !model || (provider === "hosted" && !apiKey)) {
       throw new AiError("ai_unreachable", `The ${provider} provider needs a base URL, a model and, when hosted, a key`);
     }
     let body: string;
     try {
-      const response = await deps.fetch(`${baseUrl}/chat/completions`, {
+      const managed = job && managedLocal();
+      const send = () => deps.fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
@@ -135,9 +153,23 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
           ],
           // Claude models refuse a temperature below 1 through the OpenAI-compatible endpoint; a hosted model keeps its own.
           ...(provider === "hosted" ? {} : { temperature }),
+          ...(managed ? { gc_wait: true } : {}),
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
+      let response = await send();
+      // A 202 with this exact body guarantees that generation has not started.
+      // Poll with the system prompt alone. Never retry ambiguous failures.
+      if (managed && response.status === 202) {
+        z.strictObject({ state: z.literal("preparing") }).parse(await response.json());
+        const deadline = Date.now() + 240000;
+        do {
+          if (Date.now() + 2500 >= deadline) throw new AiError("ai_timeout", "Local preparation timed out");
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+        } while (await prepareModel(job, system) === "preparing");
+        response = await send();
+        if (response.status === 202) throw new AiError("ai_unreachable", "Worker restarted");
+      }
       // Before the body is read: an error page that never finishes is a refusal, not a timeout.
       if (!response.ok) {
         throw new AiError("ai_unreachable", `The Model Provider answered with status ${response.status}`);
@@ -177,7 +209,7 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
       target = targetOf(request.job, settings);
       let user = request.user;
       for (let attempt = 1; ; attempt++) {
-        const text = await chat(target, request.system, user, TEMPERATURE[request.job], settings.AI_TIMEOUT_MS);
+        const text = await chat(target, request.system, user, TEMPERATURE[request.job], settings.AI_TIMEOUT_MS, request.job);
         const answer = readAnswer(text, request.schema);
         if (answer.ok) return answer.data;
         if (request.job === "pitch") validation += ` attempt${attempt}=${answer.rules.join(",")}`;
@@ -246,7 +278,7 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
     return createHash("sha256").update(JSON.stringify(identity)).digest("hex");
   }
 
-  return { callModel, modelStatus, currentProvider, chooseProvider, interpretModelIdentity };
+  return { callModel, modelStatus, currentProvider, chooseProvider, interpretModelIdentity, managedLocal, prepareModel };
 }
 
 const client = createModelClient({
@@ -255,4 +287,4 @@ const client = createModelClient({
   log: (line) => console.info(line),
   providers: requestStore,
 });
-export const { callModel, modelStatus, currentProvider, interpretModelIdentity } = client;
+export const { callModel, modelStatus, currentProvider, interpretModelIdentity, managedLocal, prepareModel } = client;
