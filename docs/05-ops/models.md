@@ -161,6 +161,48 @@ live in app memory. See [AI jobs and cache keys](../01-architecture/ai.md).
    scheduler notes before assuming throttling is active. A busy GPU
    alone does not identify which job is running.
 
+### Prompt checks before benchmarks and review
+
+Follow these steps for changes to prompts, lists included in prompts,
+models or model settings on the managed Mac. Complete them even when
+no benchmark is planned. Check every affected job, including both
+Extract and Pitch when their shared model changes.
+
+1. **Prepare the revision under test.** Use the [preparation calls](#verify-without-changing-active-data)
+   with `origin` set to the app running that revision. Use the intended
+   model settings, current Active Data and Bucharest date. Wait for
+   `ready` on Ask for Interpret and Pitch or Edit for Extract. Repeat
+   for both pages if needed. A production call cannot verify an
+   undeployed change.
+2. **Verify SSD storage separately.** A `ready` response proves RAM
+   readiness only. Check the Mac worker logs for `GC SSD saved` or
+   `GC SSD restored` for the job during preparation. A RAM hit may
+   produce neither. In all cases verify the current snapshot against
+   the expected prefix, especially when other branches share the Mac.
+   Use the installed manager's `mlx/pin_store.py` for the token boundary
+   and `mlx/ssd.py` for the key. Compute it from the worker runtime,
+   job, prefix text and tokens. Check that the file's `prefix` metadata
+   equals that key and its SHA-256 equals the filename suffix. Use
+   read-only checks. Never clear a cache or restart a worker to prove
+   persistence. A date-only change can reuse an existing snapshot.
+3. **Run live checks only after verification.** Follow rule 17 and
+   the job-specific checks above. Exclude preparation and cached
+   answers from model timings. If the prompt, lists, date or settings
+   change, repeat preparation and verification before measuring again.
+4. **Leave production ready.** Before review or handoff, close your
+   development tabs to stop renewals. Repeat steps 1 and 2 against the
+   active production deployment for every job you prepared. Check
+   production last, even if a test failed. A different production
+   Extract or Pitch prefix can replace the branch's only snapshot.
+   Record that replacement and prepare the branch again before retesting.
+   If deploying, repeat these checks once the new revision is live.
+5. **Report the result per job.** Include the revision or deployment,
+   Data Version, Bucharest date, RAM readiness and SSD verification for
+   the tested revision and production. If access or evidence is missing,
+   mark the affected checks incomplete and explain why. Skip unverified
+   benchmarks and do not claim readiness for review. Keep credentials,
+   prompt text and model answers out of the report.
+
 ### Deployment record and timing
 
 On December 16, 2026, [app commit 8c4802f](https://github.com/sergiulefter/global-connect/commit/8c4802fc5d65178420d68b3209a327163dff9656)

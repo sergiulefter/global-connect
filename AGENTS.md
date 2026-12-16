@@ -69,7 +69,11 @@ If two docs disagree, stop and tell the human. Do not pick one.
     for Interpret. Warm Extract and Pitch separately through the model
     client when testing those jobs. Measure and report only warm requests.
     Read [Mac model operations](docs/05-ops/models.md#managed-mac) before
-    changing prompts, model settings, deployment or worker startup.
+    changing prompts, lists used in prompts, models, model settings,
+    deployment or worker startup. On the managed Mac, follow the
+    [prompt checks](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review)
+    for every affected job. Verify both full prompt readiness in RAM
+    and the matching prefix on SSD before running live benchmarks.
     No time expiry applies to saved prefixes. Idle workers still exit,
     and a new Bucharest date changes Interpret and Extract. The managed
     Mac can reuse the instructions and lists from SSD. Verify the full
@@ -107,3 +111,9 @@ Use `npm run db:import` to preview a cumulative seed and `npm run db:import -- -
 2. Every "Done means" line of the feature or screen you touched is true.
 3. Both languages show text for everything you added.
 4. You report: files changed, checks run with results, anything not done.
+5. For changes to prompts, their lists, models or model settings on the
+   managed Mac, complete rule 17 even if no benchmark was requested.
+   Before review or handoff, verify production last and report RAM
+   readiness and SSD persistence per job for both the tested revision
+   and production. If the Mac is unreachable or verification fails,
+   report what remains incomplete and why. Do not mark the work ready.

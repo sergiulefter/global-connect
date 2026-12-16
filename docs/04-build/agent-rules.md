@@ -32,10 +32,15 @@ are no written task files.
 2. Open the screen you changed at 375 px and at 1440 px.
 3. Go through every "Done means" line of the docs you read and state for
    each: true, or not done and why.
-4. Report in this form:
+4. For changes to prompts, their lists, models or model settings on the
+   managed Mac, complete the [prompt checks](../05-ops/models.md#prompt-checks-before-benchmarks-and-review)
+   before review or handoff, even when skipping benchmarks.
+5. Report in this form:
    - What was asked
    - Files changed
    - Checks run and results
+   - For each affected AI job, RAM and SSD checks for the tested
+     revision and production, including any incomplete verification
    - "Done means" lines: true / not done
    - Questions or risks
 
