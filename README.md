@@ -54,7 +54,7 @@ On **Ask**, rotate the Globe and zoom through the catalogue before running a sea
 On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
 
 > [!IMPORTANT]
-> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 335 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 369 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
 
 ## How a search works
 

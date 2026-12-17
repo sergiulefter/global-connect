@@ -98,3 +98,18 @@ it("keeps the story still before the first reason appears", () => {
 it("replaces Pitch loading with the complete draft in a single update", () => {
   expect([0, 0.39, 0.4, 0.7, 1].map(time => stageProgress("pitch", time))).toEqual([0, 0, 1, 1, 1]);
 });
+
+it("refreshes the public catalogue while keeping the exclusions of the landing story", () => {
+  const hidden = new Set(["tal_theo_zeciu", "tal_albert_nbn", "tal_iraffael"]);
+  const visible = new Set(meta.talents.map(t => t.id));
+  const ids = new Set(meta.projects.map(p => p.id));
+  expect(visible.size).toBe(115);
+  expect([...visible].some(id => hidden.has(id))).toBe(false);
+  expect(ids.size).toBe(348);
+  expect(ids.size).toBe(meta.projects.length);
+  expect(meta.projects.every(p => (!p.parentId || ids.has(p.parentId)) &&
+    p.talentIds.every(id => visible.has(id)))).toBe(true);
+  expect(meta.projects.find(p => p.id === "prj_fs_292")?.talentIds)
+    .toEqual(["tal_alex_velea","tal_connect_r","tal_mihai_morar","tal_smiley"]);
+  expect(ids.has("prj_pol_albert_badd")).toBe(false);
+});

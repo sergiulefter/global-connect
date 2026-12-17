@@ -98,8 +98,9 @@ function scenarios(n: number) {
       "Who links Wizz Away to Rămâi? Is INNA free for another airline?", "commercial clearance"),
     { kind: "facts", text: ["Cine a avut credit featured pe o piesă sau într-un videoclip?", "Who was credited as featured on a song or music video?"][n],
       query: facts({ types: ["song", "music_video"], roles: ["featured"] }),
-      expected: ["tal_albert_nbn","tal_alex_velea","tal_alina_eremia","tal_andra","tal_bastien","tal_carlas_dreams","tal_delia",
-        "tal_eva_timush","tal_inna","tal_irina_rimes","tal_killa_fonic","tal_selly","tal_the_motans","tal_theo_rose"] },
+      expected: ["tal_albert_nbn","tal_alex_velea","tal_alina_eremia","tal_andra","tal_bastien","tal_bvcovia","tal_carlas_dreams","tal_delia",
+        "tal_eva_timush","tal_ian","tal_inna","tal_irina_rimes","tal_killa_fonic","tal_marko_glass","tal_nane",
+        "tal_selly","tal_speak","tal_the_motans","tal_theo_rose"] },
   ] satisfies Scenario[];
 }
 

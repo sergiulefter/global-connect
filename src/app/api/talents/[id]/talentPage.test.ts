@@ -79,7 +79,7 @@ describe("Talent page", () => {
     const selly = page("tal_selly").collaborators;
     expect(selly).toHaveLength(49);
     expect(selly.slice(0, 7).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual([
-      "Adrian Elicopter 7", "Costi Max 7", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Iorga 4", "Micutzu 3",
+      "Adrian Elicopter 7", "Costi Max 7", "Albert NBN 5", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Iorga 4",
     ]);
   });
 
