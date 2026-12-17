@@ -8,6 +8,7 @@ import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
 import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { constraintProblems, sameEpisodeLimit, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
 
@@ -174,6 +175,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
+      ...constraintProblems(question, complete.data, data, previous),
       ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
       ...unknownStartProblems(unknownStart, unknownNames, complete.data),
@@ -204,7 +206,7 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
-  const direct = outsideScope(question) ?? namedPlacement(question, data);
+  const direct = outsideScope(question) ?? namedPlacement(question, data) ?? unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
@@ -217,7 +219,7 @@ export async function interpret(
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   if (outOfScope) return refusal(question);
-  const unsupportedAnswer = checkScope(question, query, data, refinement ? current : undefined);
+  const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
   const warnings: InterpretAnswer["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));

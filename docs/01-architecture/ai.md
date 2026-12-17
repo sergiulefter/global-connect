@@ -156,6 +156,15 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
+For an unambiguous music video title, a joint director and producer lookup
+requires both credits. Ambiguous titles need clarification. Flag explicit
+requests for partial group criteria, replacing a selected member, unsupported
+pair comparisons, writing credits or commercial confirmation. An explicit
+same-episode request that exceeds the documented guest openings receives a
+capacity warning. Exploratory rankings keep the existing rules.
+
+Check explicit Project and Brand names, count operators, year boundaries,
+exclusions and contradictory mandatory conditions against the returned Query.
 Validate collaborator and Talent filter ids against names in the question or the
 current search. Explicit subset requests such as “Dintre ei” refine factual
 results. A date narrowing a single collaboration applies to the same credit,

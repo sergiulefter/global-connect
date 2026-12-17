@@ -83,12 +83,15 @@ export const unknownNameWarningSchema = z.strictObject({
   params: z.strictObject({ name: z.string() }),
 });
 
+export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_credits", "selection", "group_requirement", "pair_history", "feasibility", "capacity"]);
+export type ScopeReason = z.infer<typeof scopeReasonSchema>;
+
 export const interpretAnswerSchema = z.strictObject({
   /** The complete Query, after defaults. */
   query: querySchema,
   warnings: z.array(z.union([unknownNameWarningSchema, z.strictObject({
     code: z.literal("out_of_scope"), params: z.strictObject({
-      name: z.never().optional(), reason: z.enum(["past_projects", "one_talent"]).optional(),
+      name: z.never().optional(), reason: scopeReasonSchema.optional(),
     }),
   })])),
 });
