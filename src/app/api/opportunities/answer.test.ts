@@ -44,7 +44,8 @@ describe("POST /api/opportunities: the answer", () => {
   it("returns the complete Query, with the defaults of its Anchor", () => {
     expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
     expect(answer.query.additionalTalentIds).toEqual([]);
-    expect(Object.keys(answer.query)).toHaveLength(29);
+    expect(answer.query.groupConditions).toEqual([]);
+    expect(Object.keys(answer.query)).toHaveLength(30);
   });
 
   it("carries the Data Version of the data it was calculated from", () => {
@@ -122,4 +123,20 @@ describe("POST /api/opportunities: a wrong body is invalid_request", () => {
     // An id of another kind is not an id of this kind.
     expect(refusalOf({ query: { anchorType: "brand", anchorId: "prj_a_fost_o_gluma" } })).toContain("rule 7");
   });
+});
+
+it("returns the confirmed members per group condition and rejects a stale skill", () => {
+  const withSkill = (value: string) => ({ query: {
+    resultType: "groups", anchorType: "project", anchorId: "prj_testul_poligraf", roles: ["guest"],
+    groupConditions: [{ operator: "exactly", count: 1, condition: { field: "skillIds", value } }],
+  } });
+  const result = answerSchema.parse(answerOf(withSkill("skl_improvisation")));
+  expect(result.opportunities).toHaveLength(10);
+  for (const o of result.opportunities) {
+    const qualified = o.members.filter((member) => store.data.talentSkills.some((s) =>
+      s.talentId === member.id && s.skillId === "skl_improvisation"));
+    expect(qualified).toHaveLength(1);
+    expect(o.groupEvidence).toEqual([{ talentIds: [qualified[0].id], unknownIds: [] }]);
+  }
+  expect(refusalOf(withSkill("missing"))).toContain("missing");
 });

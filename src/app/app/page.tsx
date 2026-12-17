@@ -43,7 +43,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
-  "condition", "intent", "profile", "roleSlots", "unverified",
+  "condition", "intent", "profile", "roleSlots", "groupConditions", "unverified",
   "period",
   "collaboration",
   "includeExternal",
@@ -356,7 +356,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, intent: "rank", additionalTalentIds: [], roleSlots: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, intent: "rank", additionalTalentIds: [], roleSlots: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -364,10 +364,11 @@ export default function AskPage() {
   const resultValue = !query ? "explore" : query.resultType === "ideas" ? `idea${query.groupSize}` : query.resultType === "groups" ? `g${query.groupSize}` : query.resultType;
   const groupsAllowed = !query?.anchorType || query.anchorType === "talent" || query.anchorType === "project";
 
+  const needsThree = query?.groupConditions.some((rule) => rule.count > 2);
   const resultOptions = [
     { value: "explore", label: t("globe.explore") },
     { value: "people", label: t("ask.resultPeople") },
-    { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed },
+    { value: "g2", label: t("ask.resultGroup", { n: 2 }), disabled: !groupsAllowed || needsThree },
     { value: "g3", label: t("ask.resultGroup", { n: 3 }), disabled: !groupsAllowed },
   ];
   const changeResult = (v: string) => {
@@ -375,8 +376,8 @@ export default function AskPage() {
     setOpenId(null);
     setPinnedId(null);
     const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
-    if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], differentDivisions: false });
-    else if (v === "people") update({ resultType: v, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], differentDivisions: false });
+    if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], groupConditions: [], differentDivisions: false });
+    else if (v === "people") update({ resultType: v, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], groupConditions: [], differentDivisions: false });
     else {
       const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
       update({ intent: "rank", additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize,
@@ -454,8 +455,8 @@ export default function AskPage() {
             className="max-md:order-last max-md:w-full md:w-48 md:[&>div:last-child]:max-w-full"
             label={t("filters.resultType")} placeholder={t("filters.resultType")}
             searchPlaceholder={t("ask.searchResults")} emptyLabel={t("ask.anchorEmpty")} clearLabel={t("results.clearAll")}
-            items={[...resultOptions, { value: "projects", label: t("enum.resultType.projects") },
-              { value: "idea2", label: t("ask.ideas", { n: 2 }) }, { value: "idea3", label: t("ask.ideas", { n: 3 }) }]}
+            items={[...resultOptions.filter((option) => !option.disabled), { value: "projects", label: t("enum.resultType.projects") },
+              ...(needsThree ? [] : [{ value: "idea2", label: t("ask.ideas", { n: 2 }) }]), { value: "idea3", label: t("ask.ideas", { n: 3 }) }]}
             value={resultValue} onChange={changeResult}
           />
         ) : (
@@ -628,6 +629,7 @@ export default function AskPage() {
                   {i === 0 && view !== "filtered" ? (
                     <FirstCard
                       o={o}
+                      rules={data.query.groupConditions}
                       list={list}
                       meta={meta}
                       t={t}
@@ -641,6 +643,7 @@ export default function AskPage() {
                   ) : (
                     <OpportunityRow
                       o={o}
+                      rules={data.query.groupConditions}
                       list={list}
                       meta={meta}
                       t={t}
@@ -850,7 +853,7 @@ export default function AskPage() {
                     <div className="px-6 pt-8 pb-6">
                       <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                       <div className="mt-6">
-                        <CardDetail o={opened} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                        <CardDetail o={opened} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                       </div>
                     </div>
                   </motion.div>
@@ -909,7 +912,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail o={opened} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail o={opened} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

@@ -78,8 +78,8 @@ function HistoryEditor({ h, update, labels }: {
   );
 }
 
-export function ConditionEditor({ node, change, labels, depth = 1 }: {
-  node: Condition | null; change: (node: Condition | null) => void; labels: Labels; depth?: number;
+export function ConditionEditor({ node, change, labels, depth = 1, group = false }: {
+  node: Condition | null; change: (node: Condition | null) => void; labels: Labels; depth?: number; group?: boolean;
 }) {
   const { t } = labels;
   const leaf = (field: Field): Condition => ({ field, value: options(field, labels)[0]?.[0] ?? "" });
@@ -107,8 +107,8 @@ export function ConditionEditor({ node, change, labels, depth = 1 }: {
       </>}
       <div className="flex flex-wrap gap-2">
         {depth < 6 && <>
-          <Button size="sm" onClick={() => append(leaf("skillIds"))}>{t("history.add")}</Button>
-          <Button size="sm" onClick={() => append({ history: {} })}>{t("history.addHistory")}</Button>
+          <Button size="sm" onClick={() => append(leaf("skillIds"))}>{t(group ? "groupRules.add" : "history.add")}</Button>
+          <Button size="sm" onClick={() => append({ history: {} })}>{t(group ? "groupRules.addHistory" : "history.addHistory")}</Button>
           {node && !("not" in node) && <Button size="sm" onClick={() => change({ not: node })}>{t("history.not")}</Button>}
         </>}
         {node && <Button variant="ghost" size="sm" onClick={() => change(null)}>{t("history.remove")}</Button>}

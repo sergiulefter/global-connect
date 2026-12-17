@@ -1,7 +1,7 @@
 import type { Translate } from "@/app/providers";
 import type { Names } from "@/i18n/sentences";
 import type { Meta } from "@/shared/api";
-import { fields, type Condition, type Field } from "@/shared/condition";
+import { fields, type Condition, type Field, type GroupCondition } from "@/shared/condition";
 
 export type Labels = { t: Translate; names: Names; meta: Meta };
 
@@ -40,4 +40,8 @@ export function conditionLabel(c: Condition, labels: Labels): string {
     t("history.projects") + " " + (h.min !== undefined && h.min === h.max ? "= " + h.min :
       [h.min !== undefined || h.max === undefined ? "≥ " + (h.min ?? 1) : "", h.max !== undefined ? "≤ " + h.max : ""].filter(Boolean).join(" ")),
   ].filter(Boolean).join(" · ");
+}
+
+export function groupConditionLabel(rule: GroupCondition, labels: Labels) {
+  return labels.t(`groupRules.${rule.operator}`) + " " + rule.count + " · " + conditionLabel(rule.condition, labels);
 }
