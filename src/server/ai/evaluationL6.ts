@@ -19,15 +19,15 @@ function support(body: PitchBody, strict: boolean, { data, date }: Run) {
   const shared = pitchFacts(body, data, date).split("Direct work together and credited roles:\n")[1]?.split("\nFits roles:")[0] ?? "";
   const pair = [query.anchorId, opportunity.id];
   const credits = data.projectTalents.filter((c) => pair.includes(c.talentId));
-  const projects = data.projects.filter((p) => {
-    if (!history.direct(p.id)) return false;
-    if (strict && (p.status !== "finished" || !["song", "music_video"].includes(p.type))) return false;
-    return pair.every((id) => credits.some((c) => c.talentId === id && c.projectId === p.id &&
-      (!strict || c.role === "lead" || c.role === "featured")));
-  });
+  const direct = data.projects.filter((p) => history.direct(p.id) &&
+    pair.every((id) => credits.some((c) => c.talentId === id && c.projectId === p.id)));
+  const recordings = direct.filter((p) => p.status === "finished" && ["song", "music_video"].includes(p.type) &&
+    pair.every((id) => credits.some((c) => c.talentId === id && c.projectId === p.id &&
+      (c.role === "lead" || c.role === "featured"))));
+  const projects = strict ? recordings : direct;
   const shown = projects.filter((p) => shared.split("\n").some((line) => line.startsWith(`"${p.title}" (`) &&
     credits.filter((c) => c.projectId === p.id).every((c) => line.includes(`${w.talent(c.talentId).name}: ${w.word("role", c.role)}`))));
-  return { id: opportunity.id, eligible: projects.map((p) => p.id), shown: shown.map((p) => p.id) };
+  return { id: opportunity.id, recordings: recordings.map((p) => p.id), eligible: projects.map((p) => p.id), shown: shown.map((p) => p.id) };
 }
 
 export async function measureL6(item: L6Case, request: RequestApp, run: Run): Promise<Measurement> {
@@ -89,7 +89,8 @@ export async function measureL6(item: L6Case, request: RequestApp, run: Run): Pr
     ({ opportunity, query, dataVersion: run.version, language: "ro" })) : [];
   const credits = cards.map((body) => support(body, item.kind === "strict", run));
   const evidence = credits.length > 0 && credits.every((c) => c.eligible.length > 0);
-  const pitchEvidence = evidence && credits.every((c) => c.shown.length > 0);
+  const pitchEvidence = evidence && credits.every((c) => c.shown.length > 0 &&
+    (!c.recordings.length || c.recordings.some((id) => c.shown.includes(id))));
   const row = { ...common, identities, results, order, scores, evidence, pitchEvidence, credits, ranking: actual, expectedRanking: expected,
     pass: valid && identities && exactQuery && order && scores && pitchEvidence };
   // Only the actual first card can go to Pitch. Never substitute a reference result.
