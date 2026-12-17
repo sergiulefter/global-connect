@@ -48,7 +48,7 @@ describe("L6 handoff", () => {
     const { query } = item;
     const opportunity = engine(query).opportunities.find((o) => o.id === "tal_antonia")!;
     const facts = pitchFacts({ query, opportunity, language: "ro", dataVersion: run.version }, data, run.date);
-    const shared = facts.split("Direct work together and credited roles:")[1].split("Fits roles:")[0];
+    const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0];
     expect(shared).toContain("Iubirea mea");
     expect(shared).not.toContain("TESTUL POLIGRAF");
     expect(facts).toMatch(/connection: .*TESTUL POLIGRAF/);
@@ -141,6 +141,7 @@ it.each(["tal_smiley", "tal_connect_r"])("retains the vocal credit on %s's lower
     const opportunity = engine(query).opportunities.find((o) => o.id === id)!;
     const facts = pitchFacts({ query, opportunity, language: "en", dataVersion: run.version }, data, run.date);
     const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0].split("\n");
+    expect(facts.indexOf("Direct work together and credited roles:")).toBeGreaterThan(facts.indexOf("Formats that already exist"));
     expect(shared).toHaveLength(item.kind === "strict" ? 1 : 2);
     const recording = shared.find((line) => line.includes("Combinatia"));
     expect(recording).toContain("Alex Velea: Lead");
