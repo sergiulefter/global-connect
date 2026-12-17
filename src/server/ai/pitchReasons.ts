@@ -69,7 +69,7 @@ function pathLine(path: ConnectionPath, told: Told): string {
   if (path.distance === 1) {
     const { done, planned } = sharedWork(path.fromId, path.toId, path.projectIds[0], told);
     const ahead = planned === null ? "" : `both are on the planned project ${planned}, which has not happened yet`;
-    if (done === null) return `${from} and ${to} have not worked together yet; ${ahead}`;
+    if (done === null) return `${from} and ${to} have no documented direct work together; ${ahead}`;
     return `${from} and ${to} have worked together, most recently on ${done}${ahead && `; ${ahead}`}`;
   }
   if (path.distance === 2 && path.viaTalentId !== null) {
@@ -77,7 +77,7 @@ function pathLine(path: ConnectionPath, told: Told): string {
     const withFrom = sharedWork(path.viaTalentId, path.fromId, path.projectIds[0], told);
     const withTo = sharedWork(path.viaTalentId, path.toId, path.projectIds[1], told);
     if (withFrom.planned === null && withTo.planned === null) {
-      return `${from} and ${to} have not worked together; ${via} has worked with both: with ${from} on ${withFrom.done}, with ${to} on ${withTo.done}`;
+      return `${from} and ${to} have no documented direct work together; ${via} has worked with both: with ${from} on ${withFrom.done}, with ${to} on ${withTo.done}`;
     }
     // Work done first, then the planned Project of the path: neither is left out.
     const side = (name: string, work: typeof withFrom) =>
@@ -87,9 +87,9 @@ function pathLine(path: ConnectionPath, told: Told): string {
       ]
         .filter((part) => part !== null)
         .join(" and ");
-    return `${from} and ${to} have not worked together; ${via} links them: ${via} ${side(from, withFrom)}; ${via} ${side(to, withTo)}`;
+    return `${from} and ${to} have no documented direct work together; ${via} links them: ${via} ${side(from, withFrom)}; ${via} ${side(to, withTo)}`;
   }
-  return `${from} and ${to} have no link through shared projects`;
+  return `${from} and ${to} have no documented link through shared projects`;
 }
 
 /**
