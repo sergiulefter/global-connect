@@ -80,16 +80,12 @@ export function platformProblems(pitch: Pitch, platforms: string[], facts: strin
   return problems;
 }
 
-/** Check explicit fanbase claims and changes of medium in a new idea.
+/** Check changes of medium in a new idea.
  * A platform or a reference to a past video alone is not a format change. */
 export function ideaProblems(pitch: Pitch, type?: ProjectType) {
   if (!type) return [];
   const text = plain(pitch.text).replaceAll("’", "'");
-  const fanbase = /\b(?:[a-z]+'s|their|his|her) (?:[a-z]+ ){0,4}(?:following(?=[.,!?]|$)|followers|fanbase)\b/;
-  if (fanbase.test(text) || /\b(?:urmaritorii|fanii) (?:sai|ei|lui|lor)\b/.test(text)) {
-    return ["audience labels do not establish an existing fanbase. Omit claims about followers and describe only the idea"];
-  }
-  if (type === "live_show" && /\b(?:in fiecare episod|episod de episod|each episode|every episode|weekly series)\b/.test(text)) {
+  if (type === "live_show" && /\b(?:in fiecare episod|episod de episod|mai multe episoade|each episode|every episode|multiple episodes|weekly series)\b/.test(text)) {
     return ["describe a single live stage performance, without a recurring episode format"];
   }
   if (type === "song" && /\b(?:formatul video|videoclipul (?:va|incepe|arata)|camera (?:pans|zooms|cuts|pulls)|(?:the )?video (?:will|opens|starts|begins))\b/.test(text)) {

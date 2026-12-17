@@ -195,7 +195,9 @@ For cases 5 and 6, inspect the shared credits on the Smiley and Connect-R cards.
 
 The two pause checks require the correct reason and the original question marked unverified. A generic refusal or an empty result fails. The application still supports a request for the video director and the song producer when both are credited.
 
-**Open Pitch review items.** Check that titles name the intended participants, production claims have supporting credits, and one shared recording does not become a history of hits. Treat audience response as a prediction. Review repeated concepts and Romanian wording manually, even when the ranking and evidence checks pass.
+**Pitch quality checks.** Compare each pair of adjacent ranking cases. A shared performance and broader work history should inspire different actions, even when both searches put the same Talent first. For an open brief the app combines a fictional setting and a story element. These suggestions never enter the catalogue or ranking. An explicit format or creative constraint takes precedence.
+
+Try “Altă idee” and “Another idea” on a card, then request just a platform change. A new idea should change the premise and title while keeping the participants and constraints. A platform edit may keep the premise. The app retries a reused title, substantial text overlap, some language errors and unsupported popularity claims once. Read the resulting text for natural phrasing, implied claims and repeated concepts that use different words.
 
 ### Maintain the Store
 

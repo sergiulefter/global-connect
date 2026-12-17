@@ -1,0 +1,74 @@
+import type { Language, Pitch } from "../../shared/api";
+
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("’", "'");
+
+export function asksForAnother(request: string) {
+  const text = plain(request);
+  const another = /\b(?:alta idee|alt concept|(?:another|different) (?:idea|concept))\b/.exec(text);
+  if (!another) return false;
+  const before = text.slice(0, another.index).trim();
+  return !/\b(?:nu(?: vreau)?|fara|not|no|(?:don't|do not) want)(?: (?:o|un|a))?$/.test(before);
+}
+
+// A platform change or a new title alone can leave a draft almost intact.
+// Compare consecutive words so the same cast and format can freely recur.
+function phrases(s: string) {
+  const words = plain(s).match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (words.length < 3) return new Set([words.join(" ")]);
+  return new Set(words.slice(2).map((_, i) => words.slice(i, i + 3).join(" ")));
+}
+
+export function repeatsIdea(draft: Pitch, previous: Pitch) {
+  const title = (s: string) => plain(s).replace(/[^\p{L}\p{N}]/gu, "");
+  if (title(draft.title) === title(previous.title)) return true;
+  const before = phrases(previous.text);
+  const after = phrases(draft.text);
+  const overlap = [...after].filter((phrase) => before.has(phrase)).length;
+  return overlap >= 0.7 * Math.max(before.size, after.size);
+}
+
+// Audience labels and recorded credits provide no charts or fan counts.
+// Check both fields, leaving room for a crowd to participate in the idea.
+export function popularityProblems(pitch: Pitch) {
+  const following = /\b(?:[a-z]+'s|their|his|her) (?:[a-z]+ ){0,4}(?:following(?=[.,!?]|$)|followers|fan ?base|fans)\b/;
+  const fans = /\b(?:urmaritorii|fanii) (?:sai|ei|lui|lor)\b|\bbaza (?:[a-z]+ ){0,2}de fani\b/;
+  const audience = /\b(?:milioane de|millions of) (?:fani|fans|urmaritori|followers|views|vizualizari)\b/;
+  const hits = /\b(?:hiturile|hiturilor|hituri|hitul|un hit|piese de succes|succesul (?:piesei|videoclipului|colaborarii)|biggest hits?|(?:their|his|her|a) (?:smash )?hits?)\b/;
+  const charts = /\b(?:in topul clasamentelor|chart[- ]topping|topped the charts|(?:went|will go) viral|(?:a devenit|va deveni) virala?)\b/;
+  if ([pitch.title, pitch.text].some((field) => {
+    const s = plain(field);
+    return [following, fans, audience, hits, charts].some((claim) => claim.test(s));
+  })) return ["audience labels and credits do not establish popularity. Remove claims about followers, hits and success. Describe the action instead"];
+  return [];
+}
+
+export function languageProblems(pitch: Pitch, language: Language) {
+  const problems: string[] = [];
+  const text = plain(pitch.text);
+  if (/\b(the|and|with|for|from|din|prin|pentru|intr-un|un|o|si|pe|de|la|in|cu) +\1\b/.test(text)) {
+    problems.push("remove the duplicated word and check sentence structure");
+  }
+  // A generation can stutter inside a word. Match a repeated ending
+  // after a stem, leaving short words and ordinary double letters alone.
+  const stutter = /(?<!\p{L})\p{Ll}{3,}(\p{Ll}{3,6})\1(?!\p{L})/u;
+  const word = stutter.exec(pitch.text)?.[0] ?? stutter.exec(pitch.title)?.[0];
+  if (word) problems.push(`Correct the repeated ending in "${word}" or rephrase the sentence.`);
+  if (language !== "ro") return problems;
+  // Limit agreement checks to unambiguous common nouns. A final vowel
+  // alone cannot establish gender, especially for stage names.
+  const feminine = /\bun (inregistrare|melodie|piesa|fotografie|scrisoare|poveste|scena|masa|camera|voce|intrebare|replica|imagine|provocare|idee|harta|cutie|usa)\b/;
+  const masculine = /\bo (mesaj|cantec|refren|spectacol|moment|microfon|ritm|bilet|ceas|sunet|obiect|semn|indiciu|scenariu|episod|videoclip)\b/;
+  for (const field of [pitch.title, pitch.text]) {
+    const s = plain(field);
+    const wrong = feminine.exec(s) ?? masculine.exec(s);
+    if (wrong) {
+      const article = wrong[0].startsWith("un ") ? "o" : "un";
+      problems.push(`Corectează articolul din „${wrong[0]}”. Folosește „${article}” și verifică diacriticele.`);
+    }
+  }
+  if ([pitch.title, pitch.text].some((s) =>
+    /\b(?:unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
+    problems.push("Verifică ortografia și acordurile. Scrie în română firească, folosind forme precum «studioul», «reinterpretează» și «pe scenă».");
+  }
+  return problems;
+}
