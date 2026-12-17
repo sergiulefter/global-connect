@@ -1,3 +1,4 @@
+import { explainPositions } from "./positions";
 import { queryConditions } from "../shared/condition";
 import type { ActiveData } from "../shared/activeData";
 import type { EngineResult } from "../shared/opportunity";
@@ -39,7 +40,8 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
     if (candidates.anchorUnavailable) return { opportunities: [], hidden: candidates.hidden, warnings: ["anchor_unavailable"] };
     const opportunities = groupOpportunities(candidates.ids, target, group, index, today)
       .map((o) => ({ ...o, ideaType: projectType }));
-    return { opportunities, hidden: candidates.hidden, warnings: [] };
+    return { opportunities, hidden: candidates.hidden, warnings: [],
+      ...(!opportunities.length && explainPositions(candidates.ids, query, index)) };
   }
   const target = buildTarget(query, index);
   const candidates = selectCandidates(query, target, index, today);
@@ -63,5 +65,6 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
           query.limit,
           (opportunity) => opportunity.members[0].reach ?? 0,
         );
-  return { opportunities, hidden: candidates.hidden, warnings: [] };
+  return { opportunities, hidden: candidates.hidden, warnings: [],
+      ...(!opportunities.length && explainPositions(candidates.ids, query, index)) };
 }

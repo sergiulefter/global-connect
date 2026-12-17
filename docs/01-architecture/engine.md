@@ -102,6 +102,10 @@ Drop an Opportunity when:
 
 With `people` and an empty Team, rules 2 and 3 do nothing.
 
+For groups and ideas, count and assign only Candidates joining the group. A Talent Anchor still takes one place and participates in the scores and pair checks. Evaluate each position independently per Candidate and require a confirmed result. Assign distinct Talents in position order, trying ids in ascending order and backtracking when needed. Apply all counts and positions before ranking. They award no points. Keep the assigned ids in position order even though members are sorted by id.
+
+For an empty result report the number of Candidates satisfying each position individually after common filters. Distinguish an empty position, too few distinct Talents across positions, a small overall pool and incompatible group constraints. Suggest an edit without applying it. Missing campaign coverage and unavailability of the Anchor take precedence.
+
 ## Step 4: score
 
 Choose a profile from the effective Project type or use a manual override.

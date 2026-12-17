@@ -152,6 +152,7 @@ export const opportunitySchema = z.strictObject({
   members: z.array(memberSchema).min(1).max(3),
   fitsRoles: z.array(roleSchema),
   /** In Query order. A member can qualify for several rules. */
+  positionTalentIds: z.array(idSchema).min(1).max(3).optional(),
   groupEvidence: z.array(z.strictObject({ talentIds: z.array(idSchema), unknownIds: z.array(idSchema) })).optional(),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
   /** Fits Roles per member when a group is scored against a Project. */
@@ -191,10 +192,20 @@ export const factsSchema = z.array(z.strictObject({
 }));
 export type Facts = z.infer<typeof factsSchema>;
 
+export const positionIssueSchema = z.strictObject({
+  reason: z.enum(["empty", "overlap", "pool", "combination"]),
+  counts: z.array(z.int().nonnegative()).max(3),
+  blocked: z.array(z.int().min(0).max(2)).max(3),
+  // A top-level AND criterion whose removal increases the eligible pool.
+  suggestion: z.strictObject({ position: z.int().min(0).max(2), criterion: z.int().nonnegative() }).optional(),
+});
+export type PositionIssue = z.infer<typeof positionIssueSchema>;
+
 /** The Engine's whole answer. The API adds `query`, `dataVersion` and `anchor`. */
 export const engineResultSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
+  positionIssue: positionIssueSchema.optional(),
   hidden: hiddenSchema,
   warnings: z.array(warningCodeSchema),
 });
