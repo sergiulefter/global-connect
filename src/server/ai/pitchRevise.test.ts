@@ -40,7 +40,8 @@ describe("Pitch: keeping the selected Project Idea format", () => {
         ? "The Motans cântă despre un apel pierdut. DOMINO face din tonul de apel ritmul refrenului piesei de pe YouTube."
         : "The Motans deschide concertul cu o strofă lentă. Connect-R reia refrenul la final, pe YouTube.",
     };
-    for (const revise of [undefined, { idea: final, request: "O altă idee" }]) {
+    const previous = { title: "Ecoul", text: "The Motans începe cu un refren în șoaptă pe YouTube. O a doua voce îi răspunde." };
+    for (const revise of [undefined, { idea: previous, request: "O altă idee" }]) {
       const model = fakeModel({ title: "Altă idee", text: wrong + " Refrenul revine la final." }, final);
       const answer = await pitch({ ...body, revise }, store, TODAY, model.callModel);
       expect(answer.pitch).toEqual(final);

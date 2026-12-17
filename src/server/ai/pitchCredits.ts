@@ -48,8 +48,10 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
   // Describe a shared title only once, charging it to each participant.
   const used = new Map<string, number>();
   const sharedWork: string[] = [];
-  for (const { project, rows } of together) {
+  let onlyPerformances = true;
+  for (const { project, rows, duet } of together) {
     if (rows.some((r) => (used.get(r.talentId) ?? 0) >= MAX_PROJECTS - 1)) continue;
+    onlyPerformances &&= duet;
     const roles = rows.map((r) => `${w.talent(r.talentId).name}: ${w.word("role", r.role)}`);
     sharedWork.push(`"${project.title}" (${w.word("projectType", project.type)}, ${roles.join(", ")})`);
     for (const row of rows) used.set(row.talentId, (used.get(row.talentId) ?? 0) + 1);
@@ -76,5 +78,5 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     }
     return w.listed(selected);
   };
-  return { individual, sharedWork };
+  return { individual, sharedWork, performanceBrief: qualifying.size > 0 && sharedWork.length > 0 && onlyPerformances };
 }

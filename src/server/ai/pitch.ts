@@ -8,6 +8,8 @@ import { canPitch, type Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
 import { fixedCastProblems, claimProblems, ideaProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
+import { anotherDirection } from "./pitchDirection";
+import { asksForAnother, languageProblems, popularityProblems, repeatsIdea } from "./pitchQuality";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -60,7 +62,8 @@ export function pitchOutputSchema(
       for (const message of platformProblems(pitch, platforms, facts, restricted)) problem("platform", message, ["text"]);
     }
     for (const message of ideaProblems(pitch, ideaType)) problem("format", message, ["text"]);
-    for (const message of claimProblems(pitch)) problem("claim", message, ["text"]);
+    for (const message of languageProblems(pitch, language)) problem("language", message, ["text"]);
+    for (const message of [...claimProblems(pitch), ...popularityProblems(pitch)]) problem("claim", message, ["text"]);
     for (const message of nextStepsProblems(pitch)) problem("next_steps", message, ["text"]);
     const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {
@@ -154,14 +157,16 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     ? "\nStart the text with the duration in digits of the WHOLE piece, never just a verse, scene or action." : "";
   const continuity = fixed && constraints?.some((c) => c.kind === "feature" && c.name === "oneTake" && !c.exclude)
     ? "\nKeep the action physically possible in one place in real time. Follow the artists along a continuous path. No instant relocations, doubles, cuts or special effects." : "";
-  const another = fixed && revision && /\b(?:alta idee|alt concept|another (?:idea|concept)|different idea)\b/i.test(
-    revision.request.normalize("NFD").replace(/\p{M}/gu, ""))
-    ? "\nInvent a different situation, location, central image and title. Do not retell the previous story." : "";
+  const another = revision && asksForAnother(revision.request)
+    ? anotherDirection(input, revision.idea) : "";
   const message = revision
     ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}\n\n# What the team asks\n${revision.request}${duration}${continuity}${another}`
     : base + instructions + duration + continuity;
   const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, opportunity.ideaType).superRefine((draft, ctx) => {
     const problems = constraintProblems(draft, constraints ?? []);
+    if (another && revision && repeatsIdea(draft, revision.idea)) {
+      problems.push("Change both the title and the idea. Invent a different action and payoff for these participants.");
+    }
     if (fixed) {
       problems.push(...fixedCastProblems(draft, opportunity.members, input.query.nonMusic));
     }
