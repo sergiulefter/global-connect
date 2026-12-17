@@ -58,3 +58,26 @@ it("distinguishes a paused unsupported request from a broad ranking", async () =
   }
   expect(summarize(results).metrics.paused).toEqual({ passed: 1, checked: 2 });
 });
+
+it("still tests a request to replace a selection when the preceding search paused", async () => {
+  const calls: unknown[] = [];
+  const result = await measure(scenarios[8], async (_, body) => {
+    calls.push(body);
+    return { query: fillQueryDefaults({ unverified: ["group"] }), warnings: [] };
+  }, 6, true);
+  expect(calls).toHaveLength(2);
+  expect(calls[1]).not.toHaveProperty("current");
+  expect(result.paused).toBe(true);
+});
+
+it("checks both participants and the exclusion on a revision, without accepting a generic substitute", async () => {
+  for (const [text, expected] of [["Delia cântă. The Motans răspunde pe YouTube.", true],
+    ["Delia cântă. The Motans răspunde pe TikTok.", false], ["Delia cântă. Publicul dansează.", false]] as const) {
+    const row = await measure(scenarios[12], async (path, body) => {
+      if (path === "/api/ai/pitch") return { pitch: { title: "Test", text }, cached: false };
+      const { query } = body as { query: ReturnType<typeof fillQueryDefaults> };
+      return { ...runEngine(query, data, "2026-12-17"), anchor: null, dataVersion: 6, query };
+    }, 6, true);
+    expect(row.pass).toBe(expected);
+  }
+});

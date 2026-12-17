@@ -444,6 +444,6 @@ ids. Structurally different Queries can give the same answer. The report
 separates these measures. Time per case includes app requests, Engine and
 any preceding turn. Report errors separately. A version change invalidates
 the run. A safe pause records a limitation, not delivery of the unsupported
-feature. The two revision probes use a fixed preceding idea and check a
-forbidden term. Read the resulting text to evaluate creative quality.
+feature. The two revision probes use a fixed preceding idea and check the names,
+required wording and explicit exclusions. Read the resulting text to evaluate creative quality.
 The command exits nonzero for failed checks.
