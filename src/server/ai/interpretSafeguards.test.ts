@@ -47,9 +47,6 @@ it("does not guess between videos with the same short title", async () => {
 });
 
 it.each([
-  ["I want two guests. One must improvise.", "group_requirement"],
-  ["Find two new Testul Poligraf guests. At least one must improvise.", "group_requirement"],
-  ["Caut doi invitați. Unul să improvizeze bine.", "group_requirement"],
   ["Keep the first guest and replace the second.", "selection"],
   ["Cine a fost invitatul cui între Delia și The Motans?", "pair_history"],
   ["Did Irina Rimes sing on Nota de plată or write it?", "missing_credits"],

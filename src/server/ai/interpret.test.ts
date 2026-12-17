@@ -32,7 +32,8 @@ describe("Interpret: from the model's fields to a Query", () => {
     expect(interpretAnswerSchema.safeParse(answer).success).toBe(true);
     expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
     expect(answer.query.additionalTalentIds).toEqual([]);
-    expect(Object.keys(answer.query)).toHaveLength(29);
+    expect(answer.query.groupConditions).toEqual([]);
+    expect(Object.keys(answer.query)).toHaveLength(30);
     expect(answer.warnings).toEqual([]);
   });
 
