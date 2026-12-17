@@ -44,3 +44,30 @@ describe("Pitch: revising the idea", () => {
     expect(pitchBodySchema.safeParse({ ...B, revise: { idea: IDEA, request: "x".repeat(201) } }).success).toBe(false);
   });
 });
+
+it.each(["Fără TikTok.", "No TikTok.", "Don’t mention TikTok.", "Fara TikTok-ul si Instagram.", "Nu pe TikTok, doar pe YouTube.",
+  "On YouTube instead of TikTok.", "YouTube only.", "Without TikTok or Instagram."])(
+  "excludes forbidden services in the title and text even if the previous version named them: %s", async (request) => {
+    const bad = { title: ON_TIKTOK.title, text: IDEA.text };
+    const model = fakeModel(bad, IDEA);
+    const body = { ...B, revise: { idea: ON_TIKTOK, request } };
+    expect((await pitch(body, store, TODAY, model.callModel)).pitch).toEqual(IDEA);
+    expect(model.sent[1].user).toContain("omit TikTok");
+    expect(model.sent[0].user).toMatch(/Platforms the idea may name: YouTube/);
+  },
+);
+
+it("forbids an excluded service in the text alongside an explicitly allowed one", async () => {
+  const bad = { ...IDEA, text: IDEA.text.replace("YouTube", "YouTube și Instagram") };
+  const model = fakeModel(bad, IDEA);
+  await pitch({ ...B, revise: { idea: IDEA, request: "Fără TikTok și Instagram." } }, store, TODAY, model.callModel);
+  expect(model.sent[1].user).toContain("omit Instagram");
+});
+
+it("allows a platform-free revision when every allowed service is excluded", async () => {
+  const idea = { ...IDEA, text: IDEA.text.replace(" pe YouTube", "") };
+  const model = fakeModel(IDEA, idea);
+  const body = { ...B, revise: { idea: IDEA, request: "Fără YouTube, Instagram sau Live." } };
+  expect((await pitch(body, store, TODAY, model.callModel)).pitch).toEqual(idea);
+  expect(model.sent[0].user).toContain("Platforms the idea may name: none");
+});
