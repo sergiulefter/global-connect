@@ -7,6 +7,7 @@ import { ProposalRefusal, readChange, type ChangeInput } from "../proposals/chan
 import type { Draft } from "../proposals/store";
 import { summaryOf } from "../proposals/summary";
 import { extractSystemMessage, extractUserMessage } from "./extractPrompt";
+import { plain } from "./interpretEvidence";
 import type { callModel } from "./modelClient";
 import { sentenceCount } from "./sentences";
 
@@ -36,6 +37,18 @@ const modelChangeSchema = z.discriminatedUnion("kind", [
 ]);
 type ModelChange = z.infer<typeof modelChangeSchema>;
 const modelOutputSchema = z.strictObject({ changes: z.array(modelChangeSchema) });
+
+// The removal contract has no dates. Only an explicit, unrestricted return
+// to availability can authorize drafting removals for every remaining period.
+// Check the original text, since a generated reason can omit a qualification.
+function unrestrictedReturn(source: string, name: string) {
+  const subject = plain(name);
+  const statement = /^(?:(?:e|este) (?:din nou (?:disponibila?|libera?)|(?:disponibila?|libera?) (?:din nou|iar))|is (?:available again|now available|once again available))$/;
+  const normalized = plain(source);
+  if (/[.!;]\s+(?:doar|numai|mai putin|cu exceptia|except|only|but|dar|between|intre|incepand|starting|until|pana)\b/.test(normalized)) return false;
+  return normalized.split(/[.!;]\s+|[.!;]$/).some((part) =>
+    part.startsWith(subject + " ") && statement.test(part.slice(subject.length + 1)));
+}
 
 /** The Proposals one change of the model asks for: none, one, or one per record to remove. */
 function inputsOf(change: ModelChange, data: ActiveData, today: string): ChangeInput[] {
@@ -176,7 +189,13 @@ export async function extractFromStore(
     user: extractUserMessage(text, language),
     schema: extractedSchema(asked.data, today, language),
   });
-  return draftsOf(changes, (await read()).data, today, language).drafts;
+  const { data } = await read();
+  const safe = changes.filter((change) => {
+    if (change.kind !== "remove_unavailability") return true;
+    const talent = data.talents.find((t) => t.id === change.talentId);
+    return talent && asked.data.talents.some((t) => t.id === talent.id && t.name === talent.name) && unrestrictedReturn(text, talent.name);
+  });
+  return draftsOf(safe, data, today, language).drafts;
 }
 
 /** Extract on Active Data that does not change meanwhile. */

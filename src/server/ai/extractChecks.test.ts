@@ -110,9 +110,9 @@ describe("Extract: Active Data that changes while the model writes", () => {
     const period = { id: "una_new_one", talentId: "tal_costi_max", startDate: "2027-01-01", endDate: "2027-01-31", reason: null, source: "test", updatedAt: "2026-12-13T10:00:00Z" };
     const withPeriod = { ...data, unavailability: [...data.unavailability, period] };
     const again = [{ kind: "remove_unavailability", reason: "Costi Max e din nou disponibil.", talentId: "tal_costi_max" }];
-    expect(await extractFromStore(TEXT, "ro", storeOf({ data, dataVersion: 1 }, { data, dataVersion: 1 }), TODAY, fakeModel({ changes: again }).callModel)).toEqual([]);
+    expect(await extractFromStore(again[0].reason, "ro", storeOf({ data, dataVersion: 1 }, { data, dataVersion: 1 }), TODAY, fakeModel({ changes: again }).callModel)).toEqual([]);
     const read = storeOf({ data, dataVersion: 1 }, { data: withPeriod, dataVersion: 2 });
-    const drafts = await extractFromStore(TEXT, "ro", read, TODAY, fakeModel({ changes: again }).callModel);
+    const drafts = await extractFromStore(again[0].reason, "ro", read, TODAY, fakeModel({ changes: again }).callModel);
     expect(drafts.map((d) => [d.action, d.entity, d.recordId])).toEqual([["remove", "unavailability", "una_new_one"]]);
   });
 
