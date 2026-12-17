@@ -48,7 +48,8 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
       query: revisionQuery, opportunity, language: item.language, dataVersion: version,
       revise: { idea: { title: "Duet", text: item.previous }, request: item.text },
     }));
-    const pass = !item.forbidden.test(pitch.title + " " + pitch.text);
+    const text = pitch.title + " " + pitch.text;
+    const pass = !item.forbidden.test(text) && item.required.every((part) => part.test(text));
     return finish({ revisionCheck: pass, pass, pitch: pitch.title + " — " + pitch.text });
   }
   const ask = async (text: string, current?: Query) => interpretAnswerSchema.parse(await request("/api/ai/interpret",
@@ -57,8 +58,12 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
   let query: Query;
   if (live) {
     const previous = item.previousQuestion && await ask(item.previousQuestion);
-    if (previous && paused(previous)) return finish({ pass: false, error: "Previous request paused", refinement: false });
-    const result = await ask(item.text, previous ? previous.query : undefined);
+    // The composer never installs a refused Query. A selection request
+    // without an active list still needs to fail safely on its own.
+    if (previous && paused(previous) && item.kind !== "pause") {
+      return finish({ pass: false, error: "Previous request paused", refinement: false });
+    }
+    const result = await ask(item.text, previous && !paused(previous) ? previous.query : undefined);
     query = result.query;
     if (item.kind === "pause") {
       const pass = paused(result);
