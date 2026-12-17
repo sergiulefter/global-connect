@@ -115,7 +115,7 @@ it("retries a valid but unrelated collaborator id, including inside a nested con
   const wrong = { intent: "facts", condition: { not: { history: { ...vocal, withTalentId: "tal_andra" } } } };
   const model = fakeModel(wrong, { intent: "facts", condition: { history: vocal } });
   const result = await interpret("Cu cine a cântat MIRA în videoclipuri?", data, today, model.callModel);
-  expect(model.sent[1].user).toContain("tal_andra");
+  expect(model.sent[1].user).toContain("history.withTalentId");
   expect(result.query).toEqual(mira);
   expect(interpretedSchema(data, "Who worked with Andra Gogan?").safeParse(wrong).success).toBe(false);
 });
@@ -162,4 +162,26 @@ it("uses featured credits even when the profile skill is missing", async () => {
     expect(facts.length).toBeGreaterThan(0);
     expect(facts.every((f) => f.credits.length && f.credits.every((c) => c.role === "featured"))).toBe(true);
   }
+});
+
+it("does not accept an unrelated list of music credits after losing the named partner", () => {
+  const schema = interpretedSchema(data, "Cu cine a cântat MIRA în videoclipuri?");
+  expect(schema.safeParse({ intent: "facts", condition: { history: { types: ["music_video"] } } }).success).toBe(false);
+});
+
+it("rejects broadening a factual subset by dropping filters outside the history condition", () => {
+  const before = fillQueryDefaults({ ...mira, includeExternal: false, excludeTalentIds: ["tal_delia"],
+    platforms: ["youtube", "tiktok"], skillIds: ["skl_live_singing"] });
+  const schema = interpretedSchema(data, "Dintre ei, doar cei de pe YouTube.", before);
+  for (const patch of [{ includeExternal: true }, { excludeTalentIds: [] }, { skillIds: [] },
+    { platforms: [] }, { platforms: ["youtube", "instagram"] }]) {
+    expect(schema.safeParse({ mode: "refine", ...patch }).success).toBe(false);
+  }
+  expect(schema.parse({ mode: "refine", platforms: ["youtube"] }).query).toEqual({ ...before, platforms: ["youtube"] });
+});
+
+it("keeps the negation on an absence of featured credits", () => {
+  const { query } = interpretedSchema(data, "Cine nu a avut credit featured pe o piesă?")
+    .parse({ intent: "facts", skillIds: ["skl_music_feature_credit"] });
+  expect(query.condition).toEqual({ not: { history: { types: ["song"], roles: ["featured"] } } });
 });
