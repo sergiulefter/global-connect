@@ -161,7 +161,11 @@ requires both credits. Ambiguous titles need clarification. Flag explicit
 requests for replacing a selected member, unsupported
 pair comparisons, writing credits or commercial confirmation. An explicit
 same-episode request that exceeds the documented guest openings receives a
-capacity warning. Exploratory rankings keep the existing rules.
+capacity warning. Set simultaneous for explicit participation together or
+a request for documented openings, including on refinements. Clear it for
+separate appearances. A number of individual options gives a people limit.
+Leave the opening counts and assignment to the Engine. Skip Pitch for
+alternatives that cannot share the listed places or have no compatible Role.
 
 Check explicit Project and Brand names, count operators, year boundaries,
 exclusions and contradictory mandatory conditions against the returned Query.

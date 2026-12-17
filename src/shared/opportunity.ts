@@ -154,6 +154,7 @@ export const opportunitySchema = z.strictObject({
   /** In Query order. A member can qualify for several rules. */
   positionTalentIds: z.array(idSchema).min(1).max(3).optional(),
   groupEvidence: z.array(z.strictObject({ talentIds: z.array(idSchema), unknownIds: z.array(idSchema) })).optional(),
+  capacityWarning: z.enum(["unknown", "alternatives", "unmatched"]).optional(),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
   /** Fits Roles per member when a group is scored against a Project. */
   memberFitsRoles: z.array(memberFitsRolesSchema).optional(),
@@ -164,6 +165,10 @@ export const opportunitySchema = z.strictObject({
   unknowns: z.array(unknownSchema),
 });
 export type Opportunity = z.infer<typeof opportunitySchema>;
+
+export function canPitch(o: Opportunity) {
+  return !o.capacityWarning || o.capacityWarning === "unknown";
+}
 
 export const hiddenSchema = z.strictObject({
   unavailable: count,
@@ -201,11 +206,21 @@ export const positionIssueSchema = z.strictObject({
 });
 export type PositionIssue = z.infer<typeof positionIssueSchema>;
 
+const openingSchema = z.strictObject({ role: roleSchema, count: z.int().positive() });
+export const capacitySchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("project"), openings: z.array(openingSchema), missing: z.array(openingSchema), blocked: z.boolean(),
+  }),
+  z.strictObject({ kind: z.literal("projects"), unknown: count, incompatible: count }),
+]);
+export type Capacity = z.infer<typeof capacitySchema>;
+
 /** The Engine's whole answer. The API adds `query`, `dataVersion` and `anchor`. */
 export const engineResultSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),
+  capacity: capacitySchema.optional(),
   hidden: hiddenSchema,
   warnings: z.array(warningCodeSchema),
 });

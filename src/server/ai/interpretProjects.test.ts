@@ -76,7 +76,7 @@ it("keeps a longer stage name distinct from a shorter name inside it", async () 
 });
 
 it.each([question, "În ce proiect s-ar potrivi Albert NBN, Theo Zeciu și iRaffael?",
-  "Which projects could Albert NBN, Theo Zeciu and iRaphahell join together?"])(
+  "Which projects could Albert NBN, Theo Zeciu and iRaphahell join?"])(
   "places the exact trio for %s without asking the model to choose them", async (text) => {
     const model = fakeModel();
     const first = await interpret(text, data, TODAY, model.callModel);
@@ -92,6 +92,17 @@ it.each([question, "În ce proiect s-ar potrivi Albert NBN, Theo Zeciu și iRaff
     }
   },
 );
+
+it("requires documented places when a bare named trio explicitly asks to join together", async () => {
+  const model = fakeModel();
+  const first = await interpret("Which projects could Albert NBN, Theo Zeciu and iRaphahell join together?", data, TODAY, model.callModel);
+  expect(model.sent).toHaveLength(0);
+  expect(first.query).toMatchObject({ ...trio, simultaneous: true });
+  const result = answerQuery(first.query, store, TODAY);
+  if (!result.ok) throw Error(result.message);
+  expect(result.value.opportunities).toEqual([]);
+  expect(result.value.capacity).toMatchObject({ kind: "projects", unknown: expect.any(Number) });
+});
 
 it("preserves the full group through refinements and removes it on a new subject", async () => {
   const model = fakeModel({ mode: "refine", projectType: "video_series" },

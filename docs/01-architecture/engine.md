@@ -451,6 +451,25 @@ For campaign history scoped to a Project, require recorded campaign coverage in 
 
 For factual answers collect evidence only from branches that qualify, including positive evidence under negation. Equivalent conditions such as double negation and a positive test give the same supporting credits.
 
+## Project capacity
+
+Check each Opportunity independently. Open Role counts describe the places
+in one lineup. Never subtract existing credits or spend places across cards.
+For a Project Anchor, exploration keeps the normal ranking. Flag missing
+counts as unknown. If the listed places cannot accommodate everyone, show
+the group as alternatives only, or flag a single Talent without a compatible
+opening. With simultaneous enabled, require a complete assignment before
+the ranking cut. An empty list of Open Roles cannot establish capacity.
+
+Use the same assignment for Projects for named Talents. Try distinct Talents
+and available Roles in stable order, backtracking across both. Respect common
+Roles, required Role slots and positive Role requirements within positions.
+Other profile filters, including exclusions, still test the Talent. A member
+without a specified position needs a place too. Keep the Score unchanged.
+Report listed counts, shortfalls by requested Role and whether capacity
+blocked an otherwise eligible result. For reverse searches report how many
+Projects lack counts or compatible places.
+
 ## Projects for a Talent
 
 For `projects`, take only Open Projects. Exclude an end date before today,
@@ -468,7 +487,8 @@ Use the normal Project profile, period, team, Returning Guests, Restriction,
 Exclusivity, collaboration, Budget override, over_budget Risk and missing
 Fee rules. Counts in hidden count Projects. Require a compatible Open Role
 if any are listed, and an intersection with explicitly requested Roles.
-Without listed Roles allow exploratory fits only when no Role is requested.
+Without listed Roles allow exploratory fits only when no Role is requested
+and simultaneous is off. Mark these fits as unknown.
 Order by score descending then Project id ascending, then cut to limit.
 The Opportunity id is the Project id. Do not write to Active Data.
 

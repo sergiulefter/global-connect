@@ -134,7 +134,7 @@ export function FiltersPanel({
         <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
           options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
           onChange={(intent) => set(intent === "facts" ? {
-            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
+            intent, simultaneous: false, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
             projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
           } : { intent })} />
       </Group>
@@ -147,6 +147,11 @@ export function FiltersPanel({
         {!valid && <p role="alert" className="mt-2 text-sm">{t("history.invalid")}</p>}
       </Group>
       {draft.intent === "rank" && <>
+      {(draft.anchorType === "project" || draft.resultType === "projects") && (
+        <Group title={t("filters.simultaneous")}>
+          <Switch checked={draft.simultaneous} onChange={(simultaneous) => set({ simultaneous })} label={t("capacity.require")} />
+        </Group>
+      )}
       <Group title={t("filters.profile")}>
         <Toggles single values={profileSchema.options} selected={[draft.profile]} label={(v) => t(`history.${v}`)}
           onChange={(v) => set({ profile: v[0] ?? "auto" })} />

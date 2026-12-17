@@ -93,6 +93,8 @@ Division colour of its first member.
 - Closes with "Back to the list", the close button or Escape; below
   1024 px also with a click
   outside (desktop).
+- Show the capacity warning and assigned Roles where applicable. When
+  documented openings are incompatible, omit the joint Pitch.
 - Opening requests the Pitch once. Reopening uses a successful answer or
   waits for a request still in progress. If the initial Pitch failed,
   reopening requests it again. Showing the error alone triggers no retry.

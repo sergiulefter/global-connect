@@ -1,4 +1,5 @@
 import { leaves, type Condition, type HistoryFilter } from "../shared/condition";
+import type { Role } from "../shared/enums";
 import type { Query } from "../shared/query";
 import { evidenceUrl, type Facts } from "../shared/opportunity";
 import type { DataIndex } from "./indexData";
@@ -53,9 +54,9 @@ type Evidence = { projectId: string; withTalentId?: string } | { skillId: string
 /** Push negation down to each leaf so even a negated absence can show credits.
  * Unknown values remain unknown under either polarity. */
 export function evaluate(
-  id: string, condition: Condition, index: DataIndex, evidence?: Evidence[], negated = false,
+  id: string, condition: Condition, index: DataIndex, evidence?: Evidence[], negated = false, assignedRole?: Role,
 ): boolean | null {
-  if ("not" in condition) return evaluate(id, condition.not, index, evidence, !negated);
+  if ("not" in condition) return evaluate(id, condition.not, index, evidence, !negated, assignedRole);
   if ("and" in condition || "or" in condition) {
     const all = ("and" in condition) !== negated;
     const children = "and" in condition ? condition.and : condition.or;
@@ -63,7 +64,7 @@ export function evaluate(
     let unknown = false;
     let passed = false;
     for (const part of children) {
-      const value = evaluate(id, part, index, accepted, negated);
+      const value = evaluate(id, part, index, accepted, negated, assignedRole);
       if (value === null) unknown = true;
       if (all && value === false) return false;
       if (value) passed = true;
@@ -83,7 +84,9 @@ export function evaluate(
     if (evidence) for (const projectId of keys) evidence.push({ projectId, withTalentId: h.withTalentId });
     return true;
   }
-  const value = profileValue(id, condition, index);
+  // A positive casting Role binds the opening. Exclusions still apply to the whole profile.
+  const value = assignedRole && !negated && condition.field === "roles"
+    ? assignedRole === condition.value : profileValue(id, condition, index);
   if (value === null) return null;
   if (value === negated) return false;
   if (condition.field === "skillIds" && value) evidence?.push({ skillId: condition.value });

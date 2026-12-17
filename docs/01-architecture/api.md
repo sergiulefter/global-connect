@@ -48,6 +48,12 @@ Returns: `query` (complete, after defaults), `dataVersion`, `warnings`
 (list of codes including `anchor_unavailable` and `campaign_history_unavailable`), `hidden` (`unavailable`,
 `exclusivity`, `restriction`: three counts), `anchor` (null, or `type`,
 `id`, `name`), `opportunities`.
+A Project search can also include `capacity`. For a Project Anchor it
+reports Open Role counts, any missing Role counts and whether an otherwise
+eligible result was blocked. For named Talents it counts Projects excluded
+for unknown or incompatible openings. An exploratory Opportunity can have
+a `capacityWarning` of `unknown`, `alternatives` or `unmatched`. The latter
+two are ineligible for Pitch.
 `anchor.name` is the name of the Talent or the Brand, the title of the
 Project, and `nameRo` for a Genre or Audience Segment Anchor.
 Each Opportunity: `id`, `score`, `members`, `fitsRoles`, `reasons`,

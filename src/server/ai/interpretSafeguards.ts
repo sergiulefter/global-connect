@@ -57,7 +57,7 @@ export function unsupportedRequest(question: string, data: ActiveData) {
 
 export function sameEpisodeLimit(question: string, query: Query, data: ActiveData) {
   const text = plain(question);
-  if (query.anchorType !== "project" || !/\b(?:acelasi episod|same episode)\b/.test(text)) return;
+  if (!query.simultaneous || query.resultType !== "groups" || query.anchorType !== "project" || !/\b(?:acelasi episod|same episode)\b/.test(text)) return;
   const quantity = /\b(doi|trei|two|three|[23]) (?:invitati|guests)\b/.exec(text)?.[1];
   if (!quantity) return;
   const places = data.projectRoles.find((r) => r.projectId === query.anchorId && r.role === "guest");

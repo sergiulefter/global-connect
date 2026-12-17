@@ -38,7 +38,8 @@ describe("POST /api/opportunities: the answer", () => {
 
   it("has the shape of api.md", () => {
     expect(answerSchema.safeParse(answer).success).toBe(true);
-    expect(Object.keys(answer)).toEqual(["query", "dataVersion", "warnings", "hidden", "anchor", "opportunities"]);
+    expect(Object.keys(answer)).toEqual(["query", "dataVersion", "warnings", "hidden", "anchor", "opportunities", "capacity"]);
+    expect(answer.capacity).toMatchObject({ kind: "project", blocked: false, missing: [] });
   });
 
   it("returns the complete Query, with the defaults of its Anchor", () => {
@@ -46,7 +47,7 @@ describe("POST /api/opportunities: the answer", () => {
     expect(answer.query.additionalTalentIds).toEqual([]);
     expect(answer.query.groupConditions).toEqual([]);
     expect(answer.query.positions).toEqual([]);
-    expect(Object.keys(answer.query)).toHaveLength(31);
+    expect(Object.keys(answer.query)).toHaveLength(32);
   });
 
   it("carries the Data Version of the data it was calculated from", () => {
