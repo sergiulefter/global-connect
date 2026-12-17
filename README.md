@@ -159,7 +159,7 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 
 ### L6 evaluation
 
-Run `npm run test:catalogue -- --suite=l6` against the app on the L6 catalogue. It checks 12 rankings and two guest searches without inference. The December 17, 2026 rankings are fixed in the [handoff cases](src/engine/l6.cases.json). On other dates the runner recomputes them from the seed using the reference Queries.
+Run `npm run test:catalogue -- --suite=l6` against the app on the L6 catalogue. It checks 12 rankings and two episode searches without inference. For shared episodes, case 13 includes the host and all other credited participants unless the question explicitly asks for guests. The December 17, 2026 rankings are fixed in the [handoff cases](src/engine/l6.cases.json). On other dates the runner recomputes them from the seed using the reference Queries.
 
 After [verifying the warm local models](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review), add `--live --report=/tmp/l6.json` for all 16 Romanian questions. Each starts a new conversation. The last two cases require a safe pause because the available credits cannot establish the answer. Use `--set=diagnostic` for development. Reserve `--set=control` for independent verification. Case numbers stay fixed when filtering. L6 runs separately from `--suite=all`.
 

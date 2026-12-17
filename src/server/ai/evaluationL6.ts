@@ -70,7 +70,7 @@ export async function measureL6(item: L6Case, request: RequestApp, run: Run): Pr
     const results = equal(ids, item.expected.map((e) => e.id));
     const reference = runEngine(item.query, run.data, run.date).facts;
     const evidence = equal(entries, item.expected) && equal(answer.facts, reference) &&
-      !!answer.facts?.every((f) => f.credits.every((c) => c.role === "guest" && c.sources.length > 0));
+      !!answer.facts?.every((f) => f.credits.every((c) => c.type === "episode" && c.sources.length > 0));
     return finish({ ...common, results, evidence, ids, entries, pass: valid && exactQuery && evidence });
   }
 
