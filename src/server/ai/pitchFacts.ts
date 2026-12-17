@@ -67,6 +67,11 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
   };
 
   const { individual, sharedWork } = pitchCredits(body, data, history, w, qualifying);
+  // For a history search, put the evidence after the catalogue and the
+  // connection path. Their latest title may fail the requested filter.
+  const historyBrief = sharedWork.length > 0 && query.resultType === "people" &&
+    (qualifying.size > 0 || query.collaboration === "worked_before");
+  const credits = sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : [];
   const members = opportunity.members.map(({ id }) => {
     const [head, ...lists] = profile(id);
     return [`- ${head}`, ...lists, `  selected projects: ${individual(id)}`].join("\n");
@@ -134,10 +139,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ] : []),
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
-    ...(qualifying.size && sharedWork.length ? [
-      "Only the direct credits below satisfy the requested shared history. For past work together cite one of these titles. Do not cite other connections or appearances as past work.",
-    ] : []),
-    ...(sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : []),
+    ...(historyBrief ? [] : credits),
     ...(opportunity.capacityWarning === "unknown"
       ? ["Capacity is unknown. Describe a possible idea only. Never claim there are openings."] : []),
     `Fits roles: ${fits}`,
@@ -152,6 +154,10 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `New audience:\n${brings.join("\n") || "none"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
     ...(opportunity.ideaType ? [] : [`Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`]),
+    ...(historyBrief ? [
+      "Use only the following credits as shared history for this brief. The connection path and catalogue are background. If you mention past work, use one of the titles below. Omit dates and claims about how recent it was.",
+      ...credits,
+    ] : []),
     ...(query.projectType === "song" || query.projectType === "music_video" ? [
       query.projectType === "song"
         ? "Pitch the song itself. Start with a concrete story or image for the hook. Describe exactly what changes between verse and chorus and who performs each part."

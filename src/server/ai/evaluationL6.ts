@@ -16,7 +16,7 @@ function support(body: PitchBody, strict: boolean, { data, date }: Run) {
   const { query, opportunity } = body;
   const history = projectHistory(data.projects, date);
   const w = pitchWords(data, "ro");
-  const shared = pitchFacts(body, data, date).split("Direct work together and credited roles:\n")[1]?.split("\nFits roles:")[0] ?? "";
+  const shared = pitchFacts(body, data, date).split("Direct work together and credited roles:\n")[1]?.split("\n\n")[0] ?? "";
   const pair = [query.anchorId, opportunity.id];
   const credits = data.projectTalents.filter((c) => pair.includes(c.talentId));
   const direct = data.projects.filter((p) => history.direct(p.id) &&
