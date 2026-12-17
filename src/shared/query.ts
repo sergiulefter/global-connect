@@ -53,7 +53,7 @@ const queryFields = z.strictObject({
   energyLevels: z.array(energyLevelSchema),
   communicationStyles: z.array(communicationStyleSchema),
   projectType: projectTypeSchema.nullable(),
-  budget: z.number().int().nullable(),
+  budget: z.number().int().nonnegative().nullable(),
   excludeTalentIds: z.array(idSchema),
   limit: z.number().int().min(1).max(10),
 });

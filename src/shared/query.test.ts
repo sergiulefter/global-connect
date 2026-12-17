@@ -220,3 +220,8 @@ describe("findUnknownQueryIds (rule 7)", () => {
     ]);
   });
 });
+
+it("accepts zero as a budget but refuses negative budgets", () => {
+  expect(parseQuery({ budget: 0 }).success).toBe(true);
+  expect(parseQuery({ budget: -1 }).success).toBe(false);
+});

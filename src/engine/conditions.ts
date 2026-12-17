@@ -9,6 +9,17 @@ function inScope(key: string, h: HistoryFilter, index: DataIndex) {
   return h.scope !== "self" && index.history.ancestors(key).has(h.projectId);
 }
 
+/** Campaign coverage and individual credits must use the same Project window. */
+function inWindow(key: string, h: HistoryFilter, index: DataIndex) {
+  const p = index.project(key);
+  if (!inScope(key, h, index) || !index.history.realized(key)) return false;
+  if (h.status && p.status !== h.status) return false;
+  if (h.brandId && p.brandId !== h.brandId) return false;
+  const end = p.endDate ?? (p.status === "active" ? index.today : p.startDate);
+  if (h.from && (h.from > index.today || h.from > end)) return false;
+  return !h.to || p.startDate <= h.to;
+}
+
 /** A missing campaign catalogue cannot support either side of an absence test. */
 export function missingCampaignHistory(condition: Condition, index: DataIndex) {
   return leaves(condition).some((leaf) => {
@@ -16,7 +27,7 @@ export function missingCampaignHistory(condition: Condition, index: DataIndex) {
     const h = leaf.history;
     if (!h.projectId || !(h.brandId || h.types?.includes("brand_campaign"))) return false;
     return ![h.projectId, ...index.history.descendants(h.projectId)].some((id) =>
-      inScope(id, h, index) && index.history.realized(id) && index.project(id).type === "brand_campaign");
+      index.project(id).type === "brand_campaign" && inWindow(id, h, index));
   });
 }
 
@@ -24,20 +35,16 @@ function credits(id: string, h: HistoryFilter, index: DataIndex) {
   const { history } = index;
   return [...index.projectsOf(id)].filter((key) => {
     const p = index.project(key);
-    if (!inScope(key, h, index)) return false;
+    if (!inWindow(key, h, index)) return false;
     if (h.link === "direct" && index.talentsOn(key).size < 2) return false;
-    if (h.status && p.status !== h.status) return false;
     if (h.types && !h.types.includes(p.type)) return false;
-    if (h.brandId && p.brandId !== h.brandId) return false;
     if (h.roles && !h.roles.includes(index.creditRole(key, id)!)) return false;
     if (h.withTalentId) {
       const role = index.creditRole(key, h.withTalentId);
       if (id === h.withTalentId || !role || (h.withRoles && !h.withRoles.includes(role))) return false;
     }
     if (h.link && history.lineup(key) !== (h.link === "lineup")) return false;
-    const end = p.endDate ?? (p.status === "active" ? index.today : p.startDate);
-    if (h.from && (h.from > index.today || h.from > end)) return false;
-    return !h.to || p.startDate <= h.to;
+    return true;
   });
 }
 

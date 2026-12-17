@@ -97,3 +97,22 @@ it("retains all programme credits through negation and excludes evidence from fa
   ] }, { history }] })).toEqual(expected);
   expect(facts({ not: { or: [{ not: { history } }, { history: { ...history, min: 999 } }] } })).toEqual(expected);
 });
+
+it("does not use a different year, status or Brand as evidence of campaign coverage", () => {
+  const sample = structuredClone(data);
+  const campaign = sample.projects.find((p) => p.id === "prj_camp_kolvano")!;
+  campaign.parentId = "prj_nibiru";
+  const history = { projectId: "prj_nibiru", types: [campaign.type], max: 0 };
+  const search = (condition: Condition) => runEngine(fillQueryDefaults({ intent: "facts", condition }), sample, today);
+  for (const condition of [
+    { history: { ...history, from: "2026-01-01" } },
+    { not: { history: { ...history, to: "2025-08-31" } } },
+    { history: { ...history, brandId: sample.brands.find((b) => b.id !== campaign.brandId)!.id } },
+    { history: { ...history, status: "active" as const } },
+  ]) {
+    const result = search(condition);
+    expect(result.warnings).toEqual(["campaign_history_unavailable"]);
+    expect(result.facts).toBeUndefined();
+  }
+  expect(search({ history: { ...history, from: campaign.endDate! } }).warnings).toEqual([]);
+});
