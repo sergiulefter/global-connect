@@ -43,9 +43,29 @@ function mentions(text: string, word: string): boolean {
   return new RegExp(`${START}${escaped(plain(word))}(?:-?(?:ul|ului))?${END}`, "u").test(plain(text));
 }
 
-/** The Platforms and online services a text names, as SERVICES spells them: those a request to revise the idea asks for. */
-export function servicesNamed(text: string): string[] {
-  return SERVICES.filter((service) => mentions(text, service));
+/** A negative applies to its service and to a coordinated list ("fără
+ * TikTok și Instagram"). An explicit destination starts a new instruction. */
+export function revisionPlatforms(request: string, defaults: string[]) {
+  const text = plain(request).replace(/[’‘]/g, "'");
+  const service = new RegExp(`${START}(${SERVICES.join("|")}|live)(?:-?(?:ul|ului))?${END}`, "giu");
+  const include = new Set<string>();
+  const exclude = new Set<string>();
+  let end = 0;
+  let negative = false;
+  for (const found of text.matchAll(service)) {
+    const gap = text.slice(end, found.index).trim();
+    const list = /^(?:,?\s*(?:si|sau|ori|and|or|nor|nici|&)\s*|,|\/)$/.test(gap);
+    const deny = /\b(?:fara|nu|nici|exclude|elimina|evita|scoate|renunta la|in loc de|in locul|without|no|not|avoid|except|remove|drop|instead of|(?:don't|do not) (?:use|mention|include)|nu (?:folosi|mentiona|include|vreau))(?: (?:pe|on|the|platforma|any))?$/;
+    negative = deny.test(gap) || (negative && list);
+    // A lower-case "live" can describe a performance rather than a service.
+    if (found[1] === "live" && !/\b(?:pe|on) live\b/i.test(request) && !/\bLive\b/.test(request)) continue;
+    const name = found[1] === "live" ? "Live" : SERVICES.find((s) => plain(s) === found[1])!;
+    (negative ? exclude : include).add(name);
+    end = found.index + found[0].length;
+  }
+  const requested = [...include].filter((s) => !exclude.has(s));
+  const allowed = requested.length ? requested : defaults.filter((s) => !exclude.has(s));
+  return { allowed, excluded: [...exclude], restricted: include.size + exclude.size > 0 };
 }
 
 /**
@@ -62,7 +82,7 @@ const namesLive = (text: string) => /(?<=[\p{L}\p{N},]\s)Live(?![\p{L}\p{N}])/u.
  *
  * @param platforms The Platforms the idea may name, as the facts word them.
  */
-export function platformProblems(pitch: Pitch, platforms: string[], facts: string): string[] {
+export function platformProblems(pitch: Pitch, platforms: string[], facts: string, restricted = false): string[] {
   const problems: string[] = [];
   // "how comedians live" names no Platform: Live counts only written as one.
   const named = (platform: string) => (plain(platform) === "live" ? namesLive(pitch.text) : mentions(pitch.text, platform));
@@ -70,6 +90,12 @@ export function platformProblems(pitch: Pitch, platforms: string[], facts: strin
     problems.push(`text names no platform for the idea; name one of: ${platforms.join(", ")}`);
   }
   const fields = [pitch.title, pitch.text];
+  if (restricted) {
+    const denied = SERVICES.filter((s) => !platforms.includes(s) && fields.some((field) => mentions(field, s)));
+    if (!platforms.includes("Live") && fields.some(namesLive)) denied.push("Live");
+    if (denied.length) problems.push(`omit ${denied.join(", ")} from both title and text`);
+    return problems;
+  }
   const foreign = SERVICES.filter((service) => fields.some((field) => mentions(field, service)) && !mentions(facts, service));
   // Each field on its own: joined, a text that begins "Live sessions" would stand inside a sentence after the title.
   if (fields.some(namesLive) && !mentions(facts, "Live")) foreign.push("Live");
