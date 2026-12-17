@@ -59,3 +59,26 @@ it("pauses without leaving a broad campaign condition to resume", () => {
   expect(query.unverified).toEqual([text]);
   expect(query.groupConditions).toEqual([]);
 });
+
+it("counts actual external status and preserves explicit division requests", () => {
+  const members = { resultType: "groups", groupSize: 3, groupConditions: [{ operator: "exactly", count: 1,
+    condition: { field: "divisionIds", value: "div_externi" } }] };
+  for (const text of ["Caut trei invitați, exact unul să fie extern.", "Find a trio with exactly one external guest."]) {
+    const { query } = interpretedSchema(data, text).parse(members);
+    expect(query.groupConditions[0].condition).toEqual({ field: "external", value: "yes" });
+  }
+  expect(interpretedSchema(data, "A trio with exactly one from the external division.").parse(members).query.groupConditions)
+    .toEqual(members.groupConditions);
+});
+
+it("checks multiple counts without confusing the number of people with the number of credits", () => {
+  const schema = interpretedSchema(data, "Find a trio. Exactly two on TikTok, at most one with at least two credits.");
+  const counted = [
+    { operator: "exactly", count: 2, condition: { field: "platforms", value: "tiktok" } },
+    { operator: "at_most", count: 1, condition: { history: { min: 2 } } },
+  ];
+  const parse = (groupConditions: typeof counted) => schema.safeParse({ resultType: "groups", groupSize: 3, groupConditions });
+  expect(parse(counted).success).toBe(true);
+  expect(parse(counted.slice(0, 1)).success).toBe(false);
+  expect(parse([{ ...counted[0], count: 1 }, counted[1]]).success).toBe(false);
+});

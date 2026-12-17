@@ -8,6 +8,7 @@ import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
 import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
@@ -121,6 +122,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       normalizeCasting(question, fields);
       musicCredits(question, fields);
     }
+    countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
     // A missing reference changes the meaning of the whole counted rule.
