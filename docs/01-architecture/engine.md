@@ -494,9 +494,19 @@ The Opportunity id is the Project id. Do not write to Active Data.
 
 ## Project Ideas
 
-For `ideas` take the requested Project Type. If omitted, use the Talent’s
-most frequent realized Project Type, counting each credited Project once
-and treating an episode as video_series. Break ties by latest credited
-start date then type in ascending order. Without credits use video_series.
+For `ideas` an explicit Project Type wins, including live formats. Otherwise
+use the Talent Anchor’s realized credits outside fictional Brand campaigns.
+Count a video series and its episodes once as video_series. Group lineup
+appearances under their outermost festival or live show, using the latest
+credited appearance. Keep each other direct Project separate. For equal
+dates choose the credit with the lowest Project id.
+
+Rank formats supported by direct credits first. Lineups can supply a remaining
+choice only for a type without direct credits. Never add lineup counts to a
+direct count. Within each tier sort by distinct count descending, latest
+credited start date descending, then type ascending. Return up to two
+different formats with their supporting counts and latest credit. Use the
+first for ranking. Without eligible credits default to video_series.
+These rules leave the underlying history and experience scoring unchanged.
 Run the unmodified Talent Anchor group search with this type. Include
 the resolved type on each Opportunity. The Engine never creates a Project.

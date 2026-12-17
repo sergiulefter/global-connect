@@ -23,7 +23,8 @@ import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
-import { canPitch } from "@/shared/opportunity";
+import { canPitch, resolvedIdeaType } from "@/shared/opportunity";
+import { IdeaFormats } from "@/components/IdeaFormats";
 import { CapacityNote } from "@/components/CapacityNote";
 import { PositionShortage } from "@/components/Positions";
 import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/query-chips";
@@ -412,7 +413,8 @@ export default function AskPage() {
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
-  const effectiveType = list[0]?.ideaType ?? data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
+  const effectiveType = data?.ideaFormats ? resolvedIdeaType(data.ideaFormats)
+    : data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
     : data?.anchor?.type === "project" ? meta?.projects.find((p) => p.id === data.anchor?.id)?.type ?? null : null);
   const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
   const answerLine = data
@@ -555,6 +557,16 @@ export default function AskPage() {
                 : t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
             </p>
           )}
+          {data.query.resultType === "ideas" && data.query.projectType && !loading && !data.query.unverified.length && (
+            <Button className="mt-2" size="sm" onClick={() => removeField("projectType")}>{t("formats.reset")}</Button>
+          )}
+          {data.ideaFormats && !loading && <IdeaFormats formats={data.ideaFormats} t={t} names={names}
+            choose={(projectType) => {
+              setOpenId(null);
+              setPinnedId(null);
+              setHoverId(null);
+              update({ projectType });
+            }} />}
           {data.capacity && <CapacityNote report={data.capacity} query={data.query} empty={!list.length} t={t} names={names} />}
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(data.query.resultType === "projects" ? "results.hiddenProjects" : hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>

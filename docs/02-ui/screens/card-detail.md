@@ -116,4 +116,5 @@ profile and any absence of listed Roles above the usual details for the
 fixed Talents. Keep navigation between Projects and Pitch for the selected Project.
 
 Show the new format and its partners, then the labelled Pitch for the
-idea when AI is on. Omit the existing-format shortcut on a Project Idea.
+idea when AI is on. For an automatic format identify the supporting credit
+or the fallback when the Talent has no eligible credits. Omit the existing-format shortcut on a Project Idea.

@@ -12,6 +12,7 @@ import { canPitch, type Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
+import { FormatEvidence } from "./IdeaFormats";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { differingFits } from "./compare";
@@ -198,7 +199,12 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
       </div>}
       {o.ideaType && <div className="mb-2">
         <p className="text-md font-semibold">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</p>
-        {!answer.query.projectType && <p className="text-xs text-text-muted">{t("card.ideaFormat")}</p>}
+        {answer.ideaFormats && <>
+          {answer.ideaFormats.length > 0 && answer.anchor && (
+            <p className="text-xs text-text-subtle">{t("formats.basedOn", { name: answer.anchor.name })}</p>
+          )}
+          <FormatEvidence format={answer.ideaFormats[0]} t={t} names={names} />
+        </>}
       </div>}
       {!o.ideaType && !o.project && answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
       <h2 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">

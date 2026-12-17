@@ -42,6 +42,24 @@ describe("POST /api/opportunities: the answer", () => {
     expect(answer.capacity).toMatchObject({ kind: "project", blocked: false, missing: [] });
   });
 
+  it("offers The Motans a music video and a song and preserves a chosen format", () => {
+    const query = { resultType: "ideas", anchorType: "talent", anchorId: "tal_the_motans", limit: 2 };
+    const automatic = answerSchema.parse(answerOf({ query }));
+    expect(automatic.query.projectType).toBeNull();
+    expect(automatic.ideaFormats).toMatchObject([
+      { type: "music_video", lineup: false, count: 9 }, { type: "song", lineup: false },
+    ]);
+    for (const format of automatic.ideaFormats!) {
+      expect(store.data.projectTalents).toContainEqual(expect.objectContaining({
+        projectId: format.projectId, talentId: query.anchorId, role: format.role,
+      }));
+    }
+    expect(automatic.opportunities.map((o) => o.ideaType)).toEqual(["music_video", "music_video"]);
+    const selected = answerSchema.parse(answerOf({ query: { ...query, projectType: "song" } }));
+    expect(selected.ideaFormats).toBeUndefined();
+    expect(selected.opportunities.map((o) => o.ideaType)).toEqual(["song", "song"]);
+  });
+
   it("returns the complete Query, with the defaults of its Anchor", () => {
     expect(answer.query).toMatchObject({ ...STEP_1, resultType: "people", goal: "similar_audience", limit: 10 });
     expect(answer.query.additionalTalentIds).toEqual([]);
