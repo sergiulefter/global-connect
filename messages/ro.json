@@ -539,6 +539,7 @@
   "history.noCoverage": "Acest proiect nu are un istoric documentat al campaniilor. Modifică filtrul de istoric pentru a continua.",
   "history.missingCampaign": "Istoricul campaniilor NIBIRU nu este disponibil. Prezența într-un program nu dovedește participarea la campanii.",
   "history.limited": "Talentele interne apar primele. În fiecare grup, ordinea este dată de mărimea audienței, de la mare la mică. Alege un punct de pornire sau un tip de proiect pentru a vedea scorurile.",
+  "history.source": "Sursă · {host}",
   "history.credits": "Participări documentate · {n}",
   "history.recorded": "Doar pe baza datelor documentate. Lipsa unui credit nu dovedește că evenimentul nu a avut loc.",
   "history.demo": "Campanie demonstrativă",

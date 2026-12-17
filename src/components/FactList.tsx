@@ -13,23 +13,43 @@ import { ResultRow } from "./ResultRow";
 
 const size = 10;
 
-function Evidence({ fact, names, t, compact = false }: Pick<Labels, "names" | "t"> & { fact: Facts[number]; compact?: boolean }) {
+export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "names" | "t"> & { fact: Facts[number]; compact?: boolean }) {
   const { credits, skillIds, audienceSegmentIds } = fact;
   if (!credits.length && !skillIds.length && !audienceSegmentIds.length) return null;
   return (
     <div className={compact ? "mt-2 grid gap-1 text-xs text-text-muted" : "mt-4 grid gap-2 border-t border-line pt-4 text-sm"}>
       {skillIds.length > 0 && <p>{t("filters.skillIds")} · {names.list(skillIds.map(names.skill))}</p>}
       {audienceSegmentIds.length > 0 && <p>{t("filters.audienceSegmentIds")} · {names.list(audienceSegmentIds.map(names.segment))}</p>}
-      {credits.length > 0 && <p>{t("history.credits", { n: credits.length })}</p>}
+      {credits.length > 0 && <p className="font-medium">{t("history.credits", { n: credits.length })}</p>}
+      {compact && credits.length > 0 && (
+        <p className="truncate">{names.project(credits[0].projectId)} · {names.enumLabel("role", credits[0].role)} · {credits[0].startDate.slice(0, 4)}</p>
+      )}
       {!compact && credits.map((credit) => (
-        <div className="border-l border-line-strong pl-3" key={credit.projectId}>
-          <p>{names.project(credit.projectId)}</p>
-          <p className="text-xs text-text-subtle">
-            {names.enumLabel("role", credit.role)} · {formatDate(credit.startDate, names.lang)}
-            {credit.type === "brand_campaign" && <> · {t("history.demo")}</>}
-            {credit.lineup && <> · {t("history.lineup")}</>}
-          </p>
-        </div>
+        <article className="grid min-w-0 gap-1 border-l-2 border-line-strong py-1 pl-3" key={credit.projectId}>
+          <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-text-subtle">
+            <time dateTime={credit.startDate}>{formatDate(credit.startDate, names.lang)}</time>
+            <span>{names.enumLabel("projectType", credit.type)}</span>
+            {credit.type === "brand_campaign" && <span>{t("history.demo")}</span>}
+          </div>
+          <h3 className="font-semibold [overflow-wrap:anywhere]">{names.project(credit.projectId)}</h3>
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-xs">
+            {[{ talentId: fact.talentId, role: credit.role }, ...credit.collaborators].map((row) => (
+              <div key={row.talentId} className="contents">
+                <dt className="[overflow-wrap:anywhere]">{names.talent(row.talentId)}</dt>
+                <dd className="text-right text-text-muted">{names.enumLabel("role", row.role)}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-text-muted">
+            {credit.lineup ? <span>{t("history.lineup")}</span> : credit.collaborators.length > 0 && <span>{t("history.direct")}</span>}
+            {credit.sources.map((href) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-text [overflow-wrap:anywhere]">
+                {t("history.source", { host: new URL(href).hostname.replace(/^www\./, "") })}
+              </a>
+            ))}
+          </div>
+        </article>
       ))}
     </div>
   );
