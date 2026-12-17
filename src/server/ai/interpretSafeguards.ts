@@ -34,8 +34,8 @@ export function unsupportedRequest(question: string, data: ActiveData) {
   if (/\b(?:pastreaza|schimba|inlocuieste|keep|replace|swap)\b.*\b(?:primul|prima|al doilea|a doua|first|second|third)\b/.test(text)) {
     return refusal(question, "selection");
   }
-  if (/\b(?:doi|doua|trei|two|three|[23]) (?:invitati|persoane|oameni|guests|people)\b/.test(text) &&
-      /\b(?:(?:cel putin )?unul (?:dintre (?:ei|invitati) )?sa|(?:at least |exactly )?one (?:of them )?(?:must|should|has to))\b/.test(text)) {
+  if (/\b(?:doi|doua|trei|two|three|[23]) (?:[\w-]+ ){0,5}(?:invitati|persoane|oameni|guests|people)\b/.test(text) &&
+      /\b(?:(?:(?:cel putin|cel mult|exact) )?unul (?:dintre (?:ei|invitati) )?sa|(?:at least |at most |exactly )?one (?:of them |guest )?(?:must|should|has to|can))\b/.test(text)) {
     return refusal(question, "group_requirement");
   }
   if (/\b(?:a scris|a compus|co-wrote|write it|wrote (?:it|the (?:song|lyrics)))\b/.test(text) &&
@@ -46,7 +46,8 @@ export function unsupportedRequest(question: string, data: ActiveData) {
       mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
   if (/\b(?:duet|duo|song|piesa|videoclip|music video)\b/.test(text) &&
       /\b(?:vreau|propune|give me|create|make)\b/.test(text) &&
-      /\b(?:pentru|for)\b/.test(text) && mentionedTalents(text, data).size >= 2 &&
+      /\b(?:pentru|for) .+? (?:si|and|&) /.test(text) &&
+      mentionedTalents(text.split(/\b(?:pentru|for) /).at(-1)!.split(/[.!?]|\b(?:care|who|with|cu|excluding|fara|without)\b/)[0], data).size >= 2 &&
       !/\b(?:fara|except|excluding|without) (?!public|audience|vot|voting)/.test(text)) {
     return refusal(question, "one_talent");
   }

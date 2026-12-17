@@ -185,3 +185,22 @@ it("keeps the negation on an absence of featured credits", () => {
     .parse({ intent: "facts", skillIds: ["skl_music_feature_credit"] });
   expect(query.condition).toEqual({ not: { history: { types: ["song"], roles: ["featured"] } } });
 });
+
+it("narrows overlapping media and roles even when the model repeats the previous clause", () => {
+  const added = { history: { from: "2024-01-01", types: ["song", "music_video"], status: "finished",
+    roles: ["lead", "featured", "director"], withTalentId: "tal_mira", withRoles: ["featured", "lead", "producer"] } };
+  const schema = interpretedSchema(data, "Among them, who released music after 2023?", mira);
+  for (const condition of [added, { and: [mira.condition, added] }]) {
+    const { query } = schema.parse({ mode: "refine", condition });
+    expect(query.condition).toEqual({ history: { ...vocal, from: "2024-01-01", status: "finished" } });
+    expect(runEngine(query, data, today).facts?.map((row) => row.talentId)).toEqual(["tal_rares"]);
+  }
+});
+
+it("keeps a separately requested later release independent from the original video", () => {
+  const condition = { history: { from: "2024-01-01", types: ["song", "music_video"] } };
+  const schema = interpretedSchema(data, "Among them, who also released other music after 2023?", mira);
+  const { query } = schema.parse({ mode: "refine", condition });
+  expect(query.condition).toEqual({ and: [mira.condition, condition] });
+  expect(runEngine(query, data, today).facts?.map((row) => row.talentId)).toContain("tal_bvcovia");
+});

@@ -48,6 +48,7 @@ it("does not guess between videos with the same short title", async () => {
 
 it.each([
   ["I want two guests. One must improvise.", "group_requirement"],
+  ["Find two new Testul Poligraf guests. At least one must improvise.", "group_requirement"],
   ["Caut doi invitați. Unul să improvizeze bine.", "group_requirement"],
   ["Keep the first guest and replace the second.", "selection"],
   ["Cine a fost invitatul cui între Delia și The Motans?", "pair_history"],
@@ -94,4 +95,12 @@ it("keeps the direction of a negative collaboration test", () => {
   for (const condition of [{ history: { ...history, max: 0 } }, { not: { history } }]) {
     expect(schema.safeParse({ intent: "facts", condition }).success).toBe(true);
   }
+});
+
+it("allows a collaborator in a historical filter without assuming a fixed duet", async () => {
+  const model = fakeModel({ anchorType: "talent", anchorId: "tal_delia", resultType: "ideas", projectType: "song",
+    condition: { history: { withTalentId: "tal_mira" } } });
+  const result = await interpret("Give me a song for Delia and a singer who worked with MIRA.", data, date, model.callModel);
+  expect(result.query.anchorId).toBe("tal_delia");
+  expect(result.query.unverified).toEqual([]);
 });
