@@ -151,6 +151,8 @@ export const opportunitySchema = z.strictObject({
   score: z.number().int().min(0).max(100),
   members: z.array(memberSchema).min(1).max(3),
   fitsRoles: z.array(roleSchema),
+  /** In Query order. A member can qualify for several rules. */
+  groupEvidence: z.array(z.strictObject({ talentIds: z.array(idSchema), unknownIds: z.array(idSchema) })).optional(),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
   /** Fits Roles per member when a group is scored against a Project. */
   memberFitsRoles: z.array(memberFitsRolesSchema).optional(),

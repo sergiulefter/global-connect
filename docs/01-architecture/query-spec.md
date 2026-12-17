@@ -112,6 +112,8 @@ never worked together":
 
 - `intent` is `rank` by default, or `facts` for all qualifying Talents. For facts express the subject through filters. No casting period, budget, collaboration or team constraints apply.
 - `profile` defaults to `auto`. Overrides are baseline, music, entertainment or marketing.
+- `groupConditions` defaults to []. For ranked groups and ideas each entry contains an operator (`at_least`, `at_most` or `exactly`), an integer count from zero to groupSize, and a condition using the existing single-Talent syntax. Up to eight rules apply together. Count each member once per rule including a Talent Anchor. One member may meet several rules. The Project team is outside the proposed group. Ordinary filters still apply to every Candidate. Use Role slots for distinct assignments.
+- Apply these tests before ranking. A minimum needs enough confirmed members. For a maximum include every unknown as a possible qualifying member. Equality needs a known count with no unknowns. Unavailable campaign history pauses the search even for zero. Show the qualifying and unknown Talents for each rule. These conditions do not award points.
 - `roleSlots` defaults to []. A group may require up to groupSize Roles, one Talent per slot including the Talent Anchor. Existing roles still filters each Candidate.
 - `unverified` is a list of excerpts from the question. Any entry pauses results until resolved or cleared.
 - `condition` defaults to null. Combine a field/value test or history test using and/or arrays or unary not, up to 6 levels and 64 nodes. Apply alongside ordinary filters. Profile fields use the list field names and a single value.

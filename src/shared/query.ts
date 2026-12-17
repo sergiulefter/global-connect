@@ -1,4 +1,4 @@
-import { conditionSchema, leaves, profileSchema } from "./condition";
+import { conditionSchema, groupConditionSchema, leaves, maxGroupConditions, profileSchema, queryConditions } from "./condition";
 import { z } from "zod";
 import {
   communicationStyleSchema,
@@ -30,6 +30,7 @@ const queryFields = z.strictObject({
   intent: z.enum(["rank", "facts"]).default("rank"),
   profile: profileSchema.default("auto"),
   condition: conditionSchema.nullable().default(null),
+  groupConditions: z.array(groupConditionSchema).max(maxGroupConditions).default([]),
   roleSlots: z.array(roleSchema).max(3).default([]),
   unverified: z.array(z.string().trim().min(1).max(500)).max(32).default([]),
   anchorType: anchorTypeSchema.nullable(),
@@ -65,6 +66,7 @@ export const queryInputSchema = queryFields.extend({
   intent: queryFields.shape.intent.removeDefault(),
   profile: profileSchema,
   condition: conditionSchema.nullable(),
+  groupConditions: queryFields.shape.groupConditions.removeDefault(),
   roleSlots: queryFields.shape.roleSlots.removeDefault(),
   unverified: queryFields.shape.unverified.removeDefault(),
 }).partial();
@@ -94,6 +96,10 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   }
   if (q.resultType === "ideas" && q.anchorType !== "talent") {
     issue("resultType", "ideas require a Talent Anchor");
+  }
+  if (q.groupConditions.length && (q.intent !== "rank" || !["groups", "ideas"].includes(q.resultType) ||
+      q.groupConditions.some((rule) => rule.count > q.groupSize))) {
+    issue("groupConditions", "count members only in ranked groups or ideas, up to groupSize");
   }
   if (q.roleSlots.length && ((q.resultType !== "groups" && q.resultType !== "ideas") || q.roleSlots.length > q.groupSize)) {
     issue("roleSlots", "assign at most one slot per group member");
@@ -144,6 +150,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
     intent: "rank",
     condition: null,
     profile: "auto",
+    groupConditions: [],
     roleSlots: [],
     unverified: [],
     groupSize: 2,
@@ -224,7 +231,7 @@ export function findUnknownQueryIds(query: Query, lists: QueryIdLists): string[]
     talentId: lists.talents, divisionIds: lists.divisions, genreIds: lists.genres,
     audienceSegmentIds: lists.audienceSegments, skillIds: lists.skills,
   };
-  for (const leaf of query.condition ? leaves(query.condition) : []) {
+  for (const leaf of queryConditions(query).flatMap(leaves)) {
     if ("field" in leaf) {
       const source = sources[leaf.field];
       if (source) checks.push([leaf.field, [leaf.value], source]);
