@@ -1,6 +1,6 @@
 import { countedMembers } from "./groupConditions";
 import { weights } from "./profiles";
-import type { Role } from "../shared/enums";
+import { positionPools, assignPositions } from "./positions";
 import type { Opportunity } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { connectionPath } from "./connection";
@@ -39,25 +39,7 @@ export function kept(pairs: readonly PairScore[], query: Query): boolean {
   return true;
 }
 
-export type Group = { id: string; score: number; memberIds: string[]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"] };
-
-/** Try each eligible member in id order. A flexible Talent may need to
- * take the later slot so that a specialist can take the earlier one. */
-function assign(ids: string[], slots: Role[], index: DataIndex) {
-  const assignments: { talentId: string; role: Role }[] = [];
-  function visit(i: number): boolean {
-    if (i === slots.length) return true;
-    const role = slots[i];
-    for (const talentId of ids) {
-      if (!index.rolesOf(talentId).has(role) || assignments.some((a) => a.talentId === talentId)) continue;
-      assignments.push({ talentId, role });
-      if (visit(i + 1)) return true;
-      assignments.pop();
-    }
-    return false;
-  }
-  return visit(0) ? assignments : null;
-}
+export type Group = { id: string; score: number; memberIds: string[]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"]; positionTalentIds?: string[] };
 
 /** Score every eligible group, retaining at most the Query limit (1 to 10). */
 export function rankGroups(
@@ -67,10 +49,14 @@ export function rankGroups(
   table: PairTable,
   pointsOf: (members: string[], pairs: PairScore[]) => number[],
 ): Group[] {
-  const counted = query.groupConditions.length ? countedMembers(query.groupConditions, index) : null;
+  const fixed = query.anchorType === "talent" ? query.anchorId : null;
+  const counted = query.groupConditions.length ? countedMembers(query.groupConditions, index, fixed) : null;
+  const pools = positionPools(ids, query, index);
   const best: { item: Group; reach: number }[] = [];
   function consider(memberIds: string[], pairs: PairScore[]) {
     if (!kept(pairs, query) || (counted && !counted.accepts(memberIds))) return;
+    const positions = pools.length ? assignPositions(memberIds, pools) : undefined;
+    if (positions === null) return;
     const score = pointsOf(memberIds, pairs).reduce((sum, points) => sum + points, 0);
     const last = best[query.limit - 1];
     if (last && score < last.item.score) return;
@@ -79,10 +65,9 @@ export function rankGroups(
     const item: Group = { id: memberIds.join("+"), memberIds, score };
     const entry = { item, reach };
     if (last && compareRank(entry, last) >= 0) return;
-    if (query.roleSlots.length) {
-      const assignments = assign(memberIds, query.roleSlots, index);
-      if (!assignments) return;
-      item.assignments = assignments;
+    if (positions) {
+      if (query.positions.length) item.positionTalentIds = positions;
+      else item.assignments = positions.map((talentId, i) => ({ talentId, role: query.roleSlots[i] }));
     }
     best.push(entry);
     best.sort(compareRank);
@@ -133,6 +118,7 @@ function toOpportunity(
   return {
     id: group.id,
     score: group.score,
+    ...(group.positionTalentIds && { positionTalentIds: group.positionTalentIds }),
     ...(group.groupEvidence && { groupEvidence: group.groupEvidence }),
     ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),

@@ -30,6 +30,7 @@ const queryFields = z.strictObject({
   intent: z.enum(["rank", "facts"]).default("rank"),
   profile: profileSchema.default("auto"),
   condition: conditionSchema.nullable().default(null),
+  positions: z.array(conditionSchema).max(3).default([]),
   groupConditions: z.array(groupConditionSchema).max(maxGroupConditions).default([]),
   roleSlots: z.array(roleSchema).max(3).default([]),
   unverified: z.array(z.string().trim().min(1).max(500)).max(32).default([]),
@@ -66,11 +67,17 @@ export const queryInputSchema = queryFields.extend({
   intent: queryFields.shape.intent.removeDefault(),
   profile: profileSchema,
   condition: conditionSchema.nullable(),
+  positions: queryFields.shape.positions.removeDefault(),
   groupConditions: queryFields.shape.groupConditions.removeDefault(),
   roleSlots: queryFields.shape.roleSlots.removeDefault(),
   unverified: queryFields.shape.unverified.removeDefault(),
 }).partial();
 export type QueryInput = z.infer<typeof queryInputSchema>;
+
+/** The fixed Talent is part of the final group but is never a Candidate. */
+export function openPlaces(q: { groupSize: number; anchorType: AnchorType | null }) {
+  return q.groupSize - Number(q.anchorType === "talent");
+}
 
 /** A complete Query that keeps rules 1, 2, 3, 4 and 6. Rule 7 needs Active Data: `findUnknownQueryIds`. */
 export const querySchema = queryFields.superRefine((q, ctx) => {
@@ -97,12 +104,17 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   if (q.resultType === "ideas" && q.anchorType !== "talent") {
     issue("resultType", "ideas require a Talent Anchor");
   }
-  if (q.groupConditions.length && (q.intent !== "rank" || !["groups", "ideas"].includes(q.resultType) ||
-      q.groupConditions.some((rule) => rule.count > q.groupSize))) {
-    issue("groupConditions", "count members only in ranked groups or ideas, up to groupSize");
+  const places = openPlaces(q);
+  if (q.positions.length && (!["groups", "ideas"].includes(q.resultType) || q.intent !== "rank" ||
+      q.positions.length > places || q.roleSlots.length)) {
+    issue("positions", "use one condition per new member of a group or idea, without roleSlots");
   }
-  if (q.roleSlots.length && ((q.resultType !== "groups" && q.resultType !== "ideas") || q.roleSlots.length > q.groupSize)) {
-    issue("roleSlots", "assign at most one slot per group member");
+  if (q.groupConditions.length && (q.intent !== "rank" || !["groups", "ideas"].includes(q.resultType) ||
+      q.groupConditions.some((rule) => rule.count > places))) {
+    issue("groupConditions", "count members only in ranked groups or ideas, up to the number of new members");
+  }
+  if (q.roleSlots.length && ((q.resultType !== "groups" && q.resultType !== "ideas") || q.roleSlots.length > places)) {
+    issue("roleSlots", "assign at most one slot per new member");
   }
   if (q.resultType === "groups" && q.anchorType !== null && q.anchorType !== "talent" && q.anchorType !== "project") {
     issue("resultType", "rule 3: resultType groups is allowed only with no Anchor, a Talent Anchor or a Project Anchor");
@@ -150,6 +162,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
     intent: "rank",
     condition: null,
     profile: "auto",
+    positions: [],
     groupConditions: [],
     roleSlots: [],
     unverified: [],

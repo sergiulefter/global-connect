@@ -50,11 +50,11 @@ it("counts members before ranking and preserves the original scores and order", 
   expect(ids(run([rule("exactly", 1)], { roleSlots: ["host", "guest"] }))).toEqual(["a+c", "b+d"]);
 });
 
-it("counts the fixed Talent, excludes the Project team and preserves evidence on ideas", () => {
+it("counts only joining Talents, excludes the Project team and preserves evidence on ideas", () => {
   for (const resultType of ["groups", "ideas"] as const) {
     const answer = run([rule("exactly", 1)], { resultType, anchorType: "talent", anchorId: "a" });
-    expect(ids(answer)).toEqual(["a+c", "a+d"]);
-    expect(answer.opportunities[0].groupEvidence).toEqual([{ talentIds: ["a"], unknownIds: [] }]);
+    expect(ids(answer)).toEqual(["a+b"]);
+    expect(answer.opportunities[0].groupEvidence).toEqual([{ talentIds: ["b"], unknownIds: [] }]);
   }
   expect(ids(run([rule("exactly", 0)], { anchorType: "project", anchorId: "show" }))).toEqual(["c+d"]);
 });

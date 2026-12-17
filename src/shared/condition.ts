@@ -77,7 +77,7 @@ export const groupConditionSchema = z.strictObject({
 export type GroupCondition = z.infer<typeof groupConditionSchema>;
 
 /** All member-level criteria referenced by a search, including counted ones. */
-export function queryConditions(query: { condition: Condition | null; groupConditions: GroupCondition[] }) {
+export function queryConditions(query: { condition: Condition | null; groupConditions: GroupCondition[]; positions: Condition[] }) {
   const counted = query.groupConditions.map((rule) => rule.condition);
-  return query.condition ? [query.condition, ...counted] : counted;
+  return [...(query.condition ? [query.condition] : []), ...counted, ...query.positions];
 }

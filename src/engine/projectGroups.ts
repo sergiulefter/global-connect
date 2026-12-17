@@ -49,6 +49,7 @@ function toOpportunity(
   return {
     id: group.id,
     score: group.score,
+    ...(group.positionTalentIds && { positionTalentIds: group.positionTalentIds }),
     ...(group.groupEvidence && { groupEvidence: group.groupEvidence }),
     ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),
