@@ -156,6 +156,11 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
+Validate collaborator and Talent filter ids against names in the question or the
+current search. Explicit subset requests such as “Dintre ei” refine factual
+results. A date narrowing a single collaboration applies to the same credit,
+keeping both participants’ roles.
+
 For facts or historical criteria, including requirements on ranked searches, report missing evidence in unverified and pause the search. Keep the other filters when refining. An unknown name cannot silently drop a requirement. Explicit exclusions may remain warnings. Only future casting uses the following stand-in rules.
 If the model puts an unknown name from the question in a historical id
 field, report it as unverified. Invented ids still fail validation.

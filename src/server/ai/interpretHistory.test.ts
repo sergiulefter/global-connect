@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
+import type { HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
@@ -105,4 +106,36 @@ it("respects newly documented campaign coverage in Active Data", async () => {
   const { query } = await interpret("Cine a făcut campanie NIBIRU?", updated, today, model.callModel);
   expect(query.unverified).toEqual([]);
   expect(runEngine(query, updated, today).facts).toHaveLength(1);
+});
+
+const vocal: HistoryFilter = { types: ["music_video"], roles: ["lead", "featured"], withRoles: ["lead", "featured"], withTalentId: "tal_mira" };
+const mira = fillQueryDefaults({ intent: "facts", condition: { history: vocal } });
+
+it("retries a valid but unrelated collaborator id, including inside a nested condition", async () => {
+  const wrong = { intent: "facts", condition: { not: { history: { ...vocal, withTalentId: "tal_andra" } } } };
+  const model = fakeModel(wrong, { intent: "facts", condition: { history: vocal } });
+  const result = await interpret("Cu cine a cântat MIRA în videoclipuri?", data, today, model.callModel);
+  expect(model.sent[1].user).toContain("tal_andra");
+  expect(result.query).toEqual(mira);
+  expect(interpretedSchema(data, "Who worked with Andra Gogan?").safeParse(wrong).success).toBe(false);
+});
+
+it.each(["Dintre ei, cu cine a lansat după 2023?", "Among them, who released music after 2023?"])(
+  "keeps both vocal roles and applies the date to the same collaboration in %s", async (question) => {
+    const condition = { history: { from: "2024-01-01", types: ["music_video"] } };
+    const model = fakeModel({ mode: "new", condition }, { mode: "refine", condition });
+    const answer = await interpret(question, data, today, model.callModel, undefined, mira);
+    expect(answer.query).toEqual({ ...mira, condition: { history: { ...vocal, from: "2024-01-01" } } });
+  },
+);
+
+it("preserves nested conditions when adding another criterion, and allows an independent new search", () => {
+  const before = fillQueryDefaults({ intent: "facts", condition: { not: mira.condition! } });
+  const condition = { field: "external", value: "no" };
+  const subset = interpretedSchema(data, "Among them, which are internal?", before);
+  expect(subset.parse({ mode: "refine", condition }).query.condition).toEqual({ and: [before.condition, condition] });
+  expect(subset.safeParse({ mode: "refine", condition: null }).success).toBe(false);
+  const fresh = interpretedSchema(data, "Who has collaborated with Andra?", before);
+  const other = { history: { withTalentId: "tal_andra" } };
+  expect(fresh.parse({ mode: "new", intent: "facts", condition: other }).query.condition).toEqual(other);
 });
