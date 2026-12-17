@@ -292,7 +292,12 @@ Examples (entered on 2026-12-13):
 
 Input to the model: the Result Type; the members (name, type, division,
 genres, audience segments, Platforms, skills, Persona fields, External or
-not, and their three most recent Projects: title, type and Role); the
+not, and up to three selected Projects with title, type and Role). Count
+up to two realized direct credits shared by the selected Talents toward
+each participant's limit. Name each shared title once with the credited
+roles. Prioritize the requested format and joint vocal work for music.
+Fill remaining slots by format relevance and recency, with at most one
+lineup per festival family for each member. Also include the
 Anchor when there is one (kind, name; for a Talent the same fields as a
 member, without the Projects; for a Project its type, description, Open
 Roles and Platforms); the Fits Roles; the Reasons that apply, without
@@ -311,7 +316,7 @@ Talent or Project Anchor. When all four are empty the input says that
 there is none, and the idea names no Platform.
 
 A planned Project is a Project with status `proposed` or dated after
-today. The Engine counts it as a shared Project (`engine.md`); the Pitch
+today. The Engine excludes it from direct collaboration history. The Pitch
 input never gives it as work done. Among a member's recent Projects it is
 marked as planned. In a Connection Path the two Talents "have worked
 together" only on a Project that is not planned: when the Project of the
