@@ -129,10 +129,11 @@ describe("Proposal: Active Data keeps the rules of the Dataset", () => {
   const episode = { title: "Episod nou", type: "episode", parentId: "prj_a_fost_o_gluma", status: "proposed", startDate: "2027-03-01" };
   const add = (after: object): ChangeInput => ({ action: "add", entity: "project", after: after as ChangeInput["after"] });
 
-  it("an episode lists the hosts of its series: a guest alone would never have worked with them", () => {
+  it("an episode requires a credited host, including when a substitute hosted it", () => {
     const guest = [{ talentId: TANASE, role: "guest" }];
     expect(refusal(add({ ...episode, talents: guest }))).toContain('does not list "tal_micutzu", a host of "prj_a_fost_o_gluma"');
     expect(refusal(add({ ...episode, talents: [...guest, HOSTS[0]] }))).toContain('does not list "tal_catalin_bordea"');
+    expect(refusal(add({ ...episode, talents: [...guest, { talentId: "tal_selly", role: "host" }] }))).toBe("accepted");
     expect(refusal(add({ ...episode, talents: [...guest, ...HOSTS] }))).toBe("accepted");
   });
 

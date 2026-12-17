@@ -1,3 +1,4 @@
+import { appearanceOnlySchema } from "./appearance";
 import { z } from "zod";
 import { dateSchema, idSchema, platformSchema, projectStatusSchema, projectTypeSchema, roleSchema, timestampSchema } from "./enums";
 import { proposalSchema } from "./proposal";
@@ -42,6 +43,7 @@ export const talentPageSchema = z.strictObject({
     projectItemSchema.extend({
       parentId: idSchema.nullable(),
       lineup: z.boolean().optional(),
+      appearanceOnly: appearanceOnlySchema.optional(),
       /** What the Talent did on the Project. */
       role: roleSchema,
       brand: linkSchema.nullable(),

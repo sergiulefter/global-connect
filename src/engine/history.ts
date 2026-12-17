@@ -1,3 +1,5 @@
+import { isCompilation } from "../shared/appearance";
+import type { Role } from "../shared/enums";
 import type { Project } from "../shared/records";
 
 /** Lineup classification depends on the full tree, independently of dates. */
@@ -32,9 +34,25 @@ export function projectTree(projects: readonly Project[]) {
 export function projectHistory(projects: readonly Project[], today: string) {
   const tree = projectTree(projects);
   const realized = new Set(projects.filter((p) => p.status !== "proposed" && p.startDate <= today).map((p) => p.id));
+  const compilations = new Set(projects.filter(isCompilation).map((p) => p.id));
+  const episodes = new Set(projects.filter((p) => p.type === "episode").map((p) => p.id));
+  const series = new Set(projects.filter((p) => p.type === "video_series").map((p) => p.id));
+  function appearanceOnly(id: string, role: Role) {
+    if (compilations.has(id)) return "compilation" as const;
+    if (series.has(id) && realized.has(id) && role === "guest") return "series_guest" as const;
+  }
+  const direct = (id: string) => realized.has(id) && !tree.lineup(id) && !compilations.has(id);
   return {
     ...tree,
+    appearanceOnly,
+    // Returning Guests covers all episode participants, even on a compilation,
+    // and explicitly credited guests without a documented episode.
+    pastAppearance: (id: string, role: Role) => realized.has(id) &&
+      (episodes.has(id) || (series.has(id) && role === "guest")),
+    compilation: (id: string) => compilations.has(id),
+    direct,
+    directCredit: (row: { projectId: string; role: Role }) =>
+      direct(row.projectId) && !appearanceOnly(row.projectId, row.role),
     realized: (id: string) => realized.has(id),
-    direct: (id: string) => realized.has(id) && !tree.lineup(id),
   };
 }

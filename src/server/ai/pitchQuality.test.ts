@@ -109,3 +109,13 @@ it("varies the starting point between revisions while keeping the same Opportuni
   const repeated = { ...idea, text: guidance };
   expect(anotherDirection(body, repeated)).not.toEqual(guidance);
 });
+
+it("retries a Pitch that returns prior guests to a series even when they appeared separately", async () => {
+  const card = cardOf({ anchorType: "talent", anchorId: "tal_albert_nbn", projectType: "video_series",
+    condition: { field: "talentId", value: "tal_speak" } });
+  const retry = { title: "Rime pe loc", text: "Pe YouTube, Speak ascunde un obiect într-o cutie. Albert NBN ghicește obiectul din rimele lui Speak." };
+  const model = fakeModel({ title: "Pe loc", text: "Într-un episod din Testul Poligraf, Speak pune întrebări. Albert NBN răspunde în rime." }, retry);
+  expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(retry);
+  expect(model.sent[0].user).not.toContain('- "TESTUL POLIGRAF (Detectorul de Minciuni)"');
+  expect(model.sent[1].user).toContain("cannot return");
+});

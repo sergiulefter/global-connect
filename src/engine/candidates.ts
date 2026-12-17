@@ -35,12 +35,15 @@ function attachedToAnchor(query: Query, index: DataIndex): ReadonlySet<string> {
   if (query.anchorType !== "project") return new Set();
 
   const project = index.project(query.anchorId);
-  const attached = new Set(index.talentsOn(project.id));
+  const returning = project.type === "video_series" && project.returningGuests;
+  const attached = new Set(returning ? index.teamOn(project.id) : index.talentsOn(project.id));
   if (project.type === "video_series" && !project.returningGuests) {
-    // Past guests: the Talents on its episodes (data-model.md).
+    // Include all past credits on episodes and guest records on nested series.
     for (const childId of index.history.descendants(project.id)) {
-      if (!index.history.realized(childId) || index.project(childId).type !== "episode") continue;
-      for (const talentId of index.talentsOn(childId)) attached.add(talentId);
+      if (!index.history.realized(childId)) continue;
+      for (const talentId of index.talentsOn(childId)) {
+        if (index.history.pastAppearance(childId, index.creditRole(childId, talentId)!)) attached.add(talentId);
+      }
     }
   }
   return attached;

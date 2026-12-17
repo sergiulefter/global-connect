@@ -1,3 +1,4 @@
+import { proposesReturn, unavailableSeries } from "./pitchSeries";
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
@@ -141,7 +142,8 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     input.query = { ...body.query, resultType: "groups", projectType: opportunity.ideaType,
       ...(body.query.additionalTalentIds.length && { anchorType: null, anchorId: null }) };
   }
-  const facts = pitchFacts(input, store.data, today);
+  const blocked = unavailableSeries(input, store.data, today);
+  const facts = pitchFacts(input, store.data, today, blocked);
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
 
@@ -164,6 +166,9 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     : base + instructions + duration + continuity;
   const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, opportunity.ideaType).superRefine((draft, ctx) => {
     const problems = constraintProblems(draft, constraints ?? []);
+    if (proposesReturn(draft, blocked)) {
+      problems.push("A guest has already been on that series and cannot return. Invent a new format with a different name.");
+    }
     if (another && revision && repeatsIdea(draft, revision.idea)) {
       problems.push("Change both the title and the idea. Invent a different action and payoff for these participants.");
     }

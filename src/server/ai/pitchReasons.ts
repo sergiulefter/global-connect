@@ -52,11 +52,12 @@ type Told = { data: ActiveData; w: PitchWords; today: string };
  */
 function sharedWork(a: string, b: string, projectId: string, { data, w, today }: Told): { done: string | null; planned: string | null } {
   if (!isPlanned(w.record(data.projects, "Project", projectId), today)) return { done: w.title(projectId), planned: null };
-  const on = (talentId: string) => new Set(data.projectTalents.filter((l) => l.talentId === talentId).map((l) => l.projectId));
-  const [mine, theirs] = [on(a), on(b)];
   const history = projectHistory(data.projects, today);
+  const on = (talentId: string) => new Set(data.projectTalents.filter((l) =>
+    l.talentId === talentId && history.directCredit(l)).map((l) => l.projectId));
+  const [mine, theirs] = [on(a), on(b)];
   const [done] = data.projects
-    .filter((p) => mine.has(p.id) && theirs.has(p.id) && history.direct(p.id))
+    .filter((p) => mine.has(p.id) && theirs.has(p.id))
     .sort((x, y) => (x.startDate < y.startDate ? 1 : x.startDate > y.startDate ? -1 : x.id < y.id ? -1 : 1));
   return { done: done === undefined ? null : w.title(done.id), planned: w.title(projectId) };
 }
@@ -102,7 +103,7 @@ function hasDone(talentId: string, projectType: string, anchorProjectId: string 
   const byId = new Map(data.projects.map((p) => [p.id, p]));
   return data.projectTalents.some((l) => {
     const project = byId.get(l.projectId);
-    if (l.talentId !== talentId || project === undefined || isPlanned(project, today)) return false;
+    if (l.talentId !== talentId || project === undefined || history.compilation(project.id) || isPlanned(project, today)) return false;
     if (anchorProjectId !== null && (project.id === anchorProjectId || history.ancestors(project.id).has(anchorProjectId))) return false;
     return project.type === projectType || [...history.ancestors(project.id)].some((id) => history.realized(id) && byId.get(id)?.type === projectType);
   });

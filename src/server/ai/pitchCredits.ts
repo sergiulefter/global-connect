@@ -21,6 +21,7 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
   const credits = new Map<string, ActiveData["projectTalents"]>();
   for (const credit of data.projectTalents) {
     if (!members.has(credit.talentId) || (query.anchorType === "project" && credit.projectId === query.anchorId)) continue;
+    if (history.appearanceOnly(credit.projectId, credit.role)) continue;
     const rows = credits.get(credit.projectId) ?? [];
     rows.push(credit);
     credits.set(credit.projectId, rows);

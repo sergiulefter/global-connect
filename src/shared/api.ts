@@ -87,7 +87,7 @@ export const unknownNameWarningSchema = z.strictObject({
   params: z.strictObject({ name: z.string() }),
 });
 
-export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_credits", "selection", "pair_history", "feasibility", "capacity"]);
+export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_episode", "missing_credits", "selection", "pair_history", "feasibility", "capacity"]);
 export type ScopeReason = z.infer<typeof scopeReasonSchema>;
 
 export const interpretAnswerSchema = z.strictObject({

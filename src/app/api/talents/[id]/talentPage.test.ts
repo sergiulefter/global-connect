@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { indexData } from "@/engine/indexData";
 import { readSeedFiles } from "@/server/db/seedFiles";
 import type { ActiveData } from "@/shared/activeData";
 import { talentPageSchema } from "@/shared/pages";
@@ -79,7 +80,7 @@ describe("Talent page", () => {
     const selly = page("tal_selly").collaborators;
     expect(selly).toHaveLength(49);
     expect(selly.slice(0, 7).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual([
-      "Adrian Elicopter 7", "Costi Max 7", "Albert NBN 5", "Drăcea 5", "BRomania 4", "Gheboasă 4", "Iorga 4",
+      "Adrian Elicopter 7", "Costi Max 7", "Drăcea 5", "Albert NBN 4", "BRomania 4", "Iorga 4", "Gheboasă 3",
     ]);
   });
 
@@ -160,4 +161,32 @@ describe("Talent page", () => {
     expect(page("tal_selly", data, pending).pendingProposals.map((p) => p.id)).toEqual(["prp_2", "prp_3"]);
     expect(page("tal_inna", data, pending).pendingProposals).toEqual([]);
   });
+});
+
+it("keeps historical appearances separate from co-credits and collaborator counts", () => {
+  const albert = page("tal_albert_nbn");
+  expect(albert.projects.find((p) => p.id === "prj_poligraf_best_of_prieteni")).toMatchObject({
+    appearanceOnly: "compilation", role: "guest", otherTalents: [],
+  });
+  expect(albert.collaborators.some((c) => ["tal_speak", "tal_gheboasa"].includes(c.id))).toBe(false);
+  expect(page("tal_micutzu").projects.find((p) => p.id === "prj_intre_showuri")).toMatchObject({
+    appearanceOnly: "series_guest", otherTalents: [],
+  });
+  expect(page("tal_teo_teohari").projects.find((p) => p.id === "prj_intre_showuri")?.otherTalents.map((t) => t.id))
+    .toEqual(["tal_costel_bojog", "tal_vio_dragu"]);
+});
+
+it("retains the archive and agrees with Engine paths for every Talent", () => {
+  const date = "2026-12-17";
+  const index = indexData(data, date);
+  for (const { id } of data.talents) {
+    const { projects, collaborators } = buildTalentPage(id, data, [], date)!;
+    expect(projects.map((p) => p.id).sort()).toEqual(
+      data.projectTalents.filter((c) => c.talentId === id).map((c) => c.projectId).sort(),
+    );
+    expect(collaborators.map((c) => c.id).sort()).toEqual([...index.collaboratorsOf(id)].sort());
+    for (const c of collaborators) {
+      expect(c.sharedProjectCount).toBe(index.sharedProjects(id, c.id).length);
+    }
+  }
 });

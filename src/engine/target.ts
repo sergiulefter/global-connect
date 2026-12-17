@@ -64,7 +64,7 @@ function fromAnchor(query: Query, index: DataIndex): Target {
         platforms: provided(index.projectPlatforms(id)),
         skills: provided(index.projectSkills(id)),
         roles: provided(index.projectRoles(id)),
-        team: sorted(index.talentsOn(id)),
+        team: sorted(index.teamOn(id)),
         brandId: project.brandId,
         projectType: project.type,
         budget: project.budget,

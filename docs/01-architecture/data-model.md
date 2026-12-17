@@ -128,10 +128,18 @@ Link tables, each pair unique:
 | project_roles     | `project_id`, `role`, `count` (integer, 1 or more): an Open Role |
 
 In the Dataset, a Project that is not `proposed` has at least one Talent.
-A series lists its permanent people (for example the host) on the series
-itself. Each episode includes the hosts of its immediate parent and every ancestor series, even through intermediate seasons, so that
-the host and every guest share a Project. The past guests of a series are
-the Talents on its episodes who are not on the series itself.
+A series lists its permanent team. A series-level guest credit records a
+past appearance, even when the episode is unknown. A hosted series requires
+a credited host on each episode, including through intermediate seasons.
+Credit the actual host, who may be a substitute. If an episode lists only
+regular hosts, keep the full host list check. Never infer attendance
+from the series roster.
+
+The V1 Dataset stores compilations under episode. Record the reviewed video
+Sources in `src/shared/compilations.json` alongside catalogue changes. A
+compilation preserves the credited appearances for history and casting.
+Its publication date and cast establish no particular recording together.
+Never infer the contents of a montage from titles or dates.
 
 ## Brands
 
@@ -159,7 +167,10 @@ may start from any Talent, Project, Brand, Genre or Audience Segment.
    with no link to a Genre is not of that Genre.
 4. Strong and weak links. A shared credit on a finished or active Project started by today gives a strong
    link except festival lineups and live shows in a festival or live-show programme
-   tree (including NIBIRU). Those give co-participation only. A separate direct
+   tree (including NIBIRU). Those give co-participation only. Compilations
+   and guest credits on a video series give no strong link. For co-appearance
+   require both Talents on the same individual episode. Regular members of
+   a series team can still share direct work on the series. A separate direct
    credit still counts. Structural graph connectivity uses all links. Only a strong
    link gives a direct Connection and this is the only link the Connection Path and the `connection`
    score use. Sharing a Genre, Audience Segment, Skill, Platform, Division

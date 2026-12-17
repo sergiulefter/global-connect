@@ -1,3 +1,5 @@
+import { projectTree } from "../../engine/history";
+import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import type { HistoryFilter } from "../../shared/condition";
@@ -5,6 +7,12 @@ import { platformSchema } from "../../shared/enums";
 import { fillQueryDefaults } from "../../shared/query";
 import { hasWords, plain } from "./interpretEvidence";
 import { refusal } from "./interpretScope";
+
+export function episodeIds(data: ActiveData, projectId: string) {
+  const descendants = projectTree(data.projects).descendants(projectId);
+  return new Set(data.projects.filter((p) => p.type === "episode" && !isCompilation(p) &&
+    descendants.has(p.id) && p.status === "finished").map((p) => p.id));
+}
 
 export function words(text: string) {
   return plain(text).replace(/&/g, " si ").replace(/[^a-z0-9#]+/g, " ").trim();
@@ -63,8 +71,8 @@ export function twoShows(text: string, data: ActiveData, question: string): Inte
     shows.push(left[0], right[0]);
   }
   if (!shows.length) return;
-  if (shows.some((id) => !data.projects.some((p) => p.type === "episode" && p.parentId === id))) {
-    return refusal(question, "missing_credits");
+  if (shows.some((id) => !episodeIds(data, id).size)) {
+    return refusal(question, "missing_episode");
   }
   const appearance = (projectId: string): HistoryFilter => ({
     projectId, scope: "descendants", types: ["episode"], status: "finished",

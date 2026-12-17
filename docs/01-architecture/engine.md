@@ -22,6 +22,14 @@ database, no clock.
 
 Pause on unverified criteria. Facts evaluate profile and historical conditions over all Talents without casting exclusions, returning Talent ids and supporting dated credits in stable id order. Ranked searches apply the same predicates before eligibility. History uses finished and started active Projects. Periods overlap the documented interval up to today. Proposed and future work stays separate. Use direct credits only for collaboration, paths, recent work and pair scoring. Experience and past guest exclusions traverse descendants, omitting the entire Anchor subtree for experience. Group slots require a complete one-to-one assignment, taking the first valid assignment in Talent id order.
 
+Keep the complete archive for appearance searches and Talent history.
+Explicit episode filters, episode experience and episode counts require
+individual episodes. For repeated appearances across a series tree, omit
+series summaries and compilations. A single guest credit still establishes
+previous participation for presence, absence and Returning Guests.
+A series guest is outside the permanent Team. Only the credited participants
+in direct work count towards cast size, shared history and Pitch evidence.
+
 ## Step 1: the Target
 
 Built once from the Anchor. "–" means not set.
@@ -58,7 +66,7 @@ members are compared with each other as with `groups`.
 Start with all Talents. Remove, in this order:
 
 1. a Talent Anchor (with `groups` it is added back in step 3), and the
-   Talents on an Anchor Project; when the Anchor Project is a
+   Team of an Anchor Project; when the Anchor Project is a
    `video_series` whose `returning_guests` is false, also its past guests
    (`data-model.md`). They are not counted in `hidden` and do not join the
    Team;

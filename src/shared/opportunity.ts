@@ -1,3 +1,4 @@
+import { appearanceOnlySchema } from "./appearance";
 import { z } from "zod";
 import {
   dateSchema,
@@ -192,6 +193,7 @@ export const factsSchema = z.array(z.strictObject({
   credits: z.array(z.strictObject({
     projectId: idSchema, role: roleSchema, startDate: dateSchema, type: projectTypeSchema, lineup: z.boolean(),
     sources: z.array(evidenceUrl),
+    appearanceOnly: appearanceOnlySchema.optional(),
     collaborators: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })),
   })),
 }));

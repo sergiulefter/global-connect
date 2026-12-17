@@ -18,7 +18,7 @@ function support(body: PitchBody, strict: boolean, { data, date }: Run) {
   const w = pitchWords(data, "ro");
   const shared = pitchFacts(body, data, date).split("Direct work together and credited roles:\n")[1]?.split("\n\n")[0] ?? "";
   const pair = [query.anchorId, opportunity.id];
-  const credits = data.projectTalents.filter((c) => pair.includes(c.talentId));
+  const credits = data.projectTalents.filter((c) => pair.includes(c.talentId) && history.directCredit(c));
   const direct = data.projects.filter((p) => history.direct(p.id) &&
     pair.every((id) => credits.some((c) => c.talentId === id && c.projectId === p.id)));
   const recordings = direct.filter((p) => p.status === "finished" && ["song", "music_video"].includes(p.type) &&
