@@ -2,21 +2,24 @@ import { writeFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { z } from "zod";
-import { metaSchema } from "../../shared/api";
+import { metaSchema, type Meta } from "../../shared/api";
 import { modelProviderAnswerSchema } from "../../shared/aiStatus";
 import { today } from "../today";
 import { measure, summarize, type Measurement, type RequestApp } from "./evaluation";
+import { measureL6 } from "./evaluationL6";
+import { l6Cases, l6Dataset } from "./evaluationL6Cases";
 import { evaluationCases } from "./evaluationCases";
 
 // No Extract endpoint here. It would create pending Proposals.
 const origin = new URL(process.env.APP_ORIGIN || "http://localhost:3000");
 const { values } = parseArgs({ options: {
   live: { type: "boolean" }, suite: { type: "string" }, variant: { type: "string" },
-  provider: { type: "string" }, report: { type: "string" }, cases: { type: "string" },
+  set: { type: "string" }, provider: { type: "string" }, report: { type: "string" }, cases: { type: "string" },
 } });
-const suite = z.enum(["catalogue", "scenarios", "all"]).parse(values.suite ?? "catalogue");
+const suite = z.enum(["catalogue", "scenarios", "l6", "all"]).parse(values.suite ?? "catalogue");
 const variant = z.enum(["ro", "plain", "en", "all"]).parse(values.variant ?? "ro");
 const provider = z.enum(["local", "hosted", "both"]).parse(values.provider ?? "local");
+const subset = z.enum(["diagnostic", "control"]).optional().parse(values.set);
 const live = !!values.live;
 const selected = values.cases?.split(",").map((n) => z.coerce.number().int().positive().parse(n));
 
@@ -54,8 +57,21 @@ async function connect(target: "local" | "hosted") {
   return request;
 }
 
+function selectCases(meta: Meta) {
+  const include = (i: number) => !selected || selected.includes(i + 1);
+  if (suite === "l6") {
+    return l6Cases.filter((item, i) => include(i) && (!subset || subset === item.set) && (live || item.kind !== "pause"));
+  }
+  const sets = suite === "all" ? ["catalogue", "scenarios"] as const : [suite];
+  const variants = variant === "all" ? ["ro", "plain", "en"] as const : [variant];
+  return sets.flatMap((set) => variants.flatMap((v) =>
+    evaluationCases(meta, v, set).filter((_, i) => include(i))));
+}
+
 async function evaluate() {
-  if (!live && (suite !== "catalogue" || provider !== "local")) throw Error("Scenarios and provider selection require --live");
+  if (suite === "l6" && (variant !== "ro" || provider !== "local")) throw Error("L6 uses the original Romanian questions and local provider");
+  if (subset && suite !== "l6") throw Error("--set requires --suite=l6");
+  if (!live && (suite === "scenarios" || suite === "all" || provider !== "local")) throw Error("Scenarios and provider selection require --live");
   const reports = [];
   let version: number | undefined;
   const date = today();
@@ -64,28 +80,41 @@ async function evaluate() {
     const meta = metaSchema.parse(await request("/api/meta"));
     version ??= meta.dataVersion;
     if (version !== meta.dataVersion) throw Error("Data Version changed");
-    const items = (suite === "all" ? ["catalogue", "scenarios"] as const : [suite]).flatMap((set) =>
-      (variant === "all" ? ["ro", "plain", "en"] as const : [variant]).flatMap((v) =>
-        evaluationCases(meta, v, set).filter((_, i) => !selected || selected.includes(i + 1))));
+    const data = suite === "l6" ? l6Dataset(meta) : undefined;
+    const items = selectCases(meta);
     if (!items.length) throw Error("No cases selected");
     const rows: Measurement[] = [];
     for (const item of items) {
       if (today() !== date) throw Error("Date changed, prepare the new prompts before restarting");
       try {
-        rows.push(await measure(item, request, version, live));
+        if ("set" in item) {
+          if (!data) throw Error("Missing L6 Dataset");
+          rows.push(await measureL6(item, request, { data, date, version, live }));
+        } else {
+          rows.push(await measure(item, request, version, live));
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : "Request failed";
         if (message !== "ai_invalid_output") throw error;
-        rows.push({ id: item.id, kind: item.kind, pass: false, ms: 0, error: message });
+        rows.push({ id: item.id, kind: item.kind, ...("set" in item && { set: item.set }), pass: false, ms: 0, error: message });
       }
       const result = rows.at(-1)!;
-      if (!result.pass) console.log(JSON.stringify(result));
+      if (!result.pass) {
+        const { id, error, exactQuery, results, order, scores, evidence, pitchEvidence, paused } = result;
+        console.log(JSON.stringify(result.set ? { id, error, exactQuery, results, order, scores, evidence, pitchEvidence, paused } : result));
+      }
     }
     if (metaSchema.parse(await request("/api/meta")).dataVersion !== version) throw Error("Data Version changed");
+    if (today() !== date) throw Error("Date changed during evaluation");
     const summary = summarize(rows);
+    const sets = data ? ["diagnostic", "control"].flatMap((set) => {
+      const group = rows.filter((row) => row.set === set);
+      return group.length ? [{ set, ...summarize(group) }] : [];
+    }) : undefined;
+    sets?.forEach((group) => console.log(JSON.stringify(group)));
     const label = live ? target : "structured";
     console.log(JSON.stringify({ provider: label, version, date, ...summary }));
-    reports.push({ provider: label, version, date, summary, rows });
+    reports.push({ provider: label, version, date, summary, sets, rows });
     if (summary.passed !== rows.length) process.exitCode = 1;
   }
   if (values.report) writeFileSync(values.report, JSON.stringify(reports, null, 2) + "\n", { mode: 0o600 });
