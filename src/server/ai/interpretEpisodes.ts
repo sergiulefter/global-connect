@@ -2,21 +2,9 @@ import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults } from "../../shared/query";
-import { hasWords, plain, wordPattern } from "./interpretEvidence";
+import { wordPattern } from "./interpretEvidence";
+import { seriesIn, twoShows, words } from "./interpretSeries";
 import { refusal } from "./interpretScope";
-
-function words(text: string) {
-  return plain(text).replace(/&/g, " si ").replace(/[^a-z0-9#]+/g, " ").trim();
-}
-
-function seriesIn(text: string, data: ActiveData) {
-  return data.projects.flatMap((p) => {
-    if (p.type !== "video_series") return [];
-    const short = plain(p.title).split(/ \(| cu | podcast$| · /)[0];
-    const alias = [p.title, short].map(words).find((name) => name.length >= 4 && hasWords(text, name));
-    return alias ? [{ id: p.id, alias }] : [];
-  });
-}
 
 // Read catalogue titles, never numbers inside an id, a date or a guest's name.
 const number = /(?:\b(?:(?:s|season |sezonul )(\d+)\s*)?(?:episod(?:ul|ului|e)?|ep)\s*(?:nr |number )?#?\s*|#\s*)(\d+)\b/;
@@ -42,31 +30,6 @@ export function numberedEpisode(question: string, data: ActiveData) {
 
 function facts(condition: Condition): InterpretAnswer {
   return { query: fillQueryDefaults({ intent: "facts", condition }), warnings: [] };
-}
-
-const guests = (projectId: string): HistoryFilter => ({
-  projectId, scope: "descendants", types: ["episode"], roles: ["guest"], status: "finished",
-});
-
-// Only complete questions qualify for a lookup. Additional filters and
-// references to earlier results must go through the normal Interpret flow.
-function byHosts(text: string, data: ActiveData, question: string) {
-  const parts = /^cine (?:a fost invitat|au fost invitati) (?:(?:si|atat) )?la (.+?) (?:cat )?si la (.+)$/.exec(text)
-    ?? /^who (?:was a guest|appeared as a guest) on (?:both )?(.+?) and (.+?)(?: s)? (?:shows|podcasts)$/.exec(text);
-  if (!parts) return;
-  const shows: string[] = [];
-  for (const name of parts.slice(1)) {
-    const hosts = data.talents.filter((t) => words(t.name) === name.replace(/ s$/, ""));
-    if (hosts.length !== 1) return;
-    const ids = data.projectTalents.filter((c) => c.talentId === hosts[0].id && c.role === "host").map((c) => c.projectId);
-    const series = data.projects.filter((p) => p.type === "video_series" && ids.includes(p.id));
-    if (series.length !== 1) return refusal(question, "clarify");
-    const id = series[0].id;
-    if (!data.projects.some((p) => p.type === "episode" && p.parentId === id)) return refusal(question, "missing_credits");
-    shows.push(id);
-  }
-  if (shows[0] === shows[1]) return refusal(question, "clarify");
-  return facts({ and: shows.map((id) => ({ history: guests(id) })) });
 }
 
 function sharedEpisode(text: string, data: ActiveData, question: string) {
@@ -98,5 +61,5 @@ export function episodeQuestion(question: string, data: ActiveData, hasContext =
       return facts({ history: { projectId: episode.id } });
     }
   }
-  return byHosts(text, data, question) ?? sharedEpisode(text, data, question);
+  return twoShows(text, data, question) ?? sharedEpisode(text, data, question);
 }

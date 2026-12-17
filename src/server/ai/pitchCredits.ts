@@ -31,17 +31,25 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     const duet = shared && music(project.type) && rows.filter((r) => vocal(r.role)).length >= 2;
     const relevant = history.realized(id) && related(project);
     const priority = shared && relevant && duet ? 0 : shared && relevant ? 1 : shared ? 2 : relevant ? 3 : 4;
-    return { project, rows, priority, shared };
+    return { project, rows, priority, shared, duet };
   }).sort((a, b) => a.priority - b.priority || b.project.startDate.localeCompare(a.project.startDate) ||
     a.project.id.localeCompare(b.project.id));
+
+  // Filter first so a recording outside the requested period or role can
+  // never displace qualifying work. Keep the highest-priority example and
+  // reserve the second slot for a joint performance when one exists.
+  let together = projects.filter(({ shared, project }) => shared && (!qualifying.size || qualifying.has(project.id)));
+  if (query.resultType === "people" && query.anchorType === "talent" &&
+      (qualifying.size || (!target && (query.collaboration === "worked_before" || query.profile === "music")))) {
+    const recording = together.find(({ duet, project }) => duet && project.status === "finished");
+    if (recording && recording !== together[0]) together = [together[0], recording];
+  }
 
   // Describe a shared title only once, charging it to each participant.
   const used = new Map<string, number>();
   const sharedWork: string[] = [];
-  for (const { project, rows, shared } of projects) {
-    // A newer appearance together might not satisfy the requested role or period.
-    if (qualifying.size && !qualifying.has(project.id)) continue;
-    if (!shared || rows.some((r) => (used.get(r.talentId) ?? 0) >= MAX_PROJECTS - 1)) continue;
+  for (const { project, rows } of together) {
+    if (rows.some((r) => (used.get(r.talentId) ?? 0) >= MAX_PROJECTS - 1)) continue;
     const roles = rows.map((r) => `${w.talent(r.talentId).name}: ${w.word("role", r.role)}`);
     sharedWork.push(`"${project.title}" (${w.word("projectType", project.type)}, ${roles.join(", ")})`);
     for (const row of rows) used.set(row.talentId, (used.get(row.talentId) ?? 0) + 1);

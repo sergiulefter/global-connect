@@ -189,6 +189,10 @@ The original 16-case evaluation at `02805b9` passed 6 strict checks. All 12 rank
 | 15 | A compilation or mutual contact cannot establish that two people faced each other. Pause with `pair_history`. |
 | 16 | Song production and video direction cannot establish video production. Pause with `missing_credits` when the requested credit is unavailable. |
 
+For case 14, try both podcast titles, both hosts or a title and a host. Each show must contribute its own credited episode. A guest question restricts both credits to guests. An appearance question allows any credited role.
+
+For cases 5 and 6, inspect the shared credits on the Smiley and Connect-R cards. Both should include the joint recording. In the broader search, keep the most recent direct work alongside a finished recording when both are available. The runner checks the credit context of every ranked card, including those below first place.
+
 The two pause checks require the correct reason and the original question marked unverified. A generic refusal or an empty result fails. The application still supports a request for the video director and the song producer when both are credited.
 
 **Open Pitch review items.** Check that titles name the intended participants, production claims have supporting credits, and one shared recording does not become a history of hits. Treat audience response as a prediction. Review repeated concepts and Romanian wording manually, even when the ranking and evidence checks pass.

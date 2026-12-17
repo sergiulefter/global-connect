@@ -133,3 +133,38 @@ describe("L6 handoff", () => {
       .rejects.toThrow("Data Version changed");
   });
 });
+
+it.each(["tal_smiley", "tal_connect_r"])("retains the vocal credit on %s's lower-ranked cards without increasing the credit limit", (id) => {
+  for (const item of l6Cases.slice(4, 6)) {
+    if (!("anchorId" in item)) throw Error();
+    const { query } = item;
+    const opportunity = engine(query).opportunities.find((o) => o.id === id)!;
+    const facts = pitchFacts({ query, opportunity, language: "en", dataVersion: run.version }, data, run.date);
+    const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0].split("\n");
+    expect(shared).toHaveLength(item.kind === "strict" ? 1 : 2);
+    const recording = shared.find((line) => line.includes("Combinatia"));
+    expect(recording).toContain("Alex Velea: Lead");
+    expect(recording).toContain(id === "tal_smiley" ? "Smiley: Lead" : "Connect-R: Lead");
+    if (item.kind === "worked") expect(shared[0]).toContain(id === "tal_smiley" ? "Vacanță all inclusive" : "TESTUL POLIGRAF");
+  }
+});
+
+it("does not reserve a music slot for a production credit or for a recording outside the time filter", () => {
+  const item = l6Cases[5];
+  if (item.kind !== "worked") throw Error();
+  const projectId = "prj_combinatia";
+  const member = "tal_connect_r";
+  const sample = structuredClone(data);
+  const old = sample.projectTalents.find((c) => c.projectId === projectId && c.talentId === member)!;
+  old.role = "producer";
+  const window = fillQueryDefaults({ anchorType: "talent", anchorId: item.anchorId,
+    condition: { history: { withTalentId: item.anchorId, link: "direct", from: "2026-01-01" } } });
+  for (const [query, catalogue] of [[item.query, sample], [window, data]] as const) {
+    const opportunity = engine(query).opportunities.find((o) => o.id === member)!;
+    const facts = pitchFacts({ query, opportunity, language: "ro", dataVersion: run.version }, catalogue, run.date);
+    const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0];
+    expect(shared).not.toContain("Combinatia");
+    expect(shared).toContain("TESTUL POLIGRAF");
+    expect(shared).toContain("Fain & Simplu #292");
+  }
+});

@@ -65,7 +65,7 @@ export function unsupportedRequest(question: string, data: ActiveData) {
   }
   if (pairComparison(text, data)) return refusal(question, "pair_history");
   if (videoProduction(text)) return refusal(question, "missing_credits");
-  if (/\b(?:invitatul cui|cine a fost invitat|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
+  if (/\b(?:invitatul cui|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
       mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
   if (/\b(?:este libera?|is .+ free|available)\b.*\b(?:alta companie|alt brand|another (?:airline|brand|company))\b/.test(text) ||
       /\b(?:incape in|fits?|within)\b.*(?:euro|€|eur|\$).*\b(?:disponibil\w*|available)\b/.test(text)) {

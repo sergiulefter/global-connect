@@ -12,7 +12,7 @@ export type Measurement = {
   set?: "diagnostic" | "control"; limitation?: string; warnings?: string[]; cached?: boolean;
   order?: boolean; scores?: boolean; evidence?: boolean; pitchEvidence?: boolean;
   ranking?: { id: string; score: number }[]; expectedRanking?: { id: string; score: number }[];
-  credits?: { id: string; eligible: string[]; shown: string[] }[];
+  credits?: { id: string; eligible: string[]; recordings: string[]; shown: string[] }[];
   entries?: { id: string; credits: string[] }[];
   error?: string; actual?: Query; ids?: string[]; pitch?: string;
 };
