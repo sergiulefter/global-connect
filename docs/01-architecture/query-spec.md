@@ -123,6 +123,14 @@ never worked together":
 An out-of-scope request never becomes an executable search. The API uses
 a paused Query for compatibility. It must not be installed as the current Query.
 
+## Project capacity
+
+`simultaneous` defaults to false. Allow it only for ranked people or groups
+with a Project Anchor, or for Projects for named Talents. When true, require
+a documented opening for every member of each result at the same time.
+A limit of ten individuals still means ten separate alternatives.
+Reset the switch when leaving the Project context.
+
 ## Projects for a Talent
 
 `projects` requires rank and a Talent Anchor. Default goal is

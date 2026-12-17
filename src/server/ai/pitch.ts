@@ -4,7 +4,7 @@ import type { ActiveData } from "../../shared/activeData";
 import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
 import { mergeConstraints } from "../../shared/pitchConstraints";
 import { constraintProblems, revisionContext } from "./pitchConstraints";
-import type { Opportunity } from "../../shared/opportunity";
+import { canPitch, type Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
 import { claimProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
@@ -104,6 +104,7 @@ function engineOpportunity(body: PitchBody, data: ActiveData, today: string): Op
     const message = "opportunity: not the Opportunity the Engine returns for this Query; run the Query again first";
     throw new PitchRefusal("invalid_request", message);
   }
+  if (!canPitch(found)) throw new PitchRefusal("invalid_request", "The listed Open Roles cannot accommodate this Opportunity");
   return found;
 }
 

@@ -126,6 +126,8 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
     ...(sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : []),
+    ...(opportunity.capacityWarning === "unknown"
+      ? ["Capacity is unknown. Describe a possible idea only. Never claim there are openings."] : []),
     `Fits roles: ${fits}`,
     ...(opportunity.assignments ?? []).map(({ talentId, role }) => `Required role for ${w.talent(talentId).name}: ${w.word("role", role)}`),
     ...(opportunity.positionTalentIds ?? []).flatMap((id, i) => {

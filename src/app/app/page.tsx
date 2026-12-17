@@ -23,6 +23,8 @@ import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
+import { canPitch } from "@/shared/opportunity";
+import { CapacityNote } from "@/components/CapacityNote";
 import { PositionShortage } from "@/components/Positions";
 import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/query-chips";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -45,7 +47,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
-  "condition", "intent", "profile", "roleSlots", "positions", "groupConditions", "unverified",
+  "condition", "intent", "simultaneous", "profile", "roleSlots", "positions", "groupConditions", "unverified",
   "period",
   "collaboration",
   "includeExternal",
@@ -181,7 +183,7 @@ export default function AskPage() {
     [provider, data?.dataVersion, lang, dataQueryKey],
   );
   useEffect(() => {
-    if (!aiOn || !provider || !opened || !data) return;
+    if (!aiOn || !provider || !opened || !data || !canPitch(opened)) return;
     const k = pitchKey(opened.id);
     if (pitches[k] || pitchInFlightRef.current.has(k)) return;
     pitchInFlightRef.current.add(k);
@@ -358,7 +360,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, intent: "rank", additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, intent: "rank", simultaneous: false, additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -380,11 +382,12 @@ export default function AskPage() {
     setOpenId(null);
     setPinnedId(null);
     const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
+    const simultaneous = query?.anchorType === "project" && query.simultaneous;
     if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
-    else if (v === "people") update({ resultType: v, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
+    else if (v === "people") update({ resultType: v, simultaneous, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
     else {
       const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
-      update({ intent: "rank", additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize });
+      update({ intent: "rank", simultaneous, additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize });
     }
   };
 
@@ -552,6 +555,7 @@ export default function AskPage() {
                 : t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
             </p>
           )}
+          {data.capacity && <CapacityNote report={data.capacity} query={data.query} empty={!list.length} t={t} names={names} />}
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(data.query.resultType === "projects" ? "results.hiddenProjects" : hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
           )}
@@ -608,6 +612,9 @@ export default function AskPage() {
           ) : data.positionIssue ? (
             <PositionShortage query={data.query} issue={data.positionIssue} labels={{ meta, names, t }}
               edit={() => setFiltersOpen(true)} />
+          ) : !list.length && data.capacity?.kind === "project" && data.capacity.blocked ? (
+            <EmptyState text={t(data.capacity.openings.length ? "capacity.blocked" : "capacity.unconfirmed")}
+              action={<Button onClick={() => removeField("simultaneous")}>{t("capacity.explore")}</Button>} />
           ) : list.length === 0 ? (
             <EmptyState
               text={t(data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}

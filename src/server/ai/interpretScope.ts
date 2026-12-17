@@ -50,7 +50,8 @@ export function namedPlacement(question: string, data: ActiveData): InterpretAns
   }
   const [anchorId, ...additionalTalentIds] = ids.filter((id) => id !== null);
   if (ids.length > 3 || new Set(ids).size !== ids.length) return refusal(question, "one_talent");
-  return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds }), warnings: [] };
+  const simultaneous = /\b(?:impreuna|together)\b/.test(text);
+  return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds, simultaneous }), warnings: [] };
 }
 
 // These ask for titles or an individual history, not the Talents sharing credits.
@@ -94,6 +95,37 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
     "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
   if ([...named].some((id) => !fixed.includes(id) && !references.includes(id) && !query.excludeTalentIds.includes(id))) {
     return refusal(question, "one_talent");
+  }
+}
+
+/** Explicit participation applies to the whole lineup, including a short
+ * refinement where the Project and members only occur in the prior Query. */
+export function projectParticipation(question: string, fields: QueryInput, previous?: Query) {
+  const anchor = fields.anchorType === undefined ? previous?.anchorType : fields.anchorType;
+  const result = fields.resultType ?? previous?.resultType;
+  if ((fields.intent ?? previous?.intent) === "facts" || (anchor !== "project" && result !== "projects")) return;
+  const text = plain(question);
+  // “Worked together” describes history. Only a separate request to appear
+  // together should constrain openings.
+  const casting = text.replace(/\b(?:worked|collaborated|performed|appeared|sung|played|lucrat|colaborat|cantat|aparut|jucat) (?:before )?(?:together|impreuna)\b/g, "");
+  const separate = /\b(?:separat|separately|episoade (?:diferite|separate)|(?:different|separate) episodes|nu (?:in acelasi episod|impreuna)|not (?:together|in the same episode))\b/.test(text);
+  const together = /\b(?:acelasi episod|aceeasi emisiune|in acelasi timp|simultan|impreuna|same episode|same time|simultaneously|together)\b/.test(casting);
+  if (separate) fields.simultaneous = false;
+  else if (together) fields.simultaneous = true;
+  else if (casting !== text && !previous?.simultaneous) fields.simultaneous = false;
+  if (anchor !== "project" || fields.positions?.length || fields.roleSlots?.length) return;
+  if (/\b(?:trio|at least|at most|cel putin|cel mult|minimum|maximum|exactly|exact)\b/.test(text)) return;
+  const guests = /\b(doi|trei|two|three|[23]) (?:invitati|guests)\b/.exec(text);
+  if (guests && !/\b(?:optiuni|variante|options|alternatives|pairs|perechi)\b/.test(text)) {
+    const size = ["trei", "three", "3"].includes(guests[1]) ? 3 : 2;
+    if (!fields.roles?.length) fields.roles = ["guest"];
+    if (separate) {
+      fields.resultType = "people";
+      fields.limit ??= size;
+    } else {
+      fields.resultType = "groups";
+      fields.groupSize = size;
+    }
   }
 }
 

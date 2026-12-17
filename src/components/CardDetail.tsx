@@ -8,7 +8,7 @@ import type { Answer, Meta, Pitch } from "@/shared/api";
 import { PositionEvidence } from "./Positions";
 import type { Condition, GroupCondition } from "@/shared/condition";
 import { GroupEvidence } from "./GroupEvidence";
-import type { Opportunity } from "@/shared/opportunity";
+import { canPitch, type Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
@@ -264,6 +264,7 @@ export function CardDetail({
 
   return (
     <div>
+      {o.capacityWarning && <Notice kind="info">{t(`capacity.${o.capacityWarning}`)}</Notice>}
       {showScore && (
         <div className="flex items-end justify-between gap-4 pb-6">
           <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
@@ -281,7 +282,7 @@ export function CardDetail({
         </Block>
       )}
 
-      {aiOn && (
+      {aiOn && canPitch(o) && (
         <Block title={t("card.pitch")} id="pitch">
           <div className="mb-3 flex items-center justify-between gap-3">
             <Badge>{t("card.aiLabel")}</Badge>

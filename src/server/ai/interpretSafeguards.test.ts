@@ -70,6 +70,33 @@ it("flags a simultaneous guest request over capacity without changing explorator
   expect(b.query.resultType).toBe("groups");
 });
 
+it.each([
+  "Ce doi invitați care au mai lucrat împreună ar merge la BigBro?",
+  "Find two guests who have never worked together for BigBro.",
+])("does not turn a collaboration history into a shared episode for %s", (text) => {
+  const { query } = interpretedSchema(data, text).parse({
+    anchorType: "project", anchorId: "prj_bigbro_podcast", resultType: "groups", simultaneous: true,
+  });
+  expect(query.simultaneous).toBe(false);
+  expect(runEngine(query, data, date).opportunities[0].capacityWarning).toBe("alternatives");
+});
+
+it("respects simultaneous refinements and resets on separate appearances or a new Anchor", async () => {
+  const first = { anchorType: "project", anchorId: "prj_bigbro_podcast", resultType: "groups", roles: ["guest"] };
+  const model = fakeModel(first, { mode: "refine" }, { mode: "refine", limit: 3 },
+    { mode: "refine", resultType: "people" }, { mode: "refine", anchorType: "talent", anchorId: "tal_inna" });
+  const a = await interpret("Ce doi invitați s-ar potrivi la BigBro?", data, date, model.callModel);
+  const b = await interpret("În același episod.", data, date, model.callModel, undefined, a.query);
+  expect(b.query.simultaneous).toBe(true);
+  expect(runEngine(b.query, data, date).capacity).toMatchObject({ blocked: true });
+  const c = await interpret("Doar 3 variante.", data, date, model.callModel, undefined, b.query);
+  expect(c.query).toMatchObject({ simultaneous: true, limit: 3 });
+  for (const text of ["In separate episodes", "Who could work with INNA?"]) {
+    const next = await interpret(text, data, date, model.callModel, undefined, c.query);
+    expect(next.query.simultaneous).toBe(false);
+  }
+});
+
 it("rejects contradictory requirements without treating OR alternatives as mandatory", () => {
   const talent = { field: "talentId", value: "tal_delia" };
   const skill = { field: "skillIds", value: "skl_live_singing" };

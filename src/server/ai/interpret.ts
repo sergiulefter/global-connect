@@ -8,7 +8,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, projectParticipation, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -60,12 +60,14 @@ function refined(current: Query, changes: QueryFields): QueryFields {
   const anchorId = changes.anchorId === undefined ? current.anchorId : changes.anchorId;
   if (anchorType !== current.anchorType || anchorId !== current.anchorId) {
     delete base.resultType;
+    delete base.simultaneous;
     delete base.goal;
     delete base.roleSlots;
     delete base.positions;
     delete base.groupConditions;
     delete base.additionalTalentIds;
   }
+  if (current.resultType === "projects" && changes.resultType && changes.resultType !== "projects") delete base.simultaneous;
   if (changes.positions?.length) delete base.roleSlots;
   if (changes.roleSlots?.length) delete base.positions;
   if (changes.resultType && changes.resultType !== "projects") delete base.additionalTalentIds;
@@ -158,10 +160,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       }
       if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
     }
+    projectParticipation(question, fields, previous);
     const asked = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
-        projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
+        simultaneous: false, projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
     }
     for (const phrase of fields.unverified ?? []) {
       if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {

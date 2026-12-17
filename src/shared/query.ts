@@ -32,6 +32,7 @@ const queryFields = z.strictObject({
   condition: conditionSchema.nullable().default(null),
   positions: z.array(conditionSchema).max(3).default([]),
   groupConditions: z.array(groupConditionSchema).max(maxGroupConditions).default([]),
+  simultaneous: z.boolean().default(false),
   roleSlots: z.array(roleSchema).max(3).default([]),
   unverified: z.array(z.string().trim().min(1).max(500)).max(32).default([]),
   anchorType: anchorTypeSchema.nullable(),
@@ -69,6 +70,7 @@ export const queryInputSchema = queryFields.extend({
   condition: conditionSchema.nullable(),
   positions: queryFields.shape.positions.removeDefault(),
   groupConditions: queryFields.shape.groupConditions.removeDefault(),
+  simultaneous: queryFields.shape.simultaneous.removeDefault(),
   roleSlots: queryFields.shape.roleSlots.removeDefault(),
   unverified: queryFields.shape.unverified.removeDefault(),
 }).partial();
@@ -86,6 +88,9 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
 
   if ((q.anchorType === null) !== (q.anchorId === null)) {
     issue("anchorId", "rule 1: anchorType and anchorId are both null or both set");
+  }
+  if (q.simultaneous && (q.intent !== "rank" || (q.anchorType !== "project" && q.resultType !== "projects"))) {
+    issue("simultaneous", "require openings only for a Project Anchor or Projects for Talents");
   }
   if (q.intent === "facts" && (q.resultType !== "people" || q.anchorType !== null ||
       q.periodStart !== null || q.budget !== null || q.collaboration !== "any" || q.projectType !== null || q.differentDivisions)) {
@@ -164,6 +169,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
     profile: "auto",
     positions: [],
     groupConditions: [],
+    simultaneous: false,
     roleSlots: [],
     unverified: [],
     groupSize: 2,

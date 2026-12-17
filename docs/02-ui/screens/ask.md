@@ -217,6 +217,12 @@ On `out_of_scope` show a localized Notice with a supported example,
 preserve the current filters and draft and skip the search. If there are
 earlier results, make clear they still belong to the previous search.
 
+For a Project Anchor and for Projects for named Talents, offer a filter
+requiring documented openings for everyone together. Show it as a removable
+chip. Explain the listed openings, missing Roles and unknown capacity.
+Individual results are alternatives. Label groups that cannot share the
+openings, and show assignments when a group fits.
+
 With a Talent Anchor offer Projects in the Result Type control. Show the
 Project count and count hidden Projects. Rank Project markers on the Globe.
 Name each Project on its card and include type, status, scoring profile,

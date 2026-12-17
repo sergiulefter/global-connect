@@ -1,3 +1,4 @@
+import type { OpeningCheck } from "./capacity";
 import { weights } from "./profiles";
 import type { ConnectionPath, Opportunity, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
@@ -51,6 +52,7 @@ function toOpportunity(
     score: group.score,
     ...(group.positionTalentIds && { positionTalentIds: group.positionTalentIds }),
     ...(group.groupEvidence && { groupEvidence: group.groupEvidence }),
+    ...(group.capacityWarning && { capacityWarning: group.capacityWarning }),
     ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),
     fitsRoles: roles?.params.matchedRoles ?? [],
@@ -96,6 +98,7 @@ export function projectGroupOpportunities(
   query: Query,
   index: DataIndex,
   today: string,
+  checkOpenings: OpeningCheck,
 ): Opportunity[] {
   const table = pairTable(target, query, index);
   // A Candidate is compared with the Project once and used by every group it is part of.
@@ -107,8 +110,10 @@ export function projectGroupOpportunities(
   };
 
   const max = weights(query.profile, target.projectType);
-  const groups = rankGroups(candidateIds, query, index, table, (members, pairs) =>
-    projectGroupPoints(members.map(partsOf), pairs, max),
+  const groups = rankGroups(
+    candidateIds, query, index, table,
+    (members, pairs) => projectGroupPoints(members.map(partsOf), pairs, max),
+    checkOpenings,
   );
   return groups.map((group) => toOpportunity(group, partsOf, table, target, query, index, today));
 }

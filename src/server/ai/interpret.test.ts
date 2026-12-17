@@ -34,7 +34,7 @@ describe("Interpret: from the model's fields to a Query", () => {
     expect(answer.query.additionalTalentIds).toEqual([]);
     expect(answer.query.groupConditions).toEqual([]);
     expect(answer.query.positions).toEqual([]);
-    expect(Object.keys(answer.query)).toHaveLength(31);
+    expect(Object.keys(answer.query)).toHaveLength(32);
     expect(answer.warnings).toEqual([]);
   });
 

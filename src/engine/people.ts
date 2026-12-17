@@ -1,3 +1,4 @@
+import type { OpeningCheck } from "./capacity";
 import type { Member, Opportunity, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { pathToTeam } from "./connection";
@@ -44,18 +45,22 @@ export function peopleOpportunities(
   query: Query,
   index: DataIndex,
   today: string,
+  checkOpenings?: OpeningCheck,
 ): Opportunity[] {
   const opportunities: Opportunity[] = [];
 
   for (const candidateId of candidateIds) {
     if (!keptByCollaboration(candidateId, target, query, index)) continue;
 
+    const placement = checkOpenings?.([candidateId], []);
+    if (placement === null) continue;
     const path = pathToTeam(candidateId, target.team, index);
     const reasons = scorePerson(candidateId, path, target, query, index);
     const roles = reasons.find((r): r is ReasonOf<"roles"> => r.component === "roles");
 
     opportunities.push({
       id: candidateId,
+      ...placement,
       score: reasons.reduce((sum, r) => sum + r.points, 0),
       members: [toMember(candidateId, index)],
       fitsRoles: roles?.params.matchedRoles ?? [],
