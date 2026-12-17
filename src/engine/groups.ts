@@ -1,3 +1,4 @@
+import { countedMembers } from "./groupConditions";
 import { weights } from "./profiles";
 import type { Role } from "../shared/enums";
 import type { Opportunity } from "../shared/opportunity";
@@ -38,7 +39,7 @@ export function kept(pairs: readonly PairScore[], query: Query): boolean {
   return true;
 }
 
-export type Group = { id: string; score: number; memberIds: string[]; assignments?: Opportunity["assignments"] };
+export type Group = { id: string; score: number; memberIds: string[]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"] };
 
 /** Try each eligible member in id order. A flexible Talent may need to
  * take the later slot so that a specialist can take the earlier one. */
@@ -66,9 +67,10 @@ export function rankGroups(
   table: PairTable,
   pointsOf: (members: string[], pairs: PairScore[]) => number[],
 ): Group[] {
+  const counted = query.groupConditions.length ? countedMembers(query.groupConditions, index) : null;
   const best: { item: Group; reach: number }[] = [];
   function consider(memberIds: string[], pairs: PairScore[]) {
-    if (!kept(pairs, query)) return;
+    if (!kept(pairs, query) || (counted && !counted.accepts(memberIds))) return;
     const score = pointsOf(memberIds, pairs).reduce((sum, points) => sum + points, 0);
     const last = best[query.limit - 1];
     if (last && score < last.item.score) return;
@@ -110,7 +112,7 @@ export function rankGroups(
       }
     }
   }
-  return best.map(({ item }) => item);
+  return best.map(({ item }) => counted ? { ...item, groupEvidence: counted.evidence(item.memberIds) } : item);
 }
 
 /** Step 5 for one group. */
@@ -131,6 +133,7 @@ function toOpportunity(
   return {
     id: group.id,
     score: group.score,
+    ...(group.groupEvidence && { groupEvidence: group.groupEvidence }),
     ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),
     fitsRoles: [],
