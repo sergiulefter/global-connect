@@ -5,7 +5,7 @@ import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnsw
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
-import { nextStepsProblems, platformProblems, revisionPlatforms } from "./pitchChecks";
+import { claimProblems, nextStepsProblems, platformProblems, revisionPlatforms } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -54,6 +54,7 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
     if (platforms !== undefined) {
       for (const message of platformProblems(pitch, platforms, facts, restricted)) problem("platform", message, ["text"]);
     }
+    for (const message of claimProblems(pitch)) problem("claim", message, ["text"]);
     for (const message of nextStepsProblems(pitch)) problem("next_steps", message, ["text"]);
     const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {

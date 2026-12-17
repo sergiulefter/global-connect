@@ -105,3 +105,15 @@ export function platformProblems(pitch: Pitch, platforms: string[], facts: strin
   }
   return problems;
 }
+
+/** These metrics are never supplied as Pitch evidence. Even small figures
+ * (or a number coinciding with a date) cannot substantiate them. */
+export function claimProblems(pitch: Pitch) {
+  const text = plain(`${pitch.title} ${pitch.text}`);
+  const unsupported = /\b\d+(?:[.,]\d+)?\s*(?:(?:k|m|million|milioane|mii)\s+)?(?:de )?(?:awards?|premii|followers?|urmaritori|views?|vizuali[sz]ari|subscribers?|abonati|likes?|aprecieri|streams?|ascultari)\b/;
+  const guaranteed = /\b(?:guarantees?|guaranteed|will succeed|garanteaza|garantam|garantat[aei]?|succes sigur)\b/;
+  const problems: string[] = [];
+  if (unsupported.test(text)) problems.push("omit unsupported awards, audience and engagement figures");
+  if (guaranteed.test(text)) problems.push("present an idea without promising a result");
+  return problems;
+}
