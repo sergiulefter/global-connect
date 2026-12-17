@@ -95,6 +95,14 @@ falls back to processing the prompt. A failed write leaves RAM usable.
 Only system segments are saved. User questions and completions stay
 out of these snapshots.
 
+**Recent requests in RAM.** In addition to its three protected system
+prompts, the managed 31B Interpret worker keeps up to two ordinary MLX
+sequences. User and assistant sequences share that limit, so a single
+exchange can occupy both slots. The 26B worker keeps eight ordinary
+sequences alongside its protected Extract and Pitch prompts. Evicting
+request history leaves the protected prompts and SSD snapshots intact.
+See the [Interpret memory comparison](#interpret-memory-comparison).
+
 **Answer reuse is independent.** With `INTERPRET_RESPONSE_CACHE=false`
 (the default), repeating a finished question requests fresh generation.
 Simultaneous identical calls can still share work within an app process.
@@ -413,6 +421,36 @@ network and browser. The older SSD comparison used different inputs
 and skipped managed polling. The evidence for reuse is the worker log
 showing the same saved prefix restored and a new full prompt hash pinned.
 For routine testing, prepare the exact current prompt first.
+
+## Interpret memory comparison
+
+On December 17, 2026, we reduced the managed 31B worker's ordinary
+MLX cache from 17 sequences to 2 on the Mac Studio. Both runs used
+Data Version 7 and the same 19,533-token Interpret system prompt.
+After the restart, all three protected prefixes restored from SSD.
+We verified that the three snapshot files had identical checksums
+before and after the change.
+
+| Interpret measurement | Before | After |
+|---|---:|---:|
+| Ordinary sequences at capacity | 17 | 2 |
+| Protected system prompts in RAM | 3 | 3 |
+| 31B process memory footprint after the run | 86.74 GiB | 45.32 GiB |
+| Median across five hot requests | 4.04 s | 4.31 s |
+| Median across the four distinct questions | 4.19 s | 4.19 s |
+| First question repeated at the end | 3.80 s | 4.31 s |
+
+We timed four different questions followed by a repeat of the first,
+in the same order on both runs. Timing started after preparation and
+included model generation and validation through the app's model client.
+Each request made one model call. All five validated results matched
+their counterparts. On the repeat, MLX reused 19,557 input tokens before
+the change and 19,533 afterward. The system prompt still hit in full.
+
+The macOS footprint of the Interpret process fell by **41.4 GiB** in
+these samples. The restart could also have released other allocations.
+The difference is a measured process-level change, and the five timings
+per run are too few to establish a latency guarantee.
 
 ## Repeatable catalogue evaluations
 
