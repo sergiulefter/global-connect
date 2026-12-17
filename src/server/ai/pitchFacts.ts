@@ -120,6 +120,12 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `New audience:\n${brings.join("\n") || "none"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
     ...(opportunity.ideaType ? [] : [`Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`]),
+    ...(query.projectType === "song" || query.projectType === "music_video" ? [
+      query.projectType === "song"
+        ? "Pitch the song itself. Start with a concrete story or image for the hook. Describe exactly what changes between verse and chorus and who performs each part."
+        : "Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.",
+      "Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.",
+    ] : []),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
 }

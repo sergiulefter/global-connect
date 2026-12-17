@@ -83,7 +83,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
   it("the Connection Path with the names of its Talents and the titles of its Projects", () => {
     // demo-script.md: E reaches H through C, on Miami Bici 2 and Teambuilding 2.
     expect(pitchFacts(cardOf(STEP_1, 2), data, TODAY)).toContain(
-      '- connection: Codin Maticiuc and Micutzu have not worked together; BRomania has worked with both: with Codin Maticiuc on "Miami Bici 2", with Micutzu on "Teambuilding 2"',
+      '- connection: Codin Maticiuc and Micutzu have no documented direct work together; BRomania has worked with both: with Codin Maticiuc on "Miami Bici 2", with Micutzu on "Teambuilding 2"',
     );
     expect(facts).toContain('- connection: Drăcea and Cătălin Bordea have worked together, most recently on "Mentorii"');
   });
@@ -142,7 +142,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     for (const planned of [ahead("finished", "2027-10-01"), ahead("proposed", "2026-01-01")]) {
       const text = pitchFacts(B, planned, TODAY);
       expect(text).not.toContain('have worked together, most recently on "Mentorii"');
-      expect(text).toMatch(/Drăcea and Cătălin Bordea have (not worked together yet; both are on the planned project "Mentorii", which has not happened yet|worked together, most recently on "(?!Mentorii)[^"]+"; both are on the planned project "Mentorii")/);
+      expect(text).toMatch(/Drăcea and Cătălin Bordea have (no documented direct work together; both are on the planned project "Mentorii", which has not happened yet|worked together, most recently on "(?!Mentorii)[^"]+"; both are on the planned project "Mentorii")/);
     }
     const plannedOnly = ahead("finished", "2027-10-01");
     const id = plannedOnly.projects.find((p) => p.title === "Mentorii")!.id;
@@ -193,7 +193,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     for (const member of group.opportunity.members) expect(text).toContain(`- ${member.name}: `);
     expect(text).toContain("Result type: groups");
     // One Connection Path per pair of members, and what all of them share.
-    expect((text.match(/have (not )?worked together|have no link through shared projects/g) ?? []).length).toBe(3);
+    expect((text.match(/have (?:worked together|no documented direct work together)|have no documented link through shared projects/g) ?? []).length).toBe(3);
     expect(text).toMatch(/^- audience: (audience segments shared by all members: |no audience segment shared by all members|the audience segments of )/m);
     expect(text).toContain("Planned project type: Serie video");
   });
@@ -318,6 +318,8 @@ const musicCard = cardOf({ anchorType: "talent", anchorId: "tal_delia", resultTy
 
 it("surfaces relevant music ahead of repeated festival billing without inferring direct work", () => {
   const text = pitchFacts(musicCard, data, TODAY);
+  expect(text).toContain("Pitch the song itself");
+  expect(text).not.toContain("have not worked together");
   const examples = text.split("\n").filter((line) => line.includes("selected projects:"));
   expect(examples).toHaveLength(2);
   for (const line of examples) {
