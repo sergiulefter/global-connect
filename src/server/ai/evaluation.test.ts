@@ -97,3 +97,19 @@ it.each([
   }, 6, true);
   expect(row.pass).toBe(expected);
 });
+
+it("requires the actual ranked guest pairs and rejects a common skill filter", async () => {
+  const item = scenarios[7];
+  if (item.kind !== "groups") throw Error();
+  for (const correct of [true, false]) {
+    const result = await measure(item, async (path, body) => {
+      if (path === "/api/ai/interpret") return {
+        query: correct ? item.query : { ...item.query, groupConditions: [], skillIds: ["skl_improvisation"] }, warnings: [],
+      };
+      const { query } = body as { query: typeof item.query };
+      return { ...runEngine(query, data, "2026-12-17"), anchor: null, dataVersion: 6, query };
+    }, 6, true);
+    expect(result.pass).toBe(correct);
+    expect(result.results).toBe(correct);
+  }
+});

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type InterpretAnswer } from "../../shared/api";
-import { leaves } from "../../shared/condition";
+import { leaves, queryConditions } from "../../shared/condition";
 import type { Query } from "../../shared/query";
 import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 
@@ -13,7 +13,7 @@ export type Measurement = {
 };
 
 function references(q: Query) {
-  const conditions = q.condition ? leaves(q.condition) : [];
+  const conditions = queryConditions(q).flatMap(leaves);
   return [q.anchorId, ...q.additionalTalentIds, ...q.excludeTalentIds, ...conditions.flatMap((c) =>
     "history" in c ? [c.history.projectId, c.history.withTalentId, c.history.brandId] : c.field === "talentId" ? [c.value] : []
   )].filter(Boolean).sort();
@@ -72,6 +72,14 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
   } else {
     if (item.kind !== "facts") throw Error("Expected factual control");
     query = item.query;
+  }
+  if (item.kind === "groups") {
+    const actual = (await answer(query)).opportunities;
+    const expected = (await answer(item.query)).opportunities;
+    const results = expected.length > 0 && isDeepStrictEqual(actual, expected);
+    const exactQuery = isDeepStrictEqual(query, item.query);
+    return finish({ results, exactQuery, pass: results && exactQuery,
+      ...(!exactQuery && { actual: query }), ...(!results && { ids: actual.map((o) => o.id) }) });
   }
   const ids = (await answer(query)).facts?.map((row) => row.talentId);
   return finish(compareFacts(item, query, ids));

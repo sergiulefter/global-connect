@@ -173,7 +173,7 @@ not answer. An unusable `AI_TIMEOUT_MS` gives the error `ai_unreachable`.
 5. The three page endpoints return only values calculated from Active Data
    at the time of the request.
 
-For facts, POST /api/opportunities returns empty opportunities and a facts array of talentId, qualifying skillIds and audienceSegmentIds, and credits (projectId, role, startDate, type, lineup, sources and collaborators), newest first. Sources are HTTPS links from the Project. Collaborators include only the Talent ids and credited roles required by successful history conditions. Shared billing is labelled separately. Its length is the total. Group Opportunities can include assignments of talentId to role. A Query with unverified criteria returns no results. Pitch accepts ranked Opportunities only.
+For facts, POST /api/opportunities returns empty opportunities and a facts array of talentId, qualifying skillIds and audienceSegmentIds, and credits (projectId, role, startDate, type, lineup, sources and collaborators), newest first. Sources are HTTPS links from the Project. Collaborators include only the Talent ids and credited roles required by successful history conditions. Shared billing is labelled separately. Its length is the total. Group Opportunities can include assignments of talentId to role. For groupConditions they include groupEvidence in rule order, with talentIds and unknownIds for each condition. A Query with unverified criteria returns no results. Pitch accepts ranked Opportunities only.
 
 Interpret can return a single `out_of_scope` warning with empty params.
 The accompanying Query is an inert placeholder paused by the original text.

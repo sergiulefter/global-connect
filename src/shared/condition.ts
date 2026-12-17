@@ -65,3 +65,19 @@ export function leaves(c: Condition): Extract<Condition, { field: Field } | { hi
   if ("or" in c) return c.or.flatMap(leaves);
   return "not" in c ? leaves(c.not) : [c];
 }
+
+export const groupOperators = ["at_least", "at_most", "exactly"] as const;
+export const maxGroupConditions = 8;
+
+export const groupConditionSchema = z.strictObject({
+  operator: z.enum(groupOperators),
+  count: z.int().min(0).max(3),
+  condition: conditionSchema,
+});
+export type GroupCondition = z.infer<typeof groupConditionSchema>;
+
+/** All member-level criteria referenced by a search, including counted ones. */
+export function queryConditions(query: { condition: Condition | null; groupConditions: GroupCondition[] }) {
+  const counted = query.groupConditions.map((rule) => rule.condition);
+  return query.condition ? [query.condition, ...counted] : counted;
+}

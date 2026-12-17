@@ -1,6 +1,6 @@
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer, ScopeReason } from "../../shared/api";
-import { leaves } from "../../shared/condition";
+import { leaves, queryConditions } from "../../shared/condition";
 import { fillQueryDefaults, type Query, type QueryInput } from "../../shared/query";
 import { plain, wordPattern } from "./interpretEvidence";
 
@@ -90,7 +90,7 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
       previous.additionalTalentIds.some((id) => !fixed.includes(id))) return refusal(question, "one_talent");
   const prior = retained ? [previous.anchorId, ...previous.additionalTalentIds] : [];
   if (fixed.some((id) => !id || (!prior.includes(id) && !named.has(id)))) return refusal(question, "one_talent");
-  const references = (query.condition ? leaves(query.condition) : []).flatMap((leaf) =>
+  const references = queryConditions(query).flatMap(leaves).flatMap((leaf) =>
     "history" in leaf && leaf.history.withTalentId ? [leaf.history.withTalentId] : []);
   if ([...named].some((id) => !fixed.includes(id) && !references.includes(id) && !query.excludeTalentIds.includes(id))) {
     return refusal(question, "one_talent");
@@ -121,7 +121,7 @@ export function normalizeCasting(question: string, fields: QueryInput) {
 /** A valid id can still name the wrong collaborator. Use the same longest-name
  * resolution as Project placement and allow references carried by refinements. */
 export function historyIdentityProblems(question: string, query: Query, data: ActiveData, previous?: Query) {
-  const subjects = (q: Query) => (q.condition ? leaves(q.condition) : []).flatMap((leaf) =>
+  const subjects = (q: Query) => queryConditions(q).flatMap(leaves).flatMap((leaf) =>
     "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
   const ids = subjects(query);
   const text = plain(question);

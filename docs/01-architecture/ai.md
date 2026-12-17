@@ -158,7 +158,7 @@ validation failure (step 5 of the client).
 
 For an unambiguous music video title, a joint director and producer lookup
 requires both credits. Ambiguous titles need clarification. Flag explicit
-requests for partial group criteria, replacing a selected member, unsupported
+requests for replacing a selected member, unsupported
 pair comparisons, writing credits or commercial confirmation. An explicit
 same-episode request that exceeds the documented guest openings receives a
 capacity warning. Exploratory rankings keep the existing rules.
@@ -403,7 +403,7 @@ versions of a card in the order they were written and shows one at a time
 
 ## Historical questions
 
-Interpret writes intent, condition, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
+Interpret writes intent, condition, groupConditions, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. For a quantified subset of a group put the criterion in groupConditions only. “Unul să” and “one must” require at least one, while “doar unul” and “only one” require exactly one. Count historical credits inside the condition and members outside it. A changed list replaces the earlier list. Clear group conditions on a new Anchor or when leaving groups and ideas. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
 
 ### Out of scope
 

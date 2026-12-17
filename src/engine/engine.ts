@@ -1,3 +1,4 @@
+import { queryConditions } from "../shared/condition";
 import type { ActiveData } from "../shared/activeData";
 import type { EngineResult } from "../shared/opportunity";
 import type { Query } from "../shared/query";
@@ -26,7 +27,7 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
     return { opportunities: [], hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: [] };
   }
   const index = indexData(data, today);
-  if (query.condition && missingCampaignHistory(query.condition, index)) {
+  if (queryConditions(query).some((c) => missingCampaignHistory(c, index))) {
     return { opportunities: [], hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: ["campaign_history_unavailable"] };
   }
   if (query.resultType === "projects") return projectsForTalent(query, data.projects, index, today);
