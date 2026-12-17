@@ -104,16 +104,20 @@ describe("L6 handoff", () => {
       .toMatchObject({ results: true, evidence: false, pass: false });
   });
 
-  it.each(l6Cases.slice(14))("$id requires an explicit limitation, never calls Pitch or treats zero results as proof", async (item) => {
-    for (const paused of [true, false]) {
+  it.each(l6Cases.filter((item) => item.kind === "pause"))("$id requires an explicit limitation, never calls Pitch or treats zero results as proof", async (item) => {
+    const expected = item.reason === "compilation" ? "pair_history" : "missing_credits";
+    for (const reason of [expected, "clarify", undefined, null]) {
+      const paused = reason !== null;
       const row = await measureL6(item, async (path) => {
         if (path === "/api/opportunities" && !paused) {
           return { ...engine(first.query), facts: [], opportunities: [] };
         }
         expect(path).toBe("/api/ai/interpret");
-        return { query: fillQueryDefaults({ intent: "facts", unverified: paused ? [item.text] : [] }), warnings: [] };
+        return { query: fillQueryDefaults({ intent: "facts", unverified: paused ? [item.text] : [] }),
+          warnings: reason ? [{ code: "out_of_scope", params: { reason } }] : [] };
       }, run);
-      expect(row.pass).toBe(paused);
+      expect(row.pass).toBe(reason === expected);
+      expect(row.limitation).toBe(reason ?? undefined);
       expect(row.ids).toEqual(paused ? undefined : []);
     }
   });

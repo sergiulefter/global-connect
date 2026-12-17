@@ -29,6 +29,29 @@ function crew(question: string, data: ActiveData): InterpretAnswer | undefined {
   return { query: fillQueryDefaults({ intent: "facts", condition: { history: { projectId, roles: ["director", "producer"] } } }), warnings: [] };
 }
 
+// Credits on a compilation or a common contact do not prove a direct encounter.
+// Keep casting requests and searches for other people who worked with both.
+function pairComparison(text: string, data: ActiveData) {
+  if (/\b(?:ar putea|s-ar|could|would|should|might|will|propun\w*|recomand\w*|suggest)\b/.test(text)) return false;
+  const encounter = /\b(?:s-au? (?:confruntat|infruntat)|adversar\w*|opponents?|faced|went up against|competed against)\b/.test(text) ||
+    /\bdid\b.+\b(?:face|go up against|compete against)\b/.test(text);
+  const sameEpisode = /\b(?:acelasi episod|same episode)\b/.test(text) &&
+    /\b(?:au fost|au aparut|were|did|appeared)\b/.test(text);
+  if (encounter && /\b(?:s-au? (?:confruntat|infruntat)|were|was|did|au fost|a fost|faced|went up against|competed against)\b/.test(text)) {
+    return mentionedTalents(text, data).size > 0;
+  }
+  return sameEpisode && !/\b(?:cine|who|which guests)\b/.test(text) && mentionedTalents(text, data).size >= 2;
+}
+
+// Song production and video direction have separate credits. Neither
+// establishes who produced a video, even when both works share a title.
+function videoProduction(text: string) {
+  if (!/\b(?:cine|who|care|which)\b/.test(text) || /\b(?:ar putea|could|would|should)\b/.test(text)) return false;
+  if (/\b(?:produc(?:ator|tia)\w* (?:video|videoclipului|clipului)|(?:music )?video produc(?:er|tion))\b/.test(text)) return true;
+  return /\b(?:a produs|producatorul|produced|producer of) (?:both |si )?(?:the )?(?:music )?(?:video(?:clipul)?|clipul)\b/.test(text) ||
+    /\b(?:a produs|producatorul|produced|producer of)\b[^?.!]*?\b(?:si|and) (?:al |the |its )?(?:music )?(?:videoclipul(?:ui)?|clipul(?:ui)?|video)\b/.test(text);
+}
+
 /** Do not silently substitute a related search for a requirement with no
  * representation in the Query or the catalogue. Keep the prior list visible. */
 export function unsupportedRequest(question: string, data: ActiveData) {
@@ -40,15 +63,8 @@ export function unsupportedRequest(question: string, data: ActiveData) {
       /\b(?:cantat|piesa|melodia|sing|song|lyrics|music)\b/.test(text)) {
     return refusal(question, "missing_credits");
   }
-  // A common contact or a compilation cannot establish a head-to-head encounter.
-  if (/^(?:au fost|s-au confruntat|were|did)\b/.test(text) &&
-      /\b(?:adversar\w*|opponents?|face (?:each other|off)|compete against each other|s-au confruntat)\b/.test(text) &&
-      mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
-  // A director credit cannot answer who produced the video.
-  if (/^(?:cine|who|care|which)\b/.test(text) && !/\b(?:ar putea|could|would|should)\b/.test(text) &&
-      /\b(?:a produs (?:si )?(?:videoclipul|clipul)|produc(?:ator|tia)\w* (?:video|videoclipului)|produced (?:the )?(?:music )?video|video produc(?:er|tion))\b/.test(text)) {
-    return refusal(question, "missing_credits");
-  }
+  if (pairComparison(text, data)) return refusal(question, "pair_history");
+  if (videoProduction(text)) return refusal(question, "missing_credits");
   if (/\b(?:invitatul cui|cine a fost invitat|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
       mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
   if (/\b(?:este libera?|is .+ free|available)\b.*\b(?:alta companie|alt brand|another (?:airline|brand|company))\b/.test(text) ||

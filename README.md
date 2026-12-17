@@ -179,6 +179,18 @@ On 17 December 2026, the Data Version 7 import (`b1f8b93`) passed all 100 struct
 
 The later live retest covered catalogue cases 86–88 and 96–98. All six returned the expected people and four matched the reference Query exactly. Repeat the full live catalogue run before updating the 100-case baseline. The separate 16-case L6 suite uses its own numbering.
 
+#### L6 high-priority regression checks
+
+The original 16-case evaluation at `02805b9` passed 6 strict checks. All 12 rankings had the right people and scores, even when the filters could have admitted an ineligible performer. Keep these checks separate from the catalogue cases above.
+
+| L6 cases | Required behavior |
+| --- | --- |
+| 1, 3, 5, 7, 9, 11 | A joint performance needs lead or featured credits for both people on the same finished song or music video. An unrelated TV appearance or a producer credit alone cannot qualify the pair. Keep the qualifying recording available to Pitch. |
+| 15 | A compilation or mutual contact cannot establish that two people faced each other. Pause with `pair_history`. |
+| 16 | Song production and video direction cannot establish video production. Pause with `missing_credits` when the requested credit is unavailable. |
+
+The two pause checks require the correct reason and the original question marked unverified. A generic refusal or an empty result fails. The application still supports a request for the video director and the song producer when both are credited.
+
 **Open Pitch review items.** Check that titles name the intended participants, production claims have supporting credits, and one shared recording does not become a history of hits. Treat audience response as a prediction. Review repeated concepts and Romanian wording manually, even when the ranking and evidence checks pass.
 
 ### Maintain the Store

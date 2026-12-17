@@ -27,6 +27,9 @@ import type { callModel } from "./modelClient";
  * current search, whether the question refines it.
  */
 const modelOutputSchema = queryInputSchema.omit({ nonMusic: true, ideaConstraints: true }).extend({
+  // The model sometimes writes this shorthand instead of a negated criterion.
+  // Never let it through to the Query or infer a type exclusion from a credit.
+  excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
   outOfScope: z.boolean().optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
@@ -111,7 +114,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
   const text = plain(question);
   const partner = performancePartner(text, data);
   return modelOutputSchema.transform((output, ctx): Interpreted => {
-    const { outOfScope, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
+    const { outOfScope, excludeTalentTypes, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
     if (outOfScope || (mode !== "refine" && !reported.length && !unknownStart && !Object.keys(fields).length)) {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
     }
@@ -129,6 +132,14 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const previous = mode === "refine" ? current : undefined;
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
+    }
+    if (excludeTalentTypes) {
+      if (previous || !partner || !/\b(?:(?:exclude|excluding|without) producers|(?:fara|exclude) producatori(?:i)?)\b/.test(text)) {
+        problem("excludeTalentTypes: use a negated talentTypes condition only for an explicitly excluded Talent type");
+        return z.NEVER;
+      }
+      const excluded: Condition = { not: { field: "talentTypes", value: excludeTalentTypes[0] } };
+      fields.condition = fields.condition ? { and: [excluded, fields.condition] } : excluded;
     }
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
