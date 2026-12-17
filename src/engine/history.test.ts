@@ -15,7 +15,7 @@ const data = testData({
     { id: "d", roles: ["lead"] },
   ],
   projects: [
-    { id: "series", type: "video_series", talents: ["c"] },
+    { id: "series", type: "video_series", talents: [["c", "host"]] },
     { id: "season", type: "live_show", parentId: "series", talents: ["c"] },
     { id: "episode", type: "episode", parentId: "season", talents: [["a", "guest"], "b"] },
     { id: "duet", type: "song", startDate: today, talents: [["a", "lead"], ["c", "featured"], ["b", "producer"]] },

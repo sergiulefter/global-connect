@@ -147,8 +147,12 @@ export function checkRecordRules(data: ActiveData): string[] {
       }
       visited.add(ancestor.id);
       if (project.type === "episode" && (ancestor === parent || ancestor.type === "video_series")) {
-        for (const hostId of hostsOf.get(ancestor.id) ?? []) {
-          if (!talentsOf.get(project.id)?.has(hostId)) {
+        const regular = hostsOf.get(ancestor.id) ?? [];
+        const credited = hostsOf.get(project.id) ?? [];
+        // Only an explicit host credit can document a substitute.
+        if (credited.some((id) => !regular.includes(id))) continue;
+        for (const hostId of regular) {
+          if (!credited.includes(hostId)) {
             const message = `the episode does not list "${hostId}", a host of "${ancestor.id}" (projectTalents.json)`;
             problems.push(problemAt("projects", i, "parentId", message));
           }

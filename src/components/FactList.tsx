@@ -28,7 +28,8 @@ export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "name
         <article className="grid min-w-0 gap-1 border-l-2 border-line-strong py-1 pl-3" key={credit.projectId}>
           <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-text-subtle">
             <time dateTime={credit.startDate}>{formatDate(credit.startDate, names.lang)}</time>
-            <span>{names.enumLabel("projectType", credit.type)}</span>
+            <span>{credit.appearanceOnly === "compilation" ? t("history.compilation")
+              : credit.appearanceOnly === "series_guest" ? t("history.seriesGuest") : names.enumLabel("projectType", credit.type)}</span>
             {credit.type === "brand_campaign" && <span>{t("history.demo")}</span>}
           </div>
           <h3 className="font-semibold [overflow-wrap:anywhere]">{names.project(credit.projectId)}</h3>

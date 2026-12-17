@@ -65,6 +65,11 @@ has that field.
 Each member: id, name, type, divisionId, divisionName, isExternal, reach,
 reachTrend, energyLevel, energyType, communicationStyle, fee.
 
+Talent history and factual credits can carry `appearanceOnly` with value
+`series_guest` or `compilation`. Show the distinction alongside the credit.
+Keep the full Project roster on the Project page. Talent history lists no
+co-participants for these credits and collaborators count only strong links.
+
 **GET /api/talents/{id}**
 Returns the Talent with all its fields and: division, genres, audience
 segments, skills, roles, platforms, `projects` (id, title, type, parentId,

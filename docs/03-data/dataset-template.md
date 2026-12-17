@@ -45,12 +45,22 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 | What | Count | Notes |
 |------|-------|-------|
 | video_series | 27 | 9 active, 18 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
-| episode | 97 | Each links to its parent and includes every Talent credited as a host on that parent. One BT Talks episode is held for host verification. |
+| episode | 97 | 96 individual episodes and one annotated Testul Poligraf Best Of compilation. Record each episode’s actual host for hosted series. One BT Talks episode is held for host verification. |
 | festival and live_show | 84 | NIBIRU and 79 programs, Beach, Please! and its two editions, and the 2024 Bucharest Gaming Week broadcast. |
 | brand_campaign | 10 | One per fictional Brand. Each has one Talent and Demonstration Values. |
 | song, music_video, film | 146 | Includes 34 songs, 93 music videos and 19 films. |
 | proposed Projects | 5 | Dated 2027, with Open Roles, required Skills and a Budget. Demonstration Values. |
 | Total | 369 | 865 Project–Talent credits. |
+
+The L6 API control that includes the Testul Poligraf compilation in the
+guest list now needs a history filter without `types: ["episode"]` to
+reproduce the full archive. The episode-only filter keeps the same 35
+guests and omits the montage from the supporting credits.
+
+The episode rule changes the L6 diagnostic for Alex Velea’s previous
+collaborators (case 6). BRomania, previously fourth at 68, shared only
+the series roster. Ursaru enters tenth at 56 with the recording
+`prj_alex_velea_ursaru_mala`. Keep the held-out controls unchanged.
 
 For the next Testul Poligraf casting, Returning Guests is off. Exclude
 each Talent already credited on an episode from both single and group

@@ -371,3 +371,13 @@ it("gives Pitch the confirmed requirements for each assigned Talent without asse
   expect(input).toContain(`Required for ${first}: Live Singing, Guest`);
   expect(input).not.toContain(`Required for ${second}:`);
 });
+
+it.each([["tal_albert_nbn", "tal_speak"], ["tal_alex_velea", "tal_bromania"]])(
+  "never gives Pitch a shared credit for %s and %s based on a montage or a series roster", (anchorId, value) => {
+    const card = cardOf({ anchorId, anchorType: "talent", condition: { field: "talentId", value } });
+    const text = pitchFacts(card, data, TODAY);
+    expect(text).toContain("no documented direct work together");
+    expect(text).not.toContain("Direct work together and credited roles:");
+    expect(text).not.toContain("TESTUL POLIGRAF BEST OF");
+  },
+);

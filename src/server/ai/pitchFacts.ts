@@ -1,3 +1,4 @@
+import { unavailableSeries } from "./pitchSeries";
 import { evidenceFor } from "../../engine/conditions";
 import { indexData } from "../../engine/indexData";
 import { projectHistory } from "../../engine/history";
@@ -24,7 +25,7 @@ const FORMAT_DESCRIPTION = 70;
 /** Names of the people already on a format the model is told. */
 const FORMAT_PEOPLE = 6;
 
-export function pitchFacts(body: PitchBody, data: ActiveData, today: string): string {
+export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blocked = unavailableSeries(body, data, today)): string {
   const { opportunity, query, language } = body;
   // For a partner search the credit that qualified this card can be older
   // than the pair's latest appearance. Reuse the Engine's exact role and date checks.
@@ -119,7 +120,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
   // one. Series, shows, festivals and films, not their episodes or editions;
   // the description is cut to its first words.
   const formats = data.projects
-    .filter((p) => FORMAT_TYPES.has(p.type) && p.parentId === null)
+    .filter((p) => FORMAT_TYPES.has(p.type) && p.parentId === null && !blocked.has(p.id))
     .map((p) => {
       const about = (p.description ?? "").replace(/\s+/g, " ").trim();
       const short = about.length > FORMAT_DESCRIPTION ? `${about.slice(0, FORMAT_DESCRIPTION).replace(/\s\S*$/, "")}…` : about;
@@ -150,6 +151,10 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
       const criteria = requirements(query.positions[i]);
       return criteria.length ? [`Required for ${w.talent(id).name}: ${w.listed(criteria)}`] : [];
     }),
+    "Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.",
+    ...(blocked.size && !opportunity.ideaType ? [
+      "Use only the formats still listed as destinations or invent an original one. Never send a guest back to a show mentioned only in past credits or connection paths.",
+    ] : []),
     "A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.",
     `What speaks for the proposal, the strongest first:\n${reasons.strong.join("\n") || "none"}`,
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,

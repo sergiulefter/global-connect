@@ -33,6 +33,7 @@ function ideaFormats(talentId: string, index: DataIndex, nonMusic = false): Idea
   for (const project of credits) {
     // Brands in the catalogue are fictional. Keep campaigns available by
     // explicit request without presenting them as creative experience.
+    if (index.history.compilation(project.id)) continue;
     if (project.type === "brand_campaign" || (nonMusic && !outsideMusic(project.type))) continue;
     const { id, startDate } = project;
     const lineup = index.history.lineup(id);

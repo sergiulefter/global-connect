@@ -92,3 +92,33 @@ it("lets Interpret use the previous series for an episode-only follow-up", async
   expect(model.sent).toHaveLength(1);
   expect(result.query.condition).toEqual({ history: { projectId: "prj_fs_292" } });
 });
+
+it("requires individual Testul Poligraf episodes for Albert and distinguishes a compilation lookup", async () => {
+  const credits = await lookup("Cu cine a fost Albert NBN în același episod din Testul Poligraf?");
+  expect(credits.map((f) => [f.talentId, f.credits.length])).toEqual([["tal_selly", 3]]);
+  expect(await lookup("Which guests were with Albert NBN in the same episode of Testul Poligraf?")).toEqual([]);
+  for (const text of ["Cine apare în Testul Poligraf Best Of?", "Who appeared in the Best Of of Testul Poligraf?"]) {
+    const archive = await lookup(text);
+    expect(archive).toHaveLength(4);
+    expect(archive.every((f) => f.credits[0].appearanceOnly === "compilation")).toBe(true);
+  }
+});
+
+it("pauses when only a series credit documents the guest", async () => {
+  const text = "Cu cine a fost Micutzu în același episod din Între Show-uri?";
+  const model = fakeModel();
+  const result = await interpret(text, data, date, model.callModel);
+  expect(model.sent).toHaveLength(0);
+  expect(result.warnings[0]?.params).toEqual({ reason: "missing_episode" });
+  expect(result.query.unverified).toEqual([text]);
+});
+
+it("counts a guest Role on the episode even if the model supplied a profile Role", async () => {
+  const question = "Ce invitați au apărut în cel puțin două episoade din DA BRAVO?";
+  const model = fakeModel({ intent: "facts", roles: ["guest"], condition: {
+    history: { projectId: "prj_da_bravo_bobonete", scope: "descendants", types: ["episode"], min: 2 },
+  } });
+  const result = await interpret(question, data, date, model.callModel);
+  expect(result.query.roles).toEqual([]);
+  expect(result.query.condition).toMatchObject({ history: { roles: ["guest"], min: 2 } });
+});

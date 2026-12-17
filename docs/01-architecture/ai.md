@@ -156,6 +156,15 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
+An explicit Best Of lookup can show a unique reviewed compilation for
+the named series. For a shared episode request, pause with
+`missing_episode` if the named Talent has no individual episode credit.
+Pitch may use series rosters as background only. Omit guest summaries and
+compilations from its selected work and direct evidence. A question about
+guests in multiple episodes requires the guest Role on each counted episode.
+Omit series that exclude a participant as a returning guest from possible
+Pitch destinations. Retry proposals to place them back on that show.
+
 For an unambiguous music video title, a joint director and producer lookup
 requires both credits. Ambiguous titles need clarification. Flag explicit
 requests for replacing a selected member, unsupported

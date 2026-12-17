@@ -9,7 +9,7 @@ const fixed = { anchorType: "talent", anchorId: "tal_x", resultType: "projects" 
 const open = { id: "prj_open", status: "active", type: "video_series" } as const;
 const input: TestData = {
   talents: [{ id: "tal_x", roles: ["guest", "host"], fee: 100 }, { id: "tal_y" }],
-  projects: [{ ...open, openRoles: [["guest", 1]], budget: 50, talents: ["tal_y"] }],
+  projects: [{ ...open, openRoles: [["guest", 1]], budget: 50, talents: [["tal_y", "host"]] }],
 };
 const search = (data: TestData, patch: QueryInput = {}) =>
   engineResultSchema.parse(runEngine(fillQueryDefaults({ ...fixed, ...patch }), testData(data), today));
@@ -54,7 +54,7 @@ it("uses separate Open Role slots and never fills in a different member", () => 
   expect(search({ ...data, projects: [{ ...open, talents: ["tal_y"] }] }, pair).opportunities).toEqual([]);
   expect(search({ ...data, restrictions: [["tal_x", "tal_y"]] }, pair).opportunities).toEqual([]);
   expect(search({ ...data, restrictions: [["tal_x", "tal_z"], ["tal_y", "tal_z"]],
-    projects: [{ ...open, talents: ["tal_z"] }] }, pair).hidden.restriction).toBe(1);
+    projects: [{ ...open, talents: [["tal_z", "host"]] }] }, pair).hidden.restriction).toBe(1);
 });
 
 it("checks availability and filters on every additional Talent", () => {

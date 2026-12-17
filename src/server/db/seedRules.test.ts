@@ -105,11 +105,14 @@ describe("the rules across records (data-model.md)", () => {
     expect(checkRecordRules(broken((d) => d.projects.push({ ...empty, status: "proposed" })))).toEqual([]);
   });
 
-  it("an episode lists every host of its series again; other people of the series need not be on it", () => {
+  it("a hosted series needs the actual episode host, who can be a substitute", () => {
     const noHost = broken((d) => d.projectTalents.splice(1, 1));
     expect(checkRecordRules(noHost)).toEqual([
       'projects.json: row 2, parentId: the episode does not list "tal_a", a host of "prj_show" (projectTalents.json)',
     ]);
+    const substitute = structuredClone(noHost);
+    substitute.projectTalents[1].role = "host";
+    expect(checkRecordRules(substitute)).toEqual([]);
     const producerOnly = broken((d) => {
       d.projectTalents[0].role = "producer";
       d.projectTalents.splice(1, 1);

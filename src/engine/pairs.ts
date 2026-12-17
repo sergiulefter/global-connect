@@ -52,7 +52,7 @@ function projectConnectionValue(
   let points = 6;
   for (const id of shared) {
     if (parents.has(id) || id === anchorId || index.history.ancestors(id).has(anchorId)) continue;
-    points += index.talentsOn(id).size <= 3 ? 6 : 1;
+    points += index.teamOn(id).size <= 3 ? 6 : 1;
   }
   return fraction(Math.min(points, max), max);
 }

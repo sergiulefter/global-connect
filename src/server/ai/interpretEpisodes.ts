@@ -1,9 +1,10 @@
+import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
-import { fillQueryDefaults } from "../../shared/query";
+import { fillQueryDefaults, type QueryInput } from "../../shared/query";
 import { wordPattern } from "./interpretEvidence";
-import { seriesIn, twoShows, words } from "./interpretSeries";
+import { episodeIds, seriesIn, twoShows, words } from "./interpretSeries";
 import { refusal } from "./interpretScope";
 
 // Read catalogue titles, never numbers inside an id, a date or a guest's name.
@@ -19,7 +20,7 @@ export function numberedEpisode(question: string, data: ActiveData) {
   if (series.length !== 1 || number.test(text.replace(marker[0], " "))) return null;
   const [parent] = series;
   const matches = data.projects.filter((p) => {
-    if (p.type !== "episode" || p.parentId !== parent.id) return false;
+    if (p.type !== "episode" || isCompilation(p) || p.parentId !== parent.id) return false;
     const candidate = number.exec(words(p.title));
     return candidate && Number(candidate[2]) === Number(marker[2]) && (!marker[1] || marker[1] === candidate[1]);
   });
@@ -28,8 +29,32 @@ export function numberedEpisode(question: string, data: ActiveData) {
   return { id: matches[0].id, rest };
 }
 
+// A general ability to guest says nothing about the Role in a given episode.
+export function episodeGuestRole(text: string, fields: QueryInput) {
+  if (fields.intent !== "facts" || !fields.condition || !("history" in fields.condition)) return;
+  if (!/^(?:ce invitati au (?:aparut|fost|participat)|which guests (?:have )?appeared)\b.*\b(?:episoade|episodes)\b/.test(text)) return;
+  const h = fields.condition.history;
+  if (h.types?.length !== 1 || h.types[0] !== "episode" || h.roles?.some((role) => role !== "guest")) return;
+  h.roles = ["guest"];
+  if (fields.roles?.length === 1 && fields.roles[0] === "guest") fields.roles = [];
+}
+
 function facts(condition: Condition): InterpretAnswer {
   return { query: fillQueryDefaults({ intent: "facts", condition }), warnings: [] };
+}
+
+// Only resolve an explicitly requested compilation with one exact series
+// reference. Never use a compilation as a substitute for an episode.
+function compilationQuestion(text: string, data: ActiveData, question: string) {
+  const request = /^(?:cine (?:apare|a aparut|a fost) in|who (?:appears|appeared|was) in) (?:the )?(?:compilatia |compilation )?(.+)$/.exec(text);
+  if (!request) return;
+  const title = request[1].replace(/^best of(?: ul)? (?:din |de la |of )?/, "").replace(/ best of$/, "");
+  if (title === request[1]) return;
+  const series = seriesIn(title, data).filter((s) => s.alias === title);
+  if (series.length !== 1) return;
+  const records = data.projects.filter((p) => p.parentId === series[0].id && isCompilation(p));
+  if (records.length !== 1) return refusal(question, "clarify");
+  return facts({ history: { projectId: records[0].id, scope: "self" } });
 }
 
 function sharedEpisode(text: string, data: ActiveData, question: string) {
@@ -39,7 +64,10 @@ function sharedEpisode(text: string, data: ActiveData, question: string) {
   const names = data.talents.filter((t) => words(t.name) === who[2]);
   if (series.length !== 1 || names.length !== 1) return;
   const projectId = series[0].id;
-  if (!data.projects.some((p) => p.type === "episode" && p.parentId === projectId)) return refusal(question, "missing_credits");
+  const episodes = episodeIds(data, projectId);
+  if (!data.projectTalents.some((c) => c.talentId === names[0].id && episodes.has(c.projectId))) {
+    return refusal(question, "missing_episode");
+  }
   const history: HistoryFilter = { projectId, scope: "descendants", types: ["episode"], status: "finished", withTalentId: names[0].id };
   if (/invitati|guests/.test(who[1])) history.roles = ["guest"];
   return facts({ history });
@@ -61,5 +89,5 @@ export function episodeQuestion(question: string, data: ActiveData, hasContext =
       return facts({ history: { projectId: episode.id } });
     }
   }
-  return twoShows(text, data, question) ?? sharedEpisode(text, data, question);
+  return compilationQuestion(text, data, question) ?? twoShows(text, data, question) ?? sharedEpisode(text, data, question);
 }

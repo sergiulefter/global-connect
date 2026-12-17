@@ -40,9 +40,11 @@ export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[
 
   const roleOn = new Map(mine(data.projectTalents).map((l) => [l.projectId, l.role]));
   const history = data.projects.filter((p) => roleOn.has(p.id));
-  const othersOn = (projectId: string) => data.projectTalents.filter((l) => l.projectId === projectId && l.talentId !== id).map((l) => l.talentId);
-
   const credits = projectHistory(data.projects, today);
+  const othersOn = (projectId: string) => credits.appearanceOnly(projectId, roleOn.get(projectId)!) ? [] :
+    data.projectTalents.filter((l) => l.projectId === projectId && l.talentId !== id &&
+      !credits.appearanceOnly(projectId, l.role)).map((l) => l.talentId);
+
   const brandProjects = countOf(history.filter((p) => credits.realized(p.id)).flatMap((p) => (p.brandId === null ? [] : [p.brandId])));
   const shared = countOf(history.filter((p) => credits.direct(p.id)).flatMap((p) => othersOn(p.id)));
 
@@ -56,9 +58,11 @@ export function buildTalentPage(id: string, data: ActiveData, pending: Proposal[
     platforms: inPlatformOrder(mine(data.talentPlatforms).map((l) => l.platform)),
     projects: [...history].sort(newestFirst).map((p) => {
       const brand = brandOf(p.brandId);
+      const appearanceOnly = credits.appearanceOnly(p.id, roleOn.get(p.id)!);
       return {
         ...projectItem(p),
         parentId: p.parentId,
+        ...(appearanceOnly && { appearanceOnly }),
         ...(credits.lineup(p.id) && { lineup: true }),
         role: roleOn.get(p.id)!,
         brand: brand === undefined ? null : { id: brand.id, name: brand.name },

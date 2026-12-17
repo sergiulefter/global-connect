@@ -1,4 +1,4 @@
-import { episodeQuestion } from "./interpretEpisodes";
+import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import type { Condition } from "../../shared/condition";
@@ -145,6 +145,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (individualCasting(question, fields)) fields.resultType = "people";
       normalizeCasting(question, fields);
       historicalCredits(text, fields, partner);
+      episodeGuestRole(text, fields);
     }
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
