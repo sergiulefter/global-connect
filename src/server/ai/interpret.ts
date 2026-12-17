@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
-import { individualCasting, narrowHistory, separateHistory } from "./interpretConditions";
+import { individualCasting, musicCredits, narrowHistory, separateHistory } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -116,6 +116,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
       normalizeCasting(question, fields);
+      musicCredits(question, fields);
     }
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);

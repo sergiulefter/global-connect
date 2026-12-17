@@ -93,3 +93,29 @@ export function narrowHistory(question: string, before: Condition, after: Condit
       ("and" in after && after.and.some((part) => JSON.stringify(part) === JSON.stringify(before)))) return after;
   return { and: [before, after] };
 }
+
+/** Actual music credits live on Projects. A profile skill cannot establish
+ * billing, and a production credit does not establish a vocal performance. */
+export function musicCredits(question: string, fields: QueryInput) {
+  if (fields.intent !== "facts") return;
+  const text = plain(question);
+  const condition = fields.condition;
+  const song = /\b(?:piesa|piese|piesele|melodie|melodii|songs?|tracks?)\b/.test(text);
+  const video = /\b(?:videoclip\w*|music videos?)\b/.test(text);
+  if (!song && !video) return;
+  const featured = /\b(?:credit(?:ul)? (?:de )?featured|featured credit|credited as (?:a )?featured)\b/.test(text);
+  const skill = "skl_music_feature_credit";
+  const tag = condition && "field" in condition && condition.field === "skillIds" && condition.value === skill;
+  if (featured && (tag || (!condition && fields.skillIds?.includes(skill)))) {
+    if (fields.skillIds) fields.skillIds = fields.skillIds.filter((id) => id !== skill);
+    fields.condition = { history: { roles: ["featured"], types: song && video ? ["song", "music_video"] : song ? ["song"] : ["music_video"] } };
+    return;
+  }
+  if (!condition || !("history" in condition)) return;
+  const h = condition.history;
+  if (!h.withTalentId || !h.types?.every((type) => type === "song" || type === "music_video")) return;
+  if (/\b(?:cu cine a (?:cantat|lansat)|who (?:did|has) .+ (?:sing|sung|released?) (?:.+? )?with)\b/.test(text)) {
+    h.roles ??= ["lead", "featured"];
+    h.withRoles ??= ["lead", "featured"];
+  }
+}
