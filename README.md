@@ -77,8 +77,8 @@ All three jobs use one [model client](src/server/ai/modelClient.ts). The Engine 
 Use **Node.js 24** and **npm 11**. The [stack guide](docs/01-architecture/stack.md) records the tool versions, and the [lockfile](package-lock.json) pins dependencies.
 
 ```sh
-git clone https://github.com/sergiulefter/proiect-global.git
-cd proiect-global
+git clone https://github.com/sergiulefter/global-connect.git
+cd global-connect
 npm ci
 npm run dev
 ```
