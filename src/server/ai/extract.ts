@@ -7,7 +7,7 @@ import { ProposalRefusal, readChange, type ChangeInput } from "../proposals/chan
 import type { Draft } from "../proposals/store";
 import { summaryOf } from "../proposals/summary";
 import { extractSystemMessage, extractUserMessage } from "./extractPrompt";
-import { plain } from "./interpretEvidence";
+import { plain, wordPattern } from "./interpretEvidence";
 import type { callModel } from "./modelClient";
 import { sentenceCount } from "./sentences";
 
@@ -191,9 +191,15 @@ export async function extractFromStore(
   });
   const { data } = await read();
   const safe = changes.filter((change) => {
-    if (change.kind !== "remove_unavailability") return true;
+    if (change.kind !== "remove_unavailability" && change.kind !== "add_unavailability") return true;
     const talent = data.talents.find((t) => t.id === change.talentId);
-    return talent && asked.data.talents.some((t) => t.id === talent.id && t.name === talent.name) && unrestrictedReturn(text, talent.name);
+    if (!talent || !asked.data.talents.some((t) => t.id === talent.id && t.name === talent.name)) return false;
+    if (change.kind === "remove_unavailability") return unrestrictedReturn(text, talent.name);
+    // An affirmative statement is sometimes misread as a new blocked day.
+    const available = /^\s+(?:(?:e|este|va fi) (?:din nou |iar )?(?:disponibila?|libera?)|(?:is|will be) (?:now |once again )?(?:available|free))\b/;
+    const source = plain(text);
+    return !Array.from(source.matchAll(wordPattern(plain(talent.name)))).some((mention) =>
+      available.test(source.slice(mention.index + mention[0].length)));
   });
   return draftsOf(safe, data, today, language).drafts;
 }

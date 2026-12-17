@@ -267,7 +267,10 @@ Proposal, accepted or dropped together, so that fields that depend on each
 other (External and its Division) are checked together. A change
 that points to a record that does not exist is dropped. For
 `remove_unavailability` one Proposal is made per unavailability record of
-that Talent that ends on or after today.
+that Talent that ends on or after today. Require an explicit, unrestricted
+return to availability in the original text. A partial return cannot be
+represented by this change. Drop it and reject attempts to turn affirmative
+availability into a new blocked period.
 
 Examples (entered on 2026-12-13):
 
