@@ -9,7 +9,7 @@ import { plain } from "./interpretEvidence";
 /** Interpret knows whether this is a casting request. The manual Query
  * default of a pair still applies to an empty search and group constraints. */
 export function individualCasting(question: string, fields: QueryInput) {
-  if (fields.resultType === "ideas" || fields.resultType === "projects" || fields.anchorType || fields.intent === "facts" || fields.roleSlots?.length ||
+  if (fields.resultType === "ideas" || fields.resultType === "projects" || fields.anchorType || fields.intent === "facts" || fields.roleSlots?.length || fields.groupConditions?.length ||
       fields.differentDivisions || fields.groupSize || (fields.collaboration && fields.collaboration !== "any")) return false;
   const text = plain(question).replace(/\b(?:din grup|from (?:the |our )?group)\b/g, "");
   if (/\b(?:groups?|teams?|duos?|trios?|pairs?|together|grupuri|grup|echip[ae]|duet|perech[ei]|impreuna)\b/.test(text)) return false;

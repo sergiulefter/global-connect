@@ -112,7 +112,6 @@
   "warnings.clarify": "I couldn’t identify a single project. Include the full title and artist.",
   "warnings.missing_credits": "The available credits don’t confirm all the requested roles. Try asking about performance, direction or production.",
   "warnings.selection": "I can’t keep someone by their position in the list. Use their name to start a new search.",
-  "warnings.group_requirement": "Filters apply to each member. I can’t require a skill for just part of a group.",
   "warnings.pair_history": "I can show one person’s collaborators and their recorded roles. Search using one of the two names.",
   "warnings.feasibility": "Demo fees, availability and exclusivities cannot confirm a booking. Check these details with the team.",
   "warnings.capacity": "This project has fewer guest openings than requested for the same episode. Try a smaller group.",

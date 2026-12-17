@@ -60,6 +60,7 @@ function refined(current: Query, changes: QueryFields): QueryFields {
     delete base.resultType;
     delete base.goal;
     delete base.roleSlots;
+    delete base.groupConditions;
     delete base.additionalTalentIds;
   }
   if (changes.resultType && changes.resultType !== "projects") delete base.additionalTalentIds;
@@ -67,6 +68,7 @@ function refined(current: Query, changes: QueryFields): QueryFields {
       (changes.resultType === "projects" || current.resultType === "projects")) delete base.goal;
   if (changes.resultType === "people" || changes.resultType === "projects") {
     delete base.roleSlots;
+    delete base.groupConditions;
     delete base.differentDivisions;
   }
   return { ...base, ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)) };
@@ -121,7 +123,14 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
-    const recovered = history?.names ?? [];
+    // A missing reference changes the meaning of the whole counted rule.
+    // Never strip a leaf and then count a broader set of members.
+    const unavailable = fields.groupConditions?.flatMap(({ condition }) => {
+      const check = separateHistory(condition, data, today);
+      return check.campaign || check.names.length ? [check] : [];
+    }) ?? [];
+    if (unavailable.length) delete fields.groupConditions;
+    const recovered = [...(history?.names ?? []), ...unavailable.flatMap((check) => check.names)];
     for (const id of recovered) {
       // Only a literal name from this question may replace an invalid id.
       if (!hasWords(plain(question), plain(id)) || /^(brd|prj|tal)_/.test(id)) {
@@ -141,7 +150,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const asked = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
-        projectType: null, budget: null, differentDivisions: false, roleSlots: [], additionalTalentIds: [], collaboration: "any" });
+        projectType: null, budget: null, differentDivisions: false, roleSlots: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
     }
     for (const phrase of fields.unverified ?? []) {
       if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {
@@ -155,7 +164,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (![...paused].some((phrase) => hasWords(plain(phrase), plain(name)))) paused.add(name);
     }
     if (missingCampaign && ![...paused].some((phrase) => /nibiru/i.test(phrase))) paused.add(question);
-    if (history?.campaign && !paused.size) paused.add(question);
+    if ((history?.campaign || unavailable.some((check) => check.campaign)) && !paused.size) paused.add(question);
     if (paused.size) asked.unverified = [...paused];
     // An unresolved name occasionally becomes a bare EXISTS. Do not retain
     // this placeholder or erase an earlier search on a paused refinement.

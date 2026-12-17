@@ -1,6 +1,7 @@
+import { groupCountProblems } from "./interpretGroups";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
-import { leaves, type Condition } from "../../shared/condition";
+import { leaves, queryConditions, type Condition } from "../../shared/condition";
 import { fillQueryDefaults, type Query } from "../../shared/query";
 import { hasWords, plain, wordPattern } from "./interpretEvidence";
 import { mentionedTalents, refusal } from "./interpretScope";
@@ -33,10 +34,6 @@ export function unsupportedRequest(question: string, data: ActiveData) {
   const text = plain(question);
   if (/\b(?:pastreaza|schimba|inlocuieste|keep|replace|swap)\b.*\b(?:primul|prima|al doilea|a doua|first|second|third)\b/.test(text)) {
     return refusal(question, "selection");
-  }
-  if (/\b(?:doi|doua|trei|two|three|[23]) (?:[\w-]+ ){0,5}(?:invitati|persoane|oameni|guests|people)\b/.test(text) &&
-      /\b(?:(?:(?:cel putin|cel mult|exact) )?unul (?:dintre (?:ei|invitati) )?sa|(?:at least |at most |exactly )?one (?:of them |guest )?(?:must|should|has to|can))\b/.test(text)) {
-    return refusal(question, "group_requirement");
   }
   if (/\b(?:a scris|a compus|co-wrote|write it|wrote (?:it|the (?:song|lyrics)))\b/.test(text) &&
       /\b(?:cantat|piesa|melodia|sing|song|lyrics|music)\b/.test(text)) {
@@ -101,9 +98,9 @@ const counts: Record<string, number> = { un: 1, o: 1, one: 1, doi: 2, doua: 2, t
 export function constraintProblems(question: string, q: Query, data: ActiveData, previous?: Query) {
   if (q.unverified.length) return [];
   const text = plain(question);
-  const conditions = q.condition ? leaves(q.condition) : [];
+  const conditions = queryConditions(q).flatMap(leaves);
   const histories = conditions.flatMap((c) => "history" in c ? [c.history] : []);
-  const problems: string[] = [];
+  const problems = groupCountProblems(text, q, previous);
   if (contradiction(q)) problems.push("condition: the same requirement is both mandatory and excluded");
   if (q.intent !== "facts" && /^(?:cu cine a (?:cantat|lansat|lucrat|colaborat)|cine a (?:aparut|cantat|avut|participat|lucrat|colaborat)|who (?:has (?:appeared|sung|worked|released)|appeared|sang|worked|released))\b/.test(text) &&
       !/\b(?:recomanda|caut|potrivit|recommend|would|could|should)\b/.test(text)) {
@@ -111,7 +108,7 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
   }
   if (/\b(?:nu a (?:mai )?(?:colaborat|lucrat) cu|never (?:worked|collaborated) with|has not worked with)\b/.test(text)) {
     const named = mentionedTalents(text, data);
-    if (named.size === 1 && (!q.condition || !excludesPartner(q.condition, [...named][0]))) {
+    if (named.size === 1 && !queryConditions(q).some((c) => excludesPartner(c, [...named][0]))) {
       problems.push("condition: require zero previous collaborations with the named Talent");
     }
   }

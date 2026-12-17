@@ -9,6 +9,7 @@ type Prompt = {
 export type EvaluationCase = Prompt & { id: string; language: Language } & Expectation;
 type Expectation = (
   | { kind: "facts"; query: Query; expected: string[] }
+  | { kind: "groups"; query: Query }
   | { kind: "pause"; reason: string }
   | { kind: "revision"; forbidden: RegExp; required: RegExp[]; previous: string }
 );
@@ -73,7 +74,10 @@ function scenarios(n: number) {
     pause("A cântat Irina Rimes pe Nota de plată sau a scris la piesă?", "Did Irina Rimes sing on Nota de plată or write it?", "writing credits"),
     pause("Petre Ștefan și Albert NBN au doar apariții la festivaluri împreună?", "Have Petre Ștefan and Albert NBN only shared festival lineups?", "pair verification"),
     pause("Cine nu a făcut campanie pentru NIBIRU?", "Who has never worked on a NIBIRU campaign?", "campaign coverage"),
-    pause(casting[0], casting[1], "group minimum"),
+    { kind: "groups", text: casting[n], query: fillQueryDefaults({
+      anchorType: "project", anchorId: "prj_testul_poligraf", resultType: "groups", roles: ["guest"],
+      groupConditions: [{ operator: "at_least", count: 1, condition: { field: "skillIds", value: "skl_improvisation" } }],
+    }) },
     pause("Păstrează primul invitat, schimbă doar al doilea și evită comedia de stand-up.",
       "Keep the first guest, replace only the second and avoid stand-up comedy.", "selected members", casting),
     pause("Vreau un duet de 30 de secunde pentru The Motans și Delia. Fără public, fără vot.",
