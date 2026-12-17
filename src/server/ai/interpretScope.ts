@@ -125,8 +125,16 @@ export function historyIdentityProblems(question: string, query: Query, data: Ac
   const subjects = (q: Query) => (q.condition ? leaves(q.condition) : []).flatMap((leaf) =>
     "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
   const ids = subjects(query);
-  if (!ids.length) return [];
-  const named = mentionedTalents(plain(question), data);
+  const text = plain(question);
+  const partnerQuestion = query.intent === "facts" && !query.unverified.length &&
+    /^(?:cu cine a (?:cantat|lansat|colaborat|lucrat)|who (?:did|has) .+ (?:sing|sung|released?|collaborated?|work(?:ed)?) (?:.+? )?with)\b/.test(text);
+  if (!ids.length && !partnerQuestion) return [];
+  const named = mentionedTalents(text, data);
+  if (partnerQuestion && named.size === 1) {
+    const partners = query.condition && leaves(query.condition).some((leaf) =>
+      "history" in leaf && leaf.history.withTalentId && named.has(leaf.history.withTalentId));
+    if (!partners) return ["condition: keep the named Talent as the collaborator in history.withTalentId"];
+  }
   const known = new Set(named);
   if (previous) {
     for (const id of subjects(previous)) known.add(id);

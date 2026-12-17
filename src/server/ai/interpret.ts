@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
-import { individualCasting, musicCredits, narrowHistory, separateHistory } from "./interpretConditions";
+import { individualCasting, musicCredits, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -166,6 +166,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
+      return z.NEVER;
+    }
+    if (subset && previous && widensSubset(previous, complete.data)) {
+      problem("mode: a subset must preserve all existing filters and exclusions. Write only fields that narrow the results.");
       return z.NEVER;
     }
     const problems = [

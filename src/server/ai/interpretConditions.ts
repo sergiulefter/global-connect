@@ -2,7 +2,7 @@ import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
 import { leaves, type Condition } from "../../shared/condition";
-import type { QueryInput } from "../../shared/query";
+import type { Query, QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
 /** Interpret knows whether this is a casting request. The manual Query
@@ -67,6 +67,21 @@ export function separateHistory(
   return { condition: omit(condition, blocked), names: [...names], campaign };
 }
 
+/** Explicit subsets may further restrict an OR filter but never clear it.
+ * Skills and exclusions are cumulative, so every old item must remain. */
+export function widensSubset(before: Query, after: Query) {
+  if (after.intent !== "facts" || (!before.includeExternal && after.includeExternal)) return true;
+  for (const key of ["excludeTalentIds", "skillIds", "unverified"] as const) {
+    if (before[key].some((id) => !after[key].includes(id))) return true;
+  }
+  for (const key of ["talentTypes", "divisionIds", "genreIds", "audienceSegmentIds",
+    "roles", "platforms", "energyLevels", "communicationStyles"] as const) {
+    const allowed = new Set<string>(before[key]);
+    if (allowed.size && (!after[key].length || after[key].some((id) => !allowed.has(id)))) return true;
+  }
+  return false;
+}
+
 /** "Among them" restricts the previous result. A period on a single credit
  * must qualify that same credit, not a second, unrelated collaboration. */
 export function narrowHistory(question: string, before: Condition, after: Condition): Condition {
@@ -108,7 +123,8 @@ export function musicCredits(question: string, fields: QueryInput) {
   const tag = condition && "field" in condition && condition.field === "skillIds" && condition.value === skill;
   if (featured && (tag || (!condition && fields.skillIds?.includes(skill)))) {
     if (fields.skillIds) fields.skillIds = fields.skillIds.filter((id) => id !== skill);
-    fields.condition = { history: { roles: ["featured"], types: song && video ? ["song", "music_video"] : song ? ["song"] : ["music_video"] } };
+    const credit: Condition = { history: { roles: ["featured"], types: song && video ? ["song", "music_video"] : song ? ["song"] : ["music_video"] } };
+    fields.condition = /\b(?:nu a avut|n-a avut|never|was not|wasn't|without)\b/.test(text) ? { not: credit } : credit;
     return;
   }
   if (!condition || !("history" in condition)) return;
