@@ -6,9 +6,14 @@ import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 
 export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
 export type Measurement = {
-  id: string; kind: EvaluationCase["kind"]; pass: boolean; ms: number;
+  id: string; kind: EvaluationCase["kind"] | "strict" | "worked"; pass: boolean; ms: number;
   intent?: boolean; identities?: boolean; history?: boolean; exactQuery?: boolean;
   results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
+  set?: "diagnostic" | "control"; limitation?: string; warnings?: string[]; cached?: boolean;
+  order?: boolean; scores?: boolean; evidence?: boolean; pitchEvidence?: boolean;
+  ranking?: { id: string; score: number }[]; expectedRanking?: { id: string; score: number }[];
+  credits?: { id: string; eligible: string[]; shown: string[] }[];
+  entries?: { id: string; credits: string[] }[];
   error?: string; actual?: Query; ids?: string[]; pitch?: string;
 };
 
@@ -87,7 +92,9 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
 
 export function summarize(rows: Measurement[]) {
   const times = rows.filter((r) => !r.error).map((r) => r.ms).sort((a,b) => a - b);
-  const metrics = ["intent", "identities", "history", "exactQuery", "results", "refinement", "paused", "revisionCheck"] as const;
+  const metrics = rows.some((r) => r.set)
+    ? ["intent", "identities", "exactQuery", "results", "order", "scores", "evidence", "pitchEvidence", "paused"] as const
+    : ["intent", "identities", "history", "exactQuery", "results", "refinement", "paused", "revisionCheck"] as const;
   return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,
     medianMs: times[Math.floor(times.length / 2)] ?? null, p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
     metrics: Object.fromEntries(metrics.map((key) => [key, { passed: rows.filter((r) => r[key]).length,

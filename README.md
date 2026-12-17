@@ -157,6 +157,14 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
 
+### L6 evaluation
+
+Run `npm run test:catalogue -- --suite=l6` against the app on the L6 catalogue. It checks 12 rankings and two guest searches without inference. The December 17, 2026 rankings are fixed in the [handoff cases](src/engine/l6.cases.json). On other dates the runner recomputes them from the seed using the reference Queries.
+
+After [verifying the warm local models](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review), add `--live --report=/tmp/l6.json` for all 16 Romanian questions. Each starts a new conversation. The last two cases require a safe pause because the available credits cannot establish the answer. Use `--set=diagnostic` for development. Reserve `--set=control` for independent verification. Case numbers stay fixed when filtering. L6 runs separately from `--suite=all`.
+
+Check Query equality, Talent IDs, order, scores and credit evidence separately. The runner checks the context for every ranked card and requests a Pitch for the actual first result. Read the generated ideas in the private report for unsupported claims, respect for the brief and creative usefulness. Automated checks cannot assess those qualities. A failed check gives a nonzero exit status.
+
 ### Maintain the Store
 
 Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
