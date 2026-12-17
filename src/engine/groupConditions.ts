@@ -4,11 +4,12 @@ import type { DataIndex } from "./indexData";
 
 /** A Talent may occur in thousands of triples. Evaluate each criterion once
  * per Talent, then only count the members of each proposed group. */
-export function countedMembers(conditions: GroupCondition[], index: DataIndex) {
+export function countedMembers(conditions: GroupCondition[], index: DataIndex, fixedId: string | null = null) {
   const rules = conditions.map(({ operator, count, condition }) => {
     const confirmed = new Set<string>();
     const unknown = new Set<string>();
     for (const id of index.talentIds) {
+      if (id === fixedId) continue;
       const result = evaluate(id, condition, index);
       if (result === true) confirmed.add(id);
       if (result === null) unknown.add(id);

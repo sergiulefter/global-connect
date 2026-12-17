@@ -304,7 +304,10 @@ genres, audience segments, Platforms, skills, Persona fields, External or
 not, and up to three selected Projects with title, type and Role). Count
 up to two realized direct credits shared by the selected Talents toward
 each participant's limit. Name each shared title once with the credited
-roles. Prioritize the requested format and joint vocal work for music.
+roles. For a position, tell Pitch the assigned Talent and mandatory
+positive Role, Skill, Genre and Platform criteria. Keep alternatives,
+exclusions and history filters out of these assignment facts.
+Prioritize the requested format and joint vocal work for music.
 Fill remaining slots by format relevance and recency, with at most one
 lineup per festival family for each member. Also include the
 Anchor when there is one (kind, name; for a Talent the same fields as a
@@ -403,7 +406,7 @@ versions of a card in the order they were written and shows one at a time
 
 ## Historical questions
 
-Interpret writes intent, condition, groupConditions, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. For a quantified subset of a group put the criterion in groupConditions only. “Unul să” and “one must” require at least one, while “doar unul” and “only one” require exactly one. Count historical credits inside the condition and members outside it. A changed list replaces the earlier list. Clear group conditions on a new Anchor or when leaving groups and ideas. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
+Interpret writes intent, condition, positions, groupConditions, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. For a quantified subset of a group put the criterion in groupConditions only. “Unul să” and “one must” require at least one, while “doar unul” and “only one” require exactly one. Count historical credits inside the condition and members outside it. A changed list replaces the earlier list. Use positions for distinct people such as “one … the other” or two separately described profiles. Independent minimum counts may overlap. Only proposed partners satisfy positions and member counts. Preserve each position on refinement unless changed. Clear positions and group conditions on a new Anchor or when leaving groups and ideas. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
 
 ### Out of scope
 

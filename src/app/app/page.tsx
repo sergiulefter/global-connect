@@ -22,6 +22,7 @@ import { Notice } from "@/components/Notice";
 import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
+import { PositionShortage } from "@/components/Positions";
 import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/query-chips";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Select, type SelectItem } from "@/components/Select";
@@ -43,7 +44,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
-  "condition", "intent", "profile", "roleSlots", "groupConditions", "unverified",
+  "condition", "intent", "profile", "roleSlots", "positions", "groupConditions", "unverified",
   "period",
   "collaboration",
   "includeExternal",
@@ -356,7 +357,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, intent: "rank", additionalTalentIds: [], roleSlots: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, intent: "rank", additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -364,7 +365,9 @@ export default function AskPage() {
   const resultValue = !query ? "explore" : query.resultType === "ideas" ? `idea${query.groupSize}` : query.resultType === "groups" ? `g${query.groupSize}` : query.resultType;
   const groupsAllowed = !query?.anchorType || query.anchorType === "talent" || query.anchorType === "project";
 
-  const needsThree = query?.groupConditions.some((rule) => rule.count > 2);
+  const pairPlaces = query?.anchorType === "talent" ? 1 : 2;
+  const needsThree = !!query && (query.groupConditions.some((rule) => rule.count > pairPlaces) ||
+    query.positions.length > pairPlaces || query.roleSlots.length > pairPlaces);
   const resultOptions = [
     { value: "explore", label: t("globe.explore") },
     { value: "people", label: t("ask.resultPeople") },
@@ -376,12 +379,11 @@ export default function AskPage() {
     setOpenId(null);
     setPinnedId(null);
     const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
-    if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], groupConditions: [], differentDivisions: false });
-    else if (v === "people") update({ resultType: v, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], groupConditions: [], differentDivisions: false });
+    if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
+    else if (v === "people") update({ resultType: v, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
     else {
       const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
-      update({ intent: "rank", additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize,
-        roleSlots: query?.roleSlots.slice(0, groupSize) ?? [] });
+      update({ intent: "rank", additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize });
     }
   };
 
@@ -602,6 +604,9 @@ export default function AskPage() {
             </div>
           ) : data.facts ? (
             <FactList key={answer?.key} rows={data.facts} names={names} meta={meta} t={t} />
+          ) : data.positionIssue ? (
+            <PositionShortage query={data.query} issue={data.positionIssue} labels={{ meta, names, t }}
+              edit={() => setFiltersOpen(true)} />
           ) : list.length === 0 ? (
             <EmptyState
               text={t(data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}
@@ -629,7 +634,7 @@ export default function AskPage() {
                   {i === 0 && view !== "filtered" ? (
                     <FirstCard
                       o={o}
-                      rules={data.query.groupConditions}
+                      positions={data.query.positions} rules={data.query.groupConditions}
                       list={list}
                       meta={meta}
                       t={t}
@@ -643,7 +648,7 @@ export default function AskPage() {
                   ) : (
                     <OpportunityRow
                       o={o}
-                      rules={data.query.groupConditions}
+                      positions={data.query.positions} rules={data.query.groupConditions}
                       list={list}
                       meta={meta}
                       t={t}
@@ -853,7 +858,7 @@ export default function AskPage() {
                     <div className="px-6 pt-8 pb-6">
                       <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                       <div className="mt-6">
-                        <CardDetail o={opened} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                        <CardDetail o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                       </div>
                     </div>
                   </motion.div>
@@ -912,7 +917,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail o={opened} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

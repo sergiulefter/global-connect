@@ -81,6 +81,16 @@ function contradiction(q: Query) {
   return [...positive].some((key) => negative.has(key));
 }
 
+function excludesTalent(condition: Condition, id: string, negated = false): boolean {
+  if ("not" in condition) return excludesTalent(condition.not, id, !negated);
+  if ("and" in condition || "or" in condition) {
+    const children = "and" in condition ? condition.and : condition.or;
+    return ("and" in condition) !== negated ? children.some((c) => excludesTalent(c, id, negated))
+      : children.every((c) => excludesTalent(c, id, negated));
+  }
+  return negated && "field" in condition && condition.field === "talentId" && condition.value === id;
+}
+
 function excludesPartner(c: Condition, id: string, negated = false): boolean {
   if ("not" in c) return excludesPartner(c.not, id, !negated);
   if ("and" in c || "or" in c) {
@@ -101,6 +111,18 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
   const conditions = queryConditions(q).flatMap(leaves);
   const histories = conditions.flatMap((c) => "history" in c ? [c.history] : []);
   const problems = groupCountProblems(text, q, previous);
+  // An explicitly fixed Talent takes a place outside the partner pools.
+  // Placing that Talent in a position would let them satisfy other rules.
+  const fixed = /\b(?:trio|duo|duet|pereche|pair) (?:cu|with) (.+)/.exec(text);
+  if (fixed && q.intent === "rank" && (q.positions.length || q.groupConditions.length || q.roleSlots.length)) {
+    const named = [...mentionedTalents(fixed[1], data)].find((id) => {
+      const talent = data.talents.find((t) => t.id === id)!;
+      return fixed[1].search(wordPattern(plain(talent.name))) === 0;
+    });
+    if (named && (q.anchorType !== "talent" || q.anchorId !== named)) {
+      problems.push("anchorId: keep the named Talent as the fixed Anchor, separate from the new group members");
+    }
+  }
   if (contradiction(q)) problems.push("condition: the same requirement is both mandatory and excluded");
   if (q.intent !== "facts" && /^(?:cu cine a (?:cantat|lansat|lucrat|colaborat)|cine a (?:aparut|cantat|avut|participat|lucrat|colaborat)|who (?:has (?:appeared|sung|worked|released)|appeared|sang|worked|released))\b/.test(text) &&
       !/\b(?:recomanda|caut|potrivit|recommend|would|could|should)\b/.test(text)) {
@@ -156,7 +178,8 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
     const ids = mentionedTalents(rest, data);
     for (const id of ids) {
       const t = data.talents.find((row) => row.id === id)!;
-      if (rest.search(wordPattern(plain(t.name))) === 0 && !q.excludeTalentIds.includes(id) &&
+      const local = q.positions.some((position) => excludesTalent(position, id));
+      if (rest.search(wordPattern(plain(t.name))) === 0 && !local && !q.excludeTalentIds.includes(id) &&
           !(q.condition && "not" in q.condition && "field" in q.condition.not &&
           q.condition.not.field === "talentId" && q.condition.not.value === id)) {
         problems.push(`excludeTalentIds: preserve the exclusion of ${id}`);

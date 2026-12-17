@@ -352,3 +352,14 @@ it("gives both shared releases and their reversed roles once, without future wor
   expect(shared.match(/Weekend/g)).toHaveLength(1);
   expect(shared.match(/Rămâi/g)).toHaveLength(1);
 });
+
+it("gives Pitch the confirmed requirements for each assigned Talent without asserting alternatives", () => {
+  const card = cardOf({ resultType: "groups", positions: [
+    { and: [{ field: "skillIds", value: "skl_live_singing" }, { field: "roles", value: "guest" }] },
+    { or: [{ field: "skillIds", value: "skl_improvisation" }, { field: "platforms", value: "tiktok" }] },
+  ] }, 0, "en");
+  const [first, second] = card.opportunity.positionTalentIds!.map((id) => data.talents.find((t) => t.id === id)!.name);
+  const input = pitchFacts(card, data, TODAY);
+  expect(input).toContain(`Required for ${first}: Live Singing, Guest`);
+  expect(input).not.toContain(`Required for ${second}:`);
+});

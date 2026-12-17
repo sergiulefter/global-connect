@@ -10,7 +10,7 @@ import {
 } from "./query";
 
 const ALL_DEFAULTS: Query = {
-  intent: "rank", profile: "auto", condition: null, groupConditions: [], roleSlots: [], unverified: [],
+  intent: "rank", profile: "auto", condition: null, groupConditions: [], positions: [], roleSlots: [], unverified: [],
   anchorType: null,
   anchorId: null,
   additionalTalentIds: [],

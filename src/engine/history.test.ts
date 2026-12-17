@@ -60,13 +60,17 @@ it("keeps all predicates on the same recorded credit and includes both date endp
   expect(facts({ not: { field: "energyLevels", value: "high" } })).toEqual([]);
 });
 
-it("assigns slots to different members, backtracking and including a Talent Anchor", () => {
+it("assigns slots to different members, backtracking and excluding a Talent Anchor", () => {
   const request = { resultType: "groups", roleSlots: ["host", "lead"] } satisfies QueryInput;
-  for (const anchor of [{}, { anchorType: "talent" as const, anchorId: "a" }, { anchorType: "project" as const, anchorId: "season" }]) {
+  for (const anchor of [{}, { anchorType: "project" as const, anchorId: "season" }]) {
     const groups = run({ ...request, ...anchor }).opportunities;
     expect(groups.find((g) => g.id === "a+b")?.assignments).toEqual([{ talentId: "b", role: "host" }, { talentId: "a", role: "lead" }]);
     expect(groups.find((g) => g.id === "a+c")).toBeUndefined();
   }
+  const anchored = run({ ...request, groupSize: 3, anchorType: "talent", anchorId: "a" });
+  expect(anchored.opportunities.map((o) => o.assignments)).toEqual([
+    [{ talentId: "b", role: "host" }, { talentId: "d", role: "lead" }],
+  ]);
   expect(run({ groupSize: 3, roleSlots: ["host", "lead", "producer"] }).opportunities[0].assignments).toHaveLength(3);
 });
 

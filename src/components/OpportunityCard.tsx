@@ -3,7 +3,8 @@
 import { ArrowDown, ArrowUp, CircleHelp, Minus, PanelRightOpen, TrendingDown, TrendingUp, TriangleAlert } from "lucide-react";
 import { ResultRow } from "./ResultRow";
 import type { Meta } from "@/shared/api";
-import type { GroupCondition } from "@/shared/condition";
+import { PositionEvidence } from "./Positions";
+import type { Condition, GroupCondition } from "@/shared/condition";
 import { GroupEvidence } from "./GroupEvidence";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
@@ -156,6 +157,7 @@ function CheckLine({ o, t, names, lines }: { o: Opportunity; t: Translate; names
 }
 
 interface CardProps {
+  positions: Condition[];
   rules: GroupCondition[];
   o: Opportunity;
   list: Opportunity[];
@@ -169,7 +171,7 @@ interface CardProps {
 }
 
 /** The first card: larger, glass-strong, glow in the active Division colour, "Why first". */
-export function FirstCard({ o, list, rules, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
+export function FirstCard({ o, list, positions, rules, meta, t, names, pinned, onHover, onOpen, countKey }: CardProps & { countKey: string }) {
   const second = list[1];
   const w = second ? whyFirst(o, second) : null;
   const secondName = second ? (second.project || second.members.length === 1 ? memberNames(second) : t("card.numberTwo")) : "";
@@ -182,6 +184,7 @@ export function FirstCard({ o, list, rules, meta, t, names, pinned, onHover, onO
             <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-md font-semibold" />
           </h3>
           <ReachFeeLine o={o} t={t} names={names} />
+          <PositionEvidence positions={positions} ids={o.positionTalentIds} labels={{ meta, names, t }} />
           <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />
         </div>
         <ScoreMark key={countKey} score={o.score} size="2xl" count />
@@ -244,7 +247,7 @@ export function FirstCard({ o, list, rules, meta, t, names, pinned, onHover, onO
 }
 
 /** Flat rows are also used from the first Talent when there is no score. */
-export function OpportunityRow({ o, list, rules, meta, t, names, rank, active, pinned, onHover, onOpen }: CardProps & { rank?: number }) {
+export function OpportunityRow({ o, list, positions, rules, meta, t, names, rank, active, pinned, onHover, onOpen }: CardProps & { rank?: number }) {
   const edge = rank ? edgeOf(o, list) : null;
   const edgeText = edge ? reasonSentence(edge.reason, o, names) : "";
   return (
@@ -259,6 +262,7 @@ export function OpportunityRow({ o, list, rules, meta, t, names, rank, active, p
     >
       <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
       <ReachFeeLine o={o} t={t} names={names} />
+      <PositionEvidence positions={positions} ids={o.positionTalentIds} labels={{ meta, names, t }} />
       <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />
       {edge && (
         <p className="mt-2 truncate text-xs" title={edgeText}>
