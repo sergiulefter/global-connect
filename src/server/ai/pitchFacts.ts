@@ -134,6 +134,9 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ] : []),
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
+    ...(qualifying.size && sharedWork.length ? [
+      "Only the direct credits below satisfy the requested shared history. For past work together cite one of these titles. Do not cite other connections or appearances as past work.",
+    ] : []),
     ...(sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : []),
     ...(opportunity.capacityWarning === "unknown"
       ? ["Capacity is unknown. Describe a possible idea only. Never claim there are openings."] : []),

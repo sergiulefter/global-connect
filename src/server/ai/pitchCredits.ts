@@ -30,8 +30,7 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     const shared = rows.length > 1 && history.direct(id);
     const duet = shared && music(project.type) && rows.filter((r) => vocal(r.role)).length >= 2;
     const relevant = history.realized(id) && related(project);
-    const priority = shared && qualifying.has(id) ? 0 : shared && relevant && duet ? 1 :
-      shared && relevant ? 2 : shared ? 3 : relevant ? 4 : 5;
+    const priority = shared && relevant && duet ? 0 : shared && relevant ? 1 : shared ? 2 : relevant ? 3 : 4;
     return { project, rows, priority, shared };
   }).sort((a, b) => a.priority - b.priority || b.project.startDate.localeCompare(a.project.startDate) ||
     a.project.id.localeCompare(b.project.id));
@@ -40,6 +39,8 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
   const used = new Map<string, number>();
   const sharedWork: string[] = [];
   for (const { project, rows, shared } of projects) {
+    // A newer appearance together might not satisfy the requested role or period.
+    if (qualifying.size && !qualifying.has(project.id)) continue;
     if (!shared || rows.some((r) => (used.get(r.talentId) ?? 0) >= MAX_PROJECTS - 1)) continue;
     const roles = rows.map((r) => `${w.talent(r.talentId).name}: ${w.word("role", r.role)}`);
     sharedWork.push(`"${project.title}" (${w.word("projectType", project.type)}, ${roles.join(", ")})`);
