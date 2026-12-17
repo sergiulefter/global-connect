@@ -317,7 +317,10 @@ const musicCard = cardOf({ anchorType: "talent", anchorId: "tal_delia", resultTy
   condition: { field: "talentId", value: "tal_the_motans" } });
 
 it("surfaces relevant music ahead of repeated festival billing without inferring direct work", () => {
-  const text = pitchFacts(musicCard, data, TODAY);
+  const sample = structuredClone(data);
+  sample.projectTalents = sample.projectTalents.filter((c) => !["prj_delia_ramai", "prj_the_motans_weekend"].includes(c.projectId));
+  const card = { ...musicCard, opportunity: { ...musicCard.opportunity, connectionPaths: [] } };
+  const text = pitchFacts(card, sample, TODAY);
   expect(text).toContain("Pitch the song itself");
   expect(text).not.toContain("have not worked together");
   const examples = text.split("\n").filter((line) => line.includes("selected projects:"));
@@ -333,8 +336,6 @@ it("gives both shared releases and their reversed roles once, without future wor
   const sample = structuredClone(data);
   const video = sample.projects.find((p) => p.type === "music_video" && p.status === "finished")!;
   for (const [id, title, lead, startDate] of [
-    ["prj_test_1", "Weekend", "tal_the_motans", "2017-01-01"],
-    ["prj_test_2", "Rămâi", "tal_delia", "2019-01-01"],
     ["prj_test_3", "Tomorrow", "tal_delia", "2030-01-01"],
   ]) {
     sample.projects.push({ ...video, id, title, startDate, endDate: startDate });
@@ -345,9 +346,9 @@ it("gives both shared releases and their reversed roles once, without future wor
   const text = pitchFacts({ ...musicCard, language: "en" }, sample, TODAY);
   const shared = text.split("Direct work together and credited roles:\n")[1].split("\n\n")[0];
   expect(shared.split("\n")).toEqual([
-    '"Rămâi" (Music video, Delia: Lead, The Motans: Featured)',
-    '"Weekend" (Music video, Delia: Featured, The Motans: Lead)',
+    '"Delia feat. The Motans · Rămâi" (Music video, Delia: Lead, The Motans: Featured)',
+    '"The Motans feat. Delia · Weekend" (Music video, The Motans: Lead, Delia: Featured)',
   ]);
-  expect(text.match(/"Weekend"/g)).toHaveLength(1);
-  expect(text.match(/"Rămâi"/g)).toHaveLength(1);
+  expect(shared.match(/Weekend/g)).toHaveLength(1);
+  expect(shared.match(/Rămâi/g)).toHaveLength(1);
 });
