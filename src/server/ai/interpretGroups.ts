@@ -1,8 +1,28 @@
 import { isDeepStrictEqual } from "node:util";
-import type { Query } from "../../shared/query";
+import { leaves } from "../../shared/condition";
+import type { Query, QueryInput } from "../../shared/query";
+import { EXTERNAL_DIVISION_ID } from "../../shared/records";
+import { plain } from "./interpretEvidence";
+
+/** Membership in the external division is required for External Talents,
+ * but an internal Talent can belong to that division as well. */
+export function countedStatus(question: string, fields: QueryInput) {
+  if (!fields.groupConditions?.length) return;
+  const text = plain(question);
+  if (!/\b(?:extern|externa|externi|externe|external|externals)\b/.test(text) ||
+      /\b(?:divizia|diviziei|division|colaboratori externi|external collaborators)\b/.test(text)) return;
+  for (const { condition } of fields.groupConditions) {
+    for (const leaf of leaves(condition)) {
+      if ("field" in leaf && leaf.field === "divisionIds" && leaf.value === EXTERNAL_DIVISION_ID) {
+        leaf.field = "external";
+        leaf.value = "yes";
+      }
+    }
+  }
+}
 
 const numbers: Record<string, number> = {
-  zero: 0, un: 1, unul: 1, una: 1, o: 1, one: 1, doi: 2, doua: 2, two: 2, trei: 3, three: 3,
+  zero: 0, unul: 1, una: 1, one: 1, doi: 2, doua: 2, two: 2, trei: 3, three: 3,
 };
 
 // Only a member count in a casting question. “Two guests with at least
@@ -10,7 +30,7 @@ const numbers: Record<string, number> = {
 const group = /\b(?:trio|duo|duet|pereche|pair|echipa|team|grupuri|groups|(?:doi|doua|trei|two|three|[23]) (?:[\w-]+ ){0,5}(?:invitati|persoane|oameni|guests|people|members|membri|singers|interpreti))\b/;
 const quantifier = /\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly|doar|only) (unul|una|one|doi|doua|two|trei|three|zero|[0-3])\b/g;
 const implied = /\b(?:unul|una|one) (?:dintre (?:ei|ele|invitati) |of (?:them|the guests) |guest )?(?:sa|must|should|has to)\b/;
-const member = /^(?:sa|din|dintre|trebuie|este|are|pe|cu|of|must|should|has|is|on|can|with|who|needs|may|member|members)\b/;
+const member = /^(?:sa|din|dintre|trebuie|este|are|pe|cu|of|must|should|has|is|on|can|with|who|needs|may|members?|external|internal|externi?|interna?|guests? (?:must|should|can))\b/;
 
 export function groupCountProblems(text: string, query: Query, previous?: Query): string[] {
   if (query.intent === "facts" || (!group.test(text) && !previous?.groupConditions.length &&
@@ -20,8 +40,8 @@ export function groupCountProblems(text: string, query: Query, previous?: Query)
   const rules = [...query.groupConditions];
   function requireCount(operator: string, count: number) {
     const i = rules.findIndex((r) => r.operator === operator && r.count === count);
-    if (i === -1) problems.push('groupConditions: use resultType groups and a member rule with operator ' +
-      operator + ' and count ' + count + '. Do not filter every member by that criterion.');
+    if (i === -1) problems.push("groupConditions: use resultType groups and a member rule with operator " +
+      operator + " and count " + count + ". Do not filter every member by that criterion.");
     else rules.splice(i, 1);
   }
   let explicit = false;
