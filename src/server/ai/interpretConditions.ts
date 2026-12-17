@@ -66,3 +66,30 @@ export function separateHistory(
   }
   return { condition: omit(condition, blocked), names: [...names], campaign };
 }
+
+/** "Among them" restricts the previous result. A period on a single credit
+ * must qualify that same credit, not a second, unrelated collaboration. */
+export function narrowHistory(question: string, before: Condition, after: Condition): Condition {
+  if ("history" in before && "history" in after &&
+      (after.history.from || after.history.to) &&
+      /\b(?:dupa|inainte|incepand|din|intre|after|before|since|between|from|in)\b/.test(plain(question))) {
+    const old = before.history;
+    const next = after.history;
+    const compatible = Object.entries(next).every(([key, value]) => {
+      if (key === "from" || key === "to") return true;
+      const prior = old[key as keyof typeof old];
+      return prior === undefined || (Array.isArray(prior) && Array.isArray(value)
+        ? value.every((item) => prior.some((v) => v === item))
+        : value === prior);
+    });
+    if (compatible && old.max === undefined && next.max === undefined && next.min !== 0) {
+      const history = { ...old, ...next };
+      if (old.from && next.from && next.from < old.from) history.from = old.from;
+      if (old.to && next.to && next.to > old.to) history.to = old.to;
+      return { history };
+    }
+  }
+  if (JSON.stringify(before) === JSON.stringify(after) ||
+      ("and" in after && after.and.some((part) => JSON.stringify(part) === JSON.stringify(before)))) return after;
+  return { and: [before, after] };
+}

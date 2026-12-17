@@ -118,3 +118,21 @@ export function normalizeCasting(question: string, fields: QueryInput) {
     if (size.test(text) && !count.test(text)) delete fields.limit;
   }
 }
+
+/** A valid id can still name the wrong collaborator. Use the same longest-name
+ * resolution as Project placement and allow references carried by refinements. */
+export function historyIdentityProblems(question: string, query: Query, data: ActiveData, previous?: Query) {
+  const subjects = (q: Query) => (q.condition ? leaves(q.condition) : []).flatMap((leaf) =>
+    "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
+  const ids = subjects(query);
+  if (!ids.length) return [];
+  const named = mentionedTalents(plain(question), data);
+  const known = new Set(named);
+  if (previous) {
+    for (const id of subjects(previous)) known.add(id);
+    if (previous.anchorType === "talent" && previous.anchorId) known.add(previous.anchorId);
+    for (const id of previous.additionalTalentIds) known.add(id);
+  }
+  return ids.filter((id) => !known.has(id)).map((id) =>
+    `condition: ${id} is not a named Talent in this question or its current search. Check the names and use the exact ids from the lists.`);
+}
