@@ -155,11 +155,11 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm test` | Run the Vitest suite, including [100 catalogue cases](src/engine/catalogue.cases.json) |
 | `npm run build` | Build the production Next.js app |
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
-| `npm run test:catalogue` | Test structured Queries against a running app. Add `-- --live` to start from Romanian questions and evaluate Interpret |
+| `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
 
 ### Maintain the Store
 
-Run `npm run db:import` to preview a cumulative Dataset. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
+Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
 
 ### Deploy to Cloudflare Workers
 

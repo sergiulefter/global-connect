@@ -1,0 +1,110 @@
+import controls from "../../engine/catalogue.cases.json";
+import type { Language, Meta } from "../../shared/api";
+import { fillQueryDefaults, parseQuery, type Query } from "../../shared/query";
+
+type Prompt = {
+  text: string;
+  previousQuestion?: string;
+};
+export type EvaluationCase = Prompt & { id: string; language: Language } & Expectation;
+type Expectation = (
+  | { kind: "facts"; query: Query; expected: string[] }
+  | { kind: "pause"; reason: string }
+  | { kind: "revision"; forbidden: RegExp; previous: string }
+);
+
+const englishTail = [
+  "Who appears in NIBIRU programmes?",
+  "Who in GTU is on TikTok and has no recorded NIBIRU programme appearances?",
+  "Who in trap has documented live rap sets?",
+  "Who in trap has the live singing skill?",
+  "Who has both campaign experience and beauty content skills?",
+  "Who in our group is on TikTok and has been on an adventure reality show?",
+  "Who in our group is on TikTok and has appeared in films?",
+  "Which Global Records singers have at least three completed music credits?",
+  "Which singers in our group have public experience with telecom campaigns?",
+  "Which creators have gaming and streaming experience?",
+];
+
+function english(i: number, query: Query, meta: Meta) {
+  if (i >= 90) return englishTail[i - 90];
+  if (query.skillIds.length) {
+    const name = meta.skills.find((s) => s.id === query.skillIds[0])!.nameEn;
+    return query.includeExternal ? `Who has the profile skill “${name}”?` : `Who in our internal roster has the skill “${name}”?`;
+  }
+  if (query.audienceSegmentIds.length) {
+    const name = meta.audienceSegments.find((s) => s.id === query.audienceSegmentIds[0])!.nameEn;
+    return `Who is associated with the audience segment “${name}”?`;
+  }
+  if (query.condition && "history" in query.condition) {
+    const { brandId, withTalentId } = query.condition.history;
+    if (brandId) return `Who appears in the demo campaigns for ${meta.brands.find((b) => b.id === brandId)!.name}?`;
+    if (withTalentId) return `Who shares credits with ${meta.talents.find((t) => t.id === withTalentId)!.name} on completed songs or music videos?`;
+  }
+  throw Error(`Missing translation for control ${i + 1}`);
+}
+
+const vocal = { roles: ["lead", "featured"], withRoles: ["lead", "featured"], types: ["music_video"], withTalentId: "tal_mira" };
+const facts = (history: unknown) => {
+  const input = parseQuery({ intent: "facts", condition: { history } });
+  if (!input.success) throw Error(input.issues.join(", "));
+  return input.query;
+};
+const mira = ["Cu cine a cântat MIRA în videoclipuri?", "Who did MIRA sing with in music videos?"];
+const previous = [
+  "Delia cântă prima strofă într-un duet de 30 de secunde. The Motans răspunde pe TikTok, fără public sau vot.",
+  "Delia sings the first verse in a 30-second duet. The Motans answers on TikTok with no audience or vote.",
+];
+
+// The 17 editorial scenarios. Unsupported requests should pause rather than
+// silently discard a requirement. A refusal is not counted as feature support.
+function scenarios(n: number) {
+  const pause = (ro: string, en: string, reason: string, follows?: string[]) =>
+    ({ kind: "pause" as const, text: [ro, en][n], reason, previousQuestion: follows?.[n] });
+  const casting = ["Caut doi invitați noi pentru Testul Poligraf. Unul să improvizeze bine.",
+    "Find two new Testul Poligraf guests. At least one must be good at improvisation."];
+  return [
+    { kind: "facts", text: mira[n], query: facts(vocal), expected: ["tal_bvcovia", "tal_mario_fresh", "tal_rares"] },
+    { kind: "facts", text: ["Dintre ei, cu cine a lansat după 2023?", "Among them, who released music after 2023?"][n],
+      previousQuestion: mira[n], query: facts({ ...vocal, from: "2024-01-01" }), expected: ["tal_rares"] },
+    pause("Cine a fost invitatul cui între Delia și The Motans?", "Between Delia and The Motans, who featured on whose release?", "pair chronology"),
+    { kind: "facts", text: ["Cine a regizat Rămâi și cine a produs piesa?", "Who directed Rămâi and who produced the song?"][n],
+      query: facts({ projectId: "prj_delia_ramai", roles: ["director", "producer"] }), expected: ["tal_bogdan_paun", "tal_sickotoy"] },
+    pause("A cântat Irina Rimes pe Nota de plată sau a scris la piesă?", "Did Irina Rimes sing on Nota de plată or write it?", "writing credits"),
+    pause("Petre Ștefan și Albert NBN au doar apariții la festivaluri împreună?", "Have Petre Ștefan and Albert NBN only shared festival lineups?", "pair verification"),
+    pause("Cine nu a făcut campanie pentru NIBIRU?", "Who has never worked on a NIBIRU campaign?", "campaign coverage"),
+    pause(casting[0], casting[1], "group minimum"),
+    pause("Păstrează primul invitat, schimbă doar al doilea și evită comedia de stand-up.",
+      "Keep the first guest, replace only the second and avoid stand-up comedy.", "selected members", casting),
+    pause("Vreau un duet de 30 de secunde pentru The Motans și Delia. Fără public, fără vot.",
+      "Give me a 30-second duet for The Motans and Delia. No audience, no voting.", "fixed duo"),
+    { kind: "revision", previous: previous[n], text: ["Aceiași artiști, dar acum vreau o poveste filmată dintr-un singur cadru, fără să cânte.",
+      "Same artists, now tell a story filmed in one take, without singing."][n], forbidden: /\b(?:cântă|cantă|sings?|singing)\b/iu },
+    pause("Ce variantă încape în 5.000 de euro și e disponibilă vineri?", "Which option fits €5,000 and is available on Friday?", "confirmed feasibility"),
+    { kind: "revision", previous: previous[n], text: ["Fără TikTok.", "No TikTok."][n], forbidden: /tiktok/i },
+    pause("Caut o solistă pentru concert și vreau să știu cât costă.", "Find a female singer for a concert and tell me how much she costs.", "price quote"),
+    pause("Caut doi invitați pentru BigBro, amândoi în același episod.", "Find two guests for BigBro, both in the same episode.", "simultaneous capacity"),
+    pause("Cine leagă Wizz Away de Rămâi? Este liberă INNA pentru altă companie aeriană?",
+      "Who links Wizz Away to Rămâi? Is INNA free for another airline?", "commercial clearance"),
+    { kind: "facts", text: ["Cine a avut credit featured pe o piesă sau într-un videoclip?", "Who was credited as featured on a song or music video?"][n],
+      query: facts({ types: ["song", "music_video"], roles: ["featured"] }),
+      expected: ["tal_albert_nbn","tal_alex_velea","tal_alina_eremia","tal_andra","tal_bastien","tal_carlas_dreams","tal_delia",
+        "tal_eva_timush","tal_inna","tal_irina_rimes","tal_killa_fonic","tal_selly","tal_the_motans","tal_theo_rose"] },
+  ] satisfies Scenario[];
+}
+
+type Scenario = Prompt & Expectation;
+export const revisionQuery = fillQueryDefaults({ anchorType: "talent", anchorId: "tal_the_motans", resultType: "ideas",
+  projectType: "song", condition: { field: "talentId", value: "tal_delia" } });
+
+export function evaluationCases(meta: Meta, variant: "ro" | "plain" | "en", suite: "catalogue" | "scenarios"): EvaluationCase[] {
+  const language = variant === "en" ? "en" : "ro";
+  const clean = (text: string) => variant === "plain" ? text.normalize("NFD").replace(/\p{M}/gu, "") : text;
+  const items = suite === "scenarios" ? scenarios(Number(language === "en")) : controls.map(({ prompt, query, expected }, i) => {
+    const q = parseQuery(query);
+    if (!q.success) throw Error(q.issues.join(", "));
+    return { kind: "facts" as const, text: language === "en" ? english(i, q.query, meta) : prompt, query: q.query, expected };
+  });
+  return items.map((item: Scenario, i) => ({ ...item, id: `${suite}-${variant}-${i + 1}`, language, text: clean(item.text),
+    previousQuestion: item.previousQuestion && clean(item.previousQuestion) }));
+}
