@@ -11,7 +11,7 @@ import { defaultQuery, type Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
 
 export type ChipField =
-  | "intent" | "condition" | "groupConditions" | "roleSlots" | "profile" | "unverified"
+  | "intent" | "condition" | "positions" | "groupConditions" | "roleSlots" | "profile" | "unverified"
   | "additionalTalentIds"
   | "anchor"
   | "resultType"
@@ -81,6 +81,8 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
   if (query.intent === "facts") add("intent", t("history.facts"));
   if (query.condition) add("condition", conditionLabel(query.condition, { t, names, meta }));
   if (query.unverified.length) add("unverified", names.list(query.unverified));
+  if (query.positions.length) add("positions", query.positions.map((c, i) =>
+    t("positions.label", { n: i + 1 }) + " · " + conditionLabel(c, { t, names, meta })).join(" · "));
   if (query.groupConditions.length) add("groupConditions",
     query.groupConditions.map((rule) => groupConditionLabel(rule, { t, names, meta })).join(" · "));
   if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
@@ -116,14 +118,14 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
 export function resetField(query: Query, field: ChipField): Query {
   if (field === "anchor") {
     const d = defaultQuery(null, null);
-    return { ...query, anchorType: null, anchorId: null, additionalTalentIds: [], groupConditions: [], resultType: d.resultType, goal: d.goal };
+    return { ...query, anchorType: null, anchorId: null, additionalTalentIds: [], positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: d.goal };
   }
   const d = defaultQuery(query.anchorType, query.anchorId);
   switch (field) {
     case "goal":
       return { ...query, goal: query.resultType === "projects" ? "similar_audience" : d.goal };
     case "resultType":
-      return { ...query, additionalTalentIds: [], groupConditions: [], resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize, roleSlots: [] };
+      return { ...query, additionalTalentIds: [], positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize };
     case "period":
       return { ...query, periodStart: null, periodEnd: null };
     default:
