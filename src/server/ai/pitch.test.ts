@@ -221,3 +221,13 @@ describe("Pitch: what the model wrote is checked", () => {
     expect((error as AiError).code).toBe("ai_invalid_output");
   });
 });
+
+it.each(["A câștigat 73 de premii.", "She has 73 awards.", "Au 10 milioane de vizualizări.",
+  "The episode guarantees views.", "Succesul e garantat.", "Garantăm vizualizări."])(
+  "rejects unsupported Pitch claims even for small numbers in the message: %s", (claim) => {
+    const schema = pitchOutputSchema("Episode 73, 10 seconds", "ro");
+    const result = schema.safeParse({ title: "Test", text: `${claim} Apoi cântă împreună.` });
+    expect(result.error?.issues[0]?.message).toMatch(/unsupported|promising/);
+    expect(schema.safeParse({ title: "Test", text: "They improvise for 10 seconds. Then they swap roles." }).success).toBe(true);
+  },
+);
