@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Answer, Meta, Pitch } from "@/shared/api";
+import type { GroupCondition } from "@/shared/condition";
+import { GroupEvidence } from "./GroupEvidence";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
@@ -222,6 +224,7 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
 
 export function CardDetail({
   o,
+  rules,
   showScore,
   meta,
   aiOn,
@@ -232,6 +235,7 @@ export function CardDetail({
   onShowVersion,
 }: {
   o: Opportunity;
+  rules: GroupCondition[];
   showScore: boolean;
   meta: Meta;
   aiOn: boolean;
@@ -304,6 +308,9 @@ export function CardDetail({
         </Block>
       )}
 
+      {o.groupEvidence && <Block title={t("filters.groupConditions")}>
+        <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />
+      </Block>}
       {o.assignments && <Block title={t("history.assigned")}>
         {o.assignments.map(({ talentId, role }) => (
           <p key={talentId}>{nameOf(talentId)} · {names.enumLabel("role", role)}</p>

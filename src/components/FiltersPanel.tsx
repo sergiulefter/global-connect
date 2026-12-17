@@ -15,6 +15,7 @@ import {
 import { collaborationSchema, type Query } from "@/shared/query";
 import { querySchema } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
+import { GroupConditionEditor } from "./GroupConditionEditor";
 import { Choice, ConditionEditor } from "./ConditionEditor";
 import { Button } from "./Button";
 import { DateRange } from "./DateRange";
@@ -132,7 +133,7 @@ export function FiltersPanel({
         <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
           options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
           onChange={(intent) => set(intent === "facts" ? {
-            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], differentDivisions: false,
+            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], groupConditions: [], differentDivisions: false,
             projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
           } : { intent })} />
       </Group>
@@ -149,6 +150,10 @@ export function FiltersPanel({
         <Toggles single values={profileSchema.options} selected={[draft.profile]} label={(v) => t(`history.${v}`)}
           onChange={(v) => set({ profile: v[0] ?? "auto" })} />
       </Group>
+      {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.groupConditions")}>
+        <GroupConditionEditor labels={{ t, names, meta }} size={draft.groupSize} rules={draft.groupConditions}
+          change={(groupConditions) => set({ groupConditions })} />
+      </Group>}
       {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.roleSlots")}>
         <div className="grid gap-2">
           {Array.from({ length: Math.min(draft.groupSize, draft.roleSlots.length + 1) }, (_, i) =>
