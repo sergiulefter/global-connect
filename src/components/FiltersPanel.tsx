@@ -13,7 +13,8 @@ import {
   talentTypeSchema,
 } from "@/shared/enums";
 import { collaborationSchema, type Query } from "@/shared/query";
-import { querySchema } from "@/shared/query";
+import { PositionEditor } from "./Positions";
+import { openPlaces, querySchema } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
 import { GroupConditionEditor } from "./GroupConditionEditor";
 import { Choice, ConditionEditor } from "./ConditionEditor";
@@ -133,7 +134,7 @@ export function FiltersPanel({
         <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
           options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
           onChange={(intent) => set(intent === "facts" ? {
-            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], groupConditions: [], differentDivisions: false,
+            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
             projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
           } : { intent })} />
       </Group>
@@ -151,12 +152,15 @@ export function FiltersPanel({
           onChange={(v) => set({ profile: v[0] ?? "auto" })} />
       </Group>
       {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.groupConditions")}>
-        <GroupConditionEditor labels={{ t, names, meta }} size={draft.groupSize} rules={draft.groupConditions}
+        <GroupConditionEditor labels={{ t, names, meta }} size={openPlaces(draft)} rules={draft.groupConditions}
           change={(groupConditions) => set({ groupConditions })} />
       </Group>}
-      {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.roleSlots")}>
+      {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.positions")}>
+        <PositionEditor labels={{ t, names, meta }} query={draft} change={(positions) => set({ positions, roleSlots: [] })} />
+      </Group>}
+      {(draft.resultType === "groups" || draft.resultType === "ideas") && !draft.positions.length && <Group title={t("filters.roleSlots")}>
         <div className="grid gap-2">
-          {Array.from({ length: Math.min(draft.groupSize, draft.roleSlots.length + 1) }, (_, i) =>
+          {Array.from({ length: Math.min(openPlaces(draft), draft.roleSlots.length + 1) }, (_, i) =>
             <Choice key={i} label={t("history.slot", { n: i + 1 })} value={draft.roleSlots[i]}
               items={[["", t("history.none")], ...roleSchema.options.map((r): [string, string] => [r, names.enumLabel("role", r)])]}
               change={(value) => {

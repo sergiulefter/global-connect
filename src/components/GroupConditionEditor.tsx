@@ -27,7 +27,7 @@ export function GroupConditionEditor({ labels, rules, size, change }: {
           </div>
         );
       })}
-      {rules.length < maxGroupConditions && <ConditionEditor group node={null} labels={labels}
+      {rules.length < maxGroupConditions && <ConditionEditor section="groupRules" node={null} labels={labels}
         change={(condition) => condition && change([...rules, { operator: "at_least", count: 1, condition }])} />}
     </div>
   );

@@ -50,7 +50,8 @@ function suggest(ids: readonly string[], positions: Condition[], index: DataInde
   for (const position of blocked) {
     const node = positions[position];
     if (!node || !("and" in node)) continue;
-    for (let criterion = 0; criterion < node.and.length; criterion++) {
+    // Prefer the most recently added filter when several would help.
+    for (let criterion = node.and.length - 1; criterion >= 0; criterion--) {
       const other = node.and.filter((_, i) => i !== criterion);
       if (ids.some((id) => !already.has(id) && other.every((c) => evaluate(id, c, index) === true))) {
         return { position, criterion };

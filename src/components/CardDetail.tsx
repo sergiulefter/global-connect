@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Answer, Meta, Pitch } from "@/shared/api";
-import type { GroupCondition } from "@/shared/condition";
+import { PositionEvidence } from "./Positions";
+import type { Condition, GroupCondition } from "@/shared/condition";
 import { GroupEvidence } from "./GroupEvidence";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
@@ -224,6 +225,7 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
 
 export function CardDetail({
   o,
+  positions,
   rules,
   showScore,
   meta,
@@ -235,6 +237,7 @@ export function CardDetail({
   onShowVersion,
 }: {
   o: Opportunity;
+  positions: Condition[];
   rules: GroupCondition[];
   showScore: boolean;
   meta: Meta;
@@ -308,6 +311,9 @@ export function CardDetail({
         </Block>
       )}
 
+      {o.positionTalentIds && <Block title={t("filters.positions")}>
+        <PositionEvidence positions={positions} ids={o.positionTalentIds} labels={{ meta, names, t }} />
+      </Block>}
       {o.groupEvidence && <Block title={t("filters.groupConditions")}>
         <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />
       </Block>}
