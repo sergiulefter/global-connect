@@ -5,6 +5,7 @@ import { runEngine } from "../../engine/engine";
 import { fillQueryDefaults, type Query } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
 import { sorted } from "../db/snapshot";
+import { pitchFacts } from "./pitchFacts";
 import { measureL6 } from "./evaluationL6";
 import { l6Cases, l6Dataset, ranking } from "./evaluationL6Cases";
 
@@ -39,6 +40,18 @@ describe("L6 handoff", () => {
       expect(row.pitchEvidence).toBe(true);
       expect(row.order && row.scores).toBe(true);
     } else if (item.kind === "facts") expect(row.entries).toEqual(item.expected);
+  });
+
+  it("keeps an unrelated recent show out of the required shared credits while preserving the connection path", () => {
+    const item = l6Cases[4];
+    if (item.kind !== "strict") throw Error();
+    const { query } = item;
+    const opportunity = engine(query).opportunities.find((o) => o.id === "tal_antonia")!;
+    const facts = pitchFacts({ query, opportunity, language: "ro", dataVersion: run.version }, data, run.date);
+    const shared = facts.split("Direct work together and credited roles:")[1].split("Fits roles:")[0];
+    expect(shared).toContain("Iubirea mea");
+    expect(shared).not.toContain("TESTUL POLIGRAF");
+    expect(facts).toMatch(/connection: .*TESTUL POLIGRAF/);
   });
 
   it("regenerates rankings on another date without overwriting the dated fixture", () => {
