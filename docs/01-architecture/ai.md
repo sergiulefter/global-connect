@@ -156,6 +156,11 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
+Validate collaborator and Talent filter ids against names in the question or the
+current search. Explicit subset requests such as “Dintre ei” refine factual
+results. A date narrowing a single collaboration applies to the same credit,
+keeping both participants’ roles.
+
 For facts or historical criteria, including requirements on ranked searches, report missing evidence in unverified and pause the search. Keep the other filters when refining. An unknown name cannot silently drop a requirement. Explicit exclusions may remain warnings. Only future casting uses the following stand-in rules.
 If the model puts an unknown name from the question in a historical id
 field, report it as unverified. Invented ids still fail validation.
@@ -267,7 +272,10 @@ Proposal, accepted or dropped together, so that fields that depend on each
 other (External and its Division) are checked together. A change
 that points to a record that does not exist is dropped. For
 `remove_unavailability` one Proposal is made per unavailability record of
-that Talent that ends on or after today.
+that Talent that ends on or after today. Require an explicit, unrestricted
+return to availability in the original text. A partial return cannot be
+represented by this change. Drop it and reject attempts to turn affirmative
+availability into a new blocked period.
 
 Examples (entered on 2026-12-13):
 
@@ -284,7 +292,12 @@ Examples (entered on 2026-12-13):
 
 Input to the model: the Result Type; the members (name, type, division,
 genres, audience segments, Platforms, skills, Persona fields, External or
-not, and their three most recent Projects: title, type and Role); the
+not, and up to three selected Projects with title, type and Role). Count
+up to two realized direct credits shared by the selected Talents toward
+each participant's limit. Name each shared title once with the credited
+roles. Prioritize the requested format and joint vocal work for music.
+Fill remaining slots by format relevance and recency, with at most one
+lineup per festival family for each member. Also include the
 Anchor when there is one (kind, name; for a Talent the same fields as a
 member, without the Projects; for a Project its type, description, Open
 Roles and Platforms); the Fits Roles; the Reasons that apply, without
@@ -303,7 +316,7 @@ Talent or Project Anchor. When all four are empty the input says that
 there is none, and the idea names no Platform.
 
 A planned Project is a Project with status `proposed` or dated after
-today. The Engine counts it as a shared Project (`engine.md`); the Pitch
+today. The Engine excludes it from direct collaboration history. The Pitch
 input never gives it as work done. Among a member's recent Projects it is
 marked as planned. In a Connection Path the two Talents "have worked
 together" only on a Project that is not planned: when the Project of the
@@ -350,8 +363,10 @@ request. The model writes a new version for the same people that does what
 the request asks; every rule and check above still holds, and a request
 that asks for something a rule forbids gets the rest done without it.
 
-A Platform or online service the request names is the one the idea must
-name ("pe TikTok"), in place of the Platforms the idea may name. Versions
+An explicitly requested Platform or service replaces the default choices.
+Exclude services the request rules out ("Fără TikTok") from both title
+and text, even when the previous idea names them. If none of the allowed
+Platforms remain, write the idea without a Platform. Versions
 are not cached: asking again gives a new idea. The Interface keeps the
 versions of a card in the order they were written and shows one at a time
 ("2 din 3"); they are lost with a new answer, like the Pitch.

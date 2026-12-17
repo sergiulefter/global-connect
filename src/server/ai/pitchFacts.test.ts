@@ -83,7 +83,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
   it("the Connection Path with the names of its Talents and the titles of its Projects", () => {
     // demo-script.md: E reaches H through C, on Miami Bici 2 and Teambuilding 2.
     expect(pitchFacts(cardOf(STEP_1, 2), data, TODAY)).toContain(
-      '- connection: Codin Maticiuc and Micutzu have not worked together; BRomania has worked with both: with Codin Maticiuc on "Miami Bici 2", with Micutzu on "Teambuilding 2"',
+      '- connection: Codin Maticiuc and Micutzu have no documented direct work together; BRomania has worked with both: with Codin Maticiuc on "Miami Bici 2", with Micutzu on "Teambuilding 2"',
     );
     expect(facts).toContain('- connection: Drăcea and Cătălin Bordea have worked together, most recently on "Mentorii"');
   });
@@ -142,9 +142,12 @@ describe("the Pitch facts: the input ai.md lists", () => {
     for (const planned of [ahead("finished", "2027-10-01"), ahead("proposed", "2026-01-01")]) {
       const text = pitchFacts(B, planned, TODAY);
       expect(text).not.toContain('have worked together, most recently on "Mentorii"');
-      expect(text).toMatch(/Drăcea and Cătălin Bordea have (not worked together yet; both are on the planned project "Mentorii", which has not happened yet|worked together, most recently on "(?!Mentorii)[^"]+"; both are on the planned project "Mentorii")/);
+      expect(text).toMatch(/Drăcea and Cătălin Bordea have (no documented direct work together; both are on the planned project "Mentorii", which has not happened yet|worked together, most recently on "(?!Mentorii)[^"]+"; both are on the planned project "Mentorii")/);
     }
-    expect(pitchFacts(B, ahead("finished", "2027-10-01"), TODAY)).toMatch(/recent projects: "Mentorii" \(planned, has not happened yet: [^,]+, /);
+    const plannedOnly = ahead("finished", "2027-10-01");
+    const id = plannedOnly.projects.find((p) => p.title === "Mentorii")!.id;
+    plannedOnly.projectTalents = plannedOnly.projectTalents.filter((c) => c.talentId !== "tal_dracea" || c.projectId === id);
+    expect(pitchFacts(B, plannedOnly, TODAY)).toMatch(/selected projects: "Mentorii" \(planned, has not happened yet: [^,]+, /);
     expect(facts).not.toContain("planned");
   });
 
@@ -170,11 +173,11 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(path).not.toContain('with Codin Maticiuc on "Miami Bici 2"');
   });
 
-  it("each member's three most recent Projects, with type and Role, and never the Anchor Project", () => {
+  it("each member's selected Projects, with type and Role, and never the Anchor Project", () => {
     const external = pitchFacts(cardOf(STEP_1, 2), data, TODAY);
-    expect(external).toMatch(/recent projects: "Miami Bici 2" \(Film, Principal\), "[^\n]+" \(Episod, Invitat\), "[^\n]+" \(Episod, Invitat\)\n/);
+    expect(external).toMatch(/selected projects: "[^\n]+" \(Episod, Invitat\), "[^\n]+" \(Episod, Invitat\), "Miami Bici 2" \(Film, Principal\)\n/);
     const none = { ...data, projectTalents: data.projectTalents.filter((l) => l.talentId !== "tal_dracea") };
-    expect(pitchFacts({ ...B, opportunity: { ...B.opportunity, connectionPaths: [] } }, none, TODAY)).toContain("recent projects: none");
+    expect(pitchFacts({ ...B, opportunity: { ...B.opportunity, connectionPaths: [] } }, none, TODAY)).toContain("selected projects: none");
   });
 
   it("the words of a value in the language of the Pitch", () => {
@@ -190,7 +193,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     for (const member of group.opportunity.members) expect(text).toContain(`- ${member.name}: `);
     expect(text).toContain("Result type: groups");
     // One Connection Path per pair of members, and what all of them share.
-    expect((text.match(/have (not )?worked together|have no link through shared projects/g) ?? []).length).toBe(3);
+    expect((text.match(/have (?:worked together|no documented direct work together)|have no documented link through shared projects/g) ?? []).length).toBe(3);
     expect(text).toMatch(/^- audience: (audience segments shared by all members: |no audience segment shared by all members|the audience segments of )/m);
     expect(text).toContain("Planned project type: Serie video");
   });
@@ -308,4 +311,43 @@ describe("the Pitch facts: a card that does not fit Active Data", () => {
     made.opportunity.audienceExpansion[0].segmentIds = ["seg_made_up"];
     expect(refusalOf(() => pitchFacts(made, data, TODAY))).toBe("invalid_request");
   });
+});
+
+const musicCard = cardOf({ anchorType: "talent", anchorId: "tal_delia", resultType: "ideas", projectType: "song",
+  condition: { field: "talentId", value: "tal_the_motans" } });
+
+it("surfaces relevant music ahead of repeated festival billing without inferring direct work", () => {
+  const text = pitchFacts(musicCard, data, TODAY);
+  expect(text).toContain("Pitch the song itself");
+  expect(text).not.toContain("have not worked together");
+  const examples = text.split("\n").filter((line) => line.includes("selected projects:"));
+  expect(examples).toHaveLength(2);
+  for (const line of examples) {
+    expect(line).toMatch(/selected projects: ".+?" \((Piesă|Videoclip), /);
+    expect(line.match(/NIBIRU/g)?.length ?? 0).toBeLessThanOrEqual(1);
+  }
+  expect(text).not.toContain("Direct work together and credited roles:");
+});
+
+it("gives both shared releases and their reversed roles once, without future work or lineups", () => {
+  const sample = structuredClone(data);
+  const video = sample.projects.find((p) => p.type === "music_video" && p.status === "finished")!;
+  for (const [id, title, lead, startDate] of [
+    ["prj_test_1", "Weekend", "tal_the_motans", "2017-01-01"],
+    ["prj_test_2", "Rămâi", "tal_delia", "2019-01-01"],
+    ["prj_test_3", "Tomorrow", "tal_delia", "2030-01-01"],
+  ]) {
+    sample.projects.push({ ...video, id, title, startDate, endDate: startDate });
+    for (const talentId of ["tal_delia", "tal_the_motans"]) {
+      sample.projectTalents.push({ projectId: id, talentId, role: talentId === lead ? "lead" : "featured" });
+    }
+  }
+  const text = pitchFacts({ ...musicCard, language: "en" }, sample, TODAY);
+  const shared = text.split("Direct work together and credited roles:\n")[1].split("\n\n")[0];
+  expect(shared.split("\n")).toEqual([
+    '"Rămâi" (Music video, Delia: Lead, The Motans: Featured)',
+    '"Weekend" (Music video, Delia: Featured, The Motans: Lead)',
+  ]);
+  expect(text.match(/"Weekend"/g)).toHaveLength(1);
+  expect(text.match(/"Rămâi"/g)).toHaveLength(1);
 });

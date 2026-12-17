@@ -2,12 +2,12 @@ import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
-import { individualCasting, separateHistory } from "./interpretConditions";
+import { individualCasting, musicCredits, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { checkScope, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { interpretSystemMessage } from "./interpretPrompt";
 import type { callModel } from "./modelClient";
 
@@ -104,6 +104,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       return z.NEVER;
     }
 
+    const subset = current?.intent === "facts" && /^(?:dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
+    if (subset && mode !== "refine") {
+      problem("mode: a subset of the current results requires refine");
+      return z.NEVER;
+    }
     const previous = mode === "refine" ? current : undefined;
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
@@ -111,6 +116,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
       normalizeCasting(question, fields);
+      musicCredits(question, fields);
     }
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
@@ -124,6 +130,13 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const unknownNames = [...new Set([...reported, ...recovered])];
     if (history) fields.condition = history.condition ?? previous?.condition ?? null;
+    if (subset && previous?.condition && !history?.campaign && !recovered.length) {
+      if (fields.condition === null) {
+        problem("condition: keep the current search when narrowing the results");
+        return z.NEVER;
+      }
+      if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
+    }
     const asked = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
@@ -155,8 +168,13 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
       return z.NEVER;
     }
+    if (subset && previous && widensSubset(previous, complete.data)) {
+      problem("mode: a subset must preserve all existing filters and exclusions. Write only fields that narrow the results.");
+      return z.NEVER;
+    }
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
+      ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
       ...unknownStartProblems(unknownStart, unknownNames, complete.data),
     ];

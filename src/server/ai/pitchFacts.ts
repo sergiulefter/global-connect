@@ -1,6 +1,7 @@
 import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
+import { pitchCredits } from "./pitchCredits";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { isGroupForProject, reasonLines, riskLine } from "./pitchReasons";
 import { PitchRefusal, isPlanned, pitchWords } from "./pitchWords";
@@ -11,9 +12,6 @@ import { PitchRefusal, isPlanned, pitchWords } from "./pitchWords";
 // among them: the model cannot repeat what it was never given.
 
 export { PitchRefusal };
-
-/** How many of a member's Projects the model is told: enough to name a format, not a career. */
-const RECENT_PROJECTS = 3;
 
 /** Project types that are a format of their own: what a new idea must not repeat. */
 const FORMAT_TYPES = new Set(["video_series", "live_show", "festival", "film"]);
@@ -45,22 +43,10 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ];
   };
 
-  /** The newest Projects of a Talent, each with what the Talent did on it. An Anchor Project is not one of them. */
-  const recentProjects = (talentId: string): string => {
-    const credits = data.projectTalents
-      .filter((l) => l.talentId === talentId && !(query.anchorType === "project" && l.projectId === query.anchorId))
-      .map((l) => ({ project: w.record(data.projects, "Project", l.projectId), role: l.role }))
-      .sort((a, b) => (a.project.startDate < b.project.startDate ? 1 : a.project.startDate > b.project.startDate ? -1 : a.project.id < b.project.id ? -1 : 1))
-      .slice(0, RECENT_PROJECTS);
-    // A planned Project is said to be one: the model would write it as work done.
-    const kind = (project: (typeof credits)[number]["project"]) =>
-      `${isPlanned(project, today) ? "planned, has not happened yet: " : ""}${w.word("projectType", project.type)}`;
-    return w.listed(credits.map(({ project, role }) => `"${project.title}" (${kind(project)}, ${w.word("role", role)})`));
-  };
-
+  const { individual, sharedWork } = pitchCredits(body, data, history, w);
   const members = opportunity.members.map(({ id }) => {
     const [head, ...lists] = profile(id);
-    return [`- ${head}`, ...lists, `  recent projects: ${recentProjects(id)}`].join("\n");
+    return [`- ${head}`, ...lists, `  selected projects: ${individual(id)}`].join("\n");
   });
 
   const anchor = (): string => {
@@ -125,6 +111,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ] : []),
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
+    ...(sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : []),
     `Fits roles: ${fits}`,
     ...(opportunity.assignments ?? []).map(({ talentId, role }) => `Required role for ${w.talent(talentId).name}: ${w.word("role", role)}`),
     "A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.",
@@ -133,6 +120,12 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     `New audience:\n${brings.join("\n") || "none"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
     ...(opportunity.ideaType ? [] : [`Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`]),
+    ...(query.projectType === "song" || query.projectType === "music_video" ? [
+      query.projectType === "song"
+        ? "Pitch the song itself. Start with a concrete story or image for the hook. Describe exactly what changes between verse and chorus and who performs each part."
+        : "Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.",
+      "Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.",
+    ] : []),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
 }

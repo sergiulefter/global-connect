@@ -27,7 +27,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
 | energyLevels        | list of EnergyLevel | empty      | Empty means all. |
 | communicationStyles | list of CommunicationStyle | empty | Empty means all. |
 | projectType         | ProjectType or null | null       | The kind of project planned. |
-| budget              | integer or null     | null       | Money available. Replaces the Anchor Project's Budget when set. |
+| budget              | non-negative integer or null     | null       | Money available. Replaces the Anchor Project's Budget when set. |
 | additionalTalentIds | list of talent ids | empty | Up to two more fixed Talents for `projects`. |
 | excludeTalentIds    | list of talent ids  | empty      | Never included. |
 | limit               | 1 to 10             | 10         | Maximum number of results. |
@@ -115,7 +115,7 @@ never worked together":
 - `roleSlots` defaults to []. A group may require up to groupSize Roles, one Talent per slot including the Talent Anchor. Existing roles still filters each Candidate.
 - `unverified` is a list of excerpts from the question. Any entry pauses results until resolved or cleared.
 - `condition` defaults to null. Combine a field/value test or history test using and/or arrays or unary not, up to 6 levels and 64 nodes. Apply alongside ordinary filters. Profile fields use the list field names and a single value.
-- A history test can specify projectId with scope self, descendants or tree, types, roles, brandId, withTalentId, their Roles, status, link kind, inclusive from/to dates and min/max distinct Project counts. Minimum defaults to one, or zero with a maximum alone. Set max to zero for absence, both bounds to the same value for equality. All conditions on a credit apply to one Project. Only documented history supports a negative answer.
+- A history test can specify projectId with scope self, descendants or tree, types, roles, brandId, withTalentId, their Roles, status, link kind, inclusive from/to dates and min/max distinct Project counts. Minimum defaults to one, or zero with a maximum alone. Set max to zero for absence, both bounds to the same value for equality. All conditions on a credit apply to one Project. Only documented history supports a negative answer. For Project campaign history, check for a realized campaign within the requested tree scope, dates, status and Brand.
 
 An out-of-scope request never becomes an executable search. The API uses
 a paused Query for compatibility. It must not be installed as the current Query.

@@ -2,7 +2,7 @@ import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
 import { leaves, type Condition } from "../../shared/condition";
-import type { QueryInput } from "../../shared/query";
+import type { Query, QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
 /** Interpret knows whether this is a casting request. The manual Query
@@ -65,4 +65,73 @@ export function separateHistory(
     }
   }
   return { condition: omit(condition, blocked), names: [...names], campaign };
+}
+
+/** Explicit subsets may further restrict an OR filter but never clear it.
+ * Skills and exclusions are cumulative, so every old item must remain. */
+export function widensSubset(before: Query, after: Query) {
+  if (after.intent !== "facts" || (!before.includeExternal && after.includeExternal)) return true;
+  for (const key of ["excludeTalentIds", "skillIds", "unverified"] as const) {
+    if (before[key].some((id) => !after[key].includes(id))) return true;
+  }
+  for (const key of ["talentTypes", "divisionIds", "genreIds", "audienceSegmentIds",
+    "roles", "platforms", "energyLevels", "communicationStyles"] as const) {
+    const allowed = new Set<string>(before[key]);
+    if (allowed.size && (!after[key].length || after[key].some((id) => !allowed.has(id)))) return true;
+  }
+  return false;
+}
+
+/** "Among them" restricts the previous result. A period on a single credit
+ * must qualify that same credit, not a second, unrelated collaboration. */
+export function narrowHistory(question: string, before: Condition, after: Condition): Condition {
+  if ("history" in before && "history" in after &&
+      (after.history.from || after.history.to) &&
+      /\b(?:dupa|inainte|incepand|din|intre|after|before|since|between|from|in)\b/.test(plain(question))) {
+    const old = before.history;
+    const next = after.history;
+    const compatible = Object.entries(next).every(([key, value]) => {
+      if (key === "from" || key === "to") return true;
+      const prior = old[key as keyof typeof old];
+      return prior === undefined || (Array.isArray(prior) && Array.isArray(value)
+        ? value.every((item) => prior.some((v) => v === item))
+        : value === prior);
+    });
+    if (compatible && old.max === undefined && next.max === undefined && next.min !== 0) {
+      const history = { ...old, ...next };
+      if (old.from && next.from && next.from < old.from) history.from = old.from;
+      if (old.to && next.to && next.to > old.to) history.to = old.to;
+      return { history };
+    }
+  }
+  if (JSON.stringify(before) === JSON.stringify(after) ||
+      ("and" in after && after.and.some((part) => JSON.stringify(part) === JSON.stringify(before)))) return after;
+  return { and: [before, after] };
+}
+
+/** Actual music credits live on Projects. A profile skill cannot establish
+ * billing, and a production credit does not establish a vocal performance. */
+export function musicCredits(question: string, fields: QueryInput) {
+  if (fields.intent !== "facts") return;
+  const text = plain(question);
+  const condition = fields.condition;
+  const song = /\b(?:piesa|piese|piesele|melodie|melodii|songs?|tracks?)\b/.test(text);
+  const video = /\b(?:videoclip\w*|music videos?)\b/.test(text);
+  if (!song && !video) return;
+  const featured = /\b(?:credit(?:ul)? (?:de )?featured|featured credit|credited as (?:a )?featured)\b/.test(text);
+  const skill = "skl_music_feature_credit";
+  const tag = condition && "field" in condition && condition.field === "skillIds" && condition.value === skill;
+  if (featured && (tag || (!condition && fields.skillIds?.includes(skill)))) {
+    if (fields.skillIds) fields.skillIds = fields.skillIds.filter((id) => id !== skill);
+    const credit: Condition = { history: { roles: ["featured"], types: song && video ? ["song", "music_video"] : song ? ["song"] : ["music_video"] } };
+    fields.condition = /\b(?:nu a avut|n-a avut|never|was not|wasn't|without)\b/.test(text) ? { not: credit } : credit;
+    return;
+  }
+  if (!condition || !("history" in condition)) return;
+  const h = condition.history;
+  if (!h.withTalentId || !h.types?.every((type) => type === "song" || type === "music_video")) return;
+  if (/\b(?:cu cine a (?:cantat|lansat)|who (?:did|has) .+ (?:sing|sung|released?) (?:.+? )?with)\b/.test(text)) {
+    h.roles ??= ["lead", "featured"];
+    h.withRoles ??= ["lead", "featured"];
+  }
 }

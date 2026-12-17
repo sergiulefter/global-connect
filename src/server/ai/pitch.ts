@@ -5,7 +5,7 @@ import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnsw
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
-import { nextStepsProblems, platformProblems, servicesNamed } from "./pitchChecks";
+import { claimProblems, nextStepsProblems, platformProblems, revisionPlatforms } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -46,14 +46,15 @@ const moneyWordsOf = (text: string): string[] =>
  * @param names Names that may hold a full stop: the Talents, Projects and Brands of Active Data.
  * @param platforms The Platforms the idea of the card may name; without them the Platform is not checked.
  */
-export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], platforms?: string[]) {
+export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], platforms?: string[], restricted = false) {
   const givenNumbers = new Set(numbersOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
     const problem = (rule: string, message: string, path: string[] = []) =>
       ctx.addIssue({ code: "custom", path, message, params: { rule } });
     if (platforms !== undefined) {
-      for (const message of platformProblems(pitch, platforms, facts)) problem("platform", message, ["text"]);
+      for (const message of platformProblems(pitch, platforms, facts, restricted)) problem("platform", message, ["text"]);
     }
+    for (const message of claimProblems(pitch)) problem("claim", message, ["text"]);
     for (const message of nextStepsProblems(pitch)) problem("next_steps", message, ["text"]);
     const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {
@@ -161,8 +162,11 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
  */
 function revised(body: PitchBody, facts: string, names: string[], data: ActiveData, call: typeof callModel): Promise<Pitch> {
   const { idea, request } = body.revise!;
-  const message = `${facts}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}\n\n# What the team asks\n${request}`;
-  const asked = servicesNamed(request);
-  const platforms = asked.length > 0 ? asked : ideaPlatformNames(body, data);
-  return call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message, schema: pitchOutputSchema(message, body.language, names, platforms) });
+  const { allowed, excluded, restricted } = revisionPlatforms(request, ideaPlatformNames(body, data));
+  const platforms = allowed.length ? allowed.join(", ") : "none (write the idea without a platform)";
+  const base = facts.replace(/Platforms the idea may name: [^\n]*$/, `Platforms the idea may name: ${platforms}`);
+  const omit = excluded.length ? `\nOmit these services entirely from the title and text: ${excluded.join(", ")}.` : "";
+  const message = `${base}${omit}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}\n\n# What the team asks\n${request}`;
+  return call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message,
+    schema: pitchOutputSchema(message, body.language, names, allowed, restricted) });
 }
