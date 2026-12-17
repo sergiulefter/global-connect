@@ -52,6 +52,12 @@ previous/next controls in the fixed header of the full-screen sheet (`Panel`).
      send button for a request typed in (`ai.md`, revising the idea).
      While a version is written, the current one stays, dimmed, with the
      progress line; on error, one line Notice under it.
+   - Show the requirements for the next revision as removable labels.
+     Preview recognized edits while typing. Allow clearing requirements
+     and pinning a custom direction. Explain conflicts
+     before sending. Keep the current version and draft on failure. Each
+     successful revision stores its own requirements. Going back restores
+     that version's requirements and revising it appends a new version.
    - With more than one version: previous/next controls and "{n} din
      {total}" beside the badge. A new version is shown when it arrives.
 5. **Why this score. The eight Reasons in table order. Each: the

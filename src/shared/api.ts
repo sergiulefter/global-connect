@@ -1,3 +1,4 @@
+import { pitchConstraintsSchema } from "./pitchConstraints";
 import { z } from "zod";
 import { idSchema, projectTypeSchema, proposalActionSchema, proposalEntitySchema, talentTypeSchema } from "./enums";
 import { factsSchema, hiddenSchema, opportunitySchema, positionIssueSchema, warningCodeSchema } from "./opportunity";
@@ -118,11 +119,11 @@ export const pitchBodySchema = z.strictObject({
   query: querySchema,
   dataVersion: count,
   language: languageSchema,
-  revise: z.strictObject({ idea: pitchSchema, request: z.string().trim().min(1).max(PITCH_REQUEST_MAX) }).optional(),
+  revise: z.strictObject({ idea: pitchSchema, constraints: pitchConstraintsSchema.optional(), request: z.string().trim().min(1).max(PITCH_REQUEST_MAX) }).optional(),
 });
 export type PitchBody = z.infer<typeof pitchBodySchema>;
 
-export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean() });
+export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean(), constraints: pitchConstraintsSchema.optional() });
 export type PitchAnswer = z.infer<typeof pitchAnswerSchema>;
 
 /** `GET /api/proposals?status=`: `decided` means approved or rejected. */

@@ -2,10 +2,12 @@ import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
 import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
+import { mergeConstraints } from "../../shared/pitchConstraints";
+import { constraintProblems, revisionContext } from "./pitchConstraints";
 import type { Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
-import { claimProblems, nextStepsProblems, platformProblems, revisionPlatforms } from "./pitchChecks";
+import { claimProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -134,7 +136,7 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
 
-  if (body.revise !== undefined) return { pitch: await revised(input, facts, names, store.data, call), cached: false };
+  if (body.revise !== undefined) return revised(input, facts, names, store.data, call);
 
   const key = JSON.stringify([currentProvider(), opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
@@ -160,13 +162,19 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
  * the team asks. A Platform the request names is the one the idea names.
  * Never cached: asking again is asking for another version.
  */
-function revised(body: PitchBody, facts: string, names: string[], data: ActiveData, call: typeof callModel): Promise<Pitch> {
-  const { idea, request } = body.revise!;
-  const { allowed, excluded, restricted } = revisionPlatforms(request, ideaPlatformNames(body, data));
+async function revised(body: PitchBody, facts: string, names: string[], data: ActiveData, call: typeof callModel): Promise<PitchAnswer> {
+  const { idea, request, constraints: retained = [] } = body.revise!;
+  const constraints = mergeConstraints(retained, request);
+  if (!constraints) throw new PitchRefusal("invalid_request", "Resolve contradictory Pitch requirements first");
+  const { allowed, restricted, instructions } = revisionContext(constraints, ideaPlatformNames(body, data));
   const platforms = allowed.length ? allowed.join(", ") : "none (write the idea without a platform)";
   const base = facts.replace(/Platforms the idea may name: [^\n]*$/, `Platforms the idea may name: ${platforms}`);
-  const omit = excluded.length ? `\nOmit these services entirely from the title and text: ${excluded.join(", ")}.` : "";
-  const message = `${base}${omit}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}\n\n# What the team asks\n${request}`;
-  return call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message,
-    schema: pitchOutputSchema(message, body.language, names, allowed, restricted) });
+  const message = `${base}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}${instructions}\n\n# What the team asks\n${request}`;
+  const schema = pitchOutputSchema(message, body.language, names, allowed, restricted).superRefine((draft, ctx) => {
+    for (const message of constraintProblems(draft, constraints)) {
+      ctx.addIssue({ code: "custom", path: ["text"], message, params: { rule: "revision" } });
+    }
+  });
+  const result = await call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message, schema });
+  return { pitch: result, cached: false, constraints };
 }

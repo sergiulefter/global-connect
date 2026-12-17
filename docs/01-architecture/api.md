@@ -126,7 +126,13 @@ Body: `opportunity` (as returned by `/api/opportunities`), `query`,
 and `text` on screen) and `request` (1 to 200 characters) for a new
 version of the idea (`ai.md`, revising the idea); a revision is never
 cached.
-Returns: `pitch` with `title` and `text`; and `cached` (boolean).
+The optional `revise.constraints` list contains the requirements retained
+from the displayed version after manual edits. The server validates and
+merges these with the request. Contradictions return `invalid_request`
+before generation. The response includes `pitch` with `title` and `text`,
+`cached` (boolean) and, for revisions, the resulting `constraints` list.
+Each entry records a Platform choice or exclusion, a duration, a creative
+requirement or a team note. Neither versions nor requirements enter Active Data.
 A `dataVersion` that is not the current Data Version is refused with
 `invalid_request`: the Pitch is written from the Reasons and Risks of the
 Opportunity sent, so the Interface runs the Query again first. A member of

@@ -25,7 +25,7 @@ describe("Pitch: revising the idea", () => {
     const model = fakeModel(ON_TIKTOK, ON_TIKTOK);
     const body = { ...B, revise: { idea: IDEA, request: "pe TikTok" } };
     expect(pitchBodySchema.safeParse(body).success).toBe(true);
-    expect(await pitch(body, store, TODAY, model.callModel)).toEqual({ pitch: ON_TIKTOK, cached: false });
+    expect(await pitch(body, store, TODAY, model.callModel)).toEqual({ pitch: ON_TIKTOK, cached: false, constraints: [{ kind: "platform", name: "TikTok", exclude: false }] });
     expect(model.sent[0].user).toContain(`# The idea the team sees now\nTitle: ${IDEA.title}`);
     expect(model.sent[0].user.endsWith("# What the team asks\npe TikTok")).toBe(true);
     expect((await pitch(body, store, TODAY, model.callModel)).cached).toBe(false);

@@ -1,3 +1,4 @@
+import { services } from "../../shared/pitchConstraints";
 import type { Pitch } from "../../shared/api";
 
 // What ai.md, Job 3 asks of a Pitch beyond its lengths, checked on the title
@@ -29,10 +30,7 @@ export function nextStepsProblems(pitch: Pitch): string[] {
  * Platforms of the data model; the rest are not, and a model reaches for
  * them by habit. "Live" is checked apart, below.
  */
-const SERVICES = [
-  "YouTube", "TikTok", "Instagram", "TV", "Twitch", "Facebook", "Spotify", "Snapchat", "Twitter", "LinkedIn", "Netflix",
-  "Discord", "Pinterest", "Telegram", "WhatsApp", "Reddit", "SoundCloud", "Deezer", "Patreon", "Vimeo",
-];
+const SERVICES: string[] = services.filter((s) => s !== "Live");
 
 /**
  * Whether the text holds the word as a whole word, also with the Romanian
@@ -41,31 +39,6 @@ const SERVICES = [
  */
 function mentions(text: string, word: string): boolean {
   return new RegExp(`${START}${escaped(plain(word))}(?:-?(?:ul|ului))?${END}`, "u").test(plain(text));
-}
-
-/** A negative applies to its service and to a coordinated list ("fără
- * TikTok și Instagram"). An explicit destination starts a new instruction. */
-export function revisionPlatforms(request: string, defaults: string[]) {
-  const text = plain(request).replace(/[’‘]/g, "'");
-  const service = new RegExp(`${START}(${SERVICES.join("|")}|live)(?:-?(?:ul|ului))?${END}`, "giu");
-  const include = new Set<string>();
-  const exclude = new Set<string>();
-  let end = 0;
-  let negative = false;
-  for (const found of text.matchAll(service)) {
-    const gap = text.slice(end, found.index).trim();
-    const list = /^(?:,?\s*(?:si|sau|ori|and|or|nor|nici|&)\s*|,|\/)$/.test(gap);
-    const deny = /\b(?:fara|nu|nici|exclude|elimina|evita|scoate|renunta la|in loc de|in locul|without|no|not|avoid|except|remove|drop|instead of|(?:don't|do not) (?:use|mention|include)|nu (?:folosi|mentiona|include|vreau))(?: (?:pe|on|the|platforma|any))?$/;
-    negative = deny.test(gap) || (negative && list);
-    // A lower-case "live" can describe a performance rather than a service.
-    if (found[1] === "live" && !/\b(?:pe|on) live\b/i.test(request) && !/\bLive\b/.test(request)) continue;
-    const name = found[1] === "live" ? "Live" : SERVICES.find((s) => plain(s) === found[1])!;
-    (negative ? exclude : include).add(name);
-    end = found.index + found[0].length;
-  }
-  const requested = [...include].filter((s) => !exclude.has(s));
-  const allowed = requested.length ? requested : defaults.filter((s) => !exclude.has(s));
-  return { allowed, excluded: [...exclude], restricted: include.size + exclude.size > 0 };
 }
 
 /**

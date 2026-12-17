@@ -375,13 +375,23 @@ request. The model writes a new version for the same people that does what
 the request asks; every rule and check above still holds, and a request
 that asks for something a rule forbids gets the rest done without it.
 
-An explicitly requested Platform or service replaces the default choices.
-Exclude services the request rules out ("Fără TikTok") from both title
-and text, even when the previous idea names them. If none of the allowed
-Platforms remain, write the idea without a Platform. Versions
-are not cached: asking again gives a new idea. The Interface keeps the
-versions of a card in the order they were written and shows one at a time
-("2 din 3"); they are lost with a new answer, like the Pitch.
+Each version retains the explicit requirements for the next revision of
+that version. Derive them from team instructions in Romanian or English.
+Never infer requirements from generated prose. Keep duration, Platform
+choices and exclusions, and recognized creative instructions such as one
+take, voiceover, singing, dialogue, audience, voting and improvisation.
+An explicit new value replaces an older value for the same requirement.
+Preserve unrelated requirements even for another idea. Resolve conflicting
+instructions in the same request before making a model call. The team can
+also pin a custom direction. Pass it as creative guidance, with no claim
+that the app can verify arbitrary wording.
+
+A named Platform or service replaces the default choices. Exclude services
+the team rules out from both title and text. If none of the allowed
+Platforms remain, write without a Platform. Supply the active requirements
+on each revision and check recognizable violations alongside the usual
+Pitch validation. A failed revision leaves the previous version intact.
+Revisions are never cached. Keep versions for the current card in memory.
 
 ## In the interface
 
