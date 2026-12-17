@@ -7,7 +7,7 @@ import { constraintProblems, revisionContext } from "./pitchConstraints";
 import { canPitch, type Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
-import { claimProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
+import { claimProblems, ideaProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -48,7 +48,10 @@ const moneyWordsOf = (text: string): string[] =>
  * @param names Names that may hold a full stop: the Talents, Projects and Brands of Active Data.
  * @param platforms The Platforms the idea of the card may name; without them the Platform is not checked.
  */
-export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], platforms?: string[], restricted = false) {
+export function pitchOutputSchema(
+  facts: string, language: Language, names: string[] = [], platforms?: string[],
+  restricted = false, ideaType?: Opportunity["ideaType"],
+) {
   const givenNumbers = new Set(numbersOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
     const problem = (rule: string, message: string, path: string[] = []) =>
@@ -56,6 +59,7 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
     if (platforms !== undefined) {
       for (const message of platformProblems(pitch, platforms, facts, restricted)) problem("platform", message, ["text"]);
     }
+    for (const message of ideaProblems(pitch, ideaType)) problem("format", message, ["text"]);
     for (const message of claimProblems(pitch)) problem("claim", message, ["text"]);
     for (const message of nextStepsProblems(pitch)) problem("next_steps", message, ["text"]);
     const sentences = sentenceCount(pitch.text, names, language);
@@ -145,7 +149,7 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
 
   const platforms = ideaPlatformNames(input, store.data);
   // The promise is kept, not the Pitch: two requests for one card make one model call.
-  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms) });
+  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms, false, opportunity.ideaType) });
   cache.delete(key);
   cache.set(key, { facts, asked });
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
@@ -171,7 +175,7 @@ async function revised(body: PitchBody, facts: string, names: string[], data: Ac
   const platforms = allowed.length ? allowed.join(", ") : "none (write the idea without a platform)";
   const base = facts.replace(/Platforms the idea may name: [^\n]*$/, `Platforms the idea may name: ${platforms}`);
   const message = `${base}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}${instructions}\n\n# What the team asks\n${request}`;
-  const schema = pitchOutputSchema(message, body.language, names, allowed, restricted).superRefine((draft, ctx) => {
+  const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, body.opportunity.ideaType).superRefine((draft, ctx) => {
     for (const message of constraintProblems(draft, constraints)) {
       ctx.addIssue({ code: "custom", path: ["text"], message, params: { rule: "revision" } });
     }

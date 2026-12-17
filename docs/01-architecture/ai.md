@@ -453,6 +453,20 @@ for the verified group and resolved type, including on revisions. Existing
 catalogue formats are excluded as destinations for an idea. A user asking
 for a plan, lyrics or a script still gets the out-of-scope warning.
 
+For new music and stage concepts, describe a specific scene or sound
+that depends on the named participants and their documented skills. Use a credited
+acting skill to suggest a dramatic scene, or stage a performance in
+response to the music. Keep distribution secondary and avoid audience claims. A concert is a
+stage performance, a song is an audio concept, and a music video needs a
+visual story. Retry obvious format errors such as a recurring episode
+premise for a live show or video-production directions for a song.
+Audience Segments are editorial descriptions. Retry explicit claims
+about an existing following based on those labels.
+For critical local model checks, read the output against the original
+brief, the chosen participants, their credits, the requested format and
+the quality of the idea in the requested language. Check for repetition
+across related briefs as well as schema and filter accuracy.
+
 ### Checks before presenting a search
 
 Asking for a list of past Projects is different from asking who took part.

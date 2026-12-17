@@ -20,6 +20,35 @@ const ON_TIKTOK = {
 
 beforeEach(() => clearPitchCache());
 
+describe("Pitch: keeping the selected Project Idea format", () => {
+  it("does not turn editorial audience segments into a measured following", async () => {
+    const body = cardOf({ anchorType: "talent", anchorId: "tal_delia", resultType: "ideas", projectType: "live_show" }, 0, "en");
+    const final = { title: "Paper trail", text: "Delia opens the concert on YouTube with a note on a scrap of paper. Holy Molly answers it from the other end of the stage." };
+    const model = fakeModel({ ...final, text: final.text + " It unites Delia’s audience with Holy Molly’s international festival following." }, final);
+    expect((await pitch(body, store, TODAY, model.callModel)).pitch).toEqual(final);
+    expect(model.sent[1].user).toContain("audience labels");
+  });
+
+  it.each([
+    ["live_show", "În fiecare episod ei scriu un refren pe YouTube.", "single live stage performance"],
+    ["song", "Formatul video va folosi tranziții pe YouTube.", "song itself"],
+  ] as const)("retries a draft that changes the %s brief, including on revision", async (projectType, wrong, hint) => {
+    const body = cardOf({ anchorType: "talent", anchorId: "tal_the_motans", resultType: "ideas", projectType });
+    const final = {
+      title: "Ultimul apel",
+      text: projectType === "song"
+        ? "The Motans cântă despre un apel pierdut. DOMINO face din tonul de apel ritmul refrenului piesei de pe YouTube."
+        : "The Motans deschide concertul cu o strofă lentă. Connect-R reia refrenul la final, pe YouTube.",
+    };
+    for (const revise of [undefined, { idea: final, request: "O altă idee" }]) {
+      const model = fakeModel({ title: "Altă idee", text: wrong + " Refrenul revine la final." }, final);
+      const answer = await pitch({ ...body, revise }, store, TODAY, model.callModel);
+      expect(answer.pitch).toEqual(final);
+      expect(model.sent[1].user).toContain(hint);
+    }
+  });
+});
+
 describe("Pitch: revising the idea", () => {
   it("sends the idea on screen and the request after the facts, and is never cached", async () => {
     const model = fakeModel(ON_TIKTOK, ON_TIKTOK);

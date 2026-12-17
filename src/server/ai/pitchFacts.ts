@@ -146,6 +146,43 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
         : "Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.",
       "Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.",
     ] : []),
+    ...ideaDirection(opportunity, language, data),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
+}
+
+// Give the model a way to show the chosen medium through concrete actions.
+// Keep the platform on the last line of the facts so revisions can replace it.
+function ideaDirection(opportunity: PitchBody["opportunity"], language: PitchBody["language"], data: ActiveData) {
+  const ro = language === "ro";
+  let direction: string;
+  switch (opportunity.ideaType) {
+    case "live_show":
+      direction = ro
+        ? "Descrie un singur spectacol pe scenă. Pentru cântăreți, începe cu «Un concert». Descrie un moment precis, nu o listă de stiluri muzicale. Ce gest sau sunet neobișnuit deschide concertul? Cum îi răspunde celălalt artist? Ce revine la bis? Fără episoade, ateliere de compoziție sau concursuri."
+        : "Pitch one stage performance. For singers start with a concert. Focus on one moment that requires both performers. What unexpected gesture or sound opens the concert? How does the other performer answer? What comes back for the encore? Avoid generic medleys, claims about hits or alternating sets. No episodes, songwriting workshops or contests.";
+      break;
+    case "music_video": {
+      const actor = opportunity.members.find((m) =>
+        data.talentSkills.some((s) => s.talentId === m.id && s.skillId === "skl_acting"));
+      direction = actor
+        ? `Build the video around ${actor.name}'s acting. Give this character a concrete goal. Show a physical action by each artist that changes the outcome. The last shot should change how we understand the opening. Tell it through actions we can see, without commentary.`
+        : "Pitch a performance video. Let each performer introduce a distinctive movement or visual motif in time with the music. Show what they each do and how those actions create one unexpected final image.";
+      direction += " Make the title name something we actually see. Choose a real location that fits the artists. Let the ending follow from their actions, without relying on stock props or optical illusions. Introduce the platform with the video in the opening sentence.";
+      break;
+    }
+    case "song":
+      direction = ro
+        ? "Spune o poveste prin sunet. În strofă, artistul cântă despre o întâmplare precisă. Alege un detaliu din acea scenă care schimbă ritmul sau sensul refrenului. Ce înțelegem abia la refren? Fără indicații de filmare."
+        : "Tell a story through sound. What exactly happened to the narrator in the verse? Use a detail from that scene to change the rhythm or meaning of the chorus. What do we only find out at the chorus? No video directions.";
+      break;
+    default: return [];
+  }
+  return [
+    "Make the idea specific to these people through their documented abilities. Show their actions. Skip skill descriptions. Audience segments are editorial categories, never evidence of a following. Omit audience claims entirely. Leave production to producers. Do not assign an instrument without evidence. Follow the team's explicit revision requests over these creative suggestions.",
+    direction,
+    ro
+      ? "Scrie în română simplă, în trei fraze scurte. Verifică fiecare cuvânt și acord. Alege un titlu concret. Include o platformă permisă pentru difuzare dacă există. Fără concluzii despre stil, energie, abilități sau public."
+      : "Write three short sentences with a concrete title. Include one allowed distribution platform if available. Skip conclusions about style, energy, skills or audiences.",
+  ];
 }
