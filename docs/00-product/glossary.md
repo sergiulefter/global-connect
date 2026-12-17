@@ -125,5 +125,5 @@ user roles. "Role" now means only a position on a Project.
 product cannot answer. A missing criterion of a supported search remains
 an unverified criterion.
 
-**Project Idea** is a proposed format and group including a named Talent.
+**Project Idea** is a proposed format and group including one to three named Talents.
 Its Pitch describes a new concept. It is never a Project record or a Proposal.

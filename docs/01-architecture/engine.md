@@ -494,7 +494,18 @@ The Opportunity id is the Project id. Do not write to Active Data.
 
 ## Project Ideas
 
+For a fixed pair or trio evaluate only those ids as one group without an
+Anchor. Include every member in filters, availability, pair checks and
+budget. Return either one compatibility score with Reasons or no group.
+Never replace a member. For automatic selection take the distinct credits
+below for each Talent. Prefer direct over lineup-only evidence, then the
+format supported by the most members in that tier. Break ties by the sum of
+each person's share of eligible credits in that tier, then newest credit
+and ascending type. Each person has equal weight regardless of order.
+For nonMusic use only video series, episodes or film. Keep the same fallback.
+
 For `ideas` an explicit Project Type wins, including live formats. Otherwise
+for a single named Talent
 use the Talent Anchor’s realized credits outside fictional Brand campaigns.
 Count a video series and its episodes once as video_series. Group lineup
 appearances under their outermost festival or live show, using the latest

@@ -112,3 +112,49 @@ it("keeps slot and group constraints on a new concept", () => {
   expect(runEngine(query, data, today).opportunities).toHaveLength(0);
   expect(runEngine({ ...query, roleSlots: [] }, data, today).opportunities[0].members).toHaveLength(3);
 });
+
+const trio = { ...fixed, additionalTalentIds: ["tal_y", "tal_z"] };
+
+it("gives a fixed trio one symmetric score and chooses by coverage before volume", () => {
+  const dataset = testData({ talents: [...talents, { id: "tal_other" }], projects: [
+    ...Array.from({ length: 10 }, (_, i) => credit("song" + i, "song", "2026-01-01")),
+    { id: "show", type: "video_series", talents: ["tal_y", "tal_z"] },
+  ] });
+  const result = runEngine(fillQueryDefaults(trio), dataset, today);
+  expect(engineResultSchema.parse(result)).toEqual(result);
+  expect(result.opportunities).toHaveLength(1);
+  expect(result.opportunities[0]).toMatchObject({ id: "tal_x+tal_y+tal_z", ideaType: "video_series" });
+  expect(result.ideaFormats).toMatchObject([
+    { count: 2, supporters: [{ talentId: "tal_y" }, { talentId: "tal_z" }] },
+    { count: 1, type: "song", supporters: [{ talentId: "tal_x", count: 10 }] },
+  ]);
+  const reversed = { ...fixed, anchorId: "tal_z", additionalTalentIds: ["tal_y", "tal_x"] };
+  expect(runEngine(fillQueryDefaults(reversed), dataset, today)).toEqual(result);
+  const manual = runEngine(fillQueryDefaults({ ...trio, projectType: "live_show" }), dataset, today);
+  expect(manual.ideaFormats).toBeUndefined();
+  expect(manual.opportunities[0].ideaType).toBe("live_show");
+});
+
+it("applies every filter, period and restriction to the exact group without substitution", () => {
+  const pair = { ...fixed, additionalTalentIds: ["tal_y"] };
+  const dataset = testData({ talents: [{ id: "tal_x", isExternal: true }, { id: "tal_y", unavailable: [[today, today]] }, { id: "tal_z" }] });
+  expect(runEngine(fillQueryDefaults(pair), dataset, today).opportunities[0].id).toBe("tal_x+tal_y");
+  expect(runEngine(fillQueryDefaults({ ...pair, includeExternal: false }), dataset, today).opportunities).toEqual([]);
+  const period = runEngine(fillQueryDefaults({ ...pair, periodStart: today, periodEnd: today }), dataset, today);
+  expect(period.warnings).toEqual(["anchor_unavailable"]);
+  expect(period.opportunities).toEqual([]);
+  const restricted = testData({ talents, restrictions: [["tal_x", "tal_y"]] });
+  expect(runEngine(fillQueryDefaults(pair), restricted, today).opportunities).toEqual([]);
+  expect(runEngine(fillQueryDefaults({ ...pair, collaboration: "worked_before" }), dataset, today).opportunities).toEqual([]);
+});
+
+it("rejects contradictory fixed groups and keeps the non-musical fallback", () => {
+  for (const patch of [{ additionalTalentIds: ["tal_x"] }, { groupSize: 2 }, { excludeTalentIds: ["tal_z"] },
+    { roleSlots: ["lead"] }, { positions: [{ field: "talentId", value: "tal_y" }] },
+    { groupConditions: [{ count: 0, operator: "exactly", condition: { field: "external", value: "yes" } }] },
+    { nonMusic: true, projectType: "song" }]) expect(parseQuery({ ...trio, ...patch }).success).toBe(false);
+  const fallback = testData({ talents, projects: [credit("music", "song", "2025-01-01")] });
+  const result = runEngine(fillQueryDefaults({ ...trio, nonMusic: true }), fallback, today);
+  expect(result.ideaFormats).toEqual([]);
+  expect(result.opportunities[0].ideaType).toBe("video_series");
+});

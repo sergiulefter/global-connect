@@ -265,6 +265,9 @@ export function OpportunityRow({ o, list, positions, rules, meta, t, names, rank
       onOpen={() => onOpen(o.id)}
     >
       <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
+      {o.ideaType && !rank && <div className="mt-2 flex items-center justify-between text-xs text-text-subtle">
+        {t("card.compatibility")}<ScoreMark score={o.score} />
+      </div>}
       <ReachFeeLine o={o} t={t} names={names} />
       <PositionEvidence positions={positions} ids={o.positionTalentIds} labels={{ meta, names, t }} />
       <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />

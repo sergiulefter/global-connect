@@ -132,7 +132,7 @@ it.each(["Antonia și Necunoscut", "Antonia și INNA și Drăcea și Theo Zeciu"
 
 it("checks duplicate, unknown, excluded and misplaced additional Talent ids at the API boundary", () => {
   for (const patch of [{ additionalTalentIds: [trio.anchorId] }, { additionalTalentIds: ["tal_x", "tal_x"] },
-    { additionalTalentIds: ["tal_a", "tal_b", "tal_c"] }, { resultType: "ideas" }, { excludeTalentIds: ["tal_iraffael"] }]) {
+    { additionalTalentIds: ["tal_a", "tal_b", "tal_c"] }, { resultType: "groups" }, { excludeTalentIds: ["tal_iraffael"] }]) {
     expect(readQuery({ query: { ...trio, ...patch } }).ok).toBe(false);
   }
   const read = readQuery({ query: { ...trio, additionalTalentIds: ["tal_absent"] } });

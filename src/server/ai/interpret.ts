@@ -1,8 +1,9 @@
+import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import type { Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
-import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
+import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
 import { individualCasting, musicCredits, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
@@ -23,14 +24,12 @@ import type { callModel } from "./modelClient";
  * could not match, the one of them the question starts from, and, with a
  * current search, whether the question refines it.
  */
-const modelOutputSchema = queryInputSchema.extend({
+const modelOutputSchema = queryInputSchema.omit({ nonMusic: true, ideaConstraints: true }).extend({
   outOfScope: z.boolean().optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
 });
-type ModelOutput = z.infer<typeof modelOutputSchema>;
-type QueryFields = Omit<ModelOutput, "outOfScope" | "unknownNames" | "unknownStart" | "mode">;
 
 export type Interpreted = { refinement?: boolean; outOfScope?: boolean; query: Query; unknownNames: string[]; unknownStart: string | null };
 
@@ -70,7 +69,10 @@ function refined(current: Query, changes: QueryFields): QueryFields {
   if (current.resultType === "projects" && changes.resultType && changes.resultType !== "projects") delete base.simultaneous;
   if (changes.positions?.length) delete base.roleSlots;
   if (changes.roleSlots?.length) delete base.positions;
-  if (changes.resultType && changes.resultType !== "projects") delete base.additionalTalentIds;
+  if (changes.resultType && changes.resultType !== "projects" && changes.resultType !== "ideas") delete base.additionalTalentIds;
+  if (changes.additionalTalentIds?.length) delete base.groupSize;
+  delete base.nonMusic;
+  delete base.ideaConstraints;
   if (changes.resultType && changes.resultType !== current.resultType &&
       (changes.resultType === "projects" || current.resultType === "projects")) delete base.goal;
   if (changes.resultType === "people" || changes.resultType === "projects") {
@@ -161,7 +163,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
     }
     projectParticipation(question, fields, previous);
-    const asked = previous ? refined(previous, fields) : fields;
+    const asked: QueryFields = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
         simultaneous: false, projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
@@ -187,6 +189,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (min === 1 && !Object.keys(criteria).length) asked.condition = previous?.condition ?? null;
     }
     if (paused.size && fields.condition === null && previous) asked.condition = previous.condition;
+    applyIdeaBrief(question, asked, fields, previous);
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
@@ -242,6 +245,7 @@ export async function interpret(
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   if (outOfScope) return refusal(question);
+  if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));

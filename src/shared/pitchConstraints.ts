@@ -81,6 +81,16 @@ export function directions(text: string) {
   });
 }
 
+/** A model may mark a production direction as unavailable catalogue data.
+ * Only release a pause if every word belongs to a supported direction. */
+export function creativeDirectionOnly(phrase: string) {
+  let rest = plain(phrase);
+  for (const pattern of Object.values(terms)) rest = rest.replace(new RegExp(pattern, "g"), " ");
+  rest = rest.replace(service, " ").replace(/\b\d{1,4}[ -]*(?:de )?(?:secunde?|seconds?|minutes?|minute|minut)\b/g, " ");
+  return !rest.replace(/\b(?:in|intr-un|on|pe|de|cu|with|without|no|fara|sa|and|si|sau|or|the|un|a|o|doar|only)\b/g, "")
+    .replace(/[\s.,!?-]/g, "");
+}
+
 /** Only explicit edits replace an inherited constraint. Conflicting
  * directions within the same request require clarification. */
 export function mergeConstraints(previous: PitchConstraint[], request: string): PitchConstraint[] | null {

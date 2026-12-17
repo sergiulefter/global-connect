@@ -81,16 +81,34 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   const text = plain(question);
   const placement = /^(?:in ce proiecte?|pe ce proiecte?|unde (?:s-ar potrivi|[io]l? putem (?:pune|distribui))|(?:which|what) projects? (?:could|can|would|should)|where (?:would|could) .+ fit)\b/;
   const idea = /\b(?:ce proiect nou|idee de (?:proiect|show) nou|new (?:project|show) idea|what new project)\b/;
+  const creative = /\b(?:propune(?:-mi)?|vreau|da-mi|creeaza|give me|create|suggest|pitch|new)\b.*\b(?:duet|song|music video|piesa|videoclip|emisiune|show idea)\b/.test(text);
+  // A named cast in a creative brief cannot turn into a partner search.
+  // Restrict this check to explicit lists so a history reference is never cast.
+  const list = /\b(?:for|with|cu|pentru) ([^.!?]+?)(?:[.!?]|$)/.exec(text)?.[1];
+  if ((creative || idea.test(text)) && list && !/\b(?:who|care|excluding|without|fara|except|dar|but|worked|colaborat)\b/.test(list)) {
+    const parts = list.split(/\s*,\s*(?:(?:si|and) )?| (?:si|and|&) /);
+    if (parts.length > 1) {
+      const ids = parts.map((part) => data.talents.find((t) => talentNames(t.name).includes(part))?.id);
+      if (ids.every((id) => id)) {
+        const fixed = [query.anchorId, ...query.additionalTalentIds];
+        if (query.resultType !== "ideas" || new Set(ids).size !== ids.length || ids.some((id) => !fixed.includes(id!))) {
+          return refusal(question, "one_talent");
+        }
+      }
+    }
+  }
   if ((placement.test(text) && !idea.test(text) && query.resultType !== "projects") ||
       (idea.test(text) && query.resultType !== "ideas")) return refusal(question, "one_talent");
   if (query.resultType !== "projects" && query.resultType !== "ideas") return;
   const named = mentionedTalents(text, data);
   const fixed = [query.anchorId, ...query.additionalTalentIds];
   const retained = previous?.anchorType === "talent" && previous.anchorId === query.anchorId;
-  if (retained && previous.resultType === "projects" && query.resultType === "projects" &&
+  if (retained && previous.resultType === query.resultType &&
       previous.additionalTalentIds.some((id) => !fixed.includes(id))) return refusal(question, "one_talent");
   const prior = retained ? [previous.anchorId, ...previous.additionalTalentIds] : [];
   if (fixed.some((id) => !id || (!prior.includes(id) && !named.has(id)))) return refusal(question, "one_talent");
+  if (query.resultType === "ideas" && previous?.resultType === "ideas" && previous.additionalTalentIds.length &&
+      ![previous.anchorId, ...previous.additionalTalentIds].every((id) => fixed.includes(id))) return refusal(question, "one_talent");
   const references = queryConditions(query).flatMap(leaves).flatMap((leaf) =>
     "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
   if ([...named].some((id) => !fixed.includes(id) && !references.includes(id) && !query.excludeTalentIds.includes(id))) {
@@ -133,7 +151,7 @@ export function projectParticipation(question: string, fields: QueryInput, previ
 export function normalizeCasting(question: string, fields: QueryInput) {
   if (fields.intent === "facts") return;
   if (fields.resultType === "ideas" && fields.projectType &&
-      !/\b(?:song|music video|video|series|show|podcast|episode|festival|concert|film|movie|campaign|piesa|melodie|videoclip|serial|serie|emisiune|spectacol|episod|campanie)\w*\b/.test(plain(question))) {
+      !/\b(?:duet|song|music video|video|series|show|podcast|episode|festival|concert|film|movie|campaign|piesa|melodie|videoclip|serial|serie|emisiune|spectacol|episod|campanie)\w*\b/.test(plain(question))) {
     delete fields.projectType;
   }
   const condition = fields.condition;

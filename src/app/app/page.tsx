@@ -63,7 +63,7 @@ const PANEL_FIELDS: ChipField[] = [
   "communicationStyles",
   "projectType",
   "budget",
-  "additionalTalentIds", "excludeTalentIds",
+  "additionalTalentIds", "excludeTalentIds", "nonMusic", "ideaConstraints",
 ];
 
 const LG = "(min-width: 1024px)";
@@ -156,7 +156,7 @@ export default function AskPage() {
   // and supporting credits must always belong to the current filters.
   const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank"
     && answer.data.query.resultType === query.resultType && peopleView(answer.data.query) === view
-    && (query.resultType !== "projects" || (answer.data.query.anchorId === query.anchorId
+    && ((query.resultType !== "projects" && query.resultType !== "ideas") || (answer.data.query.anchorId === query.anchorId
       && answer.data.query.additionalTalentIds.join() === query.additionalTalentIds.join()));
   const data = answer && (answer.key === queryKey || preview) ? answer.data : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
@@ -361,7 +361,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, intent: "rank", simultaneous: false, additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, intent: "rank", simultaneous: false, nonMusic: undefined, ideaConstraints: undefined, additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -384,11 +384,13 @@ export default function AskPage() {
     setPinnedId(null);
     const goal = query?.resultType === "projects" ? "balanced" : query?.goal ?? "balanced";
     const simultaneous = query?.anchorType === "project" && query.simultaneous;
-    if (v === "projects") update({ resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
-    else if (v === "people") update({ resultType: v, simultaneous, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
+    const clearBrief = { nonMusic: undefined, ideaConstraints: undefined };
+    if (v === "projects") update({ ...clearBrief, resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
+    else if (v === "people") update({ ...clearBrief, resultType: v, simultaneous, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
     else {
       const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
-      update({ intent: "rank", simultaneous, additionalTalentIds: [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize });
+      const keep = v.startsWith("idea") && query?.additionalTalentIds.length === groupSize - 1;
+      update({ ...(!keep && clearBrief), intent: "rank", simultaneous, additionalTalentIds: keep ? query.additionalTalentIds : [], resultType: v.startsWith("idea") ? "ideas" : "groups", goal, groupSize });
     }
   };
 
@@ -405,6 +407,7 @@ export default function AskPage() {
   const anchorName = data && meta && names
     ? names.list([anchorLabel(data.query, meta, names), ...data.query.additionalTalentIds.map(names.talent)]) : "";
   const anchor = data?.anchor;
+  const fixedConcept = data?.query.resultType === "ideas" && data.query.additionalTalentIds.length > 0;
   const placementGroup = data && data.query.additionalTalentIds.length > 0;
   // The Globe should not single out one member of a fixed group. Keep the
   // answer stable on hover so the Project markers animate only once.
@@ -464,7 +467,8 @@ export default function AskPage() {
             label={t("filters.resultType")} placeholder={t("filters.resultType")}
             searchPlaceholder={t("ask.searchResults")} emptyLabel={t("ask.anchorEmpty")} clearLabel={t("results.clearAll")}
             items={[...resultOptions.filter((option) => !option.disabled), { value: "projects", label: t("enum.resultType.projects") },
-              ...(needsThree ? [] : [{ value: "idea2", label: t("ask.ideas", { n: 2 }) }]), { value: "idea3", label: t("ask.ideas", { n: 3 }) }]}
+              ...(needsThree || query.additionalTalentIds.length === 2 ? [] : [{ value: "idea2", label: t("ask.ideas", { n: 2 }) }]),
+              ...(query.additionalTalentIds.length === 1 ? [] : [{ value: "idea3", label: t("ask.ideas", { n: 3 }) }])]}
             value={resultValue} onChange={changeResult}
           />
         ) : (
@@ -629,7 +633,7 @@ export default function AskPage() {
               action={<Button onClick={() => removeField("simultaneous")}>{t("capacity.explore")}</Button>} />
           ) : list.length === 0 ? (
             <EmptyState
-              text={t(data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}
+              text={t(fixedConcept ? "formats.empty" : data.query.resultType === "projects" ? "results.emptyProjects" : "results.empty")}
               action={<Button onClick={() => {
                 if (query) setQuery(fillQueryDefaults({ anchorType: query.anchorType, anchorId: query.anchorId, resultType: query.resultType, additionalTalentIds: query.additionalTalentIds, groupSize: query.groupSize }));
               }}>{t("results.clearFilters")}</Button>}
@@ -645,13 +649,13 @@ export default function AskPage() {
               {list.map((o, i) => (
                 <motion.li
                   key={o.id}
-                  className={i === 0 && view !== "filtered" ? "mb-2" : ""}
+                  className={i === 0 && view !== "filtered" && !fixedConcept ? "mb-2" : ""}
                   variants={{
                     hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
                     shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
                   }}
                 >
-                  {i === 0 && view !== "filtered" ? (
+                  {i === 0 && view !== "filtered" && !fixedConcept ? (
                     <FirstCard
                       o={o}
                       positions={data.query.positions} rules={data.query.groupConditions}
@@ -673,7 +677,7 @@ export default function AskPage() {
                       meta={meta}
                       t={t}
                       names={names}
-                      rank={view === "filtered" ? undefined : i + 1}
+                      rank={view === "filtered" || fixedConcept ? undefined : i + 1}
                       active={active?.id === o.id}
                       pinned={pinnedId === o.id}
                       onHover={setHoverId}
@@ -878,7 +882,7 @@ export default function AskPage() {
                     <div className="px-6 pt-8 pb-6">
                       <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                       <div className="mt-6">
-                        <CardDetail key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                        <CardDetail fixedConcept={fixedConcept} key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                       </div>
                     </div>
                   </motion.div>
@@ -937,7 +941,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail fixedConcept={fixedConcept} key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

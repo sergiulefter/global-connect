@@ -200,7 +200,7 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
       {o.ideaType && <div className="mb-2">
         <p className="text-md font-semibold">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</p>
         {answer.ideaFormats && <>
-          {answer.ideaFormats.length > 0 && answer.anchor && (
+          {answer.ideaFormats.length > 0 && !answer.ideaFormats[0].supporters && answer.anchor && (
             <p className="text-xs text-text-subtle">{t("formats.basedOn", { name: answer.anchor.name })}</p>
           )}
           <FormatEvidence format={answer.ideaFormats[0]} t={t} names={names} />
@@ -234,6 +234,7 @@ export function CardDetail({
   o,
   positions,
   rules,
+  fixedConcept,
   showScore,
   meta,
   aiOn,
@@ -246,6 +247,7 @@ export function CardDetail({
   o: Opportunity;
   positions: Condition[];
   rules: GroupCondition[];
+  fixedConcept?: boolean;
   showScore: boolean;
   meta: Meta;
   aiOn: boolean;
@@ -273,7 +275,7 @@ export function CardDetail({
       {o.capacityWarning && <Notice kind="info">{t(`capacity.${o.capacityWarning}`)}</Notice>}
       {showScore && (
         <div className="flex items-end justify-between gap-4 pb-6">
-          <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
+          <p className="max-w-64 text-xs text-text-subtle">{t(fixedConcept ? "card.compatibility" : "card.scoreNote")}</p>
           <ScoreMark score={o.score} size="2xl" count />
         </div>
       )}

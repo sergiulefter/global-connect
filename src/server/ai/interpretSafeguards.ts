@@ -41,13 +41,6 @@ export function unsupportedRequest(question: string, data: ActiveData) {
   }
   if (/\b(?:invitatul cui|cine a fost invitat|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
       mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
-  if (/\b(?:duet|duo|song|piesa|videoclip|music video)\b/.test(text) &&
-      /\b(?:vreau|propune|give me|create|make)\b/.test(text) &&
-      /\b(?:pentru|for) .+? (?:si|and|&) /.test(text) &&
-      mentionedTalents(text.split(/\b(?:pentru|for) /).at(-1)!.split(/[.!?]|\b(?:care|who|with|cu|excluding|fara|without)\b/)[0], data).size >= 2 &&
-      !/\b(?:fara|except|excluding|without) (?!public|audience|vot|voting)/.test(text)) {
-    return refusal(question, "one_talent");
-  }
   if (/\b(?:este libera?|is .+ free|available)\b.*\b(?:alta companie|alt brand|another (?:airline|brand|company))\b/.test(text) ||
       /\b(?:incape in|fits?|within)\b.*(?:euro|€|eur|\$).*\b(?:disponibil\w*|available)\b/.test(text)) {
     return refusal(question, "feasibility");

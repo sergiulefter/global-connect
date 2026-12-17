@@ -200,7 +200,10 @@ alongside the normal group fields. Pitch verifies that field too.
 For automatic selection the answer also carries `ideaFormats`, up to two
 ordered formats with type, count, lineup flag and the latest supporting
 projectId, role and startDate. An empty array indicates the video series
-fallback. Omit the array for explicit Project Types.
+fallback. Omit the array for explicit Project Types. For a fixed group
+each format includes supporters with talentId, count, projectId, role and
+startDate for that tier. Count above them is the number of supporters.
+Return the initial ideaConstraints with the Pitch as editable constraints.
 
 The out_of_scope warning can include a `reason` in params for a localized
 example. The supported reasons are `past_projects` and `one_talent`.

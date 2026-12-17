@@ -215,13 +215,16 @@ export const capacitySchema = z.discriminatedUnion("kind", [
 ]);
 export type Capacity = z.infer<typeof capacitySchema>;
 
-export const ideaFormatsSchema = z.array(z.strictObject({
-  type: projectTypeSchema,
+const formatCredit = z.strictObject({
   count: z.int().positive(),
   lineup: z.boolean(),
   projectId: idSchema,
   role: roleSchema,
   startDate: dateSchema,
+});
+export const ideaFormatsSchema = z.array(formatCredit.extend({
+  type: projectTypeSchema,
+  supporters: z.array(formatCredit.extend({ talentId: idSchema })).min(1).max(3).optional(),
 })).max(2);
 export type IdeaFormat = z.infer<typeof ideaFormatsSchema>[number];
 
