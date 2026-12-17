@@ -1,3 +1,4 @@
+import { numberedEpisode } from "./interpretEpisodes";
 import { groupCountProblems } from "./interpretGroups";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
@@ -37,6 +38,15 @@ export function unsupportedRequest(question: string, data: ActiveData) {
   }
   if (/\b(?:a scris|a compus|co-wrote|write it|wrote (?:it|the (?:song|lyrics)))\b/.test(text) &&
       /\b(?:cantat|piesa|melodia|sing|song|lyrics|music)\b/.test(text)) {
+    return refusal(question, "missing_credits");
+  }
+  // A common contact or a compilation cannot establish a head-to-head encounter.
+  if (/^(?:au fost|s-au confruntat|were|did)\b/.test(text) &&
+      /\b(?:adversar\w*|opponents?|face (?:each other|off)|compete against each other|s-au confruntat)\b/.test(text) &&
+      mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
+  // A director credit cannot answer who produced the video.
+  if (/^(?:cine|who|care|which)\b/.test(text) && !/\b(?:ar putea|could|would|should)\b/.test(text) &&
+      /\b(?:a produs (?:si )?(?:videoclipul|clipul)|produc(?:ator|tia)\w* (?:video|videoclipului)|produced (?:the )?(?:music )?video|video produc(?:er|tion))\b/.test(text)) {
     return refusal(question, "missing_credits");
   }
   if (/\b(?:invitatul cui|cine a fost invitat|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
@@ -127,7 +137,7 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
       problems.push("condition: require zero previous collaborations with the named Talent");
     }
   }
-  const bounds = text.matchAll(/\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly) (\w+) (?:de )?(?:credite?|credits?|aparitii|appearances|participari|colaborari|collaborations)\b/g);
+  const bounds = text.matchAll(/\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly) (\w+) (?:de )?(?:credite?|credits?|aparitii|appearances|participari|colaborari|collaborations|episoade|episodes)\b/g);
   for (const bound of bounds) {
     const n = counts[bound[2]] ?? Number(bound[2]);
     const exact = bound[1].startsWith("exact");
@@ -150,6 +160,13 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
   ];
   for (const kind of ["brand", "project"] as const) {
     const ids = refs(kind);
+    if (kind === "project") {
+      const episode = numberedEpisode(question, data);
+      if (episode) {
+        if (!ids.includes(episode.id)) problems.push(`project: use the numbered episode ${episode.id}`);
+        continue;
+      }
+    }
     if (!ids.length) continue;
     const matches = kind === "brand"
       ? data.brands.filter((b) => hasWords(text, plain(b.name)))

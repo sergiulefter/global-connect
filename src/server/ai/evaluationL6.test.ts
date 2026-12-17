@@ -36,6 +36,7 @@ describe("L6 handoff", () => {
     expect(row.results && row.evidence).toBe(true);
     if ("anchorId" in item) {
       expect(row.ranking).toEqual(item.expected);
+      expect(row.pitchEvidence).toBe(true);
       expect(row.order && row.scores).toBe(true);
     } else if (item.kind === "facts") expect(row.entries).toEqual(item.expected);
   });

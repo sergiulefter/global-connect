@@ -1,10 +1,12 @@
+import { episodeQuestion } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import type { Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
-import { individualCasting, musicCredits, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
+import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
+import { individualCasting, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -106,6 +108,8 @@ export function interpretUserMessage(question: string, current?: Query): string 
  * model once, with the rule that failed.
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
+  const text = plain(question);
+  const partner = performancePartner(text, data);
   return modelOutputSchema.transform((output, ctx): Interpreted => {
     const { outOfScope, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
     if (outOfScope || (mode !== "refine" && !reported.length && !unknownStart && !Object.keys(fields).length)) {
@@ -129,7 +133,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
       normalizeCasting(question, fields);
-      musicCredits(question, fields);
+      historicalCredits(text, fields, partner);
     }
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
@@ -202,6 +206,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
       ...constraintProblems(question, complete.data, data, previous),
+      ...(!previous && !complete.data.unverified.length ? historyProblems(text, complete.data, partner) : []),
       ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
       ...unknownStartProblems(unknownStart, unknownNames, complete.data),
@@ -232,7 +237,8 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
-  const direct = outsideScope(question) ?? namedPlacement(question, data) ?? unsupportedRequest(question, data);
+  const direct = outsideScope(question) ?? namedPlacement(question, data) ??
+    episodeQuestion(question, data, !!current) ?? unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {

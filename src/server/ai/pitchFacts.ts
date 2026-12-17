@@ -1,3 +1,5 @@
+import { evidenceFor } from "../../engine/conditions";
+import { indexData } from "../../engine/indexData";
 import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import type { Condition } from "../../shared/condition";
@@ -23,7 +25,14 @@ const FORMAT_PEOPLE = 6;
 
 export function pitchFacts(body: PitchBody, data: ActiveData, today: string): string {
   const { opportunity, query, language } = body;
-  const history = projectHistory(data.projects, today);
+  // For a partner search the credit that qualified this card can be older
+  // than the pair's latest appearance. Reuse the Engine's exact role and date checks.
+  const index = query.resultType === "people" && query.anchorType === "talent" && query.condition
+    ? indexData(data, today) : undefined;
+  const history = index?.history ?? projectHistory(data.projects, today);
+  const qualifying = new Set(index ? evidenceFor(opportunity.members[0].id, query, index).credits
+    .filter((c) => c.collaborators.some((other) => other.talentId === query.anchorId))
+    .map((c) => c.projectId) : []);
   const groups = query.resultType === "groups";
   const w = pitchWords(data, language);
   const linked = <T>(rows: T[], talentId: string, of: (row: T) => { talentId: string; id: string }) =>
@@ -57,7 +66,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ];
   };
 
-  const { individual, sharedWork } = pitchCredits(body, data, history, w);
+  const { individual, sharedWork } = pitchCredits(body, data, history, w, qualifying);
   const members = opportunity.members.map(({ id }) => {
     const [head, ...lists] = profile(id);
     return [`- ${head}`, ...lists, `  selected projects: ${individual(id)}`].join("\n");

@@ -11,7 +11,7 @@ const vocal = (role: string) => role === "lead" || role === "featured";
 /** Prioritize direct work between the Talents on this card, then relevant
  * examples. Keep one slot for individual experience when available. */
 export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData,
-  history: ReturnType<typeof projectHistory>, w: PitchWords) {
+  history: ReturnType<typeof projectHistory>, w: PitchWords, qualifying: ReadonlySet<string>) {
   const members = new Set(opportunity.members.map((m) => m.id));
   if (query.anchorType === "talent" && query.anchorId) members.add(query.anchorId);
   const target = query.projectType ?? (query.anchorType === "project" && query.anchorId
@@ -30,7 +30,8 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     const shared = rows.length > 1 && history.direct(id);
     const duet = shared && music(project.type) && rows.filter((r) => vocal(r.role)).length >= 2;
     const relevant = history.realized(id) && related(project);
-    const priority = shared && relevant && duet ? 0 : shared && relevant ? 1 : shared ? 2 : relevant ? 3 : 4;
+    const priority = shared && qualifying.has(id) ? 0 : shared && relevant && duet ? 1 :
+      shared && relevant ? 2 : shared ? 3 : relevant ? 4 : 5;
     return { project, rows, priority, shared };
   }).sort((a, b) => a.priority - b.priority || b.project.startDate.localeCompare(a.project.startDate) ||
     a.project.id.localeCompare(b.project.id));
