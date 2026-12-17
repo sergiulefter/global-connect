@@ -83,7 +83,9 @@ describe("Extract: from changes to Proposals", () => {
   });
 
   it("remove_unavailability: one Proposal per period of the Talent that ends today or later", async () => {
-    const { drafts } = await run([{ kind: "remove_unavailability", reason: "E din nou disponibil.", talentId: TANASE }]);
+    const reason = "George Tănase e din nou disponibil.";
+    const model = fakeModel({ changes: [{ kind: "remove_unavailability", reason, talentId: TANASE }] });
+    const drafts = await extract(reason, "ro", data, TODAY, model.callModel);
     expect(drafts.map((d) => [d.action, d.entity, d.recordId])).toEqual([["remove", "unavailability", "una_now"], ["remove", "unavailability", "una_later"]]);
     expect((await run([{ kind: "remove_unavailability", reason: "x", talentId: "tal_antonia" }])).drafts).toEqual([]);
   });
@@ -158,4 +160,27 @@ describe("Extract: what is dropped and what goes back to the model", () => {
     const model = fakeModel({ proposals: [] }, "no changes");
     expect(await codeOf(extract(STEP_4, "ro", data, TODAY, model.callModel))).toBe("ai_invalid_output");
   });
+});
+
+it.each([
+  "George Tănase este din nou disponibil doar pe 1 martie 2027.",
+  "George Tănase e disponibil din nou mâine.",
+  "George Tănase is available again on Friday.",
+  "George Tănase is available again?",
+  "George Tănase is available again. Only on Friday.",
+  "INNA este din nou disponibilă.",
+])("does not erase full periods when the source says %s", async (source) => {
+  const model = fakeModel({ changes: [
+    { kind: "remove_unavailability", reason: "George Tănase is available again.", talentId: TANASE },
+    { kind: "edit_talent", reason: "Costi Max asks 8000.", talentId: "tal_costi_max", field: "fee", value: 8000 },
+  ] });
+  const drafts = await extract(source + " Costi Max asks 8000.", "en", data, TODAY, model.callModel);
+  expect(drafts.map((d) => d.action)).toEqual(["edit"]);
+});
+
+it("accepts a separate, unrestricted English return to availability", async () => {
+  const reason = "George Tanase is available again.";
+  const model = fakeModel({ changes: [{ kind: "remove_unavailability", reason, talentId: TANASE }] });
+  const drafts = await extract("Other news. " + reason, "en", data, TODAY, model.callModel);
+  expect(drafts.map((d) => d.recordId)).toEqual(["una_now", "una_later"]);
 });
