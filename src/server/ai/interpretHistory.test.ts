@@ -139,3 +139,27 @@ it("preserves nested conditions when adding another criterion, and allows an ind
   const other = { history: { withTalentId: "tal_andra" } };
   expect(fresh.parse({ mode: "new", intent: "facts", condition: other }).query.condition).toEqual(other);
 });
+
+it.each(["Cu cine a cântat MIRA în videoclipuri?", "Who did MIRA sing with in music videos?"])(
+  "requires vocal credits on both sides for %s", (question) => {
+    const { query } = interpretedSchema(data, question).parse({ intent: "facts",
+      condition: { history: { types: ["music_video"], withTalentId: "tal_mira" } } });
+    expect(query).toEqual(mira);
+  },
+);
+
+it("uses featured credits even when the profile skill is missing", async () => {
+  const skill = "skl_music_feature_credit";
+  const sample = { ...data, talentSkills: data.talentSkills.filter((s) => s.skillId !== skill) };
+  const model = fakeModel({ intent: "facts", condition: { field: "skillIds", value: skill } },
+    { intent: "facts", skillIds: [skill] });
+  for (const question of ["Cine a avut credit featured pe o piesă sau într-un videoclip?",
+    "Who was credited as featured on a song or music video?"]) {
+    const { query } = await interpret(question, sample, today, model.callModel);
+    expect(query.condition).toEqual({ history: { types: ["song", "music_video"], roles: ["featured"] } });
+    expect(query.skillIds).toEqual([]);
+    const facts = runEngine(query, sample, today).facts!;
+    expect(facts.length).toBeGreaterThan(0);
+    expect(facts.every((f) => f.credits.length && f.credits.every((c) => c.role === "featured"))).toBe(true);
+  }
+});
