@@ -91,7 +91,7 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   const prior = retained ? [previous.anchorId, ...previous.additionalTalentIds] : [];
   if (fixed.some((id) => !id || (!prior.includes(id) && !named.has(id)))) return refusal(question, "one_talent");
   const references = queryConditions(query).flatMap(leaves).flatMap((leaf) =>
-    "history" in leaf && leaf.history.withTalentId ? [leaf.history.withTalentId] : []);
+    "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
   if ([...named].some((id) => !fixed.includes(id) && !references.includes(id) && !query.excludeTalentIds.includes(id))) {
     return refusal(question, "one_talent");
   }

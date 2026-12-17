@@ -18,7 +18,7 @@ describe("the Interpret prompt: what it contains", () => {
 
   it("every output field and every allowed value", () => {
     const fields = [
-      ...["anchorType", "anchorId", "resultType", "groupSize", "groupConditions", "at_least", "at_most", "exactly", "periodStart", "periodEnd", "goal", "collaboration"],
+      ...["anchorType", "anchorId", "resultType", "groupSize", "positions", "groupConditions", "at_least", "at_most", "exactly", "periodStart", "periodEnd", "goal", "collaboration"],
       ...["differentDivisions", "includeExternal", "talentTypes", "divisionIds", "genreIds", "audienceSegmentIds"],
       ...["skillIds", "roles", "platforms", "energyLevels", "communicationStyles", "projectType", "budget"],
       ...["additionalTalentIds", "excludeTalentIds", "limit", "unknownNames"],

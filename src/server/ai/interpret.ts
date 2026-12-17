@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
@@ -61,14 +62,18 @@ function refined(current: Query, changes: QueryFields): QueryFields {
     delete base.resultType;
     delete base.goal;
     delete base.roleSlots;
+    delete base.positions;
     delete base.groupConditions;
     delete base.additionalTalentIds;
   }
+  if (changes.positions?.length) delete base.roleSlots;
+  if (changes.roleSlots?.length) delete base.positions;
   if (changes.resultType && changes.resultType !== "projects") delete base.additionalTalentIds;
   if (changes.resultType && changes.resultType !== current.resultType &&
       (changes.resultType === "projects" || current.resultType === "projects")) delete base.goal;
   if (changes.resultType === "people" || changes.resultType === "projects") {
     delete base.roleSlots;
+    delete base.positions;
     delete base.groupConditions;
     delete base.differentDivisions;
   }
@@ -125,13 +130,17 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
-    // A missing reference changes the meaning of the whole counted rule.
-    // Never strip a leaf and then count a broader set of members.
-    const unavailable = fields.groupConditions?.flatMap(({ condition }) => {
+    // A missing reference invalidates its entire rule or position. Keep
+    // independent requirements when a paused search is edited.
+    const unavailable: ReturnType<typeof separateHistory>[] = [];
+    function available(condition: Condition) {
       const check = separateHistory(condition, data, today);
-      return check.campaign || check.names.length ? [check] : [];
-    }) ?? [];
-    if (unavailable.length) delete fields.groupConditions;
+      if (!check.campaign && !check.names.length) return true;
+      unavailable.push(check);
+      return false;
+    }
+    if (fields.groupConditions) fields.groupConditions = fields.groupConditions.filter((r) => available(r.condition));
+    if (fields.positions) fields.positions = fields.positions.filter(available);
     const recovered = [...(history?.names ?? []), ...unavailable.flatMap((check) => check.names)];
     for (const id of recovered) {
       // Only a literal name from this question may replace an invalid id.
@@ -152,7 +161,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const asked = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
-        projectType: null, budget: null, differentDivisions: false, roleSlots: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
+        projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
     }
     for (const phrase of fields.unverified ?? []) {
       if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {
