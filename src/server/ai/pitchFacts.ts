@@ -1,5 +1,6 @@
 import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
+import type { Condition } from "../../shared/condition";
 import type { PitchBody } from "../../shared/api";
 import { pitchCredits } from "./pitchCredits";
 import { ideaPlatformNames } from "./pitchPlatforms";
@@ -28,6 +29,19 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
   const linked = <T>(rows: T[], talentId: string, of: (row: T) => { talentId: string; id: string }) =>
     rows.map(of).filter((row) => row.talentId === talentId).map((row) => row.id);
   const platforms = (rows: { platform: string }[]) => w.listed(rows.map((row) => w.word("platform", row.platform)));
+
+  // Only mandatory attributes are safe to describe as an assignment.
+  function requirements(node: Condition): (string | null)[] {
+    if ("and" in node) return node.and.flatMap(requirements);
+    if (!("field" in node)) return [];
+    switch (node.field) {
+      case "roles": return [w.word("role", node.value)];
+      case "skillIds": return [w.skill(node.value)];
+      case "genreIds": return [w.genre(node.value)];
+      case "platforms": return [w.word("platform", node.value)];
+      default: return [];
+    }
+  }
 
   /** A Talent as the model sees one: the first line, then one line per list. */
   const profile = (id: string): [head: string, ...lists: string[]] => {
@@ -114,6 +128,10 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ...(sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : []),
     `Fits roles: ${fits}`,
     ...(opportunity.assignments ?? []).map(({ talentId, role }) => `Required role for ${w.talent(talentId).name}: ${w.word("role", role)}`),
+    ...(opportunity.positionTalentIds ?? []).flatMap((id, i) => {
+      const criteria = requirements(query.positions[i]);
+      return criteria.length ? [`Required for ${w.talent(id).name}: ${w.listed(criteria)}`] : [];
+    }),
     "A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.",
     `What speaks for the proposal, the strongest first:\n${reasons.strong.join("\n") || "none"}`,
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
