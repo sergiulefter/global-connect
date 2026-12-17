@@ -1,13 +1,12 @@
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer } from "../../shared/api";
+import type { InterpretAnswer, ScopeReason } from "../../shared/api";
 import { leaves } from "../../shared/condition";
 import { fillQueryDefaults, type Query, type QueryInput } from "../../shared/query";
 import { plain, wordPattern } from "./interpretEvidence";
 
 export const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
-type Reason = "past_projects" | "one_talent";
 
-export function refusal(question: string, reason?: Reason): InterpretAnswer {
+export function refusal(question: string, reason?: ScopeReason): InterpretAnswer {
   return { query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: reason ? { reason } : {} }] };
 }
 
@@ -18,7 +17,7 @@ function talentNames(name: string) {
 }
 
 // Consume longer names first so e.g. Andra Gogan doesn't also select Andra.
-function mentionedTalents(text: string, data: ActiveData) {
+export function mentionedTalents(text: string, data: ActiveData) {
   const names = data.talents.flatMap(({ id, name }) => talentNames(name)
     .flatMap((n) => n.endsWith("a") ? [n, n.slice(0, -1) + "ei"] : [n])
     .filter((n) => text.includes(n)).map((n) => ({ id, name: n })));
