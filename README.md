@@ -165,6 +165,22 @@ After [verifying the warm local models](docs/05-ops/models.md#prompt-checks-befo
 
 Check Query equality, Talent IDs, order, scores and credit evidence separately. The runner checks the context for every ranked card and requests a Pitch for the actual first result. Read the generated ideas in the private report for unsupported claims, respect for the brief and creative usefulness. Automated checks cannot assess those qualities. A failed check gives a nonzero exit status.
 
+#### L6 import findings and follow-up
+
+On 17 December 2026, the Data Version 7 import (`b1f8b93`) passed all 100 structured [catalogue cases](src/engine/catalogue.cases.json). The local model returned the expected people in all 100 searches, but only 17 Queries matched the reference exactly and 18 matched the history checks. Different filter representations can return the same people today and diverge as the catalogue grows. Keep checking both the people and their supporting credits.
+
+| Search | Original finding | Status on `fix/episode-history-precision` |
+| --- | --- | --- |
+| Fain & Simplu, episode 292 | Interpret required the parent series and returned HTTP 502 twice. The Engine could answer the episode Query directly. | Fixed. The guest search returns Alex Velea, Connect-R and Smiley. A shared-episode search without a role restriction also includes the host. |
+| Catalogue 95 · campaign and beauty experience | The same two Skills appeared in a different order. | Comparison only. Check whether unordered Skill lists should compare as sets. This case was outside the targeted live retest. |
+| Catalogue 96 · TikTok and adventure reality | An extra video series filter introduced unrelated credits. | Fixed in the live retest. The two requested criteria were combined with AND, so the Query still differed from the reference. |
+| Catalogue 97 · TikTok and film appearances | Interpret used film credits where the reference used the film cast Skill. | Open. Both identify the same 36 cast members before the other filters on this snapshot. Decide which evidence to require if they diverge. Keep crew-only credits out of cast results. |
+| Catalogue 98 · at least three music credits | The Query omitted the finished status, which could count active work. | Fixed. The live retest matched the reference Query, including the minimum and finished status. |
+
+The later live retest covered catalogue cases 86–88 and 96–98. All six returned the expected people and four matched the reference Query exactly. Repeat the full live catalogue run before updating the 100-case baseline. The separate 16-case L6 suite uses its own numbering.
+
+**Open Pitch review items.** Check that titles name the intended participants, production claims have supporting credits, and one shared recording does not become a history of hits. Treat audience response as a prediction. Review repeated concepts and Romanian wording manually, even when the ranking and evidence checks pass.
+
 ### Maintain the Store
 
 Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
