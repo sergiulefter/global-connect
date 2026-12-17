@@ -231,6 +231,10 @@ Reasons and Risks. Keep the Project search when clearing other filters.
 
 With a Talent Anchor include Project Ideas for two or three members.
 Show the resolved type, its scoring profile and group on the answer.
+For automatic selection show the supporting credit and count. Offer the
+second format when available, with its own evidence. Choosing it sets the
+Project Type and ranks again with the same constraints. Clearing the type
+restores automatic selection. Label lineup evidence and the no-credit fallback.
 A Composer request for an idea opens the first card to show the concept.
 Manual selection shows the list. Clearing a filter never creates a Project.
 

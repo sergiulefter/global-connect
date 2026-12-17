@@ -215,12 +215,28 @@ export const capacitySchema = z.discriminatedUnion("kind", [
 ]);
 export type Capacity = z.infer<typeof capacitySchema>;
 
+export const ideaFormatsSchema = z.array(z.strictObject({
+  type: projectTypeSchema,
+  count: z.int().positive(),
+  lineup: z.boolean(),
+  projectId: idSchema,
+  role: roleSchema,
+  startDate: dateSchema,
+})).max(2);
+export type IdeaFormat = z.infer<typeof ideaFormatsSchema>[number];
+
+/** Shared by the Engine and the answer header, including an empty ranking. */
+export function resolvedIdeaType(formats: IdeaFormat[]) {
+  return formats[0]?.type ?? "video_series";
+}
+
 /** The Engine's whole answer. The API adds `query`, `dataVersion` and `anchor`. */
 export const engineResultSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),
   capacity: capacitySchema.optional(),
+  ideaFormats: ideaFormatsSchema.optional(),
   hidden: hiddenSchema,
   warnings: z.array(warningCodeSchema),
 });
