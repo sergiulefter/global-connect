@@ -539,6 +539,7 @@
   "history.noCoverage": "This Project has no documented campaign history. Change the history filter to continue.",
   "history.missingCampaign": "NIBIRU campaign history is unavailable. Programme credits cannot establish campaign participation.",
   "history.limited": "Internal Talents appear first. Within each group, higher reach comes first. Choose a starting point or project type to see scores.",
+  "history.source": "Source · {host}",
   "history.credits": "Documented credits · {n}",
   "history.recorded": "Based on recorded data only. An absent credit does not prove that an event never happened.",
   "history.demo": "Demonstration campaign",

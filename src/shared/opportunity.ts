@@ -172,12 +172,19 @@ export type Hidden = z.infer<typeof hiddenSchema>;
 export const warningCodeSchema = z.enum(["anchor_unavailable", "campaign_history_unavailable"]);
 export type WarningCode = z.infer<typeof warningCodeSchema>;
 
+export const evidenceUrl = z.url({ protocol: /^https$/ }).refine((value) => {
+  const url = new URL(value);
+  return !url.username && !url.password;
+});
+
 export const factsSchema = z.array(z.strictObject({
   talentId: idSchema,
   skillIds: z.array(idSchema),
   audienceSegmentIds: z.array(idSchema),
   credits: z.array(z.strictObject({
     projectId: idSchema, role: roleSchema, startDate: dateSchema, type: projectTypeSchema, lineup: z.boolean(),
+    sources: z.array(evidenceUrl),
+    collaborators: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })),
   })),
 }));
 export type Facts = z.infer<typeof factsSchema>;
