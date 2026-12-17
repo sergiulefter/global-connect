@@ -1,6 +1,6 @@
 import { leaves, type Condition, type HistoryFilter } from "../shared/condition";
 import type { Query } from "../shared/query";
-import type { Facts } from "../shared/opportunity";
+import { evidenceUrl, type Facts } from "../shared/opportunity";
 import type { DataIndex } from "./indexData";
 
 function inScope(key: string, h: HistoryFilter, index: DataIndex) {
@@ -48,7 +48,7 @@ function credits(id: string, h: HistoryFilter, index: DataIndex) {
   });
 }
 
-type Evidence = { projectId: string } | { skillId: string } | { segmentId: string };
+type Evidence = { projectId: string; withTalentId?: string } | { skillId: string } | { segmentId: string };
 
 /** Push negation down to each leaf so even a negated absence can show credits.
  * Unknown values remain unknown under either polarity. */
@@ -80,7 +80,7 @@ export function evaluate(
     const min = h.min ?? (h.max === undefined ? 1 : 0);
     const within = keys.length >= min && (h.max === undefined || keys.length <= h.max);
     if (within === negated) return false;
-    if (evidence) for (const projectId of keys) evidence.push({ projectId });
+    if (evidence) for (const projectId of keys) evidence.push({ projectId, withTalentId: h.withTalentId });
     return true;
   }
   const value = profileValue(id, condition, index);
@@ -113,18 +113,27 @@ export function evidenceFor(talentId: string, query: Query, index: DataIndex): F
   const { condition } = query;
   const skills = new Set(query.skillIds);
   const segments = new Set(query.audienceSegmentIds);
-  const keys = new Set<string>();
+  const keys = new Map<string, Set<string>>();
   const evidence: Evidence[] = [];
   if (condition) evaluate(talentId, condition, index, evidence);
   for (const item of evidence) {
-    if ("projectId" in item) keys.add(item.projectId);
+    if ("projectId" in item) {
+      const others = keys.get(item.projectId) ?? new Set<string>();
+      if (item.withTalentId) others.add(item.withTalentId);
+      keys.set(item.projectId, others);
+    }
     if ("skillId" in item) skills.add(item.skillId);
     if ("segmentId" in item) segments.add(item.segmentId);
   }
-  const credits = [...keys].sort().map((projectId) => {
-    const { type, startDate } = index.project(projectId);
-    return { projectId, type, startDate, lineup: index.history.lineup(projectId), role: index.creditRole(projectId, talentId)! };
-  });
+  const credits = [...keys].map(([projectId, others]) => {
+    const { type, startDate, source } = index.project(projectId);
+    const collaborators = [...others].sort().map((id) => ({ talentId: id, role: index.creditRole(projectId, id)! }));
+    // Source notes may contain other text. Only expose explicit HTTPS links.
+    const sources = [...new Set(source.split(";").map((s) => s.trim()).filter((s) =>
+      /^https:\/\/\S+$/i.test(s) && evidenceUrl.safeParse(s).success))];
+    return { projectId, type, startDate, lineup: index.history.lineup(projectId),
+      role: index.creditRole(projectId, talentId)!, collaborators, sources };
+  }).sort((a, b) => b.startDate.localeCompare(a.startDate) || a.projectId.localeCompare(b.projectId));
   return {
     talentId, credits,
     skillIds: [...skills].filter((id) => index.skillsOf(talentId).has(id)),

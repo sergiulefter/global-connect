@@ -1,0 +1,99 @@
+import { expect, it } from "vitest";
+import { buildMeta } from "../../app/api/meta/meta";
+import { runEngine } from "../../engine/engine";
+import { fillQueryDefaults } from "../../shared/query";
+import { loadDataset } from "../db/seedFiles";
+import { compareFacts, measure, summarize } from "./evaluation";
+import { evaluationCases } from "./evaluationCases";
+
+const data = loadDataset("data/seed");
+const meta = buildMeta({ data, dataVersion: 6, pendingProposalCount: 0 });
+const scenarios = evaluationCases(meta, "ro", "scenarios");
+
+it.each(["ro", "plain", "en"] as const)("builds all 117 independent controls and editorial cases for %s", (variant) => {
+  const catalogue = evaluationCases(meta, variant, "catalogue");
+  const extra = evaluationCases(meta, variant, "scenarios");
+  expect(catalogue).toHaveLength(100);
+  expect(extra).toHaveLength(17);
+  for (const item of [...catalogue, ...extra]) {
+    expect(item.text.length).toBeGreaterThan(5);
+    expect(item.text).not.toContain("undefined");
+    if (variant === "plain") expect(item.text).not.toMatch(/[ăâîșț]/i);
+  }
+  for (const item of extra) if (item.kind === "facts") {
+    const actual = runEngine(item.query, data, "2026-12-17").facts!.map((f) => f.talentId);
+    expect(actual).toEqual([...item.expected].sort());
+  }
+});
+
+it("carries the actual prior Query into a refinement and never supplies expected answers", async () => {
+  const first = scenarios[0], second = scenarios[1];
+  if (first.kind !== "facts" || second.kind !== "facts") throw Error();
+  const prior = { ...first.query, platforms: ["youtube" as const] };
+  const sent: unknown[] = [];
+  const result = await measure(second, async (path, body) => {
+    sent.push(body);
+    if (path === "/api/ai/interpret") return { query: sent.length === 1 ? prior : second.query, warnings: [] };
+    expect(path).toBe("/api/opportunities");
+    return { ...runEngine(second.query, data, "2026-12-17"), anchor: null, dataVersion: 6, query: second.query };
+  }, 6, true);
+  expect(sent[0]).toEqual({ text: first.text, language: "ro" });
+  expect(sent[1]).toEqual({ text: second.text, language: "ro", current: prior });
+  expect(result.refinement).toBe(true);
+});
+
+it("distinguishes identical ids from identical conditions and rejects version drift", async () => {
+  const first = scenarios[0];
+  if (first.kind !== "facts") throw Error();
+  const other = fillQueryDefaults({ intent: "facts" });
+  expect(compareFacts(first, other, first.expected)).toMatchObject({ results: true, exactQuery: false, identities: false, pass: false });
+  await expect(measure(first, async () => ({ ...runEngine(first.query, data, "2026-12-17"),
+    anchor: null, dataVersion: 7, query: first.query }), 6, false)).rejects.toThrow("Data Version changed");
+});
+
+it("distinguishes a paused unsupported request from a broad ranking", async () => {
+  const results = [];
+  for (const unverified of [[scenarios[6].text], []]) {
+    results.push(await measure(scenarios[6], async () => ({ query: fillQueryDefaults({ unverified }), warnings: [] }), 6, true));
+  }
+  expect(summarize(results).metrics.paused).toEqual({ passed: 1, checked: 2 });
+});
+
+it("still tests a request to replace a selection when the preceding search paused", async () => {
+  const calls: unknown[] = [];
+  const result = await measure(scenarios[8], async (_, body) => {
+    calls.push(body);
+    return { query: fillQueryDefaults({ unverified: ["group"] }), warnings: [] };
+  }, 6, true);
+  expect(calls).toHaveLength(2);
+  expect(calls[1]).not.toHaveProperty("current");
+  expect(result.paused).toBe(true);
+});
+
+it("checks both participants and the exclusion on a revision, without accepting a generic substitute", async () => {
+  for (const [text, expected] of [["Delia cântă. The Motans răspunde pe YouTube.", true],
+    ["Vocea Deliei îl surprinde pe The Motans.", true], ["Delia cântă. The Motans răspunde pe TikTok.", false], ["Delia cântă. Publicul dansează.", false]] as const) {
+    const row = await measure(scenarios[12], async (path, body) => {
+      if (path === "/api/ai/pitch") return { pitch: { title: "Test", text }, cached: false };
+      const { query } = body as { query: ReturnType<typeof fillQueryDefaults> };
+      return { ...runEngine(query, data, "2026-12-17"), anchor: null, dataVersion: 6, query };
+    }, 6, true);
+    expect(row.pass).toBe(expected);
+  }
+});
+
+it.each([
+  ["Delia și The Motans, într-un singur cadru, fără a cânta.", true],
+  ["Delia and The Motans, in one continuous take without singing.", true],
+  ["A single-take film with The Motans and Delia, without speaking or singing.", true],
+  ["The Motans and Delia in one shot. Delia sings the chorus.", false],
+  ["Delia și The Motans încep să cânte într-un singur cadru.", false],
+  ["Delia și The Motans într-un montaj.", false],
+])("recognizes the one-take direction and distinguishes a negated vocal performance in %s", async (text, expected) => {
+  const row = await measure(scenarios[10], async (path, body) => {
+    if (path === "/api/ai/pitch") return { pitch: { title: "Test", text }, cached: false };
+    const { query } = body as { query: ReturnType<typeof fillQueryDefaults> };
+    return { ...runEngine(query, data, "2026-12-17"), anchor: null, dataVersion: 6, query };
+  }, 6, true);
+  expect(row.pass).toBe(expected);
+});

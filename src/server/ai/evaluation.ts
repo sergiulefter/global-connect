@@ -1,0 +1,87 @@
+import { isDeepStrictEqual } from "node:util";
+import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type InterpretAnswer } from "../../shared/api";
+import { leaves } from "../../shared/condition";
+import type { Query } from "../../shared/query";
+import { revisionQuery, type EvaluationCase } from "./evaluationCases";
+
+export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
+export type Measurement = {
+  id: string; kind: EvaluationCase["kind"]; pass: boolean; ms: number;
+  intent?: boolean; identities?: boolean; history?: boolean; exactQuery?: boolean;
+  results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
+  error?: string; actual?: Query; ids?: string[]; pitch?: string;
+};
+
+function references(q: Query) {
+  const conditions = q.condition ? leaves(q.condition) : [];
+  return [q.anchorId, ...q.additionalTalentIds, ...q.excludeTalentIds, ...conditions.flatMap((c) =>
+    "history" in c ? [c.history.projectId, c.history.withTalentId, c.history.brandId] : c.field === "talentId" ? [c.value] : []
+  )].filter(Boolean).sort();
+}
+
+export function compareFacts(item: Extract<EvaluationCase, { kind: "facts" }>, query: Query, ids?: string[]) {
+  const intent = query.intent === item.query.intent;
+  const identities = isDeepStrictEqual(references(item.query), references(query));
+  const history = isDeepStrictEqual(query.condition, item.query.condition);
+  const exactQuery = isDeepStrictEqual(query, item.query);
+  const results = ids !== undefined && isDeepStrictEqual([...ids].sort(), [...item.expected].sort());
+  return { intent, identities, history, exactQuery, results, pass: results && exactQuery,
+    ...(item.previousQuestion && { refinement: results && exactQuery }),
+    ...(!exactQuery && { actual: query }), ...(!results && { ids }) };
+}
+
+export async function measure(item: EvaluationCase, request: RequestApp, version: number, live: boolean): Promise<Measurement> {
+  const started = performance.now();
+  const finish = (result: Omit<Measurement, "id" | "kind" | "ms">): Measurement =>
+    ({ id: item.id, kind: item.kind, ms: Math.round(performance.now() - started), ...result });
+  const answer = async (query: Query) => {
+    const data = answerSchema.parse(await request("/api/opportunities", { query }));
+    if (data.dataVersion !== version) throw Error("Data Version changed");
+    return data;
+  };
+
+  if (item.kind === "revision") {
+    if (!live) throw Error("Revisions require a live model");
+    const [opportunity] = (await answer(revisionQuery)).opportunities;
+    if (!opportunity) throw Error("Missing revision card");
+    const { pitch } = pitchAnswerSchema.parse(await request("/api/ai/pitch", {
+      query: revisionQuery, opportunity, language: item.language, dataVersion: version,
+      revise: { idea: { title: "Duet", text: item.previous }, request: item.text },
+    }));
+    const text = pitch.title + " " + pitch.text;
+    const pass = !item.forbidden.test(text) && item.required.every((part) => part.test(text));
+    return finish({ revisionCheck: pass, pass, pitch: pitch.title + " — " + pitch.text });
+  }
+  const ask = async (text: string, current?: Query) => interpretAnswerSchema.parse(await request("/api/ai/interpret",
+    { text, language: item.language, ...(current && { current }) }));
+  const paused = (result: InterpretAnswer) => result.query.unverified.length > 0 || result.warnings.some((w) => w.code === "out_of_scope");
+  let query: Query;
+  if (live) {
+    const previous = item.previousQuestion && await ask(item.previousQuestion);
+    // The composer never installs a refused Query. A selection request
+    // without an active list still needs to fail safely on its own.
+    if (previous && paused(previous) && item.kind !== "pause") {
+      return finish({ pass: false, error: "Previous request paused", refinement: false });
+    }
+    const result = await ask(item.text, previous && !paused(previous) ? previous.query : undefined);
+    query = result.query;
+    if (item.kind === "pause") {
+      const pass = paused(result);
+      return finish({ pass, paused: pass, ...(!pass && { actual: query }) });
+    }
+  } else {
+    if (item.kind !== "facts") throw Error("Expected factual control");
+    query = item.query;
+  }
+  const ids = (await answer(query)).facts?.map((row) => row.talentId);
+  return finish(compareFacts(item, query, ids));
+}
+
+export function summarize(rows: Measurement[]) {
+  const times = rows.filter((r) => !r.error).map((r) => r.ms).sort((a,b) => a - b);
+  const metrics = ["intent", "identities", "history", "exactQuery", "results", "refinement", "paused", "revisionCheck"] as const;
+  return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,
+    medianMs: times[Math.floor(times.length / 2)] ?? null, p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
+    metrics: Object.fromEntries(metrics.map((key) => [key, { passed: rows.filter((r) => r[key]).length,
+      checked: rows.filter((r) => r[key] !== undefined).length }])) };
+}

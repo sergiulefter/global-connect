@@ -3768,5 +3768,190 @@
     "projectId": "prj_golden_cypher_criminal",
     "talentId": "tal_ursaru",
     "role": "lead"
+  },
+  {
+    "projectId": "prj_the_motans_weekend",
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_the_motans_weekend",
+    "talentId": "tal_delia",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_the_motans_weekend",
+    "talentId": "tal_sickotoy",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_the_motans_nota_de_plata",
+    "talentId": "tal_the_motans",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_the_motans_nota_de_plata",
+    "talentId": "tal_inna",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_the_motans_nota_de_plata",
+    "talentId": "tal_sickotoy",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_delia_ramai",
+    "talentId": "tal_delia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_delia_ramai",
+    "talentId": "tal_the_motans",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_delia_ramai",
+    "talentId": "tal_sickotoy",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_delia_ramai",
+    "talentId": "tal_bogdan_paun",
+    "role": "director"
+  },
+  {
+    "projectId": "prj_connect_r_semne",
+    "talentId": "tal_connect_r",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_connect_r_semne",
+    "talentId": "tal_andra",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_connect_r_semne",
+    "talentId": "tal_paul_iorga",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_puya_dorul",
+    "talentId": "tal_puya",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_puya_dorul",
+    "talentId": "tal_andra",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_mira_deziubeste_ma",
+    "talentId": "tal_mira",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mira_deziubeste_ma",
+    "talentId": "tal_mario_fresh",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mira_bye_bye",
+    "talentId": "tal_mira",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mira_bye_bye",
+    "talentId": "tal_bvcovia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mira_sa_fii_tu",
+    "talentId": "tal_mira",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mira_sa_fii_tu",
+    "talentId": "tal_rares",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_feli_du_te_dorule",
+    "talentId": "tal_feli",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_petre_stefan_rockstar",
+    "talentId": "tal_petre_stefan",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_petre_stefan_rockstar",
+    "talentId": "tal_albert_nbn",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_petre_stefan_penthouse",
+    "talentId": "tal_petre_stefan",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_petre_stefan_penthouse",
+    "talentId": "tal_albert_nbn",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_deliric_am_visat_ca_schimbam_lumea",
+    "talentId": "tal_deliric",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_deliric_linii_de_tramvai",
+    "talentId": "tal_deliric",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_bvcovia_deliric_bazooka_shot",
+    "talentId": "tal_bvcovia",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_bvcovia_deliric_bazooka_shot",
+    "talentId": "tal_deliric",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_cheloo_lumea_s_a_schimbat",
+    "talentId": "tal_cheloo",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_cheloo_viral_94",
+    "talentId": "tal_cheloo",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_cheloo_periculos",
+    "talentId": "tal_cheloo",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ruxit_spaima_valutelor",
+    "talentId": "tal_ruxit",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ruxit_spaima_valutelor",
+    "talentId": "tal_denis_ramniceanu",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_ruxit_iosif_da_mi_o_sarutare",
+    "talentId": "tal_ruxit",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_emy_alupei_ruxit_banii_vin",
+    "talentId": "tal_ruxit",
+    "role": "lead"
   }
 ]

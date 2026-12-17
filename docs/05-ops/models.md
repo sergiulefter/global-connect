@@ -413,3 +413,37 @@ network and browser. The older SSD comparison used different inputs
 and skipped managed polling. The evidence for reuse is the worker log
 showing the same saved prefix restored and a new full prompt hash pinned.
 For routine testing, prepare the exact current prompt first.
+
+## Repeatable catalogue evaluations
+
+Point `APP_ORIGIN` at the build being evaluated. Disable completed Interpret
+response caching on that server. The default port is 3000. No request goes
+to the Extract endpoint, which creates Proposals.
+
+```sh
+npm run test:catalogue
+npm run test:catalogue -- --live --report=/tmp/local.json
+npm run test:catalogue -- --live --suite=scenarios --variant=all
+npm run test:catalogue -- --live --cases=88,90 --variant=en
+```
+
+The default checks 100 structured factual Queries against the running
+Engine. With `--live` the runner sends only the question and any actual
+prior Query to Interpret. Local runs wait for Ask readiness before starting.
+Use `--suite=catalogue`, `--suite=scenarios` (17 editorial cases), or
+`--suite=all`. Variants are `ro`, `plain` (Romanian without diacritics),
+`en` and `all`. Case numbers are one-based within each selected suite.
+
+For an explicitly budgeted hosted run, supply `EVAL_HOSTED_PASSWORD`
+privately to the process and select `--provider=hosted` or `--provider=both`.
+Only send the password to a trusted app origin. Each provider has a separate
+session. The report excludes credentials. Keep reports outside Git.
+
+A strict factual pass requires the same Query and the same set of Talent
+ids. Structurally different Queries can give the same answer. The report
+separates these measures. Time per case includes app requests, Engine and
+any preceding turn. Report errors separately. A version change invalidates
+the run. A safe pause records a limitation, not delivery of the unsupported
+feature. The two revision probes use a fixed preceding idea and check the names,
+required wording and explicit exclusions. Read the resulting text to evaluate creative quality.
+The command exits nonzero for failed checks.

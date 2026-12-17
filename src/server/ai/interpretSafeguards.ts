@@ -1,0 +1,170 @@
+import type { ActiveData } from "../../shared/activeData";
+import type { InterpretAnswer } from "../../shared/api";
+import { leaves, type Condition } from "../../shared/condition";
+import { fillQueryDefaults, type Query } from "../../shared/query";
+import { hasWords, plain, wordPattern } from "./interpretEvidence";
+import { mentionedTalents, refusal } from "./interpretScope";
+
+function titles(title: string, type: string) {
+  const full = plain(title);
+  if (type === "music_video" || type === "song") return [full, full.split(" · ").at(-1)!];
+  if (type === "video_series") return [full, full.split(/ \(| cu | podcast$/)[0]];
+  return [full];
+}
+
+/** Direct lookup only for one unambiguous title and a complete crew question. */
+function crew(question: string, data: ActiveData): InterpretAnswer | undefined {
+  const text = plain(question).replace(/[?.!]+$/, "");
+  const title = /^(?:cine a regizat (.+?) si cine a produs (?:piesa|melodia)|who directed (.+?) and who produced (?:the song|the track))$/.exec(text);
+  if (!title) return;
+  const name = (title[1] ?? title[2]).replace(/^["„“]|["”]$/g, "");
+  const candidates = data.projects.filter((p) => p.type === "music_video" && titles(p.title, p.type).includes(name));
+  if (candidates.length !== 1) return refusal(question, "clarify");
+  const projectId = candidates[0].id;
+  if (!["director", "producer"].every((role) => data.projectTalents.some((r) => r.projectId === projectId && r.role === role))) {
+    return refusal(question, "missing_credits");
+  }
+  return { query: fillQueryDefaults({ intent: "facts", condition: { history: { projectId, roles: ["director", "producer"] } } }), warnings: [] };
+}
+
+/** Do not silently substitute a related search for a requirement with no
+ * representation in the Query or the catalogue. Keep the prior list visible. */
+export function unsupportedRequest(question: string, data: ActiveData) {
+  const text = plain(question);
+  if (/\b(?:pastreaza|schimba|inlocuieste|keep|replace|swap)\b.*\b(?:primul|prima|al doilea|a doua|first|second|third)\b/.test(text)) {
+    return refusal(question, "selection");
+  }
+  if (/\b(?:doi|doua|trei|two|three|[23]) (?:[\w-]+ ){0,5}(?:invitati|persoane|oameni|guests|people)\b/.test(text) &&
+      /\b(?:(?:(?:cel putin|cel mult|exact) )?unul (?:dintre (?:ei|invitati) )?sa|(?:at least |at most |exactly )?one (?:of them |guest )?(?:must|should|has to|can))\b/.test(text)) {
+    return refusal(question, "group_requirement");
+  }
+  if (/\b(?:a scris|a compus|co-wrote|write it|wrote (?:it|the (?:song|lyrics)))\b/.test(text) &&
+      /\b(?:cantat|piesa|melodia|sing|song|lyrics|music)\b/.test(text)) {
+    return refusal(question, "missing_credits");
+  }
+  if (/\b(?:invitatul cui|cine a fost invitat|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
+      mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
+  if (/\b(?:duet|duo|song|piesa|videoclip|music video)\b/.test(text) &&
+      /\b(?:vreau|propune|give me|create|make)\b/.test(text) &&
+      /\b(?:pentru|for) .+? (?:si|and|&) /.test(text) &&
+      mentionedTalents(text.split(/\b(?:pentru|for) /).at(-1)!.split(/[.!?]|\b(?:care|who|with|cu|excluding|fara|without)\b/)[0], data).size >= 2 &&
+      !/\b(?:fara|except|excluding|without) (?!public|audience|vot|voting)/.test(text)) {
+    return refusal(question, "one_talent");
+  }
+  if (/\b(?:este libera?|is .+ free|available)\b.*\b(?:alta companie|alt brand|another (?:airline|brand|company))\b/.test(text) ||
+      /\b(?:incape in|fits?|within)\b.*(?:euro|€|eur|\$).*\b(?:disponibil\w*|available)\b/.test(text)) {
+    return refusal(question, "feasibility");
+  }
+  return crew(question, data);
+}
+
+export function sameEpisodeLimit(question: string, query: Query, data: ActiveData) {
+  const text = plain(question);
+  if (query.anchorType !== "project" || !/\b(?:acelasi episod|same episode)\b/.test(text)) return;
+  const quantity = /\b(doi|trei|two|three|[23]) (?:invitati|guests)\b/.exec(text)?.[1];
+  if (!quantity) return;
+  const places = data.projectRoles.find((r) => r.projectId === query.anchorId && r.role === "guest");
+  if (places && places.count < (["trei", "three", "3"].includes(quantity) ? 3 : 2)) return refusal(question, "capacity");
+}
+
+// Only compare mandatory clauses. Opposite alternatives inside OR can
+// both be legitimate, and a negative history is its own valid criterion.
+function contradiction(q: Query) {
+  const positive = new Set<string>();
+  const negative = new Set<string>();
+  function visit(c: Condition) {
+    if ("and" in c) c.and.forEach(visit);
+    else if ("not" in c) negative.add(JSON.stringify(c.not));
+    else positive.add(JSON.stringify(c));
+  }
+  if (q.condition) visit(q.condition);
+  for (const value of q.skillIds) visit({ field: "skillIds", value });
+  for (const value of q.excludeTalentIds) visit({ not: { field: "talentId", value } });
+  if (!q.includeExternal) visit({ not: { field: "external", value: "yes" } });
+  return [...positive].some((key) => negative.has(key));
+}
+
+function excludesPartner(c: Condition, id: string, negated = false): boolean {
+  if ("not" in c) return excludesPartner(c.not, id, !negated);
+  if ("and" in c || "or" in c) {
+    return ("and" in c ? c.and : c.or).some((part) => excludesPartner(part, id, negated));
+  }
+  if (!("history" in c) || c.history.withTalentId !== id) return false;
+  const { min, max } = c.history;
+  return negated ? (min ?? 1) === 1 && max === undefined : max === 0;
+}
+
+const counts: Record<string, number> = { un: 1, o: 1, one: 1, doi: 2, doua: 2, two: 2, trei: 3, three: 3, patru: 4, four: 4, cinci: 5, five: 5 };
+
+/** Check explicit historical bounds independently from the generated JSON.
+ * A request for three options or a future casting date is not a credit count. */
+export function constraintProblems(question: string, q: Query, data: ActiveData, previous?: Query) {
+  if (q.unverified.length) return [];
+  const text = plain(question);
+  const conditions = q.condition ? leaves(q.condition) : [];
+  const histories = conditions.flatMap((c) => "history" in c ? [c.history] : []);
+  const problems: string[] = [];
+  if (contradiction(q)) problems.push("condition: the same requirement is both mandatory and excluded");
+  if (q.intent !== "facts" && /^(?:cu cine a (?:cantat|lansat|lucrat|colaborat)|cine a (?:aparut|cantat|avut|participat|lucrat|colaborat)|who (?:has (?:appeared|sung|worked|released)|appeared|sang|worked|released))\b/.test(text) &&
+      !/\b(?:recomanda|caut|potrivit|recommend|would|could|should)\b/.test(text)) {
+    problems.push("intent: use facts for documented past participation");
+  }
+  if (/\b(?:nu a (?:mai )?(?:colaborat|lucrat) cu|never (?:worked|collaborated) with|has not worked with)\b/.test(text)) {
+    const named = mentionedTalents(text, data);
+    if (named.size === 1 && (!q.condition || !excludesPartner(q.condition, [...named][0]))) {
+      problems.push("condition: require zero previous collaborations with the named Talent");
+    }
+  }
+  const bounds = text.matchAll(/\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly) (\w+) (?:de )?(?:credite?|credits?|aparitii|appearances|participari|colaborari|collaborations)\b/g);
+  for (const bound of bounds) {
+    const n = counts[bound[2]] ?? Number(bound[2]);
+    const exact = bound[1].startsWith("exact");
+    const upper = /^(cel mult|maximum|at most)$/.test(bound[1]);
+    if (Number.isSafeInteger(n) && !histories.some((h) => exact ? h.min === n && h.max === n :
+      upper ? h.max === n && !h.min : (h.min ?? 1) === n && h.max === undefined)) {
+      problems.push(`history: preserve the requested project count "${bound[0]}" with the correct min and max`);
+    }
+  }
+  const years = [...text.matchAll(/\b(dupa|after|inainte de|before) ((?:19|20)\d\d)\b/g)];
+  if (q.intent === "facts" && years.length === 1) {
+    const [, op, year] = years[0];
+    const after = op === "dupa" || op === "after";
+    const date = after ? `${Number(year) + 1}-01-01` : `${Number(year) - 1}-12-31`;
+    if (!histories.some((h) => (after ? h.from : h.to) === date)) problems.push(`history: use ${after ? "from" : "to"} ${date}`);
+  }
+  const refs = (kind: "brand" | "project") => [
+    ...(q.anchorType === kind && q.anchorId ? [q.anchorId] : []),
+    ...histories.flatMap((h) => (kind === "brand" ? h.brandId : h.projectId) ?? []),
+  ];
+  for (const kind of ["brand", "project"] as const) {
+    const ids = refs(kind);
+    if (!ids.length) continue;
+    const matches = kind === "brand"
+      ? data.brands.filter((b) => hasWords(text, plain(b.name)))
+      : data.projects.filter((p) => titles(p.title, p.type).some((t) => t.length >= 4 && text.includes(t) && hasWords(text, t)));
+    if (matches.length === 1 && !ids.includes(matches[0].id)) {
+      problems.push(`${kind}: use the explicitly named ${kind} ${matches[0].id}`);
+    }
+  }
+  if (!previous && q.anchorType === "talent" && q.anchorId && !["ideas", "projects"].includes(q.resultType)) {
+    const named = mentionedTalents(text, data);
+    if (named.size === 1 && !named.has(q.anchorId) && !q.excludeTalentIds.length && !histories.length) {
+      problems.push("anchorId: use the named Talent");
+    }
+  }
+  // Restrict exclusions to standalone, named Talents. "Without having
+  // worked with X" is a history filter instead.
+  for (const match of text.matchAll(/\b(?:fara|exclude|excluding|except|without|mai putin) (?:pe )?/g)) {
+    const rest = text.slice(match.index + match[0].length);
+    const ids = mentionedTalents(rest, data);
+    for (const id of ids) {
+      const t = data.talents.find((row) => row.id === id)!;
+      if (rest.search(wordPattern(plain(t.name))) === 0 && !q.excludeTalentIds.includes(id) &&
+          !(q.condition && "not" in q.condition && "field" in q.condition.not &&
+          q.condition.not.field === "talentId" && q.condition.not.value === id)) {
+        problems.push(`excludeTalentIds: preserve the exclusion of ${id}`);
+      }
+    }
+  }
+  return problems;
+}

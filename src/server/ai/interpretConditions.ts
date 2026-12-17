@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
@@ -82,31 +83,40 @@ export function widensSubset(before: Query, after: Query) {
   return false;
 }
 
+function intersection<T>(previous: T[], next: T[]) {
+  return previous.filter((item) => next.includes(item));
+}
+
 /** "Among them" restricts the previous result. A period on a single credit
  * must qualify that same credit, not a second, unrelated collaboration. */
 export function narrowHistory(question: string, before: Condition, after: Condition): Condition {
-  if ("history" in before && "history" in after &&
-      (after.history.from || after.history.to) &&
-      /\b(?:dupa|inainte|incepand|din|intre|after|before|since|between|from|in)\b/.test(plain(question))) {
+  const repeats = (part: Condition) => isDeepStrictEqual(part, before);
+  if (repeats(after)) return after;
+  const repeated = "and" in after && after.and.some(repeats);
+  const added = repeated && after.and.length === 2 ? after.and.find((part) => !repeats(part)) : after;
+  const text = plain(question);
+  if ("history" in before && added && "history" in added &&
+      (added.history.from || added.history.to) &&
+      /\b(?:dupa|inainte|incepand|din|intre|after|before|since|between|from|in)\b/.test(text) &&
+      !/\b(?:also|another|other|separately|independently|separat|alta|alte|alt|a mai|a lansat si)\b/.test(text)) {
     const old = before.history;
-    const next = after.history;
+    const next = added.history;
     const compatible = Object.entries(next).every(([key, value]) => {
-      if (key === "from" || key === "to") return true;
+      if (key === "from" || key === "to" || Array.isArray(value)) return true;
       const prior = old[key as keyof typeof old];
-      return prior === undefined || (Array.isArray(prior) && Array.isArray(value)
-        ? value.every((item) => prior.some((v) => v === item))
-        : value === prior);
+      return prior === undefined || value === prior;
     });
     if (compatible && old.max === undefined && next.max === undefined && next.min !== 0) {
       const history = { ...old, ...next };
+      if (old.types && next.types) history.types = intersection(old.types, next.types);
+      if (old.roles && next.roles) history.roles = intersection(old.roles, next.roles);
+      if (old.withRoles && next.withRoles) history.withRoles = intersection(old.withRoles, next.withRoles);
       if (old.from && next.from && next.from < old.from) history.from = old.from;
       if (old.to && next.to && next.to > old.to) history.to = old.to;
-      return { history };
+      if (![history.types, history.roles, history.withRoles].some((list) => list?.length === 0)) return { history };
     }
   }
-  if (JSON.stringify(before) === JSON.stringify(after) ||
-      ("and" in after && after.and.some((part) => JSON.stringify(part) === JSON.stringify(before)))) return after;
-  return { and: [before, after] };
+  return repeated ? after : { and: [before, after] };
 }
 
 /** Actual music credits live on Projects. A profile skill cannot establish
