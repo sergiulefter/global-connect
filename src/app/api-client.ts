@@ -2,9 +2,9 @@
   The browser side of the API (api.md). Every endpoint calls the Next.js
   routes under /api, backed by PostgreSQL, the Engine and the Model client.
 */
-import { decisionAnswerSchema, metaSchema, proposalsAnswerSchema } from "@/shared/api";
+import { decisionAnswerSchema, metaSchema, pitchAnswerSchema, proposalsAnswerSchema } from "@/shared/api";
 import type { Lang } from "@/i18n/messages";
-import type { Answer, DecisionAnswer, InterpretAnswer, Meta, Pitch, PitchAnswer, ProposalListStatus } from "@/shared/api";
+import type { Answer, DecisionAnswer, InterpretAnswer, Meta, PitchBody, ProposalListStatus } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import { projectPageSchema, talentPageSchema } from "@/shared/pages";
 import type { Proposal, ProposalValues } from "@/shared/proposal";
@@ -54,10 +54,11 @@ export async function getPitch(
   query: Query,
   dataVersion: number,
   language: Lang,
-  revise?: { idea: Pitch; request: string },
-): Promise<Pitch> {
-  const data = await post<PitchAnswer>("/api/ai/pitch", { opportunity, query, dataVersion, language, ...(revise ? { revise } : {}) });
-  return data.pitch;
+  revise?: PitchBody["revise"],
+) {
+  const data = await post<unknown>("/api/ai/pitch", { opportunity, query, dataVersion, language, ...(revise ? { revise } : {}) });
+  const { pitch, constraints = [] } = pitchAnswerSchema.parse(data);
+  return { pitch, constraints };
 }
 
 export async function getProposals(status: ProposalListStatus): Promise<Proposal[]> {

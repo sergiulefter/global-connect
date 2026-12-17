@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Backdrop } from "@/components/Backdrop";
 import { AnchorPreview } from "@/components/AnchorPreview";
 import { Button } from "@/components/Button";
+import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { PitchState } from "@/components/CardDetail";
 import { Composer } from "@/components/Composer";
 import { queryProgress, searchProgress, type SearchProgress } from "@/components/search-progress";
@@ -192,7 +193,7 @@ export default function AskPage() {
       });
   }, [aiOn, provider, opened, data, pitchKey, lang, pitches]);
   // Revising the idea (ai.md): a new version from the one shown, added after the others.
-  const revisePitch = (request: string) => {
+  const revisePitch = (request: string, constraints: PitchConstraint[]) => {
     if (!opened || !data) return;
     const k = pitchKey(opened.id);
     const state = pitches[k];
@@ -203,7 +204,7 @@ export default function AskPage() {
         return s?.status === "ready" ? { ...p, [k]: change(s) } : p;
       });
     update((s) => ({ ...s, revising: true, reviseError: null }));
-    getPitch(opened, data.query, data.dataVersion, lang, { idea: state.versions[state.shown], request })
+    getPitch(opened, data.query, data.dataVersion, lang, { idea: state.versions[state.shown].pitch, constraints, request })
       .then((pitch) => update((s) => ({ ...s, versions: [...s.versions, pitch], shown: s.versions.length, revising: false })))
       .catch((e) => update((s) => ({ ...s, revising: false, reviseError: e instanceof ApiError ? e.code : "internal" })));
   };
@@ -212,7 +213,7 @@ export default function AskPage() {
     const k = pitchKey(opened.id);
     setPitches((p) => {
       const s = p[k];
-      return s?.status === "ready" ? { ...p, [k]: { ...s, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
+      return s?.status === "ready" ? { ...p, [k]: { ...s, reviseError: null, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
     });
   };
   const openDetail = useCallback(
@@ -858,7 +859,7 @@ export default function AskPage() {
                     <div className="px-6 pt-8 pb-6">
                       <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
                       <div className="mt-6">
-                        <CardDetail o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+                        <CardDetail key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
                       </div>
                     </div>
                   </motion.div>
@@ -917,7 +918,7 @@ export default function AskPage() {
             </div>
           }
         >
-          <CardDetail o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+          <CardDetail key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
         </Panel>
       )}
 

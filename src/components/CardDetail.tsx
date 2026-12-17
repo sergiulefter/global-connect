@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { Answer, Meta, Pitch } from "@/shared/api";
 import { PositionEvidence } from "./Positions";
 import type { Condition, GroupCondition } from "@/shared/condition";
@@ -23,7 +24,7 @@ import { ScoreMark } from "./ScoreMark";
 /** The Pitch of a card: its versions in the order they were written, the one shown, and a revision on its way. */
 export type PitchState =
   | { status: "loading" }
-  | { status: "ready"; versions: Pitch[]; shown: number; revising: boolean; reviseError: string | null }
+  | { status: "ready"; versions: { pitch: Pitch; constraints: PitchConstraint[] }[]; shown: number; revising: boolean; reviseError: string | null }
   | { status: "error"; code: string };
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -245,7 +246,7 @@ export function CardDetail({
   pitch: PitchState | undefined;
   t: Translate;
   names: Names;
-  onRevise: (request: string) => void;
+  onRevise: (request: string, constraints: PitchConstraint[]) => void;
   onShowVersion: (index: number) => void;
 }) {
   const reduce = useReducedMotion();
@@ -286,7 +287,7 @@ export function CardDetail({
             <Badge>{t("card.aiLabel")}</Badge>
             {pitch?.status === "ready" && pitch.versions.length > 1 && (
               <div className="flex items-center gap-1 text-xs text-text-muted">
-                <Button variant="ghost" size="sm" aria-label={t("card.pitchPrevious")} disabled={pitch.shown === 0} onClick={() => onShowVersion(pitch.shown - 1)}>
+                <Button variant="ghost" size="sm" aria-label={t("card.pitchPrevious")} disabled={pitch.revising || pitch.shown === 0} onClick={() => onShowVersion(pitch.shown - 1)}>
                   <ChevronLeft aria-hidden className="size-4" />
                 </Button>
                 <span className="tabular">{t("card.pitchVersion", { n: pitch.shown + 1, total: pitch.versions.length })}</span>
@@ -294,7 +295,7 @@ export function CardDetail({
                   variant="ghost"
                   size="sm"
                   aria-label={t("card.pitchNext")}
-                  disabled={pitch.shown === pitch.versions.length - 1}
+                  disabled={pitch.revising || pitch.shown === pitch.versions.length - 1}
                   onClick={() => onShowVersion(pitch.shown + 1)}
                 >
                   <ChevronRight aria-hidden className="size-4" />
@@ -305,7 +306,7 @@ export function CardDetail({
           {(!pitch || pitch.status === "loading") && <PitchLoading key={o.id} t={t} />}
           {pitch?.status === "error" && <Notice kind="error">{t(`errors.${pitch.code}` as "errors.internal")}</Notice>}
           {pitch?.status === "ready" && (
-            <PitchDraft t={t} pitch={pitch.versions[pitch.shown]} newIdea={!!o.ideaType}
+            <PitchDraft key={pitch.shown} t={t} {...pitch.versions[pitch.shown]} newIdea={!!o.ideaType}
               revising={pitch.revising} reviseError={pitch.reviseError} onRevise={onRevise} />
           )}
         </Block>
