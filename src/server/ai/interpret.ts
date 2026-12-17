@@ -1,14 +1,17 @@
+import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
+import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import type { Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
-import { fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
-import { individualCasting, musicCredits, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
+import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
+import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
+import { individualCasting, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, projectParticipation, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -23,14 +26,15 @@ import type { callModel } from "./modelClient";
  * could not match, the one of them the question starts from, and, with a
  * current search, whether the question refines it.
  */
-const modelOutputSchema = queryInputSchema.extend({
+const modelOutputSchema = queryInputSchema.omit({ nonMusic: true, ideaConstraints: true }).extend({
+  // The model sometimes writes this shorthand instead of a negated criterion.
+  // Never let it through to the Query or infer a type exclusion from a credit.
+  excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
   outOfScope: z.boolean().optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
 });
-type ModelOutput = z.infer<typeof modelOutputSchema>;
-type QueryFields = Omit<ModelOutput, "outOfScope" | "unknownNames" | "unknownStart" | "mode">;
 
 export type Interpreted = { refinement?: boolean; outOfScope?: boolean; query: Query; unknownNames: string[]; unknownStart: string | null };
 
@@ -60,15 +64,20 @@ function refined(current: Query, changes: QueryFields): QueryFields {
   const anchorId = changes.anchorId === undefined ? current.anchorId : changes.anchorId;
   if (anchorType !== current.anchorType || anchorId !== current.anchorId) {
     delete base.resultType;
+    delete base.simultaneous;
     delete base.goal;
     delete base.roleSlots;
     delete base.positions;
     delete base.groupConditions;
     delete base.additionalTalentIds;
   }
+  if (current.resultType === "projects" && changes.resultType && changes.resultType !== "projects") delete base.simultaneous;
   if (changes.positions?.length) delete base.roleSlots;
   if (changes.roleSlots?.length) delete base.positions;
-  if (changes.resultType && changes.resultType !== "projects") delete base.additionalTalentIds;
+  if (changes.resultType && changes.resultType !== "projects" && changes.resultType !== "ideas") delete base.additionalTalentIds;
+  if (changes.additionalTalentIds?.length) delete base.groupSize;
+  delete base.nonMusic;
+  delete base.ideaConstraints;
   if (changes.resultType && changes.resultType !== current.resultType &&
       (changes.resultType === "projects" || current.resultType === "projects")) delete base.goal;
   if (changes.resultType === "people" || changes.resultType === "projects") {
@@ -102,8 +111,10 @@ export function interpretUserMessage(question: string, current?: Query): string 
  * model once, with the rule that failed.
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
+  const text = plain(question);
+  const partner = performancePartner(text, data);
   return modelOutputSchema.transform((output, ctx): Interpreted => {
-    const { outOfScope, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
+    const { outOfScope, excludeTalentTypes, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
     if (outOfScope || (mode !== "refine" && !reported.length && !unknownStart && !Object.keys(fields).length)) {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
     }
@@ -122,10 +133,19 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") {
       return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
     }
+    if (excludeTalentTypes) {
+      if (previous || !partner || !/\b(?:(?:exclude|excluding|without) producers|(?:fara|exclude) producatori(?:i)?)\b/.test(text)) {
+        problem("excludeTalentTypes: use a negated talentTypes condition only for an explicitly excluded Talent type");
+        return z.NEVER;
+      }
+      const excluded: Condition = { not: { field: "talentTypes", value: excludeTalentTypes[0] } };
+      fields.condition = fields.condition ? { and: [excluded, fields.condition] } : excluded;
+    }
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
       normalizeCasting(question, fields);
-      musicCredits(question, fields);
+      historicalCredits(text, fields, partner);
+      episodeGuestRole(text, fields);
     }
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
@@ -158,10 +178,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       }
       if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
     }
-    const asked = previous ? refined(previous, fields) : fields;
+    projectParticipation(question, fields, previous);
+    const asked: QueryFields = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
-        projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
+        simultaneous: false, projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
     }
     for (const phrase of fields.unverified ?? []) {
       if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {
@@ -184,6 +205,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (min === 1 && !Object.keys(criteria).length) asked.condition = previous?.condition ?? null;
     }
     if (paused.size && fields.condition === null && previous) asked.condition = previous.condition;
+    applyIdeaBrief(question, asked, fields, previous);
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
@@ -196,6 +218,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
       ...constraintProblems(question, complete.data, data, previous),
+      ...(!previous && !complete.data.unverified.length ? historyProblems(text, complete.data, partner) : []),
       ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
       ...unknownStartProblems(unknownStart, unknownNames, complete.data),
@@ -226,7 +249,8 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
-  const direct = outsideScope(question) ?? namedPlacement(question, data) ?? unsupportedRequest(question, data);
+  const direct = outsideScope(question) ?? namedPlacement(question, data) ??
+    episodeQuestion(question, data, !!current) ?? unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
@@ -239,6 +263,7 @@ export async function interpret(
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   if (outOfScope) return refusal(question);
+  if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));

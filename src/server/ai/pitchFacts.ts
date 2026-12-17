@@ -1,7 +1,11 @@
+import { unavailableSeries } from "./pitchSeries";
+import { evidenceFor } from "../../engine/conditions";
+import { indexData } from "../../engine/indexData";
 import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import type { Condition } from "../../shared/condition";
 import type { PitchBody } from "../../shared/api";
+import { ideaDirection, historyDirection } from "./pitchDirection";
 import { pitchCredits } from "./pitchCredits";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { isGroupForProject, reasonLines, riskLine } from "./pitchReasons";
@@ -21,9 +25,16 @@ const FORMAT_DESCRIPTION = 70;
 /** Names of the people already on a format the model is told. */
 const FORMAT_PEOPLE = 6;
 
-export function pitchFacts(body: PitchBody, data: ActiveData, today: string): string {
+export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blocked = unavailableSeries(body, data, today)): string {
   const { opportunity, query, language } = body;
-  const history = projectHistory(data.projects, today);
+  // For a partner search the credit that qualified this card can be older
+  // than the pair's latest appearance. Reuse the Engine's exact role and date checks.
+  const index = query.resultType === "people" && query.anchorType === "talent" && query.condition
+    ? indexData(data, today) : undefined;
+  const history = index?.history ?? projectHistory(data.projects, today);
+  const qualifying = new Set(index ? evidenceFor(opportunity.members[0].id, query, index).credits
+    .filter((c) => c.collaborators.some((other) => other.talentId === query.anchorId))
+    .map((c) => c.projectId) : []);
   const groups = query.resultType === "groups";
   const w = pitchWords(data, language);
   const linked = <T>(rows: T[], talentId: string, of: (row: T) => { talentId: string; id: string }) =>
@@ -57,7 +68,13 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ];
   };
 
-  const { individual, sharedWork } = pitchCredits(body, data, history, w);
+  const { individual, sharedWork, performanceBrief } = pitchCredits(body, data, history, w, qualifying);
+  // For a history search, put the evidence after the catalogue and the
+  // connection path. Their latest title may fail the requested filter.
+  const historyBrief = sharedWork.length > 0 && query.resultType === "people" &&
+    (qualifying.size > 0 || query.collaboration === "worked_before");
+  const credits = sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : [];
+  const direction = historyBrief ? historyDirection(body, performanceBrief) : [];
   const members = opportunity.members.map(({ id }) => {
     const [head, ...lists] = profile(id);
     return [`- ${head}`, ...lists, `  selected projects: ${individual(id)}`].join("\n");
@@ -103,7 +120,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
   // one. Series, shows, festivals and films, not their episodes or editions;
   // the description is cut to its first words.
   const formats = data.projects
-    .filter((p) => FORMAT_TYPES.has(p.type) && p.parentId === null)
+    .filter((p) => FORMAT_TYPES.has(p.type) && p.parentId === null && !blocked.has(p.id))
     .map((p) => {
       const about = (p.description ?? "").replace(/\s+/g, " ").trim();
       const short = about.length > FORMAT_DESCRIPTION ? `${about.slice(0, FORMAT_DESCRIPTION).replace(/\s\S*$/, "")}…` : about;
@@ -125,24 +142,47 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string): st
     ] : []),
     `Anchor: ${anchor()}`,
     `Members:\n${members.join("\n")}`,
-    ...(sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : []),
+    ...(historyBrief ? [] : credits),
+    ...(opportunity.capacityWarning === "unknown"
+      ? ["Capacity is unknown. Describe a possible idea only. Never claim there are openings."] : []),
     `Fits roles: ${fits}`,
     ...(opportunity.assignments ?? []).map(({ talentId, role }) => `Required role for ${w.talent(talentId).name}: ${w.word("role", role)}`),
     ...(opportunity.positionTalentIds ?? []).flatMap((id, i) => {
       const criteria = requirements(query.positions[i]);
       return criteria.length ? [`Required for ${w.talent(id).name}: ${w.listed(criteria)}`] : [];
     }),
+    "Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.",
+    ...(blocked.size && !opportunity.ideaType ? [
+      "Use only the formats still listed as destinations or invent an original one. Never send a guest back to a show mentioned only in past credits or connection paths.",
+    ] : []),
     "A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.",
     `What speaks for the proposal, the strongest first:\n${reasons.strong.join("\n") || "none"}`,
     `What speaks less for it:\n${reasons.weak.join("\n") || "none"}`,
     `New audience:\n${brings.join("\n") || "none"}`,
     `Risks:\n${opportunity.risks.map((risk) => riskLine(risk, data, w, today)).join("\n") || "none"}`,
     ...(opportunity.ideaType ? [] : [`Formats that already exist in the catalogue, with who has been on them:\n${formats.join("\n") || "none"}`]),
+    ...(historyBrief ? [
+      "Use only the following credits as shared history for this brief. The connection path and catalogue are background. If you mention past work, use one of the titles below. Omit dates and claims about how recent it was.",
+      ...credits,
+      ...direction,
+    ] : []),
     ...(query.projectType === "song" || query.projectType === "music_video" ? [
       query.projectType === "song"
         ? "Pitch the song itself. Start with a concrete story or image for the hook. Describe exactly what changes between verse and chorus and who performs each part."
         : "Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.",
       "Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.",
+    ] : []),
+    ...ideaDirection(opportunity, language, data),
+    ...(!opportunity.ideaType && !direction.length ? [
+      language === "ro"
+        ? "Scrie natural, în trei propoziții scurte. Începe cu formatul și platforma permisă, dacă există. Alege un gest precis pentru fiecare participant. Arată ce se întâmplă la final. Evită jargonul și explicațiile despre calități sau public. Verifică acordurile."
+        : "Use three short sentences. Open with the format and one allowed platform if available. Give each participant a concrete action. Show the ending. Skip jargon, skill lists and audience claims.",
+    ] : []),
+    ...(opportunity.ideaType && query.additionalTalentIds.length ? [
+      "The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.",
+      ...(language === "ro" ? ["Scrie și titlul și textul în română, în propoziții scurte și naturale. Evită jargonul și anglicismele. Arată ce face concret fiecare, fără să explici de ce a fost ales. Verifică acordurile gramaticale."] : []),
+      ...(query.nonMusic ? ["The concept must be entirely outside music. No songs, singing, concerts or musical challenges. Choose a non-musical story or activity. Name a specific object, location and final discovery. Show how each participant uses the object and what changes because of it."] : []),
+      ...(opportunity.ideaType === "video_series" ? ["Show the recurring premise through a specific example. Name the exact challenge or prop. What unexpected thing happens at the end of that episode?"] : []),
     ] : []),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");

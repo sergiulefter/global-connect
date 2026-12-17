@@ -50,7 +50,8 @@ export function namedPlacement(question: string, data: ActiveData): InterpretAns
   }
   const [anchorId, ...additionalTalentIds] = ids.filter((id) => id !== null);
   if (ids.length > 3 || new Set(ids).size !== ids.length) return refusal(question, "one_talent");
-  return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds }), warnings: [] };
+  const simultaneous = /\b(?:impreuna|together)\b/.test(text);
+  return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds, simultaneous }), warnings: [] };
 }
 
 // These ask for titles or an individual history, not the Talents sharing credits.
@@ -80,16 +81,34 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   const text = plain(question);
   const placement = /^(?:in ce proiecte?|pe ce proiecte?|unde (?:s-ar potrivi|[io]l? putem (?:pune|distribui))|(?:which|what) projects? (?:could|can|would|should)|where (?:would|could) .+ fit)\b/;
   const idea = /\b(?:ce proiect nou|idee de (?:proiect|show) nou|new (?:project|show) idea|what new project)\b/;
+  const creative = /\b(?:propune(?:-mi)?|vreau|da-mi|creeaza|give me|create|suggest|pitch|new)\b.*\b(?:duet|song|music video|piesa|videoclip|emisiune|show idea)\b/.test(text);
+  // A named cast in a creative brief cannot turn into a partner search.
+  // Restrict this check to explicit lists so a history reference is never cast.
+  const list = /\b(?:for|with|cu|pentru) ([^.!?]+?)(?:[.!?]|$)/.exec(text)?.[1];
+  if ((creative || idea.test(text)) && list && !/\b(?:who|care|excluding|without|fara|except|dar|but|worked|colaborat)\b/.test(list)) {
+    const parts = list.split(/\s*,\s*(?:(?:si|and) )?| (?:si|and|&) /);
+    if (parts.length > 1) {
+      const ids = parts.map((part) => data.talents.find((t) => talentNames(t.name).includes(part))?.id);
+      if (ids.every((id) => id)) {
+        const fixed = [query.anchorId, ...query.additionalTalentIds];
+        if (query.resultType !== "ideas" || new Set(ids).size !== ids.length || ids.some((id) => !fixed.includes(id!))) {
+          return refusal(question, "one_talent");
+        }
+      }
+    }
+  }
   if ((placement.test(text) && !idea.test(text) && query.resultType !== "projects") ||
       (idea.test(text) && query.resultType !== "ideas")) return refusal(question, "one_talent");
   if (query.resultType !== "projects" && query.resultType !== "ideas") return;
   const named = mentionedTalents(text, data);
   const fixed = [query.anchorId, ...query.additionalTalentIds];
   const retained = previous?.anchorType === "talent" && previous.anchorId === query.anchorId;
-  if (retained && previous.resultType === "projects" && query.resultType === "projects" &&
+  if (retained && previous.resultType === query.resultType &&
       previous.additionalTalentIds.some((id) => !fixed.includes(id))) return refusal(question, "one_talent");
   const prior = retained ? [previous.anchorId, ...previous.additionalTalentIds] : [];
   if (fixed.some((id) => !id || (!prior.includes(id) && !named.has(id)))) return refusal(question, "one_talent");
+  if (query.resultType === "ideas" && previous?.resultType === "ideas" && previous.additionalTalentIds.length &&
+      ![previous.anchorId, ...previous.additionalTalentIds].every((id) => fixed.includes(id))) return refusal(question, "one_talent");
   const references = queryConditions(query).flatMap(leaves).flatMap((leaf) =>
     "history" in leaf ? leaf.history.withTalentId ?? [] : leaf.field === "talentId" ? leaf.value : []);
   if ([...named].some((id) => !fixed.includes(id) && !references.includes(id) && !query.excludeTalentIds.includes(id))) {
@@ -97,11 +116,42 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   }
 }
 
+/** Explicit participation applies to the whole lineup, including a short
+ * refinement where the Project and members only occur in the prior Query. */
+export function projectParticipation(question: string, fields: QueryInput, previous?: Query) {
+  const anchor = fields.anchorType === undefined ? previous?.anchorType : fields.anchorType;
+  const result = fields.resultType ?? previous?.resultType;
+  if ((fields.intent ?? previous?.intent) === "facts" || (anchor !== "project" && result !== "projects")) return;
+  const text = plain(question);
+  // “Worked together” describes history. Only a separate request to appear
+  // together should constrain openings.
+  const casting = text.replace(/\b(?:worked|collaborated|performed|appeared|sung|played|lucrat|colaborat|cantat|aparut|jucat) (?:before )?(?:together|impreuna)\b/g, "");
+  const separate = /\b(?:separat|separately|episoade (?:diferite|separate)|(?:different|separate) episodes|nu (?:in acelasi episod|impreuna)|not (?:together|in the same episode))\b/.test(text);
+  const together = /\b(?:acelasi episod|aceeasi emisiune|in acelasi timp|simultan|impreuna|same episode|same time|simultaneously|together)\b/.test(casting);
+  if (separate) fields.simultaneous = false;
+  else if (together) fields.simultaneous = true;
+  else if (casting !== text && !previous?.simultaneous) fields.simultaneous = false;
+  if (anchor !== "project" || fields.positions?.length || fields.roleSlots?.length) return;
+  if (/\b(?:trio|at least|at most|cel putin|cel mult|minimum|maximum|exactly|exact)\b/.test(text)) return;
+  const guests = /\b(doi|trei|two|three|[23]) (?:invitati|guests)\b/.exec(text);
+  if (guests && !/\b(?:optiuni|variante|options|alternatives|pairs|perechi)\b/.test(text)) {
+    const size = ["trei", "three", "3"].includes(guests[1]) ? 3 : 2;
+    if (!fields.roles?.length) fields.roles = ["guest"];
+    if (separate) {
+      fields.resultType = "people";
+      fields.limit ??= size;
+    } else {
+      fields.resultType = "groups";
+      fields.groupSize = size;
+    }
+  }
+}
+
 /** Normalize equivalent simple filters. Leave refinements and nested conditions intact. */
 export function normalizeCasting(question: string, fields: QueryInput) {
   if (fields.intent === "facts") return;
   if (fields.resultType === "ideas" && fields.projectType &&
-      !/\b(?:song|music video|video|series|show|podcast|episode|festival|concert|film|movie|campaign|piesa|melodie|videoclip|serial|serie|emisiune|spectacol|episod|campanie)\w*\b/.test(plain(question))) {
+      !/\b(?:duet|song|music video|video|series|show|podcast|episode|festival|concert|film|movie|campaign|piesa|melodie|videoclip|serial|serie|emisiune|spectacol|episod|campanie)\w*\b/.test(plain(question))) {
     delete fields.projectType;
   }
   const condition = fields.condition;

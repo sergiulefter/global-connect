@@ -80,8 +80,13 @@ function scenarios(n: number) {
     }) },
     pause("Păstrează primul invitat, schimbă doar al doilea și evită comedia de stand-up.",
       "Keep the first guest, replace only the second and avoid stand-up comedy.", "selected members", casting),
-    pause("Vreau un duet de 30 de secunde pentru The Motans și Delia. Fără public, fără vot.",
-      "Give me a 30-second duet for The Motans and Delia. No audience, no voting.", "fixed duo"),
+    { kind: "groups", text: ["Vreau un duet de 30 de secunde pentru The Motans și Delia. Fără public, fără vot.",
+      "Give me a 30-second duet for The Motans and Delia. No audience, no voting."][n],
+      query: fillQueryDefaults({ anchorType: "talent", anchorId: "tal_the_motans", additionalTalentIds: ["tal_delia"],
+        resultType: "ideas", projectType: "song", ideaConstraints: [
+          { kind: "duration", amount: 30, limit: "exact", unit: "seconds" },
+          { kind: "feature", name: "audience", exclude: true }, { kind: "feature", name: "voting", exclude: true },
+        ] }) },
     { kind: "revision", previous: previous[n], text: ["Aceiași artiști, dar acum vreau o poveste filmată dintr-un singur cadru, fără să cânte.",
       "Same artists, now tell a story filmed in one take, without singing."][n], required: [/\bDeli(?:a|ei)\b/i, /\bThe Motans\b/i, /(?:singur cadru|cadru (?:unic|continuu)|(?:one|single)[ -](?:continuous[ -])?(?:take|shot))/i],
       forbidden: /(?<!nu )(?<!f[ăa]r[ăa] (?:s[ăa]|a) )(?<!without (?:speaking or )?)(?<!not )(?<!no )(?<![\p{L}])(?:c[aâ]nt(?:[ăa]|e|au|ând)|sings?|singing)(?![\p{L}])/iu },
@@ -93,8 +98,9 @@ function scenarios(n: number) {
       "Who links Wizz Away to Rămâi? Is INNA free for another airline?", "commercial clearance"),
     { kind: "facts", text: ["Cine a avut credit featured pe o piesă sau într-un videoclip?", "Who was credited as featured on a song or music video?"][n],
       query: facts({ types: ["song", "music_video"], roles: ["featured"] }),
-      expected: ["tal_albert_nbn","tal_alex_velea","tal_alina_eremia","tal_andra","tal_bastien","tal_carlas_dreams","tal_delia",
-        "tal_eva_timush","tal_inna","tal_irina_rimes","tal_killa_fonic","tal_selly","tal_the_motans","tal_theo_rose"] },
+      expected: ["tal_albert_nbn","tal_alex_velea","tal_alina_eremia","tal_andra","tal_bastien","tal_bvcovia","tal_carlas_dreams","tal_delia",
+        "tal_eva_timush","tal_ian","tal_inna","tal_irina_rimes","tal_killa_fonic","tal_marko_glass","tal_nane",
+        "tal_selly","tal_speak","tal_the_motans","tal_theo_rose"] },
   ] satisfies Scenario[];
 }
 

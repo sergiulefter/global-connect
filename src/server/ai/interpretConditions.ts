@@ -102,12 +102,13 @@ export function narrowHistory(question: string, before: Condition, after: Condit
     const old = before.history;
     const next = added.history;
     const compatible = Object.entries(next).every(([key, value]) => {
-      if (key === "from" || key === "to" || Array.isArray(value)) return true;
+      if (key === "from" || key === "to" || key === "min" || Array.isArray(value)) return true;
       const prior = old[key as keyof typeof old];
       return prior === undefined || value === prior;
     });
     if (compatible && old.max === undefined && next.max === undefined && next.min !== 0) {
       const history = { ...old, ...next };
+      if (old.min !== undefined && next.min !== undefined) history.min = Math.max(old.min, next.min);
       if (old.types && next.types) history.types = intersection(old.types, next.types);
       if (old.roles && next.roles) history.roles = intersection(old.roles, next.roles);
       if (old.withRoles && next.withRoles) history.withRoles = intersection(old.withRoles, next.withRoles);
@@ -117,31 +118,4 @@ export function narrowHistory(question: string, before: Condition, after: Condit
     }
   }
   return repeated ? after : { and: [before, after] };
-}
-
-/** Actual music credits live on Projects. A profile skill cannot establish
- * billing, and a production credit does not establish a vocal performance. */
-export function musicCredits(question: string, fields: QueryInput) {
-  if (fields.intent !== "facts") return;
-  const text = plain(question);
-  const condition = fields.condition;
-  const song = /\b(?:piesa|piese|piesele|melodie|melodii|songs?|tracks?)\b/.test(text);
-  const video = /\b(?:videoclip\w*|music videos?)\b/.test(text);
-  if (!song && !video) return;
-  const featured = /\b(?:credit(?:ul)? (?:de )?featured|featured credit|credited as (?:a )?featured)\b/.test(text);
-  const skill = "skl_music_feature_credit";
-  const tag = condition && "field" in condition && condition.field === "skillIds" && condition.value === skill;
-  if (featured && (tag || (!condition && fields.skillIds?.includes(skill)))) {
-    if (fields.skillIds) fields.skillIds = fields.skillIds.filter((id) => id !== skill);
-    const credit: Condition = { history: { roles: ["featured"], types: song && video ? ["song", "music_video"] : song ? ["song"] : ["music_video"] } };
-    fields.condition = /\b(?:nu a avut|n-a avut|never|was not|wasn't|without)\b/.test(text) ? { not: credit } : credit;
-    return;
-  }
-  if (!condition || !("history" in condition)) return;
-  const h = condition.history;
-  if (!h.withTalentId || !h.types?.every((type) => type === "song" || type === "music_video")) return;
-  if (/\b(?:cu cine a (?:cantat|lansat)|who (?:did|has) .+ (?:sing|sung|released?) (?:.+? )?with)\b/.test(text)) {
-    h.roles ??= ["lead", "featured"];
-    h.withRoles ??= ["lead", "featured"];
-  }
 }

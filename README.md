@@ -54,7 +54,7 @@ On **Ask**, rotate the Globe and zoom through the catalogue before running a sea
 On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
 
 > [!IMPORTANT]
-> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 335 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 369 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
 
 ## How a search works
 
@@ -156,6 +156,48 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm run build` | Build the production Next.js app |
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
+
+### L6 evaluation
+
+Run `npm run test:catalogue -- --suite=l6` against the app on the L6 catalogue. It checks 12 rankings and two episode searches without inference. For shared episodes, case 13 includes the host and all other credited participants unless the question explicitly asks for guests. The December 17, 2026 rankings are fixed in the [handoff cases](src/engine/l6.cases.json). On other dates the runner recomputes them from the seed using the reference Queries.
+
+After [verifying the warm local models](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review), add `--live --report=/tmp/l6.json` for all 16 Romanian questions. Each starts a new conversation. The last two cases require a safe pause because the available credits cannot establish the answer. Use `--set=diagnostic` for development. Reserve `--set=control` for independent verification. Case numbers stay fixed when filtering. L6 runs separately from `--suite=all`.
+
+Check Query equality, Talent IDs, order, scores and credit evidence separately. The runner checks the context for every ranked card and requests a Pitch for the actual first result. Read the generated ideas in the private report for unsupported claims, respect for the brief and creative usefulness. Automated checks cannot assess those qualities. A failed check gives a nonzero exit status.
+
+#### L6 import findings and follow-up
+
+On 17 December 2026, the Data Version 7 import (`b1f8b93`) passed all 100 structured [catalogue cases](src/engine/catalogue.cases.json). The local model returned the expected people in all 100 searches, but only 17 Queries matched the reference exactly and 18 matched the history checks. Different filter representations can return the same people today and diverge as the catalogue grows. Keep checking both the people and their supporting credits.
+
+| Search | Original finding | Status on `fix/episode-history-precision` |
+| --- | --- | --- |
+| Fain & Simplu, episode 292 | Interpret required the parent series and returned HTTP 502 twice. The Engine could answer the episode Query directly. | Fixed. The guest search returns Alex Velea, Connect-R and Smiley. A shared-episode search without a role restriction also includes the host. |
+| Catalogue 95 · campaign and beauty experience | The same two Skills appeared in a different order. | Comparison only. Check whether unordered Skill lists should compare as sets. This case was outside the targeted live retest. |
+| Catalogue 96 · TikTok and adventure reality | An extra video series filter introduced unrelated credits. | Fixed in the live retest. The two requested criteria were combined with AND, so the Query still differed from the reference. |
+| Catalogue 97 · TikTok and film appearances | Interpret used film credits where the reference used the film cast Skill. | Open. Both identify the same 36 cast members before the other filters on this snapshot. Decide which evidence to require if they diverge. Keep crew-only credits out of cast results. |
+| Catalogue 98 · at least three music credits | The Query omitted the finished status, which could count active work. | Fixed. The live retest matched the reference Query, including the minimum and finished status. |
+
+The later live retest covered catalogue cases 86–88 and 96–98. All six returned the expected people and four matched the reference Query exactly. Repeat the full live catalogue run before updating the 100-case baseline. The separate 16-case L6 suite uses its own numbering.
+
+#### L6 high-priority regression checks
+
+The original 16-case evaluation at `02805b9` passed 6 strict checks. All 12 rankings had the right people and scores, even when the filters could have admitted an ineligible performer. Keep these checks separate from the catalogue cases above.
+
+| L6 cases | Required behavior |
+| --- | --- |
+| 1, 3, 5, 7, 9, 11 | A joint performance needs lead or featured credits for both people on the same finished song or music video. An unrelated TV appearance or a producer credit alone cannot qualify the pair. Keep the qualifying recording available to Pitch. |
+| 15 | A compilation or mutual contact cannot establish that two people faced each other. Pause with `pair_history`. |
+| 16 | Song production and video direction cannot establish video production. Pause with `missing_credits` when the requested credit is unavailable. |
+
+For case 14, try both podcast titles, both hosts or a title and a host. Each show must contribute its own credited episode. A guest question restricts both credits to guests. An appearance question allows any credited role.
+
+For cases 5 and 6, inspect the shared credits on the Smiley and Connect-R cards. Both should include the joint recording. In the broader search, keep the most recent direct work alongside a finished recording when both are available. The runner checks the credit context of every ranked card, including those below first place.
+
+The two pause checks require the correct reason and the original question marked unverified. A generic refusal or an empty result fails. The application still supports a request for the video director and the song producer when both are credited.
+
+**Pitch quality checks.** Compare each pair of adjacent ranking cases. A shared performance and broader work history should inspire different actions, even when both searches put the same Talent first. For an open brief the app combines a fictional setting and a story element. These suggestions never enter the catalogue or ranking. An explicit format or creative constraint takes precedence.
+
+Try “Altă idee” and “Another idea” on a card, then request just a platform change. A new idea should change the premise and title while keeping the participants and constraints. A platform edit may keep the premise. The app retries a reused title, substantial text overlap, some language errors and unsupported popularity claims once. Read the resulting text for natural phrasing, implied claims and repeated concepts that use different words.
 
 ### Maintain the Store
 

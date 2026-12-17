@@ -11,7 +11,7 @@ const vocal = (role: string) => role === "lead" || role === "featured";
 /** Prioritize direct work between the Talents on this card, then relevant
  * examples. Keep one slot for individual experience when available. */
 export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData,
-  history: ReturnType<typeof projectHistory>, w: PitchWords) {
+  history: ReturnType<typeof projectHistory>, w: PitchWords, qualifying: ReadonlySet<string>) {
   const members = new Set(opportunity.members.map((m) => m.id));
   if (query.anchorType === "talent" && query.anchorId) members.add(query.anchorId);
   const target = query.projectType ?? (query.anchorType === "project" && query.anchorId
@@ -21,6 +21,7 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
   const credits = new Map<string, ActiveData["projectTalents"]>();
   for (const credit of data.projectTalents) {
     if (!members.has(credit.talentId) || (query.anchorType === "project" && credit.projectId === query.anchorId)) continue;
+    if (history.appearanceOnly(credit.projectId, credit.role)) continue;
     const rows = credits.get(credit.projectId) ?? [];
     rows.push(credit);
     credits.set(credit.projectId, rows);
@@ -31,15 +32,27 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     const duet = shared && music(project.type) && rows.filter((r) => vocal(r.role)).length >= 2;
     const relevant = history.realized(id) && related(project);
     const priority = shared && relevant && duet ? 0 : shared && relevant ? 1 : shared ? 2 : relevant ? 3 : 4;
-    return { project, rows, priority, shared };
+    return { project, rows, priority, shared, duet };
   }).sort((a, b) => a.priority - b.priority || b.project.startDate.localeCompare(a.project.startDate) ||
     a.project.id.localeCompare(b.project.id));
+
+  // Filter first so a recording outside the requested period or role can
+  // never displace qualifying work. Keep the highest-priority example and
+  // reserve the second slot for a joint performance when one exists.
+  let together = projects.filter(({ shared, project }) => shared && (!qualifying.size || qualifying.has(project.id)));
+  if (query.resultType === "people" && query.anchorType === "talent" &&
+      (qualifying.size || (!target && (query.collaboration === "worked_before" || query.profile === "music")))) {
+    const recording = together.find(({ duet, project }) => duet && project.status === "finished");
+    if (recording && recording !== together[0]) together = [together[0], recording];
+  }
 
   // Describe a shared title only once, charging it to each participant.
   const used = new Map<string, number>();
   const sharedWork: string[] = [];
-  for (const { project, rows, shared } of projects) {
-    if (!shared || rows.some((r) => (used.get(r.talentId) ?? 0) >= MAX_PROJECTS - 1)) continue;
+  let onlyPerformances = true;
+  for (const { project, rows, duet } of together) {
+    if (rows.some((r) => (used.get(r.talentId) ?? 0) >= MAX_PROJECTS - 1)) continue;
+    onlyPerformances &&= duet;
     const roles = rows.map((r) => `${w.talent(r.talentId).name}: ${w.word("role", r.role)}`);
     sharedWork.push(`"${project.title}" (${w.word("projectType", project.type)}, ${roles.join(", ")})`);
     for (const row of rows) used.set(row.talentId, (used.get(row.talentId) ?? 0) + 1);
@@ -66,5 +79,5 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     }
     return w.listed(selected);
   };
-  return { individual, sharedWork };
+  return { individual, sharedWork, performanceBrief: qualifying.size > 0 && sharedWork.length > 0 && onlyPerformances };
 }

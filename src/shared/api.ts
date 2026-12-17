@@ -1,6 +1,7 @@
+import { pitchConstraintsSchema } from "./pitchConstraints";
 import { z } from "zod";
 import { idSchema, projectTypeSchema, proposalActionSchema, proposalEntitySchema, talentTypeSchema } from "./enums";
-import { factsSchema, hiddenSchema, opportunitySchema, positionIssueSchema, warningCodeSchema } from "./opportunity";
+import { capacitySchema, factsSchema, hiddenSchema, ideaFormatsSchema, opportunitySchema, positionIssueSchema, warningCodeSchema } from "./opportunity";
 import { proposalSchema, proposalValuesSchema, storedTextSchema } from "./proposal";
 import { anchorTypeSchema, fillQueryDefaults, queryInputSchema, querySchema, type AnchorType, type Query } from "./query";
 import { audienceSegmentSchema, divisionSchema, genreSchema } from "./records";
@@ -56,6 +57,8 @@ export const answerSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),
+  capacity: capacitySchema.optional(),
+  ideaFormats: ideaFormatsSchema.optional(),
 });
 export type Answer = z.infer<typeof answerSchema>;
 
@@ -84,7 +87,7 @@ export const unknownNameWarningSchema = z.strictObject({
   params: z.strictObject({ name: z.string() }),
 });
 
-export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_credits", "selection", "pair_history", "feasibility", "capacity"]);
+export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_episode", "missing_credits", "selection", "pair_history", "feasibility", "capacity"]);
 export type ScopeReason = z.infer<typeof scopeReasonSchema>;
 
 export const interpretAnswerSchema = z.strictObject({
@@ -118,11 +121,11 @@ export const pitchBodySchema = z.strictObject({
   query: querySchema,
   dataVersion: count,
   language: languageSchema,
-  revise: z.strictObject({ idea: pitchSchema, request: z.string().trim().min(1).max(PITCH_REQUEST_MAX) }).optional(),
+  revise: z.strictObject({ idea: pitchSchema, constraints: pitchConstraintsSchema.optional(), request: z.string().trim().min(1).max(PITCH_REQUEST_MAX) }).optional(),
 });
 export type PitchBody = z.infer<typeof pitchBodySchema>;
 
-export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean() });
+export const pitchAnswerSchema = z.strictObject({ pitch: pitchSchema, cached: z.boolean(), constraints: pitchConstraintsSchema.optional() });
 export type PitchAnswer = z.infer<typeof pitchAnswerSchema>;
 
 /** `GET /api/proposals?status=`: `decided` means approved or rejected. */

@@ -48,6 +48,12 @@ Returns: `query` (complete, after defaults), `dataVersion`, `warnings`
 (list of codes including `anchor_unavailable` and `campaign_history_unavailable`), `hidden` (`unavailable`,
 `exclusivity`, `restriction`: three counts), `anchor` (null, or `type`,
 `id`, `name`), `opportunities`.
+A Project search can also include `capacity`. For a Project Anchor it
+reports Open Role counts, any missing Role counts and whether an otherwise
+eligible result was blocked. For named Talents it counts Projects excluded
+for unknown or incompatible openings. An exploratory Opportunity can have
+a `capacityWarning` of `unknown`, `alternatives` or `unmatched`. The latter
+two are ineligible for Pitch.
 `anchor.name` is the name of the Talent or the Brand, the title of the
 Project, and `nameRo` for a Genre or Audience Segment Anchor.
 Each Opportunity: `id`, `score`, `members`, `fitsRoles`, `reasons`,
@@ -58,6 +64,11 @@ With `groups` and a Project Anchor an Opportunity also has
 has that field.
 Each member: id, name, type, divisionId, divisionName, isExternal, reach,
 reachTrend, energyLevel, energyType, communicationStyle, fee.
+
+Talent history and factual credits can carry `appearanceOnly` with value
+`series_guest` or `compilation`. Show the distinction alongside the credit.
+Keep the full Project roster on the Project page. Talent history lists no
+co-participants for these credits and collaborators count only strong links.
 
 **GET /api/talents/{id}**
 Returns the Talent with all its fields and: division, genres, audience
@@ -126,7 +137,13 @@ Body: `opportunity` (as returned by `/api/opportunities`), `query`,
 and `text` on screen) and `request` (1 to 200 characters) for a new
 version of the idea (`ai.md`, revising the idea); a revision is never
 cached.
-Returns: `pitch` with `title` and `text`; and `cached` (boolean).
+The optional `revise.constraints` list contains the requirements retained
+from the displayed version after manual edits. The server validates and
+merges these with the request. Contradictions return `invalid_request`
+before generation. The response includes `pitch` with `title` and `text`,
+`cached` (boolean) and, for revisions, the resulting `constraints` list.
+Each entry records a Platform choice or exclusion, a duration, a creative
+requirement or a team note. Neither versions nor requirements enter Active Data.
 A `dataVersion` that is not the current Data Version is refused with
 `invalid_request`: the Pitch is written from the Reasons and Risks of the
 Opportunity sent, so the Interface runs the Query again first. A member of
@@ -185,6 +202,13 @@ The answer Anchor remains the first named Talent. No other Result Type has this 
 
 An `ideas` Opportunity contains `ideaType`, the resolved Project Type,
 alongside the normal group fields. Pitch verifies that field too.
+For automatic selection the answer also carries `ideaFormats`, up to two
+ordered formats with type, count, lineup flag and the latest supporting
+projectId, role and startDate. An empty array indicates the video series
+fallback. Omit the array for explicit Project Types. For a fixed group
+each format includes supporters with talentId, count, projectId, role and
+startDate for that tier. Count above them is the number of supporters.
+Return the initial ideaConstraints with the Pitch as editable constraints.
 
 The out_of_scope warning can include a `reason` in params for a localized
 example. The supported reasons are `past_projects` and `one_talent`.

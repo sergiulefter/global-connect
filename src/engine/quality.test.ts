@@ -60,7 +60,7 @@ function inTopTen(rows: Row[], id: string): number {
   const same = rows.filter((r) => level(r, me)).length;
   return above >= 10 ? 0 : above + same <= 10 ? 1 : (10 - above) / same;
 }
-const on = (data: ActiveData, projectId: string) => data.projectTalents.filter((l) => l.projectId === projectId).map((l) => l.talentId);
+const on = (data: ActiveData, projectId: string) => data.projectTalents.filter((l) => l.projectId === projectId && history.directCredit(l)).map((l) => l.talentId);
 const dateOf = (projectId: string) => seed.projects.find((p) => p.id === projectId)?.startDate ?? "";
 const without = (projectId: string): ActiveData =>({ ...seed, projectTalents: seed.projectTalents.filter((l) => l.projectId !== projectId) });
 
@@ -81,7 +81,7 @@ function backtestTalent(goal?: Goal) {
         // Project they share only later does not make them a repeat, though the Engine
         // still sees it: the method hides one Project, not everything after it.
         const known = hidden.projectTalents.some(
-          (l) => l.talentId === partner && history.direct(l.projectId) && dateOf(l.projectId) < project.startDate && on(hidden, l.projectId).includes(anchor),
+          (l) => l.talentId === partner && history.directCredit(l) && dateOf(l.projectId) < project.startDate && on(hidden, l.projectId).includes(anchor),
         );
         all.push(hit);
         (known ? repeat : firstTime).push(hit);

@@ -43,6 +43,8 @@ export type DataIndex = {
   openRoles: Rows<ActiveData["projectRoles"][number]>;
   /** The Talents on a Project. */
   talentsOn: Lookup<string>;
+  /** Team without historical series guests or compilation credits. */
+  teamOn: Lookup<string>;
   /** The Projects that have this one as Parent Project. */
   childrenOf: Lookup<string>;
 
@@ -92,6 +94,8 @@ export function indexData(data: ActiveData, today = "9999-12-31"): DataIndex {
   const realized = data.projectTalents.filter((row) => history.realized(row.projectId));
   const roles = new Map(realized.map((r) => [JSON.stringify([r.projectId, r.talentId]), r.role]));
   const talentsOn = sets(data.projectTalents, (r) => r.projectId, (r) => r.talentId);
+  const teamOn = sets(data.projectTalents.filter((r) => !history.appearanceOnly(r.projectId, r.role)),
+    (r) => r.projectId, (r) => r.talentId);
   const division = byId(data.divisions, "Division");
 
   // Strong links: two Talents on the same Project (data-model.md, Graph rule 4).
@@ -99,7 +103,7 @@ export function indexData(data: ActiveData, today = "9999-12-31"): DataIndex {
   const collaborators = new Map<string, Set<string>>();
   for (const project of sorted(data.projects.map((p) => p.id))) {
     if (!history.direct(project)) continue;
-    const onProject = sorted(talentsOn(project));
+    const onProject = sorted(teamOn(project));
     for (const a of onProject) {
       for (const b of onProject) {
         if (a >= b) continue;
@@ -148,6 +152,7 @@ export function indexData(data: ActiveData, today = "9999-12-31"): DataIndex {
     projectRoles: sets(data.projectRoles, (r) => r.projectId, (r) => r.role),
     openRoles: rowsBy(data.projectRoles, (r) => r.projectId),
     talentsOn,
+    teamOn,
     childrenOf: sets(
       data.projects.filter((p) => p.parentId !== null),
       (p) => p.parentId as string,

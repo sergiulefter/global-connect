@@ -67,3 +67,19 @@ it("never describes a shared lineup as direct or exposes source notes as links",
   expect(html).toContain(t("history.lineup"));
   expect(html).not.toContain(t("history.direct"));
 });
+
+it.each(["ro", "en"] as const)("labels archival credits without implying co-appearance in %s", (lang) => {
+  const data = loadDataset("data/seed");
+  const names = makeNames(buildMeta({ data, dataVersion: 7, pendingProposalCount: 0 }), lang);
+  const t: Labels["t"] = (key, params) => translate(lang, key, params);
+  for (const [projectId, key] of [
+    ["prj_poligraf_best_of_prieteni", "history.compilation"], ["prj_intre_showuri", "history.seriesGuest"],
+  ] as const) {
+    const query = fillQueryDefaults({ intent: "facts", condition: { history: { projectId, scope: "self", roles: ["guest"] } } });
+    const [fact] = factsSchema.parse(runEngine(query, data, "2026-12-17").facts);
+    const html = renderToStaticMarkup(createElement(Evidence, { fact, names, t }));
+    expect(html).toContain(t(key));
+    expect(html).not.toContain(t("history.direct"));
+    expect(html).not.toContain(names.enumLabel("projectType", "episode"));
+  }
+});

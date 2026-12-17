@@ -49,3 +49,36 @@ it("distinguishes co-billing on ROCKSTAR from the featured credit on Penthouse",
   expect(facts({ projectId: "prj_petre_stefan_penthouse", withTalentId: "tal_petre_stefan", roles: ["featured"] }))
     .toEqual(["tal_albert_nbn"]);
 });
+
+const episodes: HistoryFilter = { projectId: "prj_da_bravo_bobonete", scope: "descendants",
+  types: ["episode"], roles: ["guest"], status: "finished" };
+
+it("counts distinct finished DA BRAVO episodes without the parent credit", () => {
+  expect(facts({ ...episodes, min: 2 })).toEqual(["tal_catalin_bordea"]);
+});
+it("separates the host from guests of episode 99", () => {
+  expect(facts({ projectId: "prj_da_bravo_ep_99", roles: ["host"] })).toEqual(["tal_mihai_bobonete"]);
+  expect(facts({ projectId: "prj_da_bravo_ep_99", roles: ["guest"] })).toEqual(["tal_costel_bojog", "tal_vio_dragu"]);
+});
+it("uses the publication year for DA BRAVO guest history", () => {
+  expect(facts({ ...episodes, from: "2024-01-01", to: "2024-12-31" })).toEqual(["tal_micutzu", "tal_puya"]);
+});
+it("does not turn a podcast appearance into a musical credit", () => {
+  expect(facts({ types: ["music_video","song"], withTalentId: "tal_mihai_bobonete" })).toEqual([]);
+});
+
+it("counts separate Fain & Simplu guest episodes", () => {
+  expect(facts({...episodes,projectId:"prj_fain_si_simplu",min:2})).toEqual(["tal_connect_r"]);
+});
+it("counts two Selly interviews at Acasă la Măruță", () => {
+  expect(facts({...episodes,projectId:"prj_acasa_la_maruta",min:2})).toEqual(["tal_selly"]);
+});
+it("does not turn a mention of INNA into a guest credit", () => {
+  expect(facts({projectId:"prj_fs_299",roles:["guest"]})).toEqual(["tal_deliric"]);
+});
+it("keeps all three guests in the same episode", () => {
+  expect(facts({projectId:"prj_fs_292",roles:["guest"]})).toEqual(["tal_alex_velea","tal_connect_r","tal_smiley"]);
+});
+it("does not place Speak in the Albert NBN episode", () => {
+  expect(facts({projectId:"prj_pol_albert_badd",roles:["guest"]})).toEqual(["tal_albert_nbn"]);
+});

@@ -173,7 +173,9 @@ Done means no search is run, including when a previous search is on screen.
 
 ## New Project for a Talent
 
-Ask for a Project Idea for one Talent. The Engine supplies a format and
-partners. Pitch supplies the creative concept on the selected card.
+Ask for a Project Idea with one to three named Talents. With one name
+the Engine proposes partners. With two or three keep exactly that group,
+show compatibility without a rank and give each Talent a distinct part.
+An explicit format takes priority over automatic selection. Pitch supplies the creative concept on the selected card.
 Done means the format and group work in Manual Mode too, only Pitch
 requires the model after Interpret, and no Project is created.

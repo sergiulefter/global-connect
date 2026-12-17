@@ -22,6 +22,14 @@ database, no clock.
 
 Pause on unverified criteria. Facts evaluate profile and historical conditions over all Talents without casting exclusions, returning Talent ids and supporting dated credits in stable id order. Ranked searches apply the same predicates before eligibility. History uses finished and started active Projects. Periods overlap the documented interval up to today. Proposed and future work stays separate. Use direct credits only for collaboration, paths, recent work and pair scoring. Experience and past guest exclusions traverse descendants, omitting the entire Anchor subtree for experience. Group slots require a complete one-to-one assignment, taking the first valid assignment in Talent id order.
 
+Keep the complete archive for appearance searches and Talent history.
+Explicit episode filters, episode experience and episode counts require
+individual episodes. For repeated appearances across a series tree, omit
+series summaries and compilations. A single guest credit still establishes
+previous participation for presence, absence and Returning Guests.
+A series guest is outside the permanent Team. Only the credited participants
+in direct work count towards cast size, shared history and Pitch evidence.
+
 ## Step 1: the Target
 
 Built once from the Anchor. "–" means not set.
@@ -58,7 +66,7 @@ members are compared with each other as with `groups`.
 Start with all Talents. Remove, in this order:
 
 1. a Talent Anchor (with `groups` it is added back in step 3), and the
-   Talents on an Anchor Project; when the Anchor Project is a
+   Team of an Anchor Project; when the Anchor Project is a
    `video_series` whose `returning_guests` is false, also its past guests
    (`data-model.md`). They are not counted in `hidden` and do not join the
    Team;
@@ -451,6 +459,25 @@ For campaign history scoped to a Project, require recorded campaign coverage in 
 
 For factual answers collect evidence only from branches that qualify, including positive evidence under negation. Equivalent conditions such as double negation and a positive test give the same supporting credits.
 
+## Project capacity
+
+Check each Opportunity independently. Open Role counts describe the places
+in one lineup. Never subtract existing credits or spend places across cards.
+For a Project Anchor, exploration keeps the normal ranking. Flag missing
+counts as unknown. If the listed places cannot accommodate everyone, show
+the group as alternatives only, or flag a single Talent without a compatible
+opening. With simultaneous enabled, require a complete assignment before
+the ranking cut. An empty list of Open Roles cannot establish capacity.
+
+Use the same assignment for Projects for named Talents. Try distinct Talents
+and available Roles in stable order, backtracking across both. Respect common
+Roles, required Role slots and positive Role requirements within positions.
+Other profile filters, including exclusions, still test the Talent. A member
+without a specified position needs a place too. Keep the Score unchanged.
+Report listed counts, shortfalls by requested Role and whether capacity
+blocked an otherwise eligible result. For reverse searches report how many
+Projects lack counts or compatible places.
+
 ## Projects for a Talent
 
 For `projects`, take only Open Projects. Exclude an end date before today,
@@ -468,15 +495,37 @@ Use the normal Project profile, period, team, Returning Guests, Restriction,
 Exclusivity, collaboration, Budget override, over_budget Risk and missing
 Fee rules. Counts in hidden count Projects. Require a compatible Open Role
 if any are listed, and an intersection with explicitly requested Roles.
-Without listed Roles allow exploratory fits only when no Role is requested.
+Without listed Roles allow exploratory fits only when no Role is requested
+and simultaneous is off. Mark these fits as unknown.
 Order by score descending then Project id ascending, then cut to limit.
 The Opportunity id is the Project id. Do not write to Active Data.
 
 ## Project Ideas
 
-For `ideas` take the requested Project Type. If omitted, use the Talent’s
-most frequent realized Project Type, counting each credited Project once
-and treating an episode as video_series. Break ties by latest credited
-start date then type in ascending order. Without credits use video_series.
+For a fixed pair or trio evaluate only those ids as one group without an
+Anchor. Include every member in filters, availability, pair checks and
+budget. Return either one compatibility score with Reasons or no group.
+Never replace a member. For automatic selection take the distinct credits
+below for each Talent. Prefer direct over lineup-only evidence, then the
+format supported by the most members in that tier. Break ties by the sum of
+each person's share of eligible credits in that tier, then newest credit
+and ascending type. Each person has equal weight regardless of order.
+For nonMusic use only video series, episodes or film. Keep the same fallback.
+
+For `ideas` an explicit Project Type wins, including live formats. Otherwise
+for a single named Talent
+use the Talent Anchor’s realized credits outside fictional Brand campaigns.
+Count a video series and its episodes once as video_series. Group lineup
+appearances under their outermost festival or live show, using the latest
+credited appearance. Keep each other direct Project separate. For equal
+dates choose the credit with the lowest Project id.
+
+Rank formats supported by direct credits first. Lineups can supply a remaining
+choice only for a type without direct credits. Never add lineup counts to a
+direct count. Within each tier sort by distinct count descending, latest
+credited start date descending, then type ascending. Return up to two
+different formats with their supporting counts and latest credit. Use the
+first for ranking. Without eligible credits default to video_series.
+These rules leave the underlying history and experience scoring unchanged.
 Run the unmodified Talent Anchor group search with this type. Include
 the resolved type on each Opportunity. The Engine never creates a Project.

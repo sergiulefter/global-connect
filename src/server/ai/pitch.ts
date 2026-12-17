@@ -1,11 +1,16 @@
+import { proposesReturn, unavailableSeries } from "./pitchSeries";
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
 import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
-import type { Opportunity } from "../../shared/opportunity";
+import { mergeConstraints } from "../../shared/pitchConstraints";
+import { constraintProblems, revisionContext } from "./pitchConstraints";
+import { canPitch, type Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
-import { claimProblems, nextStepsProblems, platformProblems, revisionPlatforms } from "./pitchChecks";
+import { fixedCastProblems, claimProblems, ideaProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
+import { anotherDirection } from "./pitchDirection";
+import { asksForAnother, languageProblems, popularityProblems, repeatsIdea } from "./pitchQuality";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -46,7 +51,10 @@ const moneyWordsOf = (text: string): string[] =>
  * @param names Names that may hold a full stop: the Talents, Projects and Brands of Active Data.
  * @param platforms The Platforms the idea of the card may name; without them the Platform is not checked.
  */
-export function pitchOutputSchema(facts: string, language: Language, names: string[] = [], platforms?: string[], restricted = false) {
+export function pitchOutputSchema(
+  facts: string, language: Language, names: string[] = [], platforms?: string[],
+  restricted = false, ideaType?: Opportunity["ideaType"],
+) {
   const givenNumbers = new Set(numbersOf(facts));
   return pitchSchema.superRefine((pitch, ctx) => {
     const problem = (rule: string, message: string, path: string[] = []) =>
@@ -54,7 +62,9 @@ export function pitchOutputSchema(facts: string, language: Language, names: stri
     if (platforms !== undefined) {
       for (const message of platformProblems(pitch, platforms, facts, restricted)) problem("platform", message, ["text"]);
     }
-    for (const message of claimProblems(pitch)) problem("claim", message, ["text"]);
+    for (const message of ideaProblems(pitch, ideaType)) problem("format", message, ["text"]);
+    for (const message of languageProblems(pitch, language)) problem("language", message, ["text"]);
+    for (const message of [...claimProblems(pitch), ...popularityProblems(pitch)]) problem("claim", message, ["text"]);
     for (const message of nextStepsProblems(pitch)) problem("next_steps", message, ["text"]);
     const sentences = sentenceCount(pitch.text, names, language);
     if (sentences < PITCH_SENTENCES.min || sentences > PITCH_SENTENCES.max) {
@@ -102,6 +112,7 @@ function engineOpportunity(body: PitchBody, data: ActiveData, today: string): Op
     const message = "opportunity: not the Opportunity the Engine returns for this Query; run the Query again first";
     throw new PitchRefusal("invalid_request", message);
   }
+  if (!canPitch(found)) throw new PitchRefusal("invalid_request", "The listed Open Roles cannot accommodate this Opportunity");
   return found;
 }
 
@@ -128,45 +139,62 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     input.query = projectPlacement(body.query, opportunity.project.id);
   }
   if (opportunity.ideaType) {
-    input.query = { ...body.query, resultType: "groups", projectType: opportunity.ideaType };
+    input.query = { ...body.query, resultType: "groups", projectType: opportunity.ideaType,
+      ...(body.query.additionalTalentIds.length && { anchorType: null, anchorId: null }) };
   }
-  const facts = pitchFacts(input, store.data, today);
+  const blocked = unavailableSeries(input, store.data, today);
+  const facts = pitchFacts(input, store.data, today, blocked);
   const { talents, projects, brands } = store.data;
   const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
 
-  if (body.revise !== undefined) return { pitch: await revised(input, facts, names, store.data, call), cached: false };
+  const initial = input.query.ideaConstraints;
+  const revision = input.revise;
+  const constraints = revision ? mergeConstraints(revision.constraints ?? initial ?? [], revision.request) : initial;
+  if (constraints === null) throw new PitchRefusal("invalid_request", "Resolve contradictory Pitch requirements first");
+  const { allowed, restricted, instructions } = revisionContext(constraints ?? [], ideaPlatformNames(input, store.data));
+  const platforms = allowed.length ? allowed.join(", ") : "none (write the idea without a platform)";
+  const base = facts.replace(/Platforms the idea may name: [^\n]*$/, `Platforms the idea may name: ${platforms}`);
+  const fixed = opportunity.ideaType && input.query.additionalTalentIds.length > 0;
+  const duration = fixed && constraints?.some((c) => c.kind === "duration")
+    ? "\nStart the text with the duration in digits of the WHOLE piece, never just a verse, scene or action." : "";
+  const continuity = fixed && constraints?.some((c) => c.kind === "feature" && c.name === "oneTake" && !c.exclude)
+    ? "\nKeep the action physically possible in one place in real time. Follow the artists along a continuous path. No instant relocations, doubles, cuts or special effects." : "";
+  const another = revision && asksForAnother(revision.request)
+    ? anotherDirection(input, revision.idea) : "";
+  const message = revision
+    ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}\n\n# What the team asks\n${revision.request}${duration}${continuity}${another}`
+    : base + instructions + duration + continuity;
+  const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, opportunity.ideaType).superRefine((draft, ctx) => {
+    const problems = constraintProblems(draft, constraints ?? []);
+    if (proposesReturn(draft, blocked)) {
+      problems.push("A guest has already been on that series and cannot return. Invent a new format with a different name.");
+    }
+    if (another && revision && repeatsIdea(draft, revision.idea)) {
+      problems.push("Change both the title and the idea. Invent a different action and payoff for these participants.");
+    }
+    if (fixed) {
+      problems.push(...fixedCastProblems(draft, opportunity.members, input.query.nonMusic));
+    }
+    for (const problem of problems) {
+      ctx.addIssue({ code: "custom", path: ["text"], message: problem, params: { rule: "revision" } });
+    }
+  });
+  const generate = () => call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message, schema });
+  if (revision) return { pitch: await generate(), cached: false, constraints };
 
   const key = JSON.stringify([currentProvider(), opportunity.id, body.query, body.dataVersion, body.language]);
   const known = cache.get(key);
-  if (known !== undefined && known.facts === facts) return { pitch: await known.asked, cached: true };
-
-  const platforms = ideaPlatformNames(input, store.data);
-  // The promise is kept, not the Pitch: two requests for one card make one model call.
-  const asked = call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: facts, schema: pitchOutputSchema(facts, body.language, names, platforms) });
+  const extra = constraints ? { constraints } : {};
+  if (known && known.facts === facts) return { pitch: await known.asked, cached: true, ...extra };
+  const asked = generate();
   cache.delete(key);
   cache.set(key, { facts, asked });
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
   try {
-    return { pitch: await asked, cached: false };
+    return { pitch: await asked, cached: false, ...extra };
   } catch (error) {
     // A failed call is not an answer: the next request asks again.
     if (cache.get(key)?.asked === asked) cache.delete(key);
     throw error;
   }
-}
-
-/**
- * ai.md, revising the idea: the same facts, then the idea on screen and what
- * the team asks. A Platform the request names is the one the idea names.
- * Never cached: asking again is asking for another version.
- */
-function revised(body: PitchBody, facts: string, names: string[], data: ActiveData, call: typeof callModel): Promise<Pitch> {
-  const { idea, request } = body.revise!;
-  const { allowed, excluded, restricted } = revisionPlatforms(request, ideaPlatformNames(body, data));
-  const platforms = allowed.length ? allowed.join(", ") : "none (write the idea without a platform)";
-  const base = facts.replace(/Platforms the idea may name: [^\n]*$/, `Platforms the idea may name: ${platforms}`);
-  const omit = excluded.length ? `\nOmit these services entirely from the title and text: ${excluded.join(", ")}.` : "";
-  const message = `${base}${omit}\n\n# The idea the team sees now\nTitle: ${idea.title}\nText: ${idea.text}\n\n# What the team asks\n${request}`;
-  return call({ job: "pitch", system: PITCH_INSTRUCTIONS, user: message,
-    schema: pitchOutputSchema(message, body.language, names, allowed, restricted) });
 }

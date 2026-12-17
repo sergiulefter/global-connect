@@ -6,6 +6,7 @@ import { getAnchorDetails } from "@/app/api-client";
 import type { Translate } from "@/app/providers";
 import { formatDate, formatReach } from "@/i18n/format";
 import type { Names } from "@/i18n/sentences";
+import { isCompilation } from "@/shared/appearance";
 import type { ProjectPage, TalentPage } from "@/shared/pages";
 import { Skeleton } from "./Skeleton";
 
@@ -30,7 +31,7 @@ function summary(details: TalentPage | ProjectPage, names: Names, t: Translate) 
   const dates = [details.startDate];
   if (details.endDate && details.endDate !== details.startDate) dates.push(details.endDate);
   return [
-    names.enumLabel("projectType", details.type),
+    isCompilation(details) ? t("history.compilation") : names.enumLabel("projectType", details.type),
     names.enumLabel("projectStatus", details.status),
     dates.map((date) => formatDate(date, names.lang)).join(" – "),
   ].join(" · ");

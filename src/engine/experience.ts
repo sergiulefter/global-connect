@@ -7,7 +7,7 @@ import type { DataIndex } from "./indexData";
  * Whether a Talent has at least one Project of that type. A Project with a
  * Parent Project also counts as a Project of the parent's type: guests are
  * listed on the episodes of a series and acts on the editions of a festival,
- * never on the parent. The Anchor Project does not count, and a child of the
+ * even without a credit on the parent. The Anchor Project does not count, and a child of the
  * Anchor Project is treated as the Anchor Project: experience is what the
  * Talent did elsewhere.
  */
@@ -18,6 +18,7 @@ export function hasExperience(
   index: DataIndex,
 ): boolean {
   for (const projectId of index.projectsOf(talentId)) {
+    if (index.history.compilation(projectId)) continue;
     const project = index.project(projectId);
     if (anchorProjectId !== null && (project.id === anchorProjectId || index.history.ancestors(project.id).has(anchorProjectId))) {
       continue;

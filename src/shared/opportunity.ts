@@ -1,3 +1,4 @@
+import { appearanceOnlySchema } from "./appearance";
 import { z } from "zod";
 import {
   dateSchema,
@@ -154,6 +155,7 @@ export const opportunitySchema = z.strictObject({
   /** In Query order. A member can qualify for several rules. */
   positionTalentIds: z.array(idSchema).min(1).max(3).optional(),
   groupEvidence: z.array(z.strictObject({ talentIds: z.array(idSchema), unknownIds: z.array(idSchema) })).optional(),
+  capacityWarning: z.enum(["unknown", "alternatives", "unmatched"]).optional(),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
   /** Fits Roles per member when a group is scored against a Project. */
   memberFitsRoles: z.array(memberFitsRolesSchema).optional(),
@@ -164,6 +166,10 @@ export const opportunitySchema = z.strictObject({
   unknowns: z.array(unknownSchema),
 });
 export type Opportunity = z.infer<typeof opportunitySchema>;
+
+export function canPitch(o: Opportunity) {
+  return !o.capacityWarning || o.capacityWarning === "unknown";
+}
 
 export const hiddenSchema = z.strictObject({
   unavailable: count,
@@ -187,6 +193,7 @@ export const factsSchema = z.array(z.strictObject({
   credits: z.array(z.strictObject({
     projectId: idSchema, role: roleSchema, startDate: dateSchema, type: projectTypeSchema, lineup: z.boolean(),
     sources: z.array(evidenceUrl),
+    appearanceOnly: appearanceOnlySchema.optional(),
     collaborators: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })),
   })),
 }));
@@ -201,11 +208,40 @@ export const positionIssueSchema = z.strictObject({
 });
 export type PositionIssue = z.infer<typeof positionIssueSchema>;
 
+const openingSchema = z.strictObject({ role: roleSchema, count: z.int().positive() });
+export const capacitySchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("project"), openings: z.array(openingSchema), missing: z.array(openingSchema), blocked: z.boolean(),
+  }),
+  z.strictObject({ kind: z.literal("projects"), unknown: count, incompatible: count }),
+]);
+export type Capacity = z.infer<typeof capacitySchema>;
+
+const formatCredit = z.strictObject({
+  count: z.int().positive(),
+  lineup: z.boolean(),
+  projectId: idSchema,
+  role: roleSchema,
+  startDate: dateSchema,
+});
+export const ideaFormatsSchema = z.array(formatCredit.extend({
+  type: projectTypeSchema,
+  supporters: z.array(formatCredit.extend({ talentId: idSchema })).min(1).max(3).optional(),
+})).max(2);
+export type IdeaFormat = z.infer<typeof ideaFormatsSchema>[number];
+
+/** Shared by the Engine and the answer header, including an empty ranking. */
+export function resolvedIdeaType(formats: IdeaFormat[]) {
+  return formats[0]?.type ?? "video_series";
+}
+
 /** The Engine's whole answer. The API adds `query`, `dataVersion` and `anchor`. */
 export const engineResultSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),
+  capacity: capacitySchema.optional(),
+  ideaFormats: ideaFormatsSchema.optional(),
   hidden: hiddenSchema,
   warnings: z.array(warningCodeSchema),
 });

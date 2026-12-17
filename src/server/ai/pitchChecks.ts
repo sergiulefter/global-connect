@@ -1,3 +1,5 @@
+import { services } from "../../shared/pitchConstraints";
+import type { ProjectType } from "../../shared/enums";
 import type { Pitch } from "../../shared/api";
 
 // What ai.md, Job 3 asks of a Pitch beyond its lengths, checked on the title
@@ -29,10 +31,7 @@ export function nextStepsProblems(pitch: Pitch): string[] {
  * Platforms of the data model; the rest are not, and a model reaches for
  * them by habit. "Live" is checked apart, below.
  */
-const SERVICES = [
-  "YouTube", "TikTok", "Instagram", "TV", "Twitch", "Facebook", "Spotify", "Snapchat", "Twitter", "LinkedIn", "Netflix",
-  "Discord", "Pinterest", "Telegram", "WhatsApp", "Reddit", "SoundCloud", "Deezer", "Patreon", "Vimeo",
-];
+const SERVICES: string[] = services.filter((s) => s !== "Live");
 
 /**
  * Whether the text holds the word as a whole word, also with the Romanian
@@ -41,31 +40,6 @@ const SERVICES = [
  */
 function mentions(text: string, word: string): boolean {
   return new RegExp(`${START}${escaped(plain(word))}(?:-?(?:ul|ului))?${END}`, "u").test(plain(text));
-}
-
-/** A negative applies to its service and to a coordinated list ("fără
- * TikTok și Instagram"). An explicit destination starts a new instruction. */
-export function revisionPlatforms(request: string, defaults: string[]) {
-  const text = plain(request).replace(/[’‘]/g, "'");
-  const service = new RegExp(`${START}(${SERVICES.join("|")}|live)(?:-?(?:ul|ului))?${END}`, "giu");
-  const include = new Set<string>();
-  const exclude = new Set<string>();
-  let end = 0;
-  let negative = false;
-  for (const found of text.matchAll(service)) {
-    const gap = text.slice(end, found.index).trim();
-    const list = /^(?:,?\s*(?:si|sau|ori|and|or|nor|nici|&)\s*|,|\/)$/.test(gap);
-    const deny = /\b(?:fara|nu|nici|exclude|elimina|evita|scoate|renunta la|in loc de|in locul|without|no|not|avoid|except|remove|drop|instead of|(?:don't|do not) (?:use|mention|include)|nu (?:folosi|mentiona|include|vreau))(?: (?:pe|on|the|platforma|any))?$/;
-    negative = deny.test(gap) || (negative && list);
-    // A lower-case "live" can describe a performance rather than a service.
-    if (found[1] === "live" && !/\b(?:pe|on) live\b/i.test(request) && !/\bLive\b/.test(request)) continue;
-    const name = found[1] === "live" ? "Live" : SERVICES.find((s) => plain(s) === found[1])!;
-    (negative ? exclude : include).add(name);
-    end = found.index + found[0].length;
-  }
-  const requested = [...include].filter((s) => !exclude.has(s));
-  const allowed = requested.length ? requested : defaults.filter((s) => !exclude.has(s));
-  return { allowed, excluded: [...exclude], restricted: include.size + exclude.size > 0 };
 }
 
 /**
@@ -106,6 +80,20 @@ export function platformProblems(pitch: Pitch, platforms: string[], facts: strin
   return problems;
 }
 
+/** Check changes of medium in a new idea.
+ * A platform or a reference to a past video alone is not a format change. */
+export function ideaProblems(pitch: Pitch, type?: ProjectType) {
+  if (!type) return [];
+  const text = plain(pitch.text).replaceAll("’", "'");
+  if (type === "live_show" && /\b(?:in fiecare episod|episod de episod|mai multe episoade|each episode|every episode|multiple episodes|weekly series)\b/.test(text)) {
+    return ["describe a single live stage performance, without a recurring episode format"];
+  }
+  if (type === "song" && /\b(?:formatul video|videoclipul (?:va|incepe|arata)|camera (?:pans|zooms|cuts|pulls)|(?:the )?video (?:will|opens|starts|begins))\b/.test(text)) {
+    return ["describe the song itself, without video production or camera directions"];
+  }
+  return [];
+}
+
 /** These metrics are never supplied as Pitch evidence. Even small figures
  * (or a number coinciding with a date) cannot substantiate them. */
 export function claimProblems(pitch: Pitch) {
@@ -115,5 +103,27 @@ export function claimProblems(pitch: Pitch) {
   const problems: string[] = [];
   if (unsupported.test(text)) problems.push("omit unsupported awards, audience and engagement figures");
   if (guaranteed.test(text)) problems.push("present an idea without promising a result");
+  return problems;
+}
+
+export function fixedCastProblems(pitch: Pitch, members: { name: string }[], nonMusic = false) {
+  const text = plain(pitch.text);
+  const problems: string[] = [];
+  // Match longer stage names first. Andra Gogan alone is not both
+  // Andra Gogan and Andra.
+  let remaining = text;
+  const stageNames = members.map(({ name }) => name.split(" (")[0]).sort((a, b) => b.length - a.length);
+  for (const name of stageNames) {
+    const base = plain(name);
+    const forms = base.endsWith("a") ? [base, base.slice(0, -1) + "ei"] : [base];
+    const before = remaining;
+    for (const form of forms) remaining = remaining.replace(new RegExp(START + escaped(form) + END, "gu"), " ");
+    if (before === remaining) {
+      problems.push(`Give ${name} a distinct action and use their full name in the text`);
+    }
+  }
+  if (nonMusic && /\b(?:sing|sings|singing|songs?|concerts?|canta|cante|cantand|piesa|refren|melodie|muzical\w*)\b/.test(text)) {
+    problems.push("Focus on a non-musical activity without a song or performance");
+  }
   return problems;
 }

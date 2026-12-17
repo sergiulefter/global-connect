@@ -3,14 +3,16 @@
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { Answer, Meta, Pitch } from "@/shared/api";
 import { PositionEvidence } from "./Positions";
 import type { Condition, GroupCondition } from "@/shared/condition";
 import { GroupEvidence } from "./GroupEvidence";
-import type { Opportunity } from "@/shared/opportunity";
+import { canPitch, type Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
+import { FormatEvidence } from "./IdeaFormats";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { differingFits } from "./compare";
@@ -23,7 +25,7 @@ import { ScoreMark } from "./ScoreMark";
 /** The Pitch of a card: its versions in the order they were written, the one shown, and a revision on its way. */
 export type PitchState =
   | { status: "loading" }
-  | { status: "ready"; versions: Pitch[]; shown: number; revising: boolean; reviseError: string | null }
+  | { status: "ready"; versions: { pitch: Pitch; constraints: PitchConstraint[] }[]; shown: number; revising: boolean; reviseError: string | null }
   | { status: "error"; code: string };
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -197,7 +199,12 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
       </div>}
       {o.ideaType && <div className="mb-2">
         <p className="text-md font-semibold">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</p>
-        {!answer.query.projectType && <p className="text-xs text-text-muted">{t("card.ideaFormat")}</p>}
+        {answer.ideaFormats && <>
+          {answer.ideaFormats.length > 0 && !answer.ideaFormats[0].supporters && answer.anchor && (
+            <p className="text-xs text-text-subtle">{t("formats.basedOn", { name: answer.anchor.name })}</p>
+          )}
+          <FormatEvidence format={answer.ideaFormats[0]} t={t} names={names} />
+        </>}
       </div>}
       {!o.ideaType && !o.project && answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
       <h2 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
@@ -227,6 +234,7 @@ export function CardDetail({
   o,
   positions,
   rules,
+  fixedConcept,
   showScore,
   meta,
   aiOn,
@@ -239,13 +247,14 @@ export function CardDetail({
   o: Opportunity;
   positions: Condition[];
   rules: GroupCondition[];
+  fixedConcept?: boolean;
   showScore: boolean;
   meta: Meta;
   aiOn: boolean;
   pitch: PitchState | undefined;
   t: Translate;
   names: Names;
-  onRevise: (request: string) => void;
+  onRevise: (request: string, constraints: PitchConstraint[]) => void;
   onShowVersion: (index: number) => void;
 }) {
   const reduce = useReducedMotion();
@@ -263,9 +272,10 @@ export function CardDetail({
 
   return (
     <div>
+      {o.capacityWarning && <Notice kind="info">{t(`capacity.${o.capacityWarning}`)}</Notice>}
       {showScore && (
         <div className="flex items-end justify-between gap-4 pb-6">
-          <p className="max-w-64 text-xs text-text-subtle">{t("card.scoreNote")}</p>
+          <p className="max-w-64 text-xs text-text-subtle">{t(fixedConcept ? "card.compatibility" : "card.scoreNote")}</p>
           <ScoreMark score={o.score} size="2xl" count />
         </div>
       )}
@@ -280,13 +290,13 @@ export function CardDetail({
         </Block>
       )}
 
-      {aiOn && (
+      {aiOn && canPitch(o) && (
         <Block title={t("card.pitch")} id="pitch">
           <div className="mb-3 flex items-center justify-between gap-3">
             <Badge>{t("card.aiLabel")}</Badge>
             {pitch?.status === "ready" && pitch.versions.length > 1 && (
               <div className="flex items-center gap-1 text-xs text-text-muted">
-                <Button variant="ghost" size="sm" aria-label={t("card.pitchPrevious")} disabled={pitch.shown === 0} onClick={() => onShowVersion(pitch.shown - 1)}>
+                <Button variant="ghost" size="sm" aria-label={t("card.pitchPrevious")} disabled={pitch.revising || pitch.shown === 0} onClick={() => onShowVersion(pitch.shown - 1)}>
                   <ChevronLeft aria-hidden className="size-4" />
                 </Button>
                 <span className="tabular">{t("card.pitchVersion", { n: pitch.shown + 1, total: pitch.versions.length })}</span>
@@ -294,7 +304,7 @@ export function CardDetail({
                   variant="ghost"
                   size="sm"
                   aria-label={t("card.pitchNext")}
-                  disabled={pitch.shown === pitch.versions.length - 1}
+                  disabled={pitch.revising || pitch.shown === pitch.versions.length - 1}
                   onClick={() => onShowVersion(pitch.shown + 1)}
                 >
                   <ChevronRight aria-hidden className="size-4" />
@@ -305,7 +315,7 @@ export function CardDetail({
           {(!pitch || pitch.status === "loading") && <PitchLoading key={o.id} t={t} />}
           {pitch?.status === "error" && <Notice kind="error">{t(`errors.${pitch.code}` as "errors.internal")}</Notice>}
           {pitch?.status === "ready" && (
-            <PitchDraft t={t} pitch={pitch.versions[pitch.shown]} newIdea={!!o.ideaType}
+            <PitchDraft key={pitch.shown} t={t} {...pitch.versions[pitch.shown]} newIdea={!!o.ideaType}
               revising={pitch.revising} reviseError={pitch.reviseError} onRevise={onRevise} />
           )}
         </Block>

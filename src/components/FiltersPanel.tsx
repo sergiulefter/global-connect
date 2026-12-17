@@ -12,9 +12,10 @@ import {
   roleSchema,
   talentTypeSchema,
 } from "@/shared/enums";
-import { collaborationSchema, type Query } from "@/shared/query";
+import { mergeConstraints } from "@/shared/pitchConstraints";
+import { constraintLabel } from "./PitchRequests";
 import { PositionEditor } from "./Positions";
-import { openPlaces, querySchema } from "@/shared/query";
+import { collaborationSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
 import { GroupConditionEditor } from "./GroupConditionEditor";
 import { Choice, ConditionEditor } from "./ConditionEditor";
@@ -93,15 +94,28 @@ export function FiltersPanel({
   names: Names;
 }) {
   const [draft, setDraft] = useState(query);
+  const [brief, setBrief] = useState("");
   const [seen, setSeen] = useState(query);
   if (seen !== query) {
+    setBrief("");
     setSeen(query);
     setDraft(query);
   }
   const set = (patch: Partial<Query>) => setDraft((d) => ({ ...d, ...patch }));
   const local = (r: { nameRo: string; nameEn: string }) => (names.lang === "ro" ? r.nameRo : r.nameEn);
-  const valid = querySchema.safeParse(draft).success;
+  const fixed = fixedIdea(draft);
+  const editMembers = (field: "additionalTalentIds" | "excludeTalentIds", ids: string[]) => {
+    if (field !== "additionalTalentIds" || draft.resultType !== "ideas") return set({ [field]: ids });
+    if (!ids.length) setBrief("");
+    set({ additionalTalentIds: ids, groupSize: ids.length === 2 ? 3 : 2,
+      ...(!ids.length && { ideaConstraints: undefined, nonMusic: undefined }) });
+  };
+  const requirements = fixed && brief.trim() ? mergeConstraints(draft.ideaConstraints ?? [], brief) : undefined;
+  const recognized = !fixed || !brief.trim() || !!mergeConstraints([], brief)?.length;
+  const validQuery = querySchema.safeParse(draft).success;
+  const valid = recognized && requirements !== null && validQuery;
   const reset = () => {
+    setBrief("");
     const d = defaultQuery(draft.anchorType, draft.anchorId);
     setDraft({ ...d, intent: draft.intent, additionalTalentIds: draft.additionalTalentIds, resultType: draft.resultType, groupSize: draft.groupSize, goal: draft.goal, differentDivisions: draft.differentDivisions });
   };
@@ -121,7 +135,7 @@ export function FiltersPanel({
             disabled={!valid}
             variant="primary"
             onClick={() => {
-              onApply(draft);
+              onApply(requirements ? { ...draft, ideaConstraints: requirements } : draft);
               onClose();
             }}
           >
@@ -134,7 +148,7 @@ export function FiltersPanel({
         <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
           options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
           onChange={(intent) => set(intent === "facts" ? {
-            intent, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
+            intent, simultaneous: false, ideaConstraints: undefined, nonMusic: undefined, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
             projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
           } : { intent })} />
       </Group>
@@ -144,21 +158,26 @@ export function FiltersPanel({
       </div>)}
       <Group title={t("filters.condition")}>
         <ConditionEditor labels={{ t, names, meta }} node={draft.condition} change={(condition) => set({ condition })} />
-        {!valid && <p role="alert" className="mt-2 text-sm">{t("history.invalid")}</p>}
+        {!validQuery && <p role="alert" className="mt-2 text-sm">{t("history.invalid")}</p>}
       </Group>
       {draft.intent === "rank" && <>
+      {(draft.anchorType === "project" || draft.resultType === "projects") && (
+        <Group title={t("filters.simultaneous")}>
+          <Switch checked={draft.simultaneous} onChange={(simultaneous) => set({ simultaneous })} label={t("capacity.require")} />
+        </Group>
+      )}
       <Group title={t("filters.profile")}>
         <Toggles single values={profileSchema.options} selected={[draft.profile]} label={(v) => t(`history.${v}`)}
           onChange={(v) => set({ profile: v[0] ?? "auto" })} />
       </Group>
-      {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.groupConditions")}>
+      {!fixed && (draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.groupConditions")}>
         <GroupConditionEditor labels={{ t, names, meta }} size={openPlaces(draft)} rules={draft.groupConditions}
           change={(groupConditions) => set({ groupConditions })} />
       </Group>}
-      {(draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.positions")}>
+      {!fixed && (draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.positions")}>
         <PositionEditor labels={{ t, names, meta }} query={draft} change={(positions) => set({ positions, roleSlots: [] })} />
       </Group>}
-      {(draft.resultType === "groups" || draft.resultType === "ideas") && !draft.positions.length && <Group title={t("filters.roleSlots")}>
+      {!fixed && (draft.resultType === "groups" || draft.resultType === "ideas") && !draft.positions.length && <Group title={t("filters.roleSlots")}>
         <div className="grid gap-2">
           {Array.from({ length: Math.min(openPlaces(draft), draft.roleSlots.length + 1) }, (_, i) =>
             <Choice key={i} label={t("history.slot", { n: i + 1 })} value={draft.roleSlots[i]}
@@ -250,10 +269,31 @@ export function FiltersPanel({
       </Group>
 
       {draft.intent === "rank" && <>
+      {fixed && <Group title={t("filters.ideaConstraints")}>
+        <Switch checked={!!draft.nonMusic} label={t("filters.nonMusic")}
+          onChange={(on) => set({ nonMusic: on ? true : undefined,
+            projectType: on && draft.projectType && !outsideMusic(draft.projectType) ? null : draft.projectType })} />
+        <div className="mt-3 grid gap-2">
+          {draft.ideaConstraints?.map((c, i) => {
+            const name = constraintLabel(c, t);
+            return <button key={i} type="button" className="flex items-center gap-2 text-sm text-text-muted"
+              aria-label={t("pitchConstraints.remove", { name })}
+              onClick={() => set({ ideaConstraints: draft.ideaConstraints?.filter((_, j) => i !== j) })}>
+              {name}<X aria-hidden className="size-4" />
+            </button>;
+          })}
+          <TextInput label={t("formats.brief")} placeholder={t("formats.example")} value={brief}
+            maxLength={200} onChange={(e) => setBrief(e.target.value)} />
+          {brief.trim() && <p className="text-xs text-text-subtle" aria-live="polite">
+            {requirements === null ? t("pitchConstraints.conflict") : !recognized ? t("formats.unsupported")
+              : t("pitchConstraints.detected", { names: requirements?.map((c) => constraintLabel(c, t)).join(" · ") ?? "" })}
+          </p>}
+        </div>
+      </Group>}
       <Group title={t("filters.projectType")}>
         <Toggles
           single
-          values={projectTypeSchema.options}
+          values={draft.nonMusic ? projectTypeSchema.options.filter(outsideMusic) : projectTypeSchema.options}
           selected={draft.projectType ? [draft.projectType] : []}
           label={(v) => names.enumLabel("projectType", v)}
           onChange={(v) => set({ projectType: v[0] ?? null })}
@@ -274,9 +314,12 @@ export function FiltersPanel({
 
       </>}
       {(["additionalTalentIds", "excludeTalentIds"] as const).map((field) =>
-        (field === "excludeTalentIds" || draft.resultType === "projects") && (
+        (field === "excludeTalentIds" || draft.resultType === "projects" || draft.resultType === "ideas") && (
           <Group key={field} title={t(`filters.${field}`)}>
-            {(field === "excludeTalentIds" || draft.additionalTalentIds.length < 2) && <Select
+            {field === "additionalTalentIds" && draft.resultType === "ideas" &&
+              <p className="mb-2 text-xs text-text-subtle">{t("formats.fixedHint")}</p>}
+            {(field === "excludeTalentIds" || (draft.additionalTalentIds.length < 2 && !draft.positions.length &&
+              !draft.roleSlots.length && !draft.groupConditions.length)) && <Select
               label={t(field === "additionalTalentIds" ? "filters.addTalent" : "filters.excludeAdd")}
               placeholder=""
               searchPlaceholder={t("ask.anchorSearch")}
@@ -286,7 +329,7 @@ export function FiltersPanel({
               items={meta.talents
                 .filter((x) => !draft.excludeTalentIds.includes(x.id) && !draft.additionalTalentIds.includes(x.id) && x.id !== (draft.anchorType === "talent" ? draft.anchorId : null))
                 .map((x) => ({ value: x.id, label: x.name, detail: names.enumLabel("talentType", x.type) }))}
-              onChange={(id) => set({ [field]: [...draft[field], id] })}
+              onChange={(id) => editMembers(field, [...draft[field], id])}
             />}
             {draft[field].length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -296,7 +339,7 @@ export function FiltersPanel({
                     <button
                       type="button"
                       aria-label={t("filters.removeValue", { value: names.talent(id) })}
-                      onClick={() => set({ [field]: draft[field].filter((x) => x !== id) })}
+                      onClick={() => editMembers(field, draft[field].filter((x) => x !== id))}
                       className="grid size-6 place-items-center rounded-full text-text-subtle hover:bg-line-strong hover:text-text"
                     >
                       <X aria-hidden className="size-3.5" />

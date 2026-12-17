@@ -25,6 +25,14 @@ const codeOf = (promise: Promise<unknown>) =>
 beforeEach(() => clearPitchCache());
 
 describe("Pitch: the call", () => {
+  it("never pitches separate options as a single lineup", async () => {
+    const model = fakeModel(GOOD);
+    const body = cardOf({ anchorType: "project", anchorId: "prj_bigbro_podcast", resultType: "groups", roles: ["guest"] });
+    expect(body.opportunity.capacityWarning).toBe("alternatives");
+    expect(await codeOf(pitch(body, store, TODAY, model.callModel))).toBe("invalid_request");
+    expect(model.sent).toHaveLength(0);
+  });
+
   it("asks the fast model once and returns its Pitch, not cached", async () => {
     const model = fakeModel(GOOD);
     const answer = await pitch(B, store, TODAY, model.callModel);

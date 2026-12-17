@@ -28,7 +28,7 @@ filters edit it, the Engine consumes it. There is no other way to search.
 | communicationStyles | list of CommunicationStyle | empty | Empty means all. |
 | projectType         | ProjectType or null | null       | The kind of project planned. |
 | budget              | non-negative integer or null     | null       | Money available. Replaces the Anchor Project's Budget when set. |
-| additionalTalentIds | list of talent ids | empty | Up to two more fixed Talents for `projects`. |
+| additionalTalentIds | list of talent ids | empty | Up to two more fixed Talents for `projects` or `ideas`. |
 | excludeTalentIds    | list of talent ids  | empty      | Never included. |
 | limit               | 1 to 10             | 10         | Maximum number of results. |
 
@@ -123,19 +123,34 @@ never worked together":
 An out-of-scope request never becomes an executable search. The API uses
 a paused Query for compatibility. It must not be installed as the current Query.
 
+## Project capacity
+
+`simultaneous` defaults to false. Allow it only for ranked people or groups
+with a Project Anchor, or for Projects for named Talents. When true, require
+a documented opening for every member of each result at the same time.
+A limit of ten individuals still means ten separate alternatives.
+Reset the switch when leaving the Project context.
+
 ## Projects for a Talent
 
 `projects` requires rank and a Talent Anchor. Default goal is
 `similar_audience`, as for a Project Anchor. No group constraints.
 The Talent Anchor and zero to two additionalTalentIds are the complete
 set of Candidates. All must be distinct, known and not excluded.
-Only `projects` allows additionalTalentIds. Candidate filters including
+Candidate filters including
 External and history apply to each member. Project Type narrows the Projects.
 An explicit Role requires a corresponding Open Role for each Talent.
 The number of fixed Talents determines the group size for scoring.
 
 ## Project Ideas
 
-`ideas` requires rank and a Talent Anchor. Use the same group size,
+For a fixed pair or trio set additionalTalentIds and use the exact number
+of names for groupSize. All members must be known, distinct and eligible.
+There are no open positions, counts or Role slots. Apply common filters to
+everyone. Optional ideaConstraints carry the initial Pitch requirements
+(duration, features and platforms) for this group. Optional nonMusic limits
+fixed ideas to video series, episodes and films with no musical performance.
+
+`ideas` requires rank and a Talent Anchor. For one name use the same group size,
 constraints, Role slots, goal and defaults as `groups` with a Talent Anchor.
 Leave projectType null for an automatic format. An explicit format wins.

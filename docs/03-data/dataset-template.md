@@ -35,7 +35,7 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 | skills | 39 | E.g. interviewing, improvisation, singing live, dancing, acting, editing, hosting, challenges, comedy writing |
 | brandCategories | 5 | E.g. soft drinks, telecom, fashion, banking, snacks |
 | brands | 10 | Fictional names (rule 1); 2 Brands in each category |
-| projects | 335 | 320 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
+| projects | 369 | 354 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
 | restrictions | 0 | None: an invented Restriction between real people suggests a real conflict between them |
 | unavailability | 5 | Demonstration Values. None touching January 2027 for a Talent who can play guest |
 | exclusivities | 4 | Demonstration Values, held by fictional Brands. Each still running on 13 December 2026 |
@@ -45,12 +45,22 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 | What | Count | Notes |
 |------|-------|-------|
 | video_series | 27 | 9 active, 18 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
-| episode | 73 | Each links to its parent and includes every Talent credited as a host on that parent. One BT Talks episode is held for host verification. |
+| episode | 97 | 96 individual episodes and one annotated Testul Poligraf Best Of compilation. Record each episode’s actual host for hosted series. One BT Talks episode is held for host verification. |
 | festival and live_show | 84 | NIBIRU and 79 programs, Beach, Please! and its two editions, and the 2024 Bucharest Gaming Week broadcast. |
 | brand_campaign | 10 | One per fictional Brand. Each has one Talent and Demonstration Values. |
-| song, music_video, film | 136 | Includes 32 songs, 85 music videos and 19 films. |
+| song, music_video, film | 146 | Includes 34 songs, 93 music videos and 19 films. |
 | proposed Projects | 5 | Dated 2027, with Open Roles, required Skills and a Budget. Demonstration Values. |
-| Total | 335 | 791 Project–Talent credits. |
+| Total | 369 | 865 Project–Talent credits. |
+
+The L6 API control that includes the Testul Poligraf compilation in the
+guest list now needs a history filter without `types: ["episode"]` to
+reproduce the full archive. The episode-only filter keeps the same 35
+guests and omits the montage from the supporting credits.
+
+The episode rule changes the L6 diagnostic for Alex Velea’s previous
+collaborators (case 6). BRomania, previously fourth at 68, shared only
+the series roster. Ursaru enters tenth at 56 with the recording
+`prj_alex_velea_ursaru_mala`. Keep the held-out controls unchanged.
 
 For the next Testul Poligraf casting, Returning Guests is off. Exclude
 each Talent already credited on an episode from both single and group
@@ -201,4 +211,4 @@ Talents currently have Persona populated (43 new Talents proposed for review).
    and B then C with External Talents switched off. Every item in "What the Dataset
    must contain" in the demo script holds.
 
-The cumulative export contains 791 Project credits and 492 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
+The cumulative export contains 865 Project credits, 506 Project–Platform links and 492 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.

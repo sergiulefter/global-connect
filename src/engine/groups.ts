@@ -1,3 +1,4 @@
+import type { OpeningCheck } from "./capacity";
 import { countedMembers } from "./groupConditions";
 import { weights } from "./profiles";
 import { positionPools, assignPositions } from "./positions";
@@ -39,7 +40,7 @@ export function kept(pairs: readonly PairScore[], query: Query): boolean {
   return true;
 }
 
-export type Group = { id: string; score: number; memberIds: string[]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"]; positionTalentIds?: string[] };
+export type Group = { id: string; score: number; memberIds: string[]; capacityWarning?: Opportunity["capacityWarning"]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"]; positionTalentIds?: string[] };
 
 /** Score every eligible group, retaining at most the Query limit (1 to 10). */
 export function rankGroups(
@@ -48,6 +49,7 @@ export function rankGroups(
   index: DataIndex,
   table: PairTable,
   pointsOf: (members: string[], pairs: PairScore[]) => number[],
+  checkOpenings?: OpeningCheck,
 ): Group[] {
   const fixed = query.anchorType === "talent" ? query.anchorId : null;
   const counted = query.groupConditions.length ? countedMembers(query.groupConditions, index, fixed) : null;
@@ -65,9 +67,14 @@ export function rankGroups(
     const item: Group = { id: memberIds.join("+"), memberIds, score };
     const entry = { item, reach };
     if (last && compareRank(entry, last) >= 0) return;
-    if (positions) {
+    // Only check groups that can enter the ranking. A failed assignment
+    // must never consume a place in the top results.
+    const placement = checkOpenings?.(memberIds, pools);
+    if (placement === null) return;
+    if (placement) Object.assign(item, placement);
+    if (positions && !item.assignments) {
       if (query.positions.length) item.positionTalentIds = positions;
-      else item.assignments = positions.map((talentId, i) => ({ talentId, role: query.roleSlots[i] }));
+      else if (item.capacityWarning !== "alternatives") item.assignments = positions.map((talentId, i) => ({ talentId, role: query.roleSlots[i] }));
     }
     best.push(entry);
     best.sort(compareRank);

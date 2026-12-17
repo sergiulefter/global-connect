@@ -83,7 +83,10 @@ export function ProjectLine({ o, t, names }: { o: Opportunity; t: Translate; nam
   return (
     <div className="mt-1 grid gap-1 text-xs text-text-muted">
       <span>{names.enumLabel("projectType", p.type)} · {names.enumLabel("projectStatus", p.status)}</span>
-      <span>{o.fitsRoles.length ? t("card.fits", { roles: names.list(o.fitsRoles.map((role) => names.enumLabel("role", role))) }) : t("card.noListedRole")}</span>
+      {o.assignments?.map(({ talentId, role }) => (
+        <span key={talentId}>{names.talent(talentId)} · {names.enumLabel("role", role)}</span>
+      ))}
+      {!o.assignments && <span>{o.fitsRoles.length ? t("card.fits", { roles: names.list(o.fitsRoles.map((role) => names.enumLabel("role", role))) }) : t("capacity.unknown")}</span>}
       <span className="text-text-subtle">{t("history.resolved", { name: t(`history.${p.profile}`) })}</span>
     </div>
   );
@@ -114,13 +117,14 @@ function ReachFeeLine({ o, t, names }: { o: Opportunity; t: Translate; names: Na
       {o.assignments?.map(({ talentId, role }) => (
         <span key={talentId}>{nameOf(talentId)} · {names.enumLabel("role", role)}</span>
       ))}
-      {perMember
+      {o.capacityWarning && <span className="font-medium text-text">{t(`capacity.short.${o.capacityWarning}`)}</span>}
+      {!o.assignments && o.capacityWarning !== "unmatched" && (perMember
         ? fitGroups(perMember).map((group) => (
             <span key={group.roles.join()}>
               {t("card.fitsWho", { roles: roleWords(group.roles), names: names.list(group.talentIds.map(nameOf)) })}
             </span>
           ))
-        : o.fitsRoles.length > 0 && <span>{t("card.fits", { roles: roleWords(o.fitsRoles) })}</span>}
+        : o.fitsRoles.length > 0 && <span>{t("card.fits", { roles: roleWords(o.fitsRoles) })}</span>)}
     </div>
   );
 }
@@ -261,6 +265,9 @@ export function OpportunityRow({ o, list, positions, rules, meta, t, names, rank
       onOpen={() => onOpen(o.id)}
     >
       <MemberUnits o={o} meta={meta} t={t} names={names} nameClass="text-base font-semibold" />
+      {o.ideaType && !rank && <div className="mt-2 flex items-center justify-between text-xs text-text-subtle">
+        {t("card.compatibility")}<ScoreMark score={o.score} />
+      </div>}
       <ReachFeeLine o={o} t={t} names={names} />
       <PositionEvidence positions={positions} ids={o.positionTalentIds} labels={{ meta, names, t }} />
       <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />

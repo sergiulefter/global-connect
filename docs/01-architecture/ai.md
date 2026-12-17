@@ -156,12 +156,25 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
+An explicit Best Of lookup can show a unique reviewed compilation for
+the named series. For a shared episode request, pause with
+`missing_episode` if the named Talent has no individual episode credit.
+Pitch may use series rosters as background only. Omit guest summaries and
+compilations from its selected work and direct evidence. A question about
+guests in multiple episodes requires the guest Role on each counted episode.
+Omit series that exclude a participant as a returning guest from possible
+Pitch destinations. Retry proposals to place them back on that show.
+
 For an unambiguous music video title, a joint director and producer lookup
 requires both credits. Ambiguous titles need clarification. Flag explicit
 requests for replacing a selected member, unsupported
 pair comparisons, writing credits or commercial confirmation. An explicit
 same-episode request that exceeds the documented guest openings receives a
-capacity warning. Exploratory rankings keep the existing rules.
+capacity warning. Set simultaneous for explicit participation together or
+a request for documented openings, including on refinements. Clear it for
+separate appearances. A number of individual options gives a people limit.
+Leave the opening counts and assignment to the Engine. Skip Pitch for
+alternatives that cannot share the listed places or have no compatible Role.
 
 Check explicit Project and Brand names, count operators, year boundaries,
 exclusions and contradictory mandatory conditions against the returned Query.
@@ -375,13 +388,23 @@ request. The model writes a new version for the same people that does what
 the request asks; every rule and check above still holds, and a request
 that asks for something a rule forbids gets the rest done without it.
 
-An explicitly requested Platform or service replaces the default choices.
-Exclude services the request rules out ("Fără TikTok") from both title
-and text, even when the previous idea names them. If none of the allowed
-Platforms remain, write the idea without a Platform. Versions
-are not cached: asking again gives a new idea. The Interface keeps the
-versions of a card in the order they were written and shows one at a time
-("2 din 3"); they are lost with a new answer, like the Pitch.
+Each version retains the explicit requirements for the next revision of
+that version. Derive them from team instructions in Romanian or English.
+Never infer requirements from generated prose. Keep duration, Platform
+choices and exclusions, and recognized creative instructions such as one
+take, voiceover, singing, dialogue, audience, voting and improvisation.
+An explicit new value replaces an older value for the same requirement.
+Preserve unrelated requirements even for another idea. Resolve conflicting
+instructions in the same request before making a model call. The team can
+also pin a custom direction. Pass it as creative guidance, with no claim
+that the app can verify arbitrary wording.
+
+A named Platform or service replaces the default choices. Exclude services
+the team rules out from both title and text. If none of the allowed
+Platforms remain, write without a Platform. Supply the active requirements
+on each revision and check recognizable violations alongside the usual
+Pitch validation. A failed revision leaves the previous version intact.
+Revisions are never cached. Keep versions for the current card in memory.
 
 ## In the interface
 
@@ -431,6 +454,15 @@ Project Anchor with all fixed Talents as Candidates.
 
 ### Project Ideas
 
+For a new idea together, including a duet, preserve two or three named
+Talents with the same Anchor and additionalTalentIds convention. Keep all
+names on refinements. Exclude historical references and exclusions from
+the group. Decline partial or ambiguous lists. Derive initial creative
+requirements from the brief using the Pitch revision vocabulary, and
+retain them on follow-ups. For an explicit request outside music use
+nonMusic. Pitch must name and give each member a distinct contribution,
+including on revisions. Retry omissions.
+
 For an explicit new concept with a named Talent use `ideas`, keeping the
 requested type (an unspecified new show is a video series). Leave format
 selection to the Engine when none is requested. Asking who could join a
@@ -439,12 +471,26 @@ for the verified group and resolved type, including on revisions. Existing
 catalogue formats are excluded as destinations for an idea. A user asking
 for a plan, lyrics or a script still gets the out-of-scope warning.
 
+For new music and stage concepts, describe a specific scene or sound
+that depends on the named participants and their documented skills. Use a credited
+acting skill to suggest a dramatic scene, or stage a performance in
+response to the music. Keep distribution secondary and avoid audience claims. A concert is a
+stage performance, a song is an audio concept, and a music video needs a
+visual story. Retry obvious format errors such as a recurring episode
+premise for a live show or video-production directions for a song.
+Audience Segments are editorial descriptions. Retry explicit claims
+about an existing following based on those labels.
+For critical local model checks, read the output against the original
+brief, the chosen participants, their credits, the requested format and
+the quality of the idea in the requested language. Check for repetition
+across related briefs as well as schema and filter accuracy.
+
 ### Checks before presenting a search
 
 Asking for a list of past Projects is different from asking who took part.
 The former is outside the supported result shapes. Decline it and suggest
 a question about direct collaborators. A placement requires one to three
-identifiable Talents. An idea requires one. Decline ambiguous new versus
+identifiable Talents. An idea also accepts one to three. Decline ambiguous new versus
 existing requests, partial groups or an unsupported answer shape. Do not lose the constraints
 of a refinement. Use the same rule for a model returning an incompatible
 search in response to an explicit placement or new concept request.

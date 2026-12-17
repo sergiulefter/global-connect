@@ -3,6 +3,7 @@
   whose value differs from its default. The Anchor and the Result Type always
   show when an Anchor is set. Removing a chip resets that field.
 */
+import { constraintLabel } from "./PitchRequests";
 import { conditionLabel, groupConditionLabel } from "./condition-labels";
 import type { Translate } from "@/app/providers";
 import { formatDate, formatMoney } from "@/i18n/format";
@@ -11,8 +12,8 @@ import { defaultQuery, type Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
 
 export type ChipField =
-  | "intent" | "condition" | "positions" | "groupConditions" | "roleSlots" | "profile" | "unverified"
-  | "additionalTalentIds"
+  | "intent" | "simultaneous" | "condition" | "positions" | "groupConditions" | "roleSlots" | "profile" | "unverified"
+  | "additionalTalentIds" | "nonMusic" | "ideaConstraints"
   | "anchor"
   | "resultType"
   | "period"
@@ -85,9 +86,12 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
     t("positions.label", { n: i + 1 }) + " · " + conditionLabel(c, { t, names, meta })).join(" · "));
   if (query.groupConditions.length) add("groupConditions",
     query.groupConditions.map((rule) => groupConditionLabel(rule, { t, names, meta })).join(" · "));
+  if (query.simultaneous) add("simultaneous", t("filters.yes"));
   if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
   if (query.profile !== "auto") add("profile", t(`history.${query.profile}`));
   if (query.anchorType) add("anchor", anchorLabel(query, meta, names));
+  if (query.nonMusic) add("nonMusic", t("filters.yes"));
+  if (query.ideaConstraints?.length) add("ideaConstraints", query.ideaConstraints.map((c) => constraintLabel(c, t)).join(" · "));
   if (query.additionalTalentIds.length) add("additionalTalentIds", list(query.additionalTalentIds, names.talent));
   if (query.intent === "rank" && (query.anchorType || query.resultType !== d.resultType || query.groupSize !== d.groupSize))
     add("resultType", resultTypeLabel(query, t), query.resultType !== d.resultType || query.groupSize !== d.groupSize);
@@ -118,14 +122,16 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
 export function resetField(query: Query, field: ChipField): Query {
   if (field === "anchor") {
     const d = defaultQuery(null, null);
-    return { ...query, anchorType: null, anchorId: null, additionalTalentIds: [], positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: d.goal };
+    return { ...query, simultaneous: false, anchorType: null, anchorId: null, additionalTalentIds: [], nonMusic: undefined, ideaConstraints: undefined, positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: d.goal };
   }
   const d = defaultQuery(query.anchorType, query.anchorId);
   switch (field) {
     case "goal":
       return { ...query, goal: query.resultType === "projects" ? "similar_audience" : d.goal };
     case "resultType":
-      return { ...query, additionalTalentIds: [], positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize };
+      return { ...query, simultaneous: query.anchorType === "project" && query.simultaneous, additionalTalentIds: [], nonMusic: undefined, ideaConstraints: undefined, positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: query.resultType === "projects" ? d.goal : query.goal, groupSize: d.groupSize };
+    case "additionalTalentIds":
+      return { ...query, additionalTalentIds: [], nonMusic: undefined, ideaConstraints: undefined };
     case "period":
       return { ...query, periodStart: null, periodEnd: null };
     default:

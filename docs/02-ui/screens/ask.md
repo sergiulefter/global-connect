@@ -217,6 +217,12 @@ On `out_of_scope` show a localized Notice with a supported example,
 preserve the current filters and draft and skip the search. If there are
 earlier results, make clear they still belong to the previous search.
 
+For a Project Anchor and for Projects for named Talents, offer a filter
+requiring documented openings for everyone together. Show it as a removable
+chip. Explain the listed openings, missing Roles and unknown capacity.
+Individual results are alternatives. Label groups that cannot share the
+openings, and show assignments when a group fits.
+
 With a Talent Anchor offer Projects in the Result Type control. Show the
 Project count and count hidden Projects. Rank Project markers on the Globe.
 Name each Project on its card and include type, status, scoring profile,
@@ -225,10 +231,19 @@ Reasons and Risks. Keep the Project search when clearing other filters.
 
 With a Talent Anchor include Project Ideas for two or three members.
 Show the resolved type, its scoring profile and group on the answer.
+For automatic selection show the supporting credit and count. Offer the
+second format when available, with its own evidence. Choosing it sets the
+Project Type and ranks again with the same constraints. Clearing the type
+restores automatic selection. Label lineup evidence and the no-credit fallback.
 A Composer request for an idea opens the first card to show the concept.
 Manual selection shows the list. Clearing a filter never creates a Project.
 
 Use a question about collaborators for a request for past Project lists.
+For fixed Project Ideas show all names, one flat card with compatibility
+and no rank, and the supporting credits per Talent. Allow adding and
+removing fixed members in Filters. Changing format keeps all names.
+Offer a non-musical option and an initial Pitch brief with a preview of
+recognized requirements in Filters. Manual entry runs without a model.
 For existing Projects show all fixed Talents in the answer, with up to two
 additional Talents editable in Filters. For unclear placement, show an
 example distinguishing existing Projects from new ideas.

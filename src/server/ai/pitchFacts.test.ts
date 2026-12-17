@@ -316,6 +316,14 @@ describe("the Pitch facts: a card that does not fit Active Data", () => {
 const musicCard = cardOf({ anchorType: "talent", anchorId: "tal_delia", resultType: "ideas", projectType: "song",
   condition: { field: "talentId", value: "tal_the_motans" } });
 
+it("uses the verified group's acting experience to distinguish music video briefs", () => {
+  const idea = { anchorType: "talent", anchorId: "tal_the_motans", resultType: "ideas", projectType: "music_video" } as const;
+  const scene = cardOf({ ...idea, condition: { field: "talentId", value: "tal_nicole_cherry" } });
+  const performance = cardOf({ ...idea, condition: { field: "talentId", value: "tal_delia" } });
+  expect(pitchFacts(scene, data, TODAY)).toContain("Nicole Cherry's acting");
+  expect(pitchFacts(performance, data, TODAY)).toContain("performance video");
+});
+
 it("surfaces relevant music ahead of repeated festival billing without inferring direct work", () => {
   const sample = structuredClone(data);
   sample.projectTalents = sample.projectTalents.filter((c) => !["prj_delia_ramai", "prj_the_motans_weekend"].includes(c.projectId));
@@ -363,3 +371,13 @@ it("gives Pitch the confirmed requirements for each assigned Talent without asse
   expect(input).toContain(`Required for ${first}: Live Singing, Guest`);
   expect(input).not.toContain(`Required for ${second}:`);
 });
+
+it.each([["tal_albert_nbn", "tal_speak"], ["tal_alex_velea", "tal_bromania"]])(
+  "never gives Pitch a shared credit for %s and %s based on a montage or a series roster", (anchorId, value) => {
+    const card = cardOf({ anchorId, anchorType: "talent", condition: { field: "talentId", value } });
+    const text = pitchFacts(card, data, TODAY);
+    expect(text).toContain("no documented direct work together");
+    expect(text).not.toContain("Direct work together and credited roles:");
+    expect(text).not.toContain("TESTUL POLIGRAF BEST OF");
+  },
+);
