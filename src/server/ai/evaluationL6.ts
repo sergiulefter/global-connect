@@ -47,7 +47,11 @@ export async function measureL6(item: L6Case, request: RequestApp, run: Run): Pr
   if (item.kind === "pause") {
     if (!parsed) throw Error("Coverage checks require --live");
     const actual = parsed.query;
-    const row = { paused, pass: paused, actual, warnings, limitation: item.reason };
+    const expected = item.reason === "compilation" ? "pair_history" : "missing_credits";
+    const warning = parsed.warnings.find((w) => w.code === "out_of_scope");
+    const limitation = warning?.params.reason;
+    const pass = actual.unverified.includes(item.text) && limitation === expected;
+    const row = { paused, pass, actual, warnings, limitation };
     if (paused) return finish(row);
     // Inspect the misleading search as well. An empty list cannot prove a negative.
     const answer = await search(actual);

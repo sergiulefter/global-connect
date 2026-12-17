@@ -51,7 +51,7 @@ const guests = (projectId: string): HistoryFilter => ({
 // Only complete questions qualify for a lookup. Additional filters and
 // references to earlier results must go through the normal Interpret flow.
 function byHosts(text: string, data: ActiveData, question: string) {
-  const parts = /^cine (?:a fost invitat|au fost invitati) (?:si )?la (.+?) si la (.+)$/.exec(text)
+  const parts = /^cine (?:a fost invitat|au fost invitati) (?:(?:si|atat) )?la (.+?) (?:cat )?si la (.+)$/.exec(text)
     ?? /^who (?:was a guest|appeared as a guest) on (?:both )?(.+?) and (.+?)(?: s)? (?:shows|podcasts)$/.exec(text);
   if (!parts) return;
   const shows: string[] = [];
