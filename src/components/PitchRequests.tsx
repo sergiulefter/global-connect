@@ -7,7 +7,7 @@ import { Button } from "./Button";
 
 export type Revise = (request: string, constraints: PitchConstraint[]) => void;
 
-function label(c: PitchConstraint, t: Translate) {
+export function constraintLabel(c: PitchConstraint, t: Translate) {
   if (c.kind === "note") return c.text;
   if (c.kind === "duration") {
     const time = t(`pitchConstraints.${c.unit}`, { amount: c.amount });
@@ -47,7 +47,7 @@ export function PitchRequests({ t, disabled, onRevise, newIdea, constraints }: {
           </div>
           <div className="flex flex-wrap gap-1.5">
             {retained.map((c, i) => {
-              const name = label(c, t);
+              const name = constraintLabel(c, t);
               return (
                 <button key={i} type="button" disabled={disabled} aria-label={t("pitchConstraints.remove", { name })}
                   onClick={() => setRetained(retained.filter((_, n) => n !== i))}
@@ -83,7 +83,7 @@ export function PitchRequests({ t, disabled, onRevise, newIdea, constraints }: {
       </form>
       {conflict && <p role="alert" className="text-xs text-text">{t(durationConflict ? "pitchConstraints.durationConflict" : "pitchConstraints.conflict")}</p>}
       {!conflict && !!detected?.length && <p className="text-xs text-text-muted">
-        {t("pitchConstraints.detected", { names: detected.map((c) => label(c, t)).join(" · ") })}
+        {t("pitchConstraints.detected", { names: detected.map((c) => constraintLabel(c, t)).join(" · ") })}
       </p>}
       {canPin && <label className="flex min-h-8 items-center gap-2 text-xs text-text-muted">
         <input type="checkbox" checked={pin} onChange={(e) => setPin(e.target.checked)} disabled={disabled} />

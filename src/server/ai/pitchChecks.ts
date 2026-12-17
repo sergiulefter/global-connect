@@ -109,3 +109,25 @@ export function claimProblems(pitch: Pitch) {
   if (guaranteed.test(text)) problems.push("present an idea without promising a result");
   return problems;
 }
+
+export function fixedCastProblems(pitch: Pitch, members: { name: string }[], nonMusic = false) {
+  const text = plain(pitch.text);
+  const problems: string[] = [];
+  // Match longer stage names first. Andra Gogan alone is not both
+  // Andra Gogan and Andra.
+  let remaining = text;
+  const stageNames = members.map(({ name }) => name.split(" (")[0]).sort((a, b) => b.length - a.length);
+  for (const name of stageNames) {
+    const base = plain(name);
+    const forms = base.endsWith("a") ? [base, base.slice(0, -1) + "ei"] : [base];
+    const before = remaining;
+    for (const form of forms) remaining = remaining.replace(new RegExp(START + escaped(form) + END, "gu"), " ");
+    if (before === remaining) {
+      problems.push(`Give ${name} a distinct action and use their full name in the text`);
+    }
+  }
+  if (nonMusic && /\b(?:sing|sings|singing|songs?|concerts?|canta|cante|cantand|piesa|refren|melodie|muzical\w*)\b/.test(text)) {
+    problems.push("Focus on a non-musical activity without a song or performance");
+  }
+  return problems;
+}

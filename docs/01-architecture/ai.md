@@ -445,6 +445,15 @@ Project Anchor with all fixed Talents as Candidates.
 
 ### Project Ideas
 
+For a new idea together, including a duet, preserve two or three named
+Talents with the same Anchor and additionalTalentIds convention. Keep all
+names on refinements. Exclude historical references and exclusions from
+the group. Decline partial or ambiguous lists. Derive initial creative
+requirements from the brief using the Pitch revision vocabulary, and
+retain them on follow-ups. For an explicit request outside music use
+nonMusic. Pitch must name and give each member a distinct contribution,
+including on revisions. Retry omissions.
+
 For an explicit new concept with a named Talent use `ideas`, keeping the
 requested type (an unspecified new show is a video series). Leave format
 selection to the Engine when none is requested. Asking who could join a
@@ -472,7 +481,7 @@ across related briefs as well as schema and filter accuracy.
 Asking for a list of past Projects is different from asking who took part.
 The former is outside the supported result shapes. Decline it and suggest
 a question about direct collaborators. A placement requires one to three
-identifiable Talents. An idea requires one. Decline ambiguous new versus
+identifiable Talents. An idea also accepts one to three. Decline ambiguous new versus
 existing requests, partial groups or an unsupported answer shape. Do not lose the constraints
 of a refinement. Use the same rule for a model returning an incompatible
 search in response to an explicit placement or new concept request.

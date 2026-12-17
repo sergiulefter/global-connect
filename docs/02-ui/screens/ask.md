@@ -239,6 +239,11 @@ A Composer request for an idea opens the first card to show the concept.
 Manual selection shows the list. Clearing a filter never creates a Project.
 
 Use a question about collaborators for a request for past Project lists.
+For fixed Project Ideas show all names, one flat card with compatibility
+and no rank, and the supporting credits per Talent. Allow adding and
+removing fixed members in Filters. Changing format keeps all names.
+Offer a non-musical option and an initial Pitch brief with a preview of
+recognized requirements in Filters. Manual entry runs without a model.
 For existing Projects show all fixed Talents in the answer, with up to two
 additional Talents editable in Filters. For unclear placement, show an
 example distinguishing existing Projects from new ideas.

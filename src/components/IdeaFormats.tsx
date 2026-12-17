@@ -7,6 +7,12 @@ type Labels = { t: Translate; names: Names };
 
 export function FormatEvidence({ format, t, names }: Labels & { format?: IdeaFormat }) {
   if (!format) return <p className="text-xs text-text-muted">{t("formats.fallback")}</p>;
+  if (format.supporters) return <div className="space-y-1">
+    {format.supporters.map(({ talentId, ...credit }) => <div key={talentId} className="text-xs">
+      <span className="font-medium">{names.talent(talentId)}</span>
+      <FormatEvidence format={{ type: format.type, ...credit }} t={t} names={names} />
+    </div>)}
+  </div>;
   const count = format.lineup ? "formats.lineups" : format.type === "video_series" ? "formats.series" : "formats.projects";
   return (
     <p className="text-xs leading-relaxed text-text-muted [overflow-wrap:anywhere]">
@@ -29,7 +35,7 @@ export function IdeaFormats({ formats, choose, t, names }: Labels & {
       </div>
       <details className="text-xs text-text-subtle">
         <summary className="cursor-pointer hover:text-text">{t("formats.why")}</summary>
-        <p className="mt-1 leading-relaxed">{t("formats.rule")}</p>
+        <p className="mt-1 leading-relaxed">{t(selected?.supporters ? "formats.groupRule" : "formats.rule")}</p>
       </details>
       {other && <div>
         <Button size="sm" className="mb-1" onClick={() => choose(other.type)}>

@@ -1,4 +1,5 @@
 import { conditionSchema, groupConditionSchema, leaves, maxGroupConditions, profileSchema, queryConditions } from "./condition";
+import { pitchConstraintsSchema } from "./pitchConstraints";
 import { z } from "zod";
 import {
   communicationStyleSchema,
@@ -37,6 +38,8 @@ const queryFields = z.strictObject({
   unverified: z.array(z.string().trim().min(1).max(500)).max(32).default([]),
   anchorType: anchorTypeSchema.nullable(),
   anchorId: idSchema.nullable(),
+  ideaConstraints: pitchConstraintsSchema.optional(),
+  nonMusic: z.literal(true).optional(),
   additionalTalentIds: z.array(idSchema).max(2).default([]),
   resultType: resultTypeSchema,
   groupSize: z.union([z.literal(2), z.literal(3)]),
@@ -76,8 +79,16 @@ export const queryInputSchema = queryFields.extend({
 }).partial();
 export type QueryInput = z.infer<typeof queryInputSchema>;
 
+export function fixedIdea(q: Pick<QueryInput, "resultType" | "additionalTalentIds">) {
+  return q.resultType === "ideas" && !!q.additionalTalentIds?.length;
+}
+
+export const outsideMusic = (type: z.infer<typeof projectTypeSchema>) =>
+  type === "video_series" || type === "film" || type === "episode";
+
 /** The fixed Talent is part of the final group but is never a Candidate. */
-export function openPlaces(q: { groupSize: number; anchorType: AnchorType | null }) {
+export function openPlaces(q: { groupSize: number; anchorType: AnchorType | null; resultType?: ResultType; additionalTalentIds?: string[] }) {
+  if (fixedIdea(q)) return 0;
   return q.groupSize - Number(q.anchorType === "talent");
 }
 
@@ -101,11 +112,17 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   }
   if (q.additionalTalentIds.length) {
     const ids = [q.anchorId, ...q.additionalTalentIds];
-    if (q.resultType !== "projects" || new Set(ids).size !== ids.length ||
+    if ((q.resultType !== "projects" && q.resultType !== "ideas") || new Set(ids).size !== ids.length ||
         q.additionalTalentIds.some((id) => q.excludeTalentIds.includes(id))) {
-      issue("additionalTalentIds", "only projects accept additional Talents, all distinct and not excluded");
+      issue("additionalTalentIds", "only projects or ideas accept additional Talents, all distinct and not excluded");
     }
   }
+  if (fixedIdea(q)) {
+    if (q.groupSize !== 1 + q.additionalTalentIds.length) issue("groupSize", "use exactly the named group for ideas");
+    if (q.groupConditions.length) issue("groupConditions", "a fixed idea has no new members");
+    if (q.nonMusic && q.projectType && !outsideMusic(q.projectType)) issue("projectType", "choose a non-musical format");
+    if (q.ideaConstraints?.some((c) => c.kind === "note")) issue("ideaConstraints", "notes are for Pitch revisions only");
+  } else if (q.ideaConstraints || q.nonMusic) issue("ideaConstraints", "requires a fixed Project Idea");
   if (q.resultType === "ideas" && q.anchorType !== "talent") {
     issue("resultType", "ideas require a Talent Anchor");
   }
@@ -172,7 +189,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
     simultaneous: false,
     roleSlots: [],
     unverified: [],
-    groupSize: 2,
+    groupSize: fixedIdea(input) && input.additionalTalentIds?.length === 2 ? 3 : 2,
     periodStart: null,
     periodEnd: null,
     collaboration: "any",

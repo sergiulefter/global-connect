@@ -6,7 +6,7 @@ import type { EngineResult } from "../shared/opportunity";
 import type { Query } from "../shared/query";
 import { evidenceFor, missingCampaignHistory } from "./conditions";
 import { selectCandidates } from "./candidates";
-import { automaticIdea } from "./ideas";
+import { automaticIdea, groupIdea } from "./ideas";
 import { groupOpportunities } from "./groups";
 import { indexData } from "./indexData";
 import { rank } from "./order";
@@ -34,13 +34,15 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
   }
   if (query.resultType === "projects") return projectsForTalent(query, data.projects, index, today);
   if (query.resultType === "ideas") {
+    const fixed = query.additionalTalentIds.length ? [query.anchorId!, ...query.additionalTalentIds].sort() : undefined;
     const { type: projectType, formats } = query.projectType
       ? { type: query.projectType, formats: undefined }
-      : automaticIdea(query.anchorId!, index);
-    const group: Query = { ...query, resultType: "groups", projectType };
+      : fixed ? groupIdea(fixed, index, query.nonMusic) : automaticIdea(query.anchorId!, index);
+    const group: Query = { ...query, resultType: "groups", projectType,
+      ...(fixed && { anchorType: null, anchorId: null, additionalTalentIds: [], nonMusic: undefined, ideaConstraints: undefined }) };
     const target = buildTarget(group, index);
-    const candidates = selectCandidates(group, target, index, today);
-    if (candidates.anchorUnavailable) return { opportunities: [], hidden: candidates.hidden, warnings: ["anchor_unavailable"] };
+    const candidates = selectCandidates(group, target, index, today, fixed);
+    if (candidates.anchorUnavailable || (fixed && candidates.hidden.unavailable)) return { opportunities: [], hidden: candidates.hidden, warnings: ["anchor_unavailable"] };
     const opportunities = groupOpportunities(candidates.ids, target, group, index, today)
       .map((o) => ({ ...o, ideaType: projectType }));
     return { opportunities, hidden: candidates.hidden, warnings: [],

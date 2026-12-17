@@ -51,7 +51,6 @@ it.each([
   ["Cine a fost invitatul cui între Delia și The Motans?", "pair_history"],
   ["Did Irina Rimes sing on Nota de plată or write it?", "missing_credits"],
   ["What fits €5,000 and is available on Friday?", "feasibility"],
-  ["Vreau un duet pentru Delia și The Motans.", "one_talent"],
 ])("explains unsupported requests before a broader search can run for %s", async (question, reason) => {
   const model = fakeModel({ resultType: "people" });
   const result = interpretAnswerSchema.parse(await interpret(question, data, date, model.callModel));
