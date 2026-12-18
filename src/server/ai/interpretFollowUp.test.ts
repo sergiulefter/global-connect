@@ -84,3 +84,66 @@ describe("Interpret: refining the search on screen", () => {
     expect(sent[1].user).toContain("write mode new or refine");
   });
 });
+
+describe("Interpret: connection preferences", () => {
+  const anchor = { anchorType: "talent", anchorId: "tal_delia" } as const;
+  const current = fillQueryDefaults({ ...anchor, goal: "new_audience", collaboration: "never_worked", connectionPreference: "proven" });
+
+  it.each([
+    ["Prefer colaborări noi", "discovery"],
+    ["Prefer chimie demonstrată", "proven"],
+    ["Use balanced connections", "balanced"],
+    ["Revino la modul automat", "auto"],
+  ])("changes only the preference for %s", async (text, connectionPreference) => {
+    const { answer, sent } = ask(text, [], current);
+    expect((await answer).query).toEqual({ ...current, connectionPreference });
+    expect(sent).toHaveLength(0);
+  });
+
+  it.each([
+    ["Pe cine recomanzi pentru Delia? Prefer colaborări noi.", "discovery"],
+    ["Prefer chimia demonstrată, pe cine recomanzi pentru Delia?", "proven"],
+    ["Who would fit Delia? I prefer proven chemistry", "proven"],
+    ["Who would fit Delia preferably new collaborators", "discovery"],
+  ] as const)("keeps a soft preference out of the model's eligibility decision for %s", async (text, connectionPreference) => {
+    const { answer, sent } = ask(text, [anchor]);
+    expect((await answer).query).toEqual(fillQueryDefaults({ ...anchor, connectionPreference }));
+    expect(sent[0].user).toMatch(/^(?:pe cine recomanzi pentru|who would fit) Delia$/i);
+  });
+
+  it("understands proven chemistry in a group brief", async () => {
+    const { answer, sent } = ask("Propune un duo cu Delia cu chimie demonstrată", [{ ...anchor, resultType: "groups" }]);
+    expect((await answer).query).toMatchObject({ connectionPreference: "proven", collaboration: "any", resultType: "groups" });
+    expect(sent[0].user).toBe("Propune un duo cu Delia");
+  });
+
+  it.each(["Who fits Delia? Only previous collaborators", "Who fits Delia? I don't prefer new collaborators",
+    "Who fits Delia? Previous collaborators", "Only a duo with proven chemistry"])(
+    "leaves constraints and negations intact for %s", async (text) => {
+      const { answer, sent } = ask(text, [anchor]);
+      expect((await answer).query.connectionPreference).toBe("auto");
+      expect(sent[0].user).toBe(text);
+    },
+  );
+
+  it("preserves explicit constraints in the same question", async () => {
+    const { answer, sent } = ask("Only previous collaborators for Delia, prefer discovery", [{ ...anchor, collaboration: "worked_before" }]);
+    expect((await answer).query).toMatchObject({ connectionPreference: "discovery", collaboration: "worked_before" });
+    expect(sent[0].user).toBe("Only previous collaborators for Delia");
+  });
+
+  it("keeps an unrelated refinement and resets for new and factual searches", async () => {
+    const refined = await ask("fără externi", [{ mode: "refine", includeExternal: false }], current).answer;
+    expect(refined.query).toEqual({ ...current, includeExternal: false });
+    const fresh = await ask("Who fits INNA?", [{ mode: "new", anchorType: "talent", anchorId: "tal_inna" }], current).answer;
+    expect(fresh.query.connectionPreference).toBe("auto");
+    const facts = await ask("Show only facts", [{ mode: "refine", intent: "facts" }], current).answer;
+    expect(facts.query).toMatchObject({ intent: "facts", connectionPreference: "auto" });
+  });
+
+  it("does not confuse audience goals with connection preferences", async () => {
+    const { answer, sent } = ask("Who fits Delia? Prefer a balanced audience", [{ ...anchor, goal: "balanced" }]);
+    expect((await answer).query.connectionPreference).toBe("auto");
+    expect(sent[0].user).toContain("balanced audience");
+  });
+});

@@ -79,9 +79,10 @@ function compareMembers(first: PairMember, second: PairMember, query: Query, ind
     ids: [a, b],
     audience: first.segments.size && second.segments.size
       ? audienceValue(query.goal, jaccard(first.segments, second.segments)) : null,
-    connection: query.anchorType === "project" && query.anchorId !== null && query.resultType === "groups"
+    connection: query.connectionPreference === "auto" && query.resultType === "groups" &&
+      query.anchorType === "project" && query.anchorId !== null
       ? projectConnectionValue(a, b, distance, query.anchorId, index)
-      : connectionValue(distance),
+      : connectionValue(distance, query.connectionPreference),
     genre: first.genres.size && second.genres.size
       ? genreValueBetweenTalents(jaccard(first.genres, second.genres)) : null,
     experience: first.experienced === null ? null : fraction(Number(first.experienced) + Number(second.experienced), 2),

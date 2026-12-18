@@ -10,7 +10,7 @@ import {
 } from "./query";
 
 const ALL_DEFAULTS: Query = {
-  intent: "rank", profile: "auto", condition: null, groupConditions: [], positions: [], simultaneous: false, roleSlots: [], unverified: [],
+  intent: "rank", profile: "auto", connectionPreference: "auto", condition: null, groupConditions: [], positions: [], simultaneous: false, roleSlots: [], unverified: [],
   anchorType: null,
   anchorId: null,
   additionalTalentIds: [],
@@ -224,4 +224,11 @@ describe("findUnknownQueryIds (rule 7)", () => {
 it("accepts zero as a budget but refuses negative budgets", () => {
   expect(parseQuery({ budget: 0 }).success).toBe(true);
   expect(parseQuery({ budget: -1 }).success).toBe(false);
+});
+
+it("validates ranked connection preferences and keeps Facts unscored", () => {
+  expect(issuesOf({ connectionPreference: "proven" })).toEqual([]);
+  expect(issuesOf({ connectionPreference: "unknown" })).not.toEqual([]);
+  expect(issuesOf({ intent: "facts", connectionPreference: "discovery" })).not.toEqual([]);
+  expect(issuesOf({ intent: "facts" })).toEqual([]);
 });

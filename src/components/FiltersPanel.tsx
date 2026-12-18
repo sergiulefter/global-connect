@@ -15,7 +15,7 @@ import {
 import { mergeConstraints } from "@/shared/pitchConstraints";
 import { constraintLabel } from "./PitchRequests";
 import { PositionEditor } from "./Positions";
-import { collaborationSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
+import { collaborationSchema, connectionPreferenceSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
 import { GroupConditionEditor } from "./GroupConditionEditor";
 import { Choice, ConditionEditor } from "./ConditionEditor";
@@ -149,7 +149,7 @@ export function FiltersPanel({
           options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
           onChange={(intent) => set(intent === "facts" ? {
             intent, simultaneous: false, ideaConstraints: undefined, nonMusic: undefined, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
-            projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", profile: "auto", goal: "balanced",
+            projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", connectionPreference: "auto", profile: "auto", goal: "balanced",
           } : { intent })} />
       </Group>
       {draft.unverified.map((phrase, i) => <div key={i} className="mb-3 text-sm">
@@ -169,6 +169,13 @@ export function FiltersPanel({
       <Group title={t("filters.profile")}>
         <Toggles single values={profileSchema.options} selected={[draft.profile]} label={(v) => t(`history.${v}`)}
           onChange={(v) => set({ profile: v[0] ?? "auto" })} />
+      </Group>
+      <Group title={t("filters.connectionPreference")}>
+        <Toggles single values={connectionPreferenceSchema.options} selected={[draft.connectionPreference]}
+          label={(v) => t(`preference.${v}`)} onChange={(v) => set({ connectionPreference: v[0] ?? "auto" })} />
+        <p aria-live="polite" className="mt-2 text-xs text-text-muted">
+          {t(`preference.help.${draft.connectionPreference}`)}
+        </p>
       </Group>
       {!fixed && (draft.resultType === "groups" || draft.resultType === "ideas") && <Group title={t("filters.groupConditions")}>
         <GroupConditionEditor labels={{ t, names, meta }} size={openPlaces(draft)} rules={draft.groupConditions}

@@ -168,9 +168,21 @@ other Talent of a compared pair.
 - `people` with an empty Team: not applicable
 - `people`: use the smallest distance from the Candidate to any Talent of
   the Team
-- distance 1 (a direct credit): value = 0.6
-- distance 2 (a third Talent has a direct credit with each, without a direct credit between the pair): value = 1.0
-- otherwise: value = 0.2
+
+A direct credit is distance 1. Distance 2 requires a common collaborator
+and no direct credit. Use these fractions of the profile's connection points
+for each applicable comparison, averaging group pairs before rounding.
+
+| Connection preference | Direct | Common collaborator | Neither |
+| --- | ---: | ---: | ---: |
+| Discovery | 0.6 | 1 | 0.2 |
+| Balanced | 0.8 | 0.8 | 0.2 |
+| Proven chemistry | 1 | 0.6 | 0.2 |
+
+Automatic uses Discovery except for groups cast for a specific Project,
+which retain the shared Project calculation below. Explicit preferences
+replace that calculation too. Evidence, eligibility and other components
+stay the same. Past credits establish shared work only.
 
 **skills.** Target skills not set, or `groups`: not applicable. Otherwise
 value = share of the Target's Skills that the Candidate has.
@@ -218,7 +230,7 @@ not count.
   member with no Audience Segment counts 0.5 and gets the Unknown
   `audience_missing`, as with `people`.
 - `home`: as `groups`, the share of the members that are not External.
-- `connection` rewards evidence of working together when casting a group
+- In Automatic, `connection` rewards evidence of working together when casting a group
   for a Project. Score each pair of members independently of the Team.
   No path earns 0 points and a common collaborator alone earns 4.
   A pair with shared Projects starts at 6 points. Add 6 for each shared

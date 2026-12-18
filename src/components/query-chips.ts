@@ -12,7 +12,7 @@ import { defaultQuery, type Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
 
 export type ChipField =
-  | "intent" | "simultaneous" | "condition" | "positions" | "groupConditions" | "roleSlots" | "profile" | "unverified"
+  | "intent" | "simultaneous" | "condition" | "positions" | "groupConditions" | "roleSlots" | "profile" | "connectionPreference" | "unverified"
   | "additionalTalentIds" | "nonMusic" | "ideaConstraints"
   | "anchor"
   | "resultType"
@@ -88,6 +88,7 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
     query.groupConditions.map((rule) => groupConditionLabel(rule, { t, names, meta })).join(" · "));
   if (query.simultaneous) add("simultaneous", t("filters.yes"));
   if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
+  if (query.connectionPreference !== "auto") add("connectionPreference", t(`preference.${query.connectionPreference}`));
   if (query.profile !== "auto") add("profile", t(`history.${query.profile}`));
   if (query.anchorType) add("anchor", anchorLabel(query, meta, names));
   if (query.nonMusic) add("nonMusic", t("filters.yes"));

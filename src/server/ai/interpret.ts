@@ -1,3 +1,4 @@
+import { splitPreference } from "./interpretPreference";
 import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
@@ -26,7 +27,7 @@ import type { callModel } from "./modelClient";
  * could not match, the one of them the question starts from, and, with a
  * current search, whether the question refines it.
  */
-const modelOutputSchema = queryInputSchema.omit({ nonMusic: true, ideaConstraints: true }).extend({
+const modelOutputSchema = queryInputSchema.omit({ connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
   // The model sometimes writes this shorthand instead of a negated criterion.
   // Never let it through to the Query or infer a type exclusion from a credit.
   excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
@@ -182,7 +183,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const asked: QueryFields = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
-        simultaneous: false, projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], collaboration: "any" });
+        simultaneous: false, projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], connectionPreference: "auto", collaboration: "any" });
     }
     for (const phrase of fields.unverified ?? []) {
       if (!question.includes(phrase) && !current?.unverified.includes(phrase)) {
@@ -249,6 +250,21 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretAnswer> {
+  const split = splitPreference(question);
+  if (!split.question && split.preference) {
+    if (current?.intent !== "rank") return refusal(question);
+    return { query: { ...current, connectionPreference: split.preference }, warnings: [] };
+  }
+  const answer = await interpretCasting(split.question, data, today, call, system, current);
+  if (split.preference && answer.query.intent === "rank" && !answer.warnings.some((w) => w.code === "out_of_scope")) {
+    return { ...answer, query: { ...answer.query, connectionPreference: split.preference } };
+  }
+  return answer;
+}
+
+async function interpretCasting(
+  question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
+): Promise<InterpretAnswer> {
   const direct = outsideScope(question) ?? namedPlacement(question, data) ??
     episodeQuestion(question, data, !!current) ?? unsupportedRequest(question, data);
   if (direct) return direct;
@@ -259,7 +275,9 @@ export async function interpret(
   const { outOfScope, refinement, query, unknownNames, unknownStart } = await call({
     job: "interpret",
     system,
-    user: interpretUserMessage(question, current),
+    // Keep the preference in the cache key and in refinements. The model
+    // sees only the fields it can write.
+    user: interpretUserMessage(question, current && { ...current, connectionPreference: "auto" }),
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   if (outOfScope) return refusal(question);

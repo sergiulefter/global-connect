@@ -211,6 +211,12 @@ no chat bubbles and no list of earlier questions or answers on the page.
 
 ## History and factual answers
 
+In ranked Filters, offer Automatic, Discovery, Balanced and Proven chemistry.
+Explain which connections earn more points. Show an explicit choice alongside
+the results and in a removable chip. Explain when the Team is empty and the
+preference has no effect. Removing the chip restores Automatic. Switching to
+facts clears the preference.
+
 Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the total and dated supporting credits, without Pitch or Score. Explain limited ranking evidence when no Anchor supplies a Target.
 
 On `out_of_scope` show a localized Notice with a supported example,

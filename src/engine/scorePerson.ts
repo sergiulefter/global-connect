@@ -65,7 +65,7 @@ export function scorePerson(
   const parts = personParts(candidateId, target, query, index);
   return [
     toReason(max, "audience", parts.audience),
-    toReason(max, "connection", connection(path)),
+    toReason(max, "connection", connection(path, query.connectionPreference)),
     toReason(max, "skills", parts.skills),
     toReason(max, "roles", parts.roles),
     toReason(max, "genre", parts.genre),
@@ -87,9 +87,9 @@ function audience(id: string, target: Target, query: Query, index: DataIndex): P
   return part("audience", value, { goal, sharedCount: counts.shared, totalCount: counts.total });
 }
 
-function connection(path: ConnectionPath | null): Part<"connection"> {
+function connection(path: ConnectionPath | null, preference: Query["connectionPreference"]): Part<"connection"> {
   const distance = path === null ? undefined : path.distance;
-  return part("connection", distance === undefined ? null : connectionValue(distance), {
+  return part("connection", distance === undefined ? null : connectionValue(distance, preference), {
     directPairs: distance === 1 ? 1 : 0,
     viaPairs: distance === 2 ? 1 : 0,
     unconnectedPairs: distance === null ? 1 : 0,

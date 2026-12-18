@@ -1,8 +1,8 @@
 import type { Component } from "../shared/opportunity";
-import type { Goal } from "../shared/query";
+import type { ConnectionPreference, Goal } from "../shared/query";
 import { complement, equals, fraction, ONE, ZERO, type Fraction } from "./fraction";
 
-// Step 4 of docs/01-architecture/engine.md. Project groups score their
+// Step 4 of docs/01-architecture/engine.md. In Automatic, Project groups score their
 // members' shared Projects separately in pairs.ts.
 
 export const MAX_POINTS: Record<Component, number> = {
@@ -29,11 +29,11 @@ export function audienceValue(goal: Goal, j: Fraction): Fraction {
   }
 }
 
-/** Discovery for people and groups without a Project Anchor favours a common collaborator. */
-export function connectionValue(distance: 1 | 2 | null): Fraction {
-  if (distance === 1) return fraction(3, 5);
-  if (distance === 2) return ONE;
-  return fraction(1, 5);
+export function connectionValue(distance: 1 | 2 | null, preference: ConnectionPreference = "auto"): Fraction {
+  if (distance === null) return fraction(1, 5);
+  if (preference === "balanced") return fraction(4, 5);
+  const preferredDistance = preference === "proven" ? 1 : 2;
+  return distance === preferredDistance ? ONE : fraction(3, 5);
 }
 
 /** genre, between two Talents: some Genres in common, but not all, is best. */
