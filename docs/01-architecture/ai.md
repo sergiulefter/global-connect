@@ -564,3 +564,7 @@ credits that satisfy the requested history, role and format. Keep shared
 work separate. Give realized examples precedence over plans. Vary the
 lyrical structure or group activity across fresh concepts. Preserve the
 premise on targeted edits and avoid repeating it on another idea.
+
+In the shared Interpret and Extract lists, group Projects by type and
+write the type once in each section header. Retain every ID and title.
+Keep the lists independent of the question for prompt caching.

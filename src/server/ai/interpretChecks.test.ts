@@ -139,8 +139,8 @@ describe("Interpret: an approval while the model was reading", () => {
     const read = storeOf(data, without("prj_bigbro_podcast"));
     const answer = await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, ...clientOf(model));
     expect(model.sent).toHaveLength(2);
-    expect(model.sent[0].system).toContain("prj_bigbro_podcast |");
-    expect(model.sent[1].system).not.toContain("prj_bigbro_podcast |");
+    expect(model.sent[0].system).toContain("prj_bigbro_podcast|");
+    expect(model.sent[1].system).not.toContain("prj_bigbro_podcast|");
     expect(answer.query.anchorId).toBeNull();
     expect(answer.warnings).toEqual([{ code: "unknown_name", params: { name: "BigBro Podcast" } }]);
   });
@@ -165,7 +165,7 @@ describe("Interpret: an approval while the model was reading", () => {
     const model = fakeModel(SHOW, OTHER, {});
     const answer = await interpretFromStore("Who fits the show?", storeOf(data, noShow, neither), TODAY, ...clientOf(model));
     expect(model.sent).toHaveLength(3);
-    expect(model.sent[2].system).not.toContain("prj_testul_poligraf |");
+    expect(model.sent[2].system).not.toContain("prj_testul_poligraf|");
     expect(answer.query.anchorId).toBeNull();
   });
 

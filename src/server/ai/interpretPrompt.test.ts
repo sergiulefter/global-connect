@@ -47,7 +47,13 @@ describe("the Interpret prompt: what it contains", () => {
 
   it("every Talent, Project and Brand, and every Division, Genre, Audience Segment and Skill", () => {
     for (const t of data.talents) expect(system).toContain(`${t.id} | ${t.name}`);
-    for (const p of data.projects) expect(system).toContain(`${p.id} | ${p.title} | ${p.type}`);
+    const sections = system.split("\n\n").filter((part) => part.startsWith("Projects of type "));
+    for (const p of data.projects) {
+      const rows = sections.find((part) => part.startsWith(`Projects of type ${p.type} (`))?.split("\n");
+      expect(rows).toContain(`${p.id}|${p.title}`);
+    }
+    const original = data.projects.map((p) => `${p.id} | ${p.title} | ${p.type}`).join("\n");
+    expect(sections.join("\n\n").length).toBeLessThan(original.length);
     for (const b of data.brands) expect(system).toContain(`${b.id} | ${b.name}`);
     for (const d of data.divisions) expect(system).toContain(`${d.id} | ${d.name}`);
     for (const row of [...data.genres, ...data.audienceSegments, ...data.skills]) {
