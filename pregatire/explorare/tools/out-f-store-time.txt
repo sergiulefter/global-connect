@@ -1,0 +1,4 @@
+readStore #1: 522 ms (include conexiunea nouă) | Engine+answerQuery: 25 ms | undefined Opportunities
+readStore #2: 37 ms (pool cald) | Engine+answerQuery: 10 ms | undefined Opportunities
+readStore #3: 37 ms (pool cald) | Engine+answerQuery: 11 ms | undefined Opportunities
+readStore #4: 37 ms (pool cald) | Engine+answerQuery: 7 ms | undefined Opportunities

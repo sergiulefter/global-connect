@@ -1,0 +1,53 @@
+Zod activeDataSchema: ok
+checkRecordRules: 0 probleme []
+checkGraphRules: 10 probleme [
+  'brandCategories.json: row 1, id: "cat_banking" is used by no Brand (Graph rule 1)',
+  'brandCategories.json: row 2, id: "cat_fashion" is used by no Brand (Graph rule 1)',
+  'brandCategories.json: row 3, id: "cat_snacks" is used by no Brand (Graph rule 1)',
+  'brandCategories.json: row 4, id: "cat_soft_drinks" is used by no Brand (Graph rule 1)',
+  'brandCategories.json: row 5, id: "cat_telecom" is used by no Brand (Graph rule 1)',
+  'brandCategories.json: row 1, id: "cat_banking" cannot be reached from the rest of the data (Graph rule 2)',
+  'brandCategories.json: row 2, id: "cat_fashion" cannot be reached from the rest of the data (Graph rule 2)',
+  'brandCategories.json: row 3, id: "cat_snacks" cannot be reached from the rest of the data (Graph rule 2)',
+  'brandCategories.json: row 4, id: "cat_soft_drinks" cannot be reached from the rest of the data (Graph rule 2)',
+  'brandCategories.json: row 5, id: "cat_telecom" cannot be reached from the rest of the data (Graph rule 2)'
+]
+(înainte: record 0, graph 0)
+prompt Interpret: ok, 52515 caractere vs 53583
+credite pierdute: 10; Talente cu campanii fictive: Selly, Gheboasă, Alex Bogdan, Killa Fonic, Smiley, Erika Isac, Ionuț Rusu, INNA, Antonia, Alina Eremia
+
+talent·people: 118 rulate, 0 erori; nr.1 schimbat în 0; suprapunere top 10 medie 100%; egalitate pe locul 1 53 -> 53; riscuri {"reach_gap":274,"recent_collaboration":6,"brand_category_conflict":2} -> {"reach_gap":274,"recent_collaboration":6}; unknowns 1180 -> 1180
+
+talent·groups2: 118 rulate, 0 erori; nr.1 schimbat în 0; suprapunere top 10 medie 100%; egalitate pe locul 1 51 -> 51; riscuri {"reach_gap":276,"recent_collaboration":8,"brand_category_conflict":2} -> {"reach_gap":276,"recent_collaboration":8}; unknowns 1180 -> 1180
+
+project·people: 27 rulate, 5 erori; nr.1 schimbat în 0; suprapunere top 10 medie 100%; egalitate pe locul 1 18 -> 18; riscuri {"reach_gap":86,"over_budget":2,"recent_collaboration":6} -> {"reach_gap":86,"recent_collaboration":6}; unknowns 290 -> 270
+
+genre·people: 12 rulate, 0 erori; nr.1 schimbat în 0; suprapunere top 10 medie 100%; egalitate pe locul 1 11 -> 11; riscuri {} -> {}; unknowns 114 -> 114
+
+segment·people: 12 rulate, 0 erori; nr.1 schimbat în 0; suprapunere top 10 medie 100%; egalitate pe locul 1 9 -> 9; riscuri {} -> {}; unknowns 110 -> 110
+
+brand·people: 0 rulate, 10 erori; nr.1 schimbat în 0; suprapunere top 10 medie 0%; egalitate pe locul 1 0 -> 0; riscuri {} -> {}; unknowns 0 -> 0
+
+fără Anchor: 10 rulate, 0 erori; nr.1 schimbat în 0; suprapunere top 10 medie 94%; egalitate pe locul 1 10 -> 10; riscuri {"reach_gap":22} -> {"reach_gap":22}; unknowns 100 -> 100
+
+erori: [
+  'project·people Backstage cu artiștii (podcast nou): Error: rule 7: not in Active Data: anchorId: prj_prop_backstage',
+  'project·people Concert de primăvară: Error: rule 7: not in Active Data: anchorId: prj_prop_concert_primavara',
+  'project·people Film scurt de vară: Error: rule 7: not in Active Data: anchorId: prj_prop_film_scurt',
+  'project·people Serial scurt de comedie: Error: rule 7: not in Active Data: anchorId: prj_prop_serial_comedie'
+] 15
+
+campanie (people, brand_campaign) [înainte] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= INNA 59 [|availability_not_checked]; Selly 59 [|availability_not_checked]; Antonia 59 [|availability_not_checked]; Ionuț Rusu 59 [|availability_not_checked]; Alina Eremia 59 [|availability_not_checked]
+campanie (people, brand_campaign) [după] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= INNA 49 [|availability_not_checked]; Selly 49 [|availability_not_checked]; Carla's Dreams 49 [|availability_not_checked]; Iuliana Beregoi 49 [|availability_not_checked]; Irina Rimes 49 [|availability_not_checked]
+Testul Poligraf [înainte] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= iRaffael (iRaphahell) 77 [|fee_missing,availability_not_checked]; Adrian Pov 72 [|fee_missing,availability_not_checked]; Sânziana Negru 71 [|fee_missing,availability_not_checked]; xSlayder 69 [|fee_missing,availability_not_checked]; Cătălin Bordea 65 [reach_gap|availability_not_checked]
+Testul Poligraf [după] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= iRaffael (iRaphahell) 77 [|availability_not_checked]; Adrian Pov 72 [|availability_not_checked]; Sânziana Negru 71 [|availability_not_checked]; xSlayder 69 [|availability_not_checked]; Cătălin Bordea 65 [reach_gap|availability_not_checked]
+INNA feb. 2027 [înainte] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings=anchor_unavailable 
+INNA feb. 2027 [după] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= Nicole Cherry 84 [reach_gap|]; DOMINO 84 [reach_gap|]; Alina Eremia 80 [reach_gap|]; Alex Velea 79 [reach_gap|]; rareș 72 [reach_gap|]
+Alex Velea grup feb. [înainte] hidden={"unavailable":2,"exclusivity":0,"restriction":0} warnings= Alex Velea+rareș 84 [|]; Alex Velea+Eva Timush 84 [|]; Alex Velea+Bastien 84 [reach_gap|]; Alex Velea+Minelli 79 [|]; Alex Velea+Puya 79 [|]
+Alex Velea grup feb. [după] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= Alex Velea+rareș 84 [|]; Alex Velea+Eva Timush 84 [|]; Alex Velea+Bastien 84 [reach_gap|]; Alex Velea+INNA 79 [reach_gap|]; Alex Velea+Minelli 79 [|]
+Brand Kolvano [înainte] hidden={"unavailable":0,"exclusivity":1,"restriction":0} warnings= Eva Timush 66 [|availability_not_checked]; Bastien 66 [|availability_not_checked]; INNA 64 [|availability_not_checked]; Alina Eremia 64 [|availability_not_checked]; Antonia 59 [|availability_not_checked]
+Brand Kolvano [după] EROARE Error: rule 7: not in Active Data: anchorId: brd_kolvano
+Proiect propus serial [înainte] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= Ionuț Rusu 83 [|availability_not_checked]; George Tănase 78 [|availability_not_checked]; Costi Max 75 [|availability_not_checked]; Drăcea 75 [|fee_missing,availability_not_checked]; Costel (Constantin Bojog) 70 [|fee_missing,availability_not_checked]
+Proiect propus serial [după] EROARE Error: rule 7: not in Active Data: anchorId: prj_prop_serial_comedie
+buget 5000 fără Anchor [înainte] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= Selly 59 [|availability_not_checked]; Iuliana Beregoi 59 [|availability_not_checked]; Irina Rimes 59 [|availability_not_checked]; Antonia 59 [|availability_not_checked]; BRomania 59 [|availability_not_checked]
+buget 5000 fără Anchor [după] hidden={"unavailable":0,"exclusivity":0,"restriction":0} warnings= Selly 59 [|fee_missing,availability_not_checked]; Iuliana Beregoi 59 [|fee_missing,availability_not_checked]; Irina Rimes 59 [|fee_missing,availability_not_checked]; Antonia 59 [|fee_missing,availability_not_checked]; BRomania 59 [|fee_missing,availability_not_checked]

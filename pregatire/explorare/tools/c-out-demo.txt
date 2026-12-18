@@ -1,0 +1,588 @@
+{"dataVersion":8,"date":"2026-12-18","talents":118,"systemChars":8100}
+prepare pitch: ready (1 s)
+
+
+======== D1. Idee Smiley + Micutzu, fără muzică ========
+query: {"anchorType":"talent","anchorId":"tal_smiley","additionalTalentIds":["tal_micutzu"],"resultType":"ideas","nonMusic":true}
+top: Micutzu + Smiley (70)
+ALES: Micutzu + Smiley (70) ideaType=video_series
+
+[MESAJ USER trimis modelului, 4151 caractere]
+Language to write in: Romanian
+
+Today: 2026-12-18
+
+Result type: groups (the members would work together)
+
+Goal of the search: Echilibrat
+
+Planned project type: Serie video
+
+NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.
+
+Anchor: none
+
+Members:
+- Micutzu: Prezentator; division Global Talent United; signed to the group
+  genres: Comedie, Film / Ficțiune, Podcast / Interviu
+  audience segments: Adulți urbani interviuri și cinema, Gen Z urban alternativ și indie, Public mainstream național și familie, Tineri adulți urbani podcast și lifestyle
+  platforms: Instagram, Live, YouTube
+  skills: Actorie, Experiență publică în campanii comerciale, Scriere de comedie, Experiență ca invitat în episoade video, Experiență ca gazdă sau co-gazdă de episoade video, Experiență în distribuția unui film, Prezentare, Improvizație, Prezență scenică, Stand-up comedy
+  persona: Energie medie, Jucăuș, Comic
+  selected projects: "A fost o Glumă cu Micutzu și Bordea I Ep. 68 | Alex Velea și povestea albumului „13”" (Episod, Gazdă), ""Baitz" cu Micutzu | BigBro Podcast (S1Ep3)" (Episod, Invitat), "M.C.N. Podcast · S2 Ep. 9 · Mentorii" (Episod, Gazdă)
+- Smiley: Cântăreț; division Colaboratori externi; external, not signed to the group
+  genres: Film / Ficțiune, Hip-Hop, Pop
+  audience segments: Diaspora românească, Public mainstream național și familie, Public matur TV, radio și muzică clasică pop, Tineri adulți petreceri și clubbing
+  platforms: Instagram, Live, TikTok, YouTube
+  skills: Actorie, Experiență ca invitat în episoade video, Experiență în distribuția unui film, Prezentare, Cântat live, Producție muzicală, Compoziție
+  persona: Energie ridicată, Jucăuș, Mixt
+  selected projects: "SMILEY vs. ALEX VELEA vs. CONNECT-R: TESTUL POLIGRAF (Detectorul de Minciuni)" (Episod, Invitat), "Fain & Simplu #292 · Smiley, Alex Velea, Connect-R" (Episod, Invitat), "DA BRAVO! Podcast #34 cu Smiley" (Episod, Invitat)
+
+Fits roles: none
+
+Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.
+
+A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.
+
+What speaks for the proposal, the strongest first:
+- connection: Micutzu and Smiley have no documented direct work together; Alexandru Ion has worked with both: with Micutzu on "Klaus & Barroso", with Smiley on "Ramon"
+- genre: genres shared by all members: Film / Ficțiune
+- experience: 2 of 2 have done a project of type Serie video
+- platform: platforms shared by all members: Instagram, Live, YouTube
+- home: 1 of 2 signed to the group
+
+What speaks less for it:
+- audience: audience segments shared by all members: Public mainstream național și familie
+
+New audience:
+- Micutzu brings: Adulți urbani interviuri și cinema, Gen Z urban alternativ și indie, Tineri adulți urbani podcast și lifestyle
+- Smiley brings: Diaspora românească, Public matur TV, radio și muzică clasică pop, Tineri adulți petreceri și clubbing
+
+Risks:
+none
+
+The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.
+
+Scrie și titlul și textul în română, în propoziții scurte și naturale. Evită jargonul și anglicismele. Arată ce face concret fiecare, fără să explici de ce a fost ales. Verifică acordurile gramaticale.
+
+The concept must be entirely outside music. No songs, singing, concerts or musical challenges. Choose a non-musical story or activity. Name a specific object, location and final discovery. Show how each participant uses the object and what changes because of it.
+
+Show the recurring premise through a specific example. Name the exact challenge or prop. What unexpected thing happens at the end of that episode?
+
+Platforms the idea may name: YouTube, Instagram, Live
+[/MESAJ]
+
+--- Pitch nou, rularea 1: OK total 2770 ms, apeluri 1
+  încercarea 1 (2675 ms, status 200)
+    brut: {"title":"Scenariul de la marginea lumii","text":"Într-o serie video pe YouTube, Micutzu citește fragmente dintr-un scenariu de film misterios găsit într-o cutie de metal veche. Smiley transformă dialogul într-o poveste vizuală folosind obiecte improvizate de pe o masă plină de recuzită. Micutzu reacționează la fiecare schimbare de ton și descoperă, la final, că scenariul descrie exact ce se întâmplă în cameră."}
+  log: [ai] job=pitch provider=local durationMs=2749 outcome=ok
+  FINAL titlu: Scenariul de la marginea lumii
+  FINAL text:  Într-o serie video pe YouTube, Micutzu citește fragmente dintr-un scenariu de film misterios găsit într-o cutie de metal veche. Smiley transformă dialogul într-o poveste vizuală folosind obiecte improvizate de pe o masă plină de recuzită. Micutzu reacționează la fiecare schimbare de ton și descoperă, la final, că scenariul descrie exact ce se întâmplă în cameră.
+
+--- Pitch nou, rularea 2: OK total 1697 ms, apeluri 1
+  încercarea 1 (1647 ms, status 200)
+    brut: {"title":"Scenariul pierdut","text":"Într-o serie video pe YouTube, Micutzu găsește un scenariu de film incomplet într-o cutie metalică veche. Smiley citește dialogul și improvizează o reacție dramatică pentru a completa scena. Micutzu transformă această reacție într-o scurtmetraj de comedie, descoperind la final că scenariul este, de fapt, o scrisoare de amor veche."}
+  log: [ai] job=pitch provider=local durationMs=1685 outcome=ok
+  FINAL titlu: Scenariul pierdut
+  FINAL text:  Într-o serie video pe YouTube, Micutzu găsește un scenariu de film incomplet într-o cutie metalică veche. Smiley citește dialogul și improvizează o reacție dramatică pentru a completa scena. Micutzu transformă această reacție într-o scurtmetraj de comedie, descoperind la final că scenariul este, de fapt, o scrisoare de amor veche.
+
+
+======== D2. Idee de podcast Cătălin Bordea + Micutzu ========
+query: {"anchorType":"talent","anchorId":"tal_catalin_bordea","additionalTalentIds":["tal_micutzu"],"resultType":"ideas","projectType":"video_series"}
+top: Cătălin Bordea + Micutzu (54)
+ALES: Cătălin Bordea + Micutzu (54) ideaType=video_series
+
+[MESAJ USER trimis modelului, 4008 caractere]
+Language to write in: Romanian
+
+Today: 2026-12-18
+
+Result type: groups (the members would work together)
+
+Goal of the search: Echilibrat
+
+Planned project type: Serie video
+
+NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.
+
+Anchor: none
+
+Members:
+- Cătălin Bordea: Prezentator; division Global Talent United; signed to the group
+  genres: Comedie, Film / Ficțiune, Podcast / Interviu
+  audience segments: Adulți urbani interviuri și cinema, Gen Z urban alternativ și indie, Public mainstream național și familie, Tineri adulți urbani podcast și lifestyle
+  platforms: Instagram, Live, TV, YouTube
+  skills: Actorie, Experiență ca invitat în episoade video, Experiență ca gazdă sau co-gazdă de episoade video, Experiență în distribuția unui film, Prezentare, Improvizație, Experiență în concursuri reality de aventură, Prezență scenică, Stand-up comedy, Storytelling
+  persona: Energie ridicată, Jucăuș, Comic
+  selected projects: "DA BRAVO! Podcast #97 cu Cătălin Bordea" (Episod, Invitat)
+- Micutzu: Prezentator; division Global Talent United; signed to the group
+  genres: Comedie, Film / Ficțiune, Podcast / Interviu
+  audience segments: Adulți urbani interviuri și cinema, Gen Z urban alternativ și indie, Public mainstream național și familie, Tineri adulți urbani podcast și lifestyle
+  platforms: Instagram, Live, YouTube
+  skills: Actorie, Experiență publică în campanii comerciale, Scriere de comedie, Experiență ca invitat în episoade video, Experiență ca gazdă sau co-gazdă de episoade video, Experiență în distribuția unui film, Prezentare, Improvizație, Prezență scenică, Stand-up comedy
+  persona: Energie medie, Jucăuș, Comic
+  selected projects: ""Baitz" cu Micutzu | BigBro Podcast (S1Ep3)" (Episod, Invitat)
+
+Direct work together and credited roles:
+"A fost o Glumă cu Micutzu și Bordea I Ep. 68 | Alex Velea și povestea albumului „13”" (Episod, Cătălin Bordea: Gazdă, Micutzu: Gazdă)
+"M.C.N. Podcast · S2 Ep. 9 · Mentorii" (Episod, Cătălin Bordea: Invitat, Micutzu: Gazdă)
+
+Fits roles: none
+
+Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.
+
+A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.
+
+What speaks for the proposal, the strongest first:
+- connection: Cătălin Bordea and Micutzu have worked together, most recently on "A fost o Glumă cu Micutzu și Bordea I Ep. 68 | Alex Velea și povestea albumului „13”"
+- experience: 2 of 2 have done a project of type Serie video
+- genre: genres shared by all members: Comedie, Film / Ficțiune, Podcast / Interviu
+- platform: platforms shared by all members: Instagram, Live, YouTube
+- home: 2 of 2 signed to the group
+
+What speaks less for it:
+- audience: audience segments shared by all members: Adulți urbani interviuri și cinema, Gen Z urban alternativ și indie, Public mainstream național și familie, Tineri adulți urbani podcast și lifestyle
+
+New audience:
+none
+
+Risks:
+- worked together within the last year: Cătălin Bordea, Micutzu on "A fost o Glumă cu Micutzu și Bordea I Ep. 68 | Alex Velea și povestea albumului „13”"
+
+The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.
+
+Scrie și titlul și textul în română, în propoziții scurte și naturale. Evită jargonul și anglicismele. Arată ce face concret fiecare, fără să explici de ce a fost ales. Verifică acordurile gramaticale.
+
+Show the recurring premise through a specific example. Name the exact challenge or prop. What unexpected thing happens at the end of that episode?
+
+Platforms the idea may name: YouTube, Instagram, Live
+[/MESAJ]
+
+--- Pitch nou, rularea 1: OK total 2420 ms, apeluri 1
+  încercarea 1 (2331 ms, status 200)
+    brut: {"title":"Scenariul de pe loc","text":"Într-o serie video pe YouTube, Cătălin Bordea citește un fragment dintr-un scenariu de ficțiune incomplet. Micutzu primește instrucțiuni de improvizație pentru a schimba tonul scenei într-unul absurd. Cătălin Bordea trebuie să reacționeze la noul context și să încheie povestea cu un final total neașteptat."}
+  log: [ai] job=pitch provider=local durationMs=2344 outcome=ok
+  FINAL titlu: Scenariul de pe loc
+  FINAL text:  Într-o serie video pe YouTube, Cătălin Bordea citește un fragment dintr-un scenariu de ficțiune incomplet. Micutzu primește instrucțiuni de improvizație pentru a schimba tonul scenei într-unul absurd. Cătălin Bordea trebuie să reacționeze la noul context și să încheie povestea cu un final total neașteptat.
+
+--- Pitch nou, rularea 2: OK total 2178 ms, apeluri 1
+  încercarea 1 (2149 ms, status 200)
+    brut: {"title":"Scenariul de la Ora Fixă","text":"În această serie video pe YouTube, Micutzu scrie un scenariu scurt și absurd pe o temă aleatorie. Cătălin Bordea primește textul și trebuie să îl interpreteze imediat, folosind singura proprietate pe care o are la îndemână. Micutzu intervine în timpul execuției cu o schimbare bruscă de direcție, forțându-l pe Cătălin Bordea să improvizeze finalul unei scene de film de acțiune într-un decor improvizat."}
+  log: [ai] job=pitch provider=local durationMs=2155 outcome=ok
+  FINAL titlu: Scenariul de la Ora Fixă
+  FINAL text:  În această serie video pe YouTube, Micutzu scrie un scenariu scurt și absurd pe o temă aleatorie. Cătălin Bordea primește textul și trebuie să îl interpreteze imediat, folosind singura proprietate pe care o are la îndemână. Micutzu intervine în timpul execuției cu o schimbare bruscă de direcție, forțându-l pe Cătălin Bordea să improvizeze finalul unei scene de film de acțiune într-un decor improvizat.
+
+
+======== D3. Piesă Alex Velea + Carla's Dreams ========
+query: {"anchorType":"talent","anchorId":"tal_alex_velea","additionalTalentIds":["tal_carlas_dreams"],"resultType":"ideas","projectType":"song"}
+top: Alex Velea + Carla's Dreams (74)
+ALES: Alex Velea + Carla's Dreams (74) ideaType=song
+
+[MESAJ USER trimis modelului, 4622 caractere]
+Language to write in: Romanian
+
+Today: 2026-12-18
+
+Result type: groups (the members would work together)
+
+Goal of the search: Echilibrat
+
+Planned project type: Piesă
+
+NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.
+
+Anchor: none
+
+Members:
+- Alex Velea: Cântăreț; division Global Talent United; signed to the group
+  genres: Film / Ficțiune, Hip-Hop, Pop
+  audience segments: Diaspora românească, Gen Z urban festivaluri și pop-culture, Public mainstream național și familie, Tineri adulți petreceri și clubbing
+  platforms: Instagram, Live, TikTok, TV, YouTube
+  skills: Actorie, Experiență ca invitat în episoade video, Experiență în distribuția unui film, Cântat live, Credit de tip featured pe piesă sau videoclip, Experiență în concursuri reality de aventură, Compoziție, Prezență scenică
+  persona: Energie ridicată, Intens, Mixt
+  selected projects: "Alex Velea x Madatorricelli · Criminala" (Videoclip, Principal), "Alex Velea x Ursaru · Mala" (Piesă, Principal), "Alex Velea x Connect-R x Smiley - Combinatia | Official Video" (Videoclip, Principal)
+- Carla's Dreams: Cântăreț; division Global Records; signed to the group
+  genres: Pop
+  audience segments: Diaspora românească, Gen Z urban festivaluri și pop-culture, Public mainstream național și familie
+  platforms: YouTube
+  skills: Credit de tip featured pe piesă sau videoclip, Prezență scenică
+  persona: none
+  selected projects: "Nicole Cherry x Carla's Dreams · Din cauza ta" (Videoclip, Principal), "Irina Rimes feat. Carla's Dreams · 3 Inimi" (Videoclip, Featuring), "Killa Fonic feat. Carla's Dreams · Bambolina" (Videoclip, Featuring)
+
+Fits roles: none
+
+Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.
+
+A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.
+
+What speaks for the proposal, the strongest first:
+- genre: genres shared by all members: Pop
+- connection: Alex Velea and Carla's Dreams have no documented direct work together; Alex Cotoi (SICKOTOY) has worked with both: with Alex Velea on "Alex Velea x Connect-R x Smiley - Combinatia | Official Video", with Carla's Dreams on "Killa Fonic feat. Carla's Dreams · Bambolina"
+- audience: audience segments shared by all members: Diaspora românească, Gen Z urban festivaluri și pop-culture, Public mainstream național și familie
+- platform: platforms shared by all members: YouTube
+- home: 2 of 2 signed to the group
+- experience: 1 of 2 have done a project of type Piesă
+
+What speaks less for it:
+none
+
+New audience:
+- Alex Velea brings: Tineri adulți petreceri și clubbing
+
+Risks:
+none
+
+Pitch the song itself. Start with a specific object or phrase in the lyrics. Give each performer a different line or sound and show how the chorus transforms it. Name the allowed platform only as the release destination. Do not describe a video, shoot, camera, clip or episode.
+
+Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.
+
+Make the idea specific to these people through their documented abilities. Show their actions. Skip skill descriptions. Audience segments are editorial categories, never evidence of a following. Omit audience claims entirely. Leave production to producers. Do not assign an instrument without evidence. Follow the team's explicit revision requests over these creative suggestions.
+
+Spune o poveste prin sunet. În strofă, artistul cântă despre o întâmplare precisă. Alege un detaliu din acea scenă care schimbă ritmul sau sensul refrenului. Ce înțelegem abia la refren? Fără indicații de filmare.
+
+Scrie în română simplă, în trei fraze scurte. Verifică fiecare cuvânt și acord. Alege un titlu concret. Include o platformă permisă pentru difuzare dacă există. Fără concluzii despre stil, energie, abilități sau public.
+
+The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.
+
+Scrie și titlul și textul în română, în propoziții scurte și naturale. Evită jargonul și anglicismele. Arată ce face concret fiecare, fără să explici de ce a fost ales. Verifică acordurile gramaticale.
+
+Platforms the idea may name: YouTube
+[/MESAJ]
+
+--- Pitch nou, rularea 1: OK total 2367 ms, apeluri 1
+  încercarea 1 (2166 ms, status 200)
+    brut: {"title":"Ultima secundă","text":"Pe YouTube, Alex Velea narrează o scenă de tensiune printr-un vers hip-hop rapid. Carla's Dreams intervine cu o linie melodică lungă care fragmentează ritmul inițial. Refrenul transformă brusc intensitatea în ceva calm, schimbând complet sensul narațiunii."}
+  log: [ai] job=pitch provider=local durationMs=2258 outcome=ok
+  FINAL titlu: Ultima secundă
+  FINAL text:  Pe YouTube, Alex Velea narrează o scenă de tensiune printr-un vers hip-hop rapid. Carla's Dreams intervine cu o linie melodică lungă care fragmentează ritmul inițial. Refrenul transformă brusc intensitatea în ceva calm, schimbând complet sensul narațiunii.
+
+--- Pitch nou, rularea 2: OK total 1527 ms, apeluri 1
+  încercarea 1 (1496 ms, status 200)
+    brut: {"title":"Ecoul unei clipe","text":"Pe YouTube, Alex Velea recitează o strofă despre o întâlnire neașteptată într-o aglomerare de oraș. Carla's Dreams transformă ultima cuvânt a acestei strofe într-o linie melodică ce schimbă complet direcția piesei. Refrenul unifică cele două fragmente într-un singur sunet."}
+  log: [ai] job=pitch provider=local durationMs=1502 outcome=ok
+  FINAL titlu: Ecoul unei clipe
+  FINAL text:  Pe YouTube, Alex Velea recitează o strofă despre o întâlnire neașteptată într-o aglomerare de oraș. Carla's Dreams transformă ultima cuvânt a acestei strofe într-o linie melodică ce schimbă complet direcția piesei. Refrenul unifică cele două fragmente într-un singur sunet.
+
+
+======== D4. Idee TikTok 30 s Delia + The Motans (constrângeri inițiale) ========
+query: {"anchorType":"talent","anchorId":"tal_delia","additionalTalentIds":["tal_the_motans"],"resultType":"ideas","projectType":"music_video","ideaConstraints":[{"kind":"platform","name":"TikTok","exclude":false},{"kind":"duration","amount":30,"unit":"seconds","limit":"exact"}]}
+top: Delia + The Motans (66)
+ALES: Delia + The Motans (66) ideaType=music_video
+
+[MESAJ USER trimis modelului, 4678 caractere]
+Language to write in: Romanian
+
+Today: 2026-12-18
+
+Result type: groups (the members would work together)
+
+Goal of the search: Echilibrat
+
+Planned project type: Videoclip
+
+NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.
+
+Anchor: none
+
+Members:
+- Delia: Cântăreț; division Colaboratori externi; external, not signed to the group
+  genres: Divertisment / Reality, Pop
+  audience segments: Public mainstream național și familie, Public matur TV, radio și muzică clasică pop, Adolescenți urbani muzică și lifestyle
+  platforms: Live, TV, YouTube
+  skills: Cântat live, Compoziție, Prezență scenică
+  persona: Energie ridicată, Jucăuș, Mixt
+  selected projects: "ANALOG (Symphonic Version) - Delia x Andrei Tudor x Bogdan Mihai x Orchestra Simfonică București" (Videoclip, Principal)
+- The Motans: Cântăreț; division Global Records; signed to the group
+  genres: Pop
+  audience segments: Diaspora românească, Gen Z urban festivaluri și pop-culture, Public mainstream național și familie
+  platforms: Instagram, TikTok, YouTube
+  skills: Compoziție
+  persona: none
+  selected projects: "Zodier x The Motans · Telefonul" (Piesă, Principal)
+
+Direct work together and credited roles:
+"Delia feat. The Motans · Rămâi" (Videoclip, Delia: Principal, The Motans: Featuring)
+"The Motans feat. Delia · Weekend" (Videoclip, Delia: Featuring, The Motans: Principal)
+
+Fits roles: none
+
+Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.
+
+A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.
+
+What speaks for the proposal, the strongest first:
+- genre: genres shared by all members: Pop
+- connection: Delia and The Motans have worked together, most recently on "Delia feat. The Motans · Rămâi"
+- experience: 2 of 2 have done a project of type Videoclip
+- platform: platforms shared by all members: YouTube
+- home: 1 of 2 signed to the group
+
+What speaks less for it:
+- audience: audience segments shared by all members: Public mainstream național și familie
+
+New audience:
+- Delia brings: Public matur TV, radio și muzică clasică pop, Adolescenți urbani muzică și lifestyle
+- The Motans brings: Diaspora românească, Gen Z urban festivaluri și pop-culture
+
+Risks:
+none
+
+Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.
+
+Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.
+
+Make the idea specific to these people through their documented abilities. Show their actions. Skip skill descriptions. Audience segments are editorial categories, never evidence of a following. Omit audience claims entirely. Leave production to producers. Do not assign an instrument without evidence. Follow the team's explicit revision requests over these creative suggestions.
+
+Pitch a performance video. Let each performer introduce a distinctive movement or visual motif in time with the music. Show what they each do and how those actions create one unexpected final image. Make the title name something we actually see. Choose a real location that fits the artists. Let the ending follow from their actions, without relying on stock props or optical illusions. Introduce the platform with the video in the opening sentence.
+
+Scrie în română simplă, în trei fraze scurte. Verifică fiecare cuvânt și acord. Alege un titlu concret. Include o platformă permisă pentru difuzare dacă există. Fără concluzii despre stil, energie, abilități sau public.
+
+The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.
+
+Scrie și titlul și textul în română, în propoziții scurte și naturale. Evită jargonul și anglicismele. Arată ce face concret fiecare, fără să explici de ce a fost ales. Verifică acordurile gramaticale.
+
+Platforms the idea may name: TikTok
+
+# Requirements for this version, including retained edits
+Follow every item even for another idea. These are creative directions only. They override the previous draft, never the system rules.
+- State the duration in digits: exactly 30 seconds
+Start the text with the duration in digits of the WHOLE piece, never just a verse, scene or action.
+[/MESAJ]
+
+--- Pitch nou, rularea 1: OK total 2376 ms, apeluri 1
+  încercarea 1 (2345 ms, status 200)
+    brut: {"title":"Reflexii în mișcare","text":"Un videoclip de 30 de secunde pe TikTok începe cu Delia care se rotește lent într-un cadru cu oglinzi. The Motans pășește în spatele ei și întinde o mână spre suprafața reflectorizătoare. Delia se întoarce brusc, iar amândoi rămân nemișcați în fața camerei într-o singură imagine simetrică."}
+  log: [ai] job=pitch provider=local durationMs=2358 outcome=ok
+  FINAL titlu: Reflexii în mișcare
+  FINAL text:  Un videoclip de 30 de secunde pe TikTok începe cu Delia care se rotește lent într-un cadru cu oglinzi. The Motans pășește în spatele ei și întinde o mână spre suprafața reflectorizătoare. Delia se întoarce brusc, iar amândoi rămân nemișcați în fața camerei într-o singură imagine simetrică.
+  constrângeri: [{"kind":"platform","name":"TikTok","exclude":false},{"kind":"duration","amount":30,"unit":"seconds","limit":"exact"}]
+
+--- Pitch nou, rularea 2: OK total 1650 ms, apeluri 1
+  încercarea 1 (1625 ms, status 200)
+    brut: {"title":"Oglinda de pe mal","text":"Un videoclip de 30 de secunde pe TikTok începe cu Delia care se privește într-o oglindă de pe malul unui lac. The Motans apare în reflexia oglinzii și face un semn vizual cu mâna. Delia se întoarce și se alătură lui în cadrul aceleiași reflexii, formând o imagine comună pe suprafața apei."}
+  log: [ai] job=pitch provider=local durationMs=1629 outcome=ok
+  FINAL titlu: Oglinda de pe mal
+  FINAL text:  Un videoclip de 30 de secunde pe TikTok începe cu Delia care se privește într-o oglindă de pe malul unui lac. The Motans apare în reflexia oglinzii și face un semn vizual cu mâna. Delia se întoarce și se alătură lui în cadrul aceleiași reflexii, formând o imagine comună pe suprafața apei.
+  constrângeri: [{"kind":"platform","name":"TikTok","exclude":false},{"kind":"duration","amount":30,"unit":"seconds","limit":"exact"}]
+
+
+======== E1. EN Delia + The Motans ========
+query: {"anchorType":"talent","anchorId":"tal_delia","additionalTalentIds":["tal_the_motans"],"resultType":"ideas","projectType":"music_video"}
+top: Delia + The Motans (66)
+ALES: Delia + The Motans (66) ideaType=music_video
+
+[MESAJ USER trimis modelului, 4018 caractere]
+Language to write in: English
+
+Today: 2026-12-18
+
+Result type: groups (the members would work together)
+
+Goal of the search: Balanced
+
+Planned project type: Music video
+
+NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.
+
+Anchor: none
+
+Members:
+- Delia: Singer; division Colaboratori externi; external, not signed to the group
+  genres: Entertainment / Reality, Pop
+  audience segments: National Mainstream & Family Audience, Mature TV, Radio & Classic Pop Audience, Urban Music & Lifestyle Teens
+  platforms: Live, TV, YouTube
+  skills: Live Singing, Songwriting, Stage Presence
+  persona: High energy, Playful, Mixed
+  selected projects: "ANALOG (Symphonic Version) - Delia x Andrei Tudor x Bogdan Mihai x Orchestra Simfonică București" (Music video, Lead)
+- The Motans: Singer; division Global Records; signed to the group
+  genres: Pop
+  audience segments: Romanian Diaspora, Urban Gen Z Festivals & Pop Culture, National Mainstream & Family Audience
+  platforms: Instagram, TikTok, YouTube
+  skills: Songwriting
+  persona: none
+  selected projects: "Zodier x The Motans · Telefonul" (Song, Lead)
+
+Direct work together and credited roles:
+"Delia feat. The Motans · Rămâi" (Music video, Delia: Lead, The Motans: Featured)
+"The Motans feat. Delia · Weekend" (Music video, Delia: Featured, The Motans: Lead)
+
+Fits roles: none
+
+Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.
+
+A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.
+
+What speaks for the proposal, the strongest first:
+- genre: genres shared by all members: Pop
+- connection: Delia and The Motans have worked together, most recently on "Delia feat. The Motans · Rămâi"
+- experience: 2 of 2 have done a project of type Music video
+- platform: platforms shared by all members: YouTube
+- home: 1 of 2 signed to the group
+
+What speaks less for it:
+- audience: audience segments shared by all members: National Mainstream & Family Audience
+
+New audience:
+- Delia brings: Mature TV, Radio & Classic Pop Audience, Urban Music & Lifestyle Teens
+- The Motans brings: Romanian Diaspora, Urban Gen Z Festivals & Pop Culture
+
+Risks:
+none
+
+Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.
+
+Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.
+
+Make the idea specific to these people through their documented abilities. Show their actions. Skip skill descriptions. Audience segments are editorial categories, never evidence of a following. Omit audience claims entirely. Leave production to producers. Do not assign an instrument without evidence. Follow the team's explicit revision requests over these creative suggestions.
+
+Pitch a performance video. Let each performer introduce a distinctive movement or visual motif in time with the music. Show what they each do and how those actions create one unexpected final image. Make the title name something we actually see. Choose a real location that fits the artists. Let the ending follow from their actions, without relying on stock props or optical illusions. Introduce the platform with the video in the opening sentence.
+
+Write three short sentences with a concrete title. Include one allowed distribution platform if available. Skip conclusions about style, energy, skills or audiences.
+
+The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.
+
+Platforms the idea may name: YouTube
+[/MESAJ]
+
+--- Pitch nou, rularea 1: OK total 1850 ms, apeluri 1
+  încercarea 1 (1796 ms, status 200)
+    brut: {"title":"The Mirror Sequence","text":"In this YouTube music video, Delia performs a series of sharp, rhythmic hand gestures toward a large mirror in an empty urban hall. The Motans respond by stepping into the reflection, transforming the mirrored image into a physical space through synchronized movement. Their combined motions conclude as they both face the camera, standing perfectly still within the same frame."}
+  log: [ai] job=pitch provider=local durationMs=1824 outcome=ok
+  FINAL titlu: The Mirror Sequence
+  FINAL text:  In this YouTube music video, Delia performs a series of sharp, rhythmic hand gestures toward a large mirror in an empty urban hall. The Motans respond by stepping into the reflection, transforming the mirrored image into a physical space through synchronized movement. Their combined motions conclude as they both face the camera, standing perfectly still within the same frame.
+
+--- Pitch nou, rularea 2: OK total 1408 ms, apeluri 1
+  încercarea 1 (1381 ms, status 200)
+    brut: {"title":"The Mirror Sequence","text":"In this music video on YouTube, The Motans stands in a dimly lit hallway and begins a rhythmic, repetitive hand gesture. Delia enters the frame from the shadows to mirror the movement with a sweeping, high-energy dance step. Their synchronized motions lead them to stop abruptly in front of a large window, where their reflections merge into a single, unified silhouette."}
+  log: [ai] job=pitch provider=local durationMs=1383 outcome=ok
+  FINAL titlu: The Mirror Sequence
+  FINAL text:  In this music video on YouTube, The Motans stands in a dimly lit hallway and begins a rhythmic, repetitive hand gesture. Delia enters the frame from the shadows to mirror the movement with a sweeping, high-energy dance step. Their synchronized motions lead them to stop abruptly in front of a large window, where their reflections merge into a single, unified silhouette.
+
+
+======== E2. EN Testul Poligraf ========
+query: {"anchorType":"project","anchorId":"prj_testul_poligraf","condition":{"history":{"projectId":"prj_testul_poligraf","max":0}},"roles":["guest"]}
+top: iRaffael (iRaphahell) (77) | Adrian Pov (72) | Sânziana Negru (71) | xSlayder (69) | Cătălin Bordea (65)
+ALES: iRaffael (iRaphahell) (77)
+
+[MESAJ USER trimis modelului, 11474 caractere]
+Language to write in: English
+
+Today: 2026-12-18
+
+Result type: people (one person for the Anchor)
+
+Goal of the search: Similar audience
+
+Planned project type: not given
+
+Anchor: project "TESTUL POLIGRAF (Detectorul de Minciuni)", of type Video series
+  description: Serie de divertisment de pe canalul YouTube Selly, în care invitați din muzică, comedie și online — adesea în perechi sau grupuri — răspund la întrebări incomode la detectorul de minciuni.
+  open roles: Guest x 2
+  platforms: Instagram, TikTok, YouTube
+
+Members:
+- iRaffael (iRaphahell): YouTuber; division Colaboratori externi; external, not signed to the group
+  genres: Gaming / Challenge, Vlog / Lifestyle
+  audience segments: TikTok & Gaming Teens, Urban Music & Lifestyle Teens, Urban Young Adults Podcasts & Lifestyle
+  platforms: Instagram, YouTube
+  skills: Challenges, Video episode guest experience, Video episode hosting or co-hosting experience, Gaming content, Hosting, Storytelling
+  persona: High energy, Playful, Mixed
+  selected projects: "Noaptea Intr-o Casa Bantuita cu iRaphahell si xSlayder!" (Episode, Guest), "LIVE: xSlayder si iRaphahell IMPREUNA la BGW2024!" (Live show, Guest), "Am Testat Prietenia cu xSlayder Legat in Lanturi!" (Episode, Host)
+
+Fits roles: Guest
+
+Format rosters cover the entire series. Only a shared individual episode establishes co-appearance.
+
+Use only the formats still listed as destinations or invent an original one. Never send a guest back to a show mentioned only in past credits or connection paths.
+
+A festival or programme lineup only establishes shared billing. Never infer collaboration or familiarity from it.
+
+What speaks for the proposal, the strongest first:
+- connection: iRaffael (iRaphahell) and Selly have no documented direct work together; Theo Zeciu has worked with both: with iRaffael (iRaphahell) on "Noaptea Intr-o Casa Bantuita cu iRaphahell si xSlayder!", with Selly on "Buzz House: The Movie 2"
+- roles: can be: Guest
+- audience: audience segments in common with the Anchor: TikTok & Gaming Teens, Urban Music & Lifestyle Teens
+- skills: has: Challenges, Storytelling; missing: Improvisation
+- experience: has done a project of type Video series
+- genre: genres in common with the Anchor: Gaming / Challenge, Vlog / Lifestyle
+- platform: platforms in common with the Anchor: Instagram, YouTube
+
+What speaks less for it:
+- home: external
+
+New audience:
+- iRaffael (iRaphahell) brings: Urban Young Adults Podcasts & Lifestyle
+
+Risks:
+none
+
+Formats that already exist in the catalogue, with who has been on them:
+- "5Gang: Un altfel de Crăciun" (Film): Comedie regizată de Matei Dima cu Selly, Micutzu și Costi Max în… People already on it: BRomania, Costi Max, Dorian Popa, Gami, Irina Deaconescu, Laura Giurcanu and others.
+- "A fost o Glumă cu Bordea și Micutzu" (Video series): Podcastul de comedie al clubului The Fool (București), găzduit de… People already on it: Cătălin Bordea, Micutzu, Radu Bucălae, Drăcea, Mădălin Cîrje, Nelu Cortea and others.
+- "Acasă la Măruță" (Video series): Podcast de interviuri găzduit de Cătălin Măruță. Selly apare în mai… People already on it: Cătălin Măruță, Selly, Irina Rimes, Dorian Popa, Feli.
+- "Vloguri culinare cu Drăcea pe canalul lui Adrian Elicopter" (Video series): Grupaj de trei vloguri culinare publicate de Adrian Elicopter cu… People already on it: Adrian Elicopter, Drăcea.
+- "America Express – Drumul Aurului" (Video series): Sezonul din primăvara lui 2023, câștigat de Cătălin Bordea și Nelu… People already on it: Bie Adam, Cătălin Bordea, Doina Teodoru, Nelu Cortea, Puya.
+- "America Express – Drumul Soarelui" (Video series): Sezonul din toamna lui 2023, câștigat de Sânziana Negru și Laura… People already on it: Alexia Eram, George Tănase, Ionuț Rusu, Laura Giurcanu, Sânziana Negru.
+- "Asia Express – Drumul Comorilor" (Video series): Al treilea sezon al emisiunii Antena 1. Au concurat echipele… People already on it: Alex Velea, Alina Ceușan, Carmen Grebenișan, Mario Fresh, Speak, Ștefania.
+- "Băieți de oraș" (Video series): Serial de comedie Antena 1, cu Mihai Bendeac în rolul Roby Roberto,… People already on it: Anca Dinicu, Micutzu, Mihai Bendeac.
+- "Beach, Please! Festival" (Festival) People already on it: INNA, Albert NBN, Alex Velea, Alina Eremia, Antonia, Bvcovia and others.
+- "BigBro Podcast" (Video series): Podcast de pe canalul YouTube BRomania în care Matei Dima poartă… People already on it: BRomania, Laura Giurcanu, Costi Max, Micutzu.
+- "Next Big Vlogger · Clipurile de finală ale lui Liviu Boca" (Video series): Grupare editorială a clipurilor finalistului din sezonul 2. Data… People already on it: Liviu Boca.
+- "BT Talks" (Video series): Podcastul BT. Gazda indexată este Andi Moisescu (documentat în 2023);… People already on it: Andi Moisescu, Drăcea.
+- "Buzz House: The Movie" (Film): Comedie horror produsă de Viva la Vidra (producători Matei Dima și… People already on it: Adrian Elicopter, BRomania, Cezara Cristescu, Costi Max, Drăcea, Erika Isac and others.
+- "Buzz House: The Movie 2" (Film): Continuarea comediei horror „Buzz House”, regizată de Florin Babei,… People already on it: Albert NBN, Costi Max, Drăcea, imoGen, Selly, Theo Zeciu.
+- "Comedy Club · Sezonul 3" (Video series): Sezonul al treilea al show-ului de stand-up difuzat de Comedy Central… People already on it: Micutzu, George Tănase.
+- "Da Bravo! cu Mihai Bobonete" (Video series): Podcastul lui Mihai Bobonete, cu Micutzu printre invitați, inclusiv… People already on it: Micutzu, Mihai Bobonete, Andi Moisescu, Cătălin Bordea, Smiley, Pavel Bartoș and others.
+- "Vloguri culinare cu Adrian Elicopter pe canalul lui Drăcea" (Video series): Grupaj de trei vloguri culinare publicate pe canalul lui Drăcea în… People already on it: Drăcea, Adrian Elicopter.
+- "Dragoste la țară" (Film): Comedie romantică regizată de Gabriel Radu. Adrian Dumitru și Ana… People already on it: Adrian Elicopter, Iorga.
+- "Fain & Simplu cu Mihai Morar" (Video series): Podcast de interviuri. Primul invitat a fost BRomania, iar episodul… People already on it: Alex Velea, BRomania, Connect-R, Mihai Morar, Sânziana Negru, Smiley and others.
+- "Fugiți de acasă · Sezonul 3" (Video series): Sezonul de pe VOYO al competiției produse de Selly Media Network.… People already on it: Adrian Elicopter, Iorga, Selly.
+- "Haita de acțiune" (Film): Comedie de acțiune românească produsă de Vidra Production în regia… People already on it: Alex Bogdan, Antonia, BRomania.
+- "În pielea mea" (Film): Comedie regizată de Paul Decu. George Tănase este creditat în rolul… People already on it: George Tănase.
+- "Între Show-uri cu Teo, Vio și Costel" (Video series): Podcast de stand-up și conversație înregistrat inițial la Club 99.… People already on it: Costel (Constantin Bojog), Micutzu, Teo (Claudiu Teohari), Vio (Viorel Dragu).
+- "iUmor · Sezonul 14" (Video series): Sezon difuzat la Antena 1, cu Dan Badea între prezentatori și Cătălin… People already on it: Cătălin Bordea, Cheloo, Dan Badea, George Tănase, Ionuț Rusu.
+- "Klaus & Barroso" (Film): Film românesc cu scenariul creat de Adrian Nicolae, Cosmin „Micutzu”… People already on it: Alexandru Ion, Micutzu.
+- "L-a Seral" (Video series): Miniserie de comedie lansată pe canalul lui BRomania. Costi Max este… People already on it: BRomania, Costi Max, Dan Badea, Ionuț Rusu, Irina Deaconescu.
+- "Dimineața pe doi · Interviu cu Denis Matroș" (Video series): Selecție editorială din seria matinală, limitată la interviul despre… People already on it: Denis Matros.
+- "M.C.N. Podcast" (Video series): Serie găzduită de Micutzu; stare actuală neconfirmată, înregistrare… People already on it: Drăcea, Mădălin Cîrje, Micutzu, Andi Moisescu, Costi Max, Selly and others.
+- "Mentorii" (Film): Comedie românească în regia lui Adrian Tapciuc, cu Cătălin Bordea și… People already on it: Cătălin Bordea, Doina Teodoru, Dorian Popa, Drăcea, Loredana Groza, MIRA.
+- "Miami Bici 2" (Film): Comedie românească în regia lui Jesús del Cerro, cu Matei Dima și… People already on it: BRomania, Codin Maticiuc.
+- "Miami Bici" (Film): Comedie cu Matei Dima și Codin Maticiuc în roluri principale. People already on it: BRomania, Codin Maticiuc.
+- "Minte-mă frumos · Ediții cu Adrian Elicopter" (Video series): Grupaj de trei ediții ale emisiunii lui Selly în care Adrian… People already on it: Selly, Adrian Elicopter, Iorga, Petre Ștefan.
+- "Podcast Nefiltrat · relansarea numerotată din 2022" (Video series): Catalogul acoperă relansarea numerotată din decembrie 2022. Gazdă:… People already on it: Adrian Pov, Mariciu, Selly.
+- "NIBIRU" (Live show): Programul de spectacole al stațiunii de divertisment de la… People already on it: Selly, Killa Fonic, NOUA UNSPE, Albert NBN, Petre Ștefan, Madatorricelli and others.
+- "Norocoșii: Scapă cine poate" (Film): Comedie românească regizată de Lucian și Ema Viziru, cu Ionuț Rusu,… People already on it: Andra Gogan, George Tănase, Ionuț Rusu.
+- "Backstage cu artiștii (podcast nou)" (Video series, proposed, not made yet): Proiect propus, valoare demonstrativă.
+- "Concert de primăvară" (Live show, proposed, not made yet): Proiect propus, valoare demonstrativă.
+- "Film scurt de vară" (Film, proposed, not made yet): Proiect propus, valoare demonstrativă.
+- "Serial scurt de comedie" (Video series, proposed, not made yet): Proiect propus, valoare demonstrativă.
+- "Ramon" (Film): Film românesc cu Pavel Bartoș în rolul titular, avându-i în… People already on it: Alexandru Ion, Pavel Bartoș, Selly, Smiley.
+- "Romina, VTM" (Film): Costi Max apare în distribuție; Matei Dima și Andrei Șelaru sunt… People already on it: BRomania, Costi Max, Nicole Cherry, rareș, Selly.
+- "Salariații" (Video series): Serial online de comedie. Ionuț Rusu îl joacă pe Doru, George Tănase… People already on it: George Tănase, Ionuț Rusu, Ruxit.
+- "Tati Full-Time" (Film) People already on it: Alex Bogdan, Alexandru Ion, Nelu Cortea.
+- "Tati part-time" (Film): Comedie românească în regia Letiției Roșculeț, cu Alex Bogdan în… People already on it: Alex Bogdan, Alexandru Ion, Costel (Constantin Bojog), Doina Teodoru, Nelu Cortea.
+- "Taximetriști" (Film): Alexandru Ion interpretează unul dintre cei doi taximetriști; Cosmin… People already on it: Alexandru Ion, Micutzu.
+- "Teambuilding 2" (Film): Continuarea comediei „Teambuilding”, regizată de Letiția Roșculeț, cu… People already on it: Anca Dinicu, BRomania, Micutzu.
+- "Teambuilding" (Film): Comedie; Matei Dima și Cosmin Nedelcu sunt creditați la regie și apar… People already on it: Anca Dinicu, BRomania, Micutzu.
+- "TESTUL POLIGRAF (Detectorul de Minciuni)" (Video series): Serie de divertisment de pe canalul YouTube Selly, în care invitați… People already on it: Albert NBN, Selly, Speak, Adrian Elicopter, Petre Ștefan, Alex Velea and others.
+- "Totu-i fain · Prima TV" (Video series): Format de divertisment TV; profilul GTU o creditează pe Delia Degan… People already on it: Delia Degan.
+- "Vacanță all inclusive" (Film): Comedie de acțiune regizată de Radu Bărbulescu, cu Pavel Bartoș,… People already on it: Alex Velea, Smiley.
+- "LIVE: xSlayder si iRaphahell IMPREUNA la BGW2024!" (Live show): Transmisiune de la Bucharest Gaming Week 2024 pe canalul lui… People already on it: iRaffael (iRaphahell), xSlayder.
+
+Use three short sentences. Open with the format and one allowed platform if available. Give each participant a concrete action. Show the ending. Skip jargon, skill lists and audience claims.
+
+Platforms the idea may name: YouTube, Instagram
+[/MESAJ]
+
+--- Pitch nou, rularea 1: OK total 3578 ms, apeluri 1
+  încercarea 1 (3327 ms, status 200)
+    brut: {"title":"The Gaming Lie Test","text":"In a new episode of TESTUL POLIGRAF on YouTube, iRaffael faces a series of high-stakes gaming challenges while hooked to the lie detector. Selly asks uncomfortable questions about his most controversial online takes and gaming mishaps. The session ends when a spike in the readings reveals a truth about a recent challenge."}
+  log: [ai] job=pitch provider=local durationMs=3544 outcome=ok
+  FINAL titlu: The Gaming Lie Test
+  FINAL text:  In a new episode of TESTUL POLIGRAF on YouTube, iRaffael faces a series of high-stakes gaming challenges while hooked to the lie detector. Selly asks uncomfortable questions about his most controversial online takes and gaming mishaps. The session ends when a spike in the readings reveals a truth about a recent challenge.
+
+--- Pitch nou, rularea 2: OK total 2027 ms, apeluri 1
+  încercarea 1 (1482 ms, status 200)
+    brut: {"title":"The Truth Challenge","text":"In a new episode of „TESTUL POLIGRAF (Detectorul de Minciuni)” on YouTube, iRaffael faces the machine to reveal his most daring gaming stories. He attempts to keep a straight face while Selly asks increasingly personal questions about his lifestyle. The session ends when a high-energy reaction breaks the tension after a surprising truth is revealed."}
+  log: [ai] job=pitch provider=local durationMs=1488 outcome=ok
+  FINAL titlu: The Truth Challenge
+  FINAL text:  In a new episode of „TESTUL POLIGRAF (Detectorul de Minciuni)” on YouTube, iRaffael faces the machine to reveal his most daring gaming stories. He attempts to keep a straight face while Selly asks increasingly personal questions about his lifestyle. The session ends when a high-energy reaction breaks the tension after a surprising truth is revealed.

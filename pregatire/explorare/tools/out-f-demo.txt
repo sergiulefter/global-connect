@@ -1,0 +1,621 @@
+{"source":"neon","dataVersion":8,"date":"2026-12-18","talents":118}
+
+======== conversație ========
+{
+ "question": "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 6903,
+ "modelCalls": [
+  {
+   "ms": 6860,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_a_fost_o_gluma\",\n  \"periodStart\": \"2027-01-01\",\n  \"periodEnd\": \"2027-01-31\",\n  \"roles\": [\n    \"guest\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "project",
+  "anchorId": "prj_a_fost_o_gluma",
+  "periodStart": "2027-01-01",
+  "periodEnd": "2027-01-31",
+  "roles": [
+   "guest"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "A fost o Glumă cu Bordea și Micutzu",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Drăcea",
+    "score": 71,
+    "reasons": "audience:8/undefined connection:12/undefined skills:11/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_dracea\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "BRomania",
+    "score": 69,
+    "reasons": "audience:8/undefined connection:12/undefined skills:4/undefined roles:15/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "over_budget,recent_collaboration",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_bromania\",\"toId\":\"tal_micutzu\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_teambuilding_2\"]}"
+    ]
+   },
+   {
+    "members": "Mădălin Cîrje (ext)",
+    "score": 69,
+    "reasons": "audience:13/undefined connection:12/undefined skills:4/undefined roles:15/undefined genre:10/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_madalin_cirje\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_afg_ep58_schimbari_mari\"]}"
+    ]
+   },
+   {
+    "members": "Codin Maticiuc (ext)",
+    "score": 69,
+    "reasons": "audience:10/undefined connection:20/undefined skills:4/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_codin_maticiuc\",\"toId\":\"tal_micutzu\",\"distance\":2,\"viaTalentId\":\"tal_bromania\",\"projectIds\":[\"prj_miami_bici_2\",\"prj_teambuilding_2\"]}"
+    ]
+   },
+   {
+    "members": "George Tănase",
+    "score": 67,
+    "reasons": "audience:4/undefined connection:12/undefined skills:11/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "over_budget",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_george_tanase\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_iumor_s14_ep07\"]}"
+    ]
+   },
+   {
+    "members": "Adrian Nicolae (ext)",
+    "score": 67,
+    "reasons": "audience:20/undefined connection:12/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_adrian_nicolae\",\"toId\":\"tal_micutzu\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_poligraf_micutzu_adrian_nicolae\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 7701,
+ "modelCalls": [
+  {
+   "ms": 7678,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_a_fost_o_gluma\",\n  \"periodStart\": \"2027-01-01\",\n  \"periodEnd\": \"2027-01-31\",\n  \"roles\": [\n    \"guest\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "project",
+  "anchorId": "prj_a_fost_o_gluma",
+  "periodStart": "2027-01-01",
+  "periodEnd": "2027-01-31",
+  "roles": [
+   "guest"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "A fost o Glumă cu Bordea și Micutzu",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Drăcea",
+    "score": 71,
+    "reasons": "audience:8/undefined connection:12/undefined skills:11/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_dracea\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "BRomania",
+    "score": 69,
+    "reasons": "audience:8/undefined connection:12/undefined skills:4/undefined roles:15/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "over_budget,recent_collaboration",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_bromania\",\"toId\":\"tal_micutzu\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_teambuilding_2\"]}"
+    ]
+   },
+   {
+    "members": "Mădălin Cîrje (ext)",
+    "score": 69,
+    "reasons": "audience:13/undefined connection:12/undefined skills:4/undefined roles:15/undefined genre:10/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_madalin_cirje\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_afg_ep58_schimbari_mari\"]}"
+    ]
+   },
+   {
+    "members": "Codin Maticiuc (ext)",
+    "score": 69,
+    "reasons": "audience:10/undefined connection:20/undefined skills:4/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_codin_maticiuc\",\"toId\":\"tal_micutzu\",\"distance\":2,\"viaTalentId\":\"tal_bromania\",\"projectIds\":[\"prj_miami_bici_2\",\"prj_teambuilding_2\"]}"
+    ]
+   },
+   {
+    "members": "George Tănase",
+    "score": 67,
+    "reasons": "audience:4/undefined connection:12/undefined skills:11/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "over_budget",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_george_tanase\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_iumor_s14_ep07\"]}"
+    ]
+   },
+   {
+    "members": "Adrian Nicolae (ext)",
+    "score": 67,
+    "reasons": "audience:20/undefined connection:12/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_adrian_nicolae\",\"toId\":\"tal_micutzu\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_poligraf_micutzu_adrian_nicolae\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+{
+ "question": "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?",
+ "current": {
+  "anchorType": "project",
+  "anchorId": "prj_a_fost_o_gluma",
+  "periodStart": "2027-01-01",
+  "periodEnd": "2027-01-31",
+  "roles": [
+   "guest"
+  ]
+ },
+ "preModelRoute": null,
+ "ms": 6804,
+ "modelCalls": [
+  {
+   "ms": 6781,
+   "status": 200,
+   "output": "{\"mode\":\"new\",\"anchorType\":\"project\",\"anchorId\":\"prj_a_fost_o_gluma\",\"periodStart\":\"2027-01-01\",\"periodEnd\":\"2027-01-31\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "project",
+  "anchorId": "prj_a_fost_o_gluma",
+  "periodStart": "2027-01-01",
+  "periodEnd": "2027-01-31",
+  "roles": [
+   "guest"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "A fost o Glumă cu Bordea și Micutzu",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Drăcea",
+    "score": 71,
+    "reasons": "audience:8/undefined connection:12/undefined skills:11/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_dracea\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "BRomania",
+    "score": 69,
+    "reasons": "audience:8/undefined connection:12/undefined skills:4/undefined roles:15/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "over_budget,recent_collaboration",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_bromania\",\"toId\":\"tal_micutzu\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_teambuilding_2\"]}"
+    ]
+   },
+   {
+    "members": "Mădălin Cîrje (ext)",
+    "score": 69,
+    "reasons": "audience:13/undefined connection:12/undefined skills:4/undefined roles:15/undefined genre:10/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_madalin_cirje\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_afg_ep58_schimbari_mari\"]}"
+    ]
+   },
+   {
+    "members": "Codin Maticiuc (ext)",
+    "score": 69,
+    "reasons": "audience:10/undefined connection:20/undefined skills:4/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_codin_maticiuc\",\"toId\":\"tal_micutzu\",\"distance\":2,\"viaTalentId\":\"tal_bromania\",\"projectIds\":[\"prj_miami_bici_2\",\"prj_teambuilding_2\"]}"
+    ]
+   },
+   {
+    "members": "George Tănase",
+    "score": 67,
+    "reasons": "audience:4/undefined connection:12/undefined skills:11/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "over_budget",
+    "unknowns": "",
+    "path": [
+     "{\"fromId\":\"tal_george_tanase\",\"toId\":\"tal_catalin_bordea\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_iumor_s14_ep07\"]}"
+    ]
+   },
+   {
+    "members": "Adrian Nicolae (ext)",
+    "score": 67,
+    "reasons": "audience:20/undefined connection:12/undefined roles:15/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing",
+    "path": [
+     "{\"fromId\":\"tal_adrian_nicolae\",\"toId\":\"tal_micutzu\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_poligraf_micutzu_adrian_nicolae\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Găsește trei oameni din divizii diferite, care n-au mai lucrat împreună, pentru un serial video.",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5594,
+ "modelCalls": [
+  {
+   "ms": 5581,
+   "status": 200,
+   "output": "```json\n{\n  \"groupSize\": 3,\n  \"differentDivisions\": true,\n  \"collaboration\": \"never_worked\",\n  \"projectType\": \"video_series\",\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "groupSize": 3,
+  "collaboration": "never_worked",
+  "differentDivisions": true,
+  "projectType": "video_series"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "groups",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Adi Istrate + Iorga (ext) + Iuliana Beregoi",
+    "score": 80,
+    "reasons": "audience:18/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:8/undefined experience:10/undefined platform:5/undefined home:3/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_adi_istrate\",\"toId\":\"tal_iorga\",\"distance\":2,\"viaTalentId\":\"tal_erika_isac\",\"projectIds\":[\"prj_poligraf_erika_isac_adi_istrate\",\"prj_buzz_house_1"
+    ]
+   },
+   {
+    "members": "Erika Isac + Ionuț Rusu + Theo Zeciu (ext)",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:3/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_ionut_rusu\",\"distance\":2,\"viaTalentId\":\"tal_costi_max\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_la_seral\"]}"
+    ]
+   },
+   {
+    "members": "Erika Isac + George Tănase + Theo Zeciu (ext)",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:3/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_george_tanase\",\"distance\":2,\"viaTalentId\":\"tal_selly\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_poligraf_ionut_rusu_george_ta"
+    ]
+   },
+   {
+    "members": "Erika Isac + Laura Giurcanu + Theo Zeciu (ext)",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:3/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_laura_giurcanu\",\"distance\":2,\"viaTalentId\":\"tal_costi_max\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_5gang_un_altfel_de_craci"
+    ]
+   },
+   {
+    "members": "Antonia + Connect-R (ext) + Mario Fresh",
+    "score": 79,
+    "reasons": "audience:15/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:3/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_antonia\",\"toId\":\"tal_connect_r\",\"distance\":2,\"viaTalentId\":\"tal_alex_velea\",\"projectIds\":[\"prj_poligraf_alex_velea_antonia\",\"prj_poligraf_smiley_"
+    ]
+   },
+   {
+    "members": "Albert NBN (ext) + Erika Isac + Gheboasă",
+    "score": 79,
+    "reasons": "audience:17/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:8/undefined experience:10/undefined platform:5/undefined home:3/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_albert_nbn\",\"toId\":\"tal_erika_isac\",\"distance\":2,\"viaTalentId\":\"tal_dracea\",\"projectIds\":[\"prj_buzz_house_2\",\"prj_buzz_house_1\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Pe cine putem propune pentru o campanie Brizzo Fizz?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 3607,
+ "modelCalls": [
+  {
+   "ms": 3594,
+   "status": 200,
+   "output": "```json\n{\"anchorType\":\"brand\",\"anchorId\":\"brd_brizzo_fizz\",\"unknownNames\":[]}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "brand",
+  "anchorId": "brd_brizzo_fizz"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "Brizzo Fizz",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 1,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Adi Istrate",
+    "score": 66,
+    "reasons": "audience:35/undefined connection:5/undefined skills:8/undefined roles:5/undefined genre:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Selly",
+    "score": 64,
+    "reasons": "audience:23/undefined connection:5/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Erika Isac",
+    "score": 64,
+    "reasons": "audience:23/undefined connection:5/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Gheboasă",
+    "score": 59,
+    "reasons": "audience:18/undefined connection:5/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Babasha",
+    "score": 54,
+    "reasons": "audience:23/undefined connection:5/undefined skills:8/undefined roles:5/undefined genre:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Cezara Cristescu",
+    "score": 54,
+    "reasons": "audience:23/undefined connection:5/undefined skills:8/undefined roles:5/undefined genre:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Pe ce piese apare Delia?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_delia",
+   "kind": "songs"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 5
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Cine ar merge invitat la Testul Poligraf?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5141,
+ "modelCalls": [
+  {
+   "ms": 5134,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_testul_poligraf\",\n  \"roles\": [\n    \"guest\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "project",
+  "anchorId": "prj_testul_poligraf",
+  "roles": [
+   "guest"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "TESTUL POLIGRAF (Detectorul de Minciuni)",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "iRaffael (iRaphahell) (ext)",
+    "score": 77,
+    "reasons": "audience:10/undefined connection:20/undefined skills:10/undefined roles:15/undefined genre:7/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing,availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_iraffael\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_theo_zeciu\",\"projectIds\":[\"prj_theo_zeciu_casa_bantuita\",\"prj_buzz_house_2\"]}"
+    ]
+   },
+   {
+    "members": "Adrian Pov",
+    "score": 72,
+    "reasons": "audience:5/undefined connection:20/undefined skills:5/undefined roles:15/undefined genre:7/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing,availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_adrian_pov\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_mariciu\",\"projectIds\":[\"prj_nefiltrat_adrian_pov\",\"prj_nefiltrat_selly\"]}"
+    ]
+   },
+   {
+    "members": "Sânziana Negru (ext)",
+    "score": 71,
+    "reasons": "audience:4/undefined connection:20/undefined skills:10/undefined roles:15/undefined genre:7/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing,availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_sanziana_negru\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_alexia_eram\",\"projectIds\":[\"prj_america_express_drumul_soarelui\",\"prj_poligraf"
+    ]
+   },
+   {
+    "members": "xSlayder (ext)",
+    "score": 69,
+    "reasons": "audience:7/undefined connection:20/undefined skills:5/undefined roles:15/undefined genre:7/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "fee_missing,availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_xslayder\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_theo_zeciu\",\"projectIds\":[\"prj_theo_zeciu_casa_bantuita\",\"prj_buzz_house_2\"]}"
+    ]
+   },
+   {
+    "members": "Cătălin Bordea",
+    "score": 65,
+    "reasons": "connection:20/undefined skills:10/undefined roles:15/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_catalin_bordea\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_george_tanase\",\"projectIds\":[\"prj_iumor_s14_ep07\",\"prj_poligraf_ionut_rusu_geo"
+    ]
+   },
+   {
+    "members": "Irina Deaconescu",
+    "score": 60,
+    "reasons": "audience:5/undefined connection:12/undefined skills:5/undefined roles:15/undefined genre:3/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_irina_deaconescu\",\"toId\":\"tal_selly\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}

@@ -1,0 +1,794 @@
+{"source":"neon","dataVersion":8,"date":"2026-12-18","talents":118}
+
+======== conversație ========
+{
+ "question": "n ce proiecte au colaborat Smiley și Connect-R și ce rol a avut fiecare?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 7698,
+ "modelCalls": [
+  {
+   "ms": 7661,
+   "status": 200,
+   "output": "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"and\": [\n      {\n        \"history\": {\n          \"withTalentId\": \"tal_smiley\"\n        }\n      },\n      {\n        \"history\": {\n          \"withTalentId\": \"tal_connect_r\"\n        }\n      }\n    ]\n  },\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "intent": "facts",
+  "condition": {
+   "and": [
+    {
+     "history": {
+      "withTalentId": "tal_smiley"
+     }
+    },
+    {
+     "history": {
+      "withTalentId": "tal_connect_r"
+     }
+    }
+   ]
+  },
+  "resultType": "people"
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "facts": {
+   "count": 28,
+   "first": [
+    "Albert NBN (1 credite)",
+    "Alex Velea (9 credite)",
+    "Alina Eremia (3 credite)",
+    "Andra (2 credite)",
+    "Andrei Bănuță (2 credite)",
+    "Antonia (3 credite)",
+    "Bvcovia (1 credite)",
+    "Deliric (1 credite)"
+   ]
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "care ar fi următorii invitați pentru seria «minte-mă frumos»",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 4893,
+ "modelCalls": [
+  {
+   "ms": 4880,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_minte_ma_frumos_selly\",\n  \"roles\": [\n    \"guest\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "project",
+  "anchorId": "prj_minte_ma_frumos_selly",
+  "roles": [
+   "guest"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "Minte-mă frumos · Ediții cu Adrian Elicopter",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Adrian Pov",
+    "score": 71,
+    "reasons": "audience:10/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_adrian_pov\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_mariciu\",\"projectIds\":[\"prj_nefiltrat_adrian_pov\",\"prj_nefiltrat_selly\"]}"
+    ]
+   },
+   {
+    "members": "iRaffael (iRaphahell) (ext)",
+    "score": 66,
+    "reasons": "audience:10/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_iraffael\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_theo_zeciu\",\"projectIds\":[\"prj_theo_zeciu_casa_bantuita\",\"prj_buzz_house_2\"]}"
+    ]
+   },
+   {
+    "members": "xSlayder (ext)",
+    "score": 66,
+    "reasons": "audience:10/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_xslayder\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_theo_zeciu\",\"projectIds\":[\"prj_theo_zeciu_casa_bantuita\",\"prj_buzz_house_2\"]}"
+    ]
+   },
+   {
+    "members": "Cătălin Bordea",
+    "score": 66,
+    "reasons": "audience:10/undefined connection:20/undefined skills:8/undefined roles:8/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_catalin_bordea\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_george_tanase\",\"projectIds\":[\"prj_iumor_s14_ep07\",\"prj_poligraf_ionut_rusu_geo"
+    ]
+   },
+   {
+    "members": "Radu Bucălae (ext)",
+    "score": 66,
+    "reasons": "audience:10/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_radu_bucalae\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_micutzu\",\"projectIds\":[\"prj_afg_ep01\",\"prj_mcn_2024_ep11\"]}"
+    ]
+   },
+   {
+    "members": "Dan Badea",
+    "score": 66,
+    "reasons": "audience:10/undefined connection:20/undefined skills:8/undefined roles:8/undefined experience:10/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_dan_badea\",\"toId\":\"tal_selly\",\"distance\":2,\"viaTalentId\":\"tal_irina_deaconescu\",\"projectIds\":[\"prj_la_seral\",\"prj_5gang_un_altfel_de_craciun\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "care 3 persoane s-ar potrivi pentru o serie nouă pe youtube de comedie",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5844,
+ "modelCalls": [
+  {
+   "ms": 5834,
+   "status": 200,
+   "output": "```json\n{\n  \"resultType\": \"people\",\n  \"projectType\": \"video_series\",\n  \"platforms\": [\n    \"youtube\"\n  ],\n  \"genreIds\": [\n    \"gen_comedy\"\n  ],\n  \"limit\": 3,\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "resultType": "people",
+  "genreIds": [
+   "gen_comedy"
+  ],
+  "platforms": [
+   "youtube"
+  ],
+  "projectType": "video_series",
+  "limit": 3
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "BRomania",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Ionuț Rusu",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "George Tănase",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   }
+  ],
+  "total": 3,
+  "tiesAtTop": 3
+ }
+}
+{
+ "question": "se potrivesc împreună?",
+ "current": {
+  "resultType": "people",
+  "genreIds": [
+   "gen_comedy"
+  ],
+  "platforms": [
+   "youtube"
+  ],
+  "projectType": "video_series",
+  "limit": 3
+ },
+ "preModelRoute": null,
+ "ms": 5353,
+ "modelCalls": [
+  {
+   "ms": 3021,
+   "status": 200,
+   "output": "```json\n{\"mode\":\"refine\",\"resultType\":\"groups\",\"groupSize\":3,\"simultaneous\":true,\"unknownNames\":[]}\n```"
+  },
+  {
+   "ms": 2324,
+   "status": 200,
+   "output": "{\"mode\":\"refine\",\"resultType\":\"groups\",\"groupSize\":3,\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "groupSize": 3,
+  "genreIds": [
+   "gen_comedy"
+  ],
+  "platforms": [
+   "youtube"
+  ],
+  "projectType": "video_series",
+  "limit": 3
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "groups",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Ionuț Rusu + Mihai Bobonete (ext) + Nelu Cortea (ext)",
+    "score": 83,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:2/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_ionut_rusu\",\"toId\":\"tal_mihai_bobonete\",\"distance\":2,\"viaTalentId\":\"tal_catalin_bordea\",\"projectIds\":[\"prj_iumor_s14_ep08\",\"prj_da_bravo_ep_97\"]}"
+    ]
+   },
+   {
+    "members": "George Tănase + Mihai Bobonete (ext) + Nelu Cortea (ext)",
+    "score": 83,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:2/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_george_tanase\",\"toId\":\"tal_mihai_bobonete\",\"distance\":2,\"viaTalentId\":\"tal_catalin_bordea\",\"projectIds\":[\"prj_iumor_s14_ep07\",\"prj_da_bravo_ep_97"
+    ]
+   },
+   {
+    "members": "Dan Frînculescu (ext) + Ionuț Rusu + Mihai Bobonete (ext)",
+    "score": 83,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:10/undefined platform:5/undefined home:2/undefined",
+    "risks": "reach_gap,reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_dan_frinculescu\",\"toId\":\"tal_ionut_rusu\",\"distance\":2,\"viaTalentId\":\"tal_catalin_bordea\",\"projectIds\":[\"prj_afg_ep62\",\"prj_iumor_s14_ep08\"]}"
+    ]
+   }
+  ],
+  "total": 3,
+  "tiesAtTop": 3
+ }
+}
+
+======== conversație ========
+{
+ "question": "Am nevoie de cineva pentru o campanie de vară",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 1505,
+ "modelCalls": [
+  {
+   "ms": 1500,
+   "status": 200,
+   "output": "{\"projectType\":\"brand_campaign\",\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "projectType": "brand_campaign"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "groups",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Erika Isac + Killa Fonic",
+    "score": 88,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_killa_fonic\",\"distance\":2,\"viaTalentId\":\"tal_sickotoy\",\"projectIds\":[\"prj_ratat\",\"prj_killa_carlas_bambolina\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + INNA",
+    "score": 86,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_the_motans\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_the_motans_tare\"]}"
+    ]
+   },
+   {
+    "members": "Erika Isac + Ionuț Rusu",
+    "score": 85,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:2/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_ionut_rusu\",\"distance\":2,\"viaTalentId\":\"tal_costi_max\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_la_seral\"]}"
+    ]
+   },
+   {
+    "members": "INNA + Nicole Cherry",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_inna\",\"toId\":\"tal_nicole_cherry\",\"distance\":2,\"viaTalentId\":\"tal_carlas_dreams\",\"projectIds\":[\"prj_carlas_inna_pohui\",\"prj_nicole_carlas_din_cauz"
+    ]
+   },
+   {
+    "members": "DOMINO + INNA",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_domino\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_eva_timush\",\"projectIds\":[\"prj_eva_unde_esti_acum\",\"prj_bad_girls\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + Carla's Dreams",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_carlas_dreams\",\"distance\":2,\"viaTalentId\":\"tal_bogdan_paun\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_irina_carl"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "cu cine ar putea face inna o piesa? prefer pe cineva cu care nu a mai lucrat",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5004,
+ "modelCalls": [
+  {
+   "ms": 4998,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_inna\",\n  \"resultType\": \"people\",\n  \"projectType\": \"song\",\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "talent",
+  "anchorId": "tal_inna",
+  "collaboration": "never_worked",
+  "projectType": "song"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "INNA",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "DOMINO",
+    "score": 83,
+    "reasons": "audience:15/undefined connection:15/undefined skills:10/undefined roles:8/undefined genre:20/undefined experience:5/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_domino\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_eva_timush\",\"projectIds\":[\"prj_eva_unde_esti_acum\",\"prj_bad_girls\"]}"
+    ]
+   },
+   {
+    "members": "Alex Velea",
+    "score": 80,
+    "reasons": "audience:12/undefined connection:15/undefined skills:10/undefined roles:8/undefined genre:20/undefined experience:5/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alex_velea\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_antonia\",\"projectIds\":[\"prj_poligraf_alex_velea_antonia\",\"prj_bad_girls\"]}"
+    ]
+   },
+   {
+    "members": "Nicole Cherry",
+    "score": 78,
+    "reasons": "audience:15/undefined connection:15/undefined skills:10/undefined roles:8/undefined genre:20/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_nicole_cherry\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_carlas_dreams\",\"projectIds\":[\"prj_nicole_carlas_din_cauza_ta\",\"prj_carlas_inna_p"
+    ]
+   },
+   {
+    "members": "rareș",
+    "score": 76,
+    "reasons": "audience:8/undefined connection:15/undefined skills:10/undefined roles:8/undefined genre:20/undefined experience:5/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_rares\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_david_ciente\",\"projectIds\":[\"prj_nicole_rares_noptile\",\"prj_inna_ra\"]}"
+    ]
+   },
+   {
+    "members": "Zodier",
+    "score": 76,
+    "reasons": "audience:8/undefined connection:15/undefined skills:10/undefined roles:8/undefined genre:20/undefined experience:5/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_zodier\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_the_motans\",\"projectIds\":[\"prj_zodier_the_motans_telefonul\",\"prj_the_motans_tare\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia",
+    "score": 75,
+    "reasons": "audience:15/undefined connection:15/undefined skills:10/undefined roles:8/undefined genre:12/undefined experience:5/undefined platform:5/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_the_motans\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_the_motans_tare\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Un featuring pentru MIRA, dar nu trap.",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 10144,
+ "modelCalls": [
+  {
+   "ms": 6078,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_mira\",\n  \"resultType\": \"people\",\n  \"projectType\": \"song\",\n  \"roles\": [\n    \"featured\"\n  ],\n  \"excludeGenreIds\": [\n    \"gen_trap\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  },
+  {
+   "ms": 4054,
+   "status": 200,
+   "output": "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"roles\":[\"featured\"],\"condition\":{\"not\":{\"field\":\"genreIds\",\"value\":\"gen_trap\"}},\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "condition": {
+   "not": {
+    "field": "genreIds",
+    "value": "gen_trap"
+   }
+  },
+  "anchorType": "talent",
+  "anchorId": "tal_mira",
+  "roles": [
+   "featured"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "MIRA",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Alina Eremia",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_alina_mario_ai_fost\",\"prj_mira_deziubeste_ma\"]}"
+    ]
+   },
+   {
+    "members": "Ștefania",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_stefania\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste_m"
+    ]
+   },
+   {
+    "members": "Laura Giurcanu",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_laura_giurcanu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "Olivia Addams",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_olivia_addams\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_bvcovia\",\"projectIds\":[\"prj_olivia_sa_nu_ma_poti_uita\",\"prj_mira_bye_bye\"]}"
+    ]
+   },
+   {
+    "members": "Alex Velea",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alex_velea\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste"
+    ]
+   },
+   {
+    "members": "Irina Deaconescu",
+    "score": 72,
+    "reasons": "audience:13/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_irina_deaconescu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 4
+ }
+}
+
+======== conversație ========
+{
+ "question": "Propune o idee de videoclip pentru Delia și The Motans",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 6124,
+ "modelCalls": [
+  {
+   "ms": 6108,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_delia\",\n  \"additionalTalentIds\": [\n    \"tal_the_motans\"\n  ],\n  \"resultType\": \"ideas\",\n  \"projectType\": \"music_video\",\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "anchorType": "talent",
+  "anchorId": "tal_delia",
+  "additionalTalentIds": [
+   "tal_the_motans"
+  ],
+  "resultType": "ideas",
+  "projectType": "music_video"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "ideas",
+  "anchor": "Delia",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Delia (ext) + The Motans",
+    "score": 66,
+    "reasons": "audience:6/undefined connection:9/undefined skills:10/undefined roles:8/undefined genre:20/undefined experience:5/undefined platform:5/undefined home:3/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_delia\",\"toId\":\"tal_the_motans\",\"distance\":1,\"viaTalentId\":null,\"projectIds\":[\"prj_delia_ramai\"]}"
+    ]
+   }
+  ],
+  "total": 1,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Pe ce piese apare Delia?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_delia",
+   "kind": "songs"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 5
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Cine a fost invitat la Testul Poligraf de mai multe ori?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 6585,
+ "modelCalls": [
+  {
+   "ms": 6575,
+   "status": 200,
+   "output": "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"projectId\": \"prj_testul_poligraf\",\n      \"scope\": \"descendants\",\n      \"roles\": [\n        \"guest\"\n      ],\n      \"min\": 2\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "intent": "facts",
+  "condition": {
+   "history": {
+    "projectId": "prj_testul_poligraf",
+    "scope": "descendants",
+    "roles": [
+     "guest"
+    ],
+    "min": 2
+   }
+  },
+  "resultType": "people"
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "facts": {
+   "count": 10,
+   "first": [
+    "Adrian Elicopter (2 credite)",
+    "Albert NBN (3 credite)",
+    "Alex Velea (2 credite)",
+    "Antonia (2 credite)",
+    "Codin Maticiuc (2 credite)",
+    "Costi Max (2 credite)",
+    "Drăcea (2 credite)",
+    "Gheboasă (3 credite)"
+   ]
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Fă-mi un plan de campanie.",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Fă-mi un plan de campanie."
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "cat costa inna",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "cat costa inna"
+  ]
+ }
+}

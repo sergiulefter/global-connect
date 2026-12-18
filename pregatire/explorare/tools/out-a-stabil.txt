@@ -1,0 +1,970 @@
+{"source":"neon","dataVersion":8,"date":"2026-12-18","talents":118}
+
+======== conversație ========
+{
+ "question": "Am nevoie de cineva pentru o campanie de vară",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 1885,
+ "modelCalls": [
+  {
+   "ms": 1837,
+   "status": 200,
+   "output": "{\"projectType\":\"brand_campaign\",\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "projectType": "brand_campaign"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "groups",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Erika Isac + Killa Fonic",
+    "score": 88,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_killa_fonic\",\"distance\":2,\"viaTalentId\":\"tal_sickotoy\",\"projectIds\":[\"prj_ratat\",\"prj_killa_carlas_bambolina\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + INNA",
+    "score": 86,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_the_motans\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_the_motans_tare\"]}"
+    ]
+   },
+   {
+    "members": "Erika Isac + Ionuț Rusu",
+    "score": 85,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:2/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_ionut_rusu\",\"distance\":2,\"viaTalentId\":\"tal_costi_max\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_la_seral\"]}"
+    ]
+   },
+   {
+    "members": "INNA + Nicole Cherry",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_inna\",\"toId\":\"tal_nicole_cherry\",\"distance\":2,\"viaTalentId\":\"tal_carlas_dreams\",\"projectIds\":[\"prj_carlas_inna_pohui\",\"prj_nicole_carlas_din_cauz"
+    ]
+   },
+   {
+    "members": "DOMINO + INNA",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_domino\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_eva_timush\",\"projectIds\":[\"prj_eva_unde_esti_acum\",\"prj_bad_girls\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + Carla's Dreams",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_carlas_dreams\",\"distance\":2,\"viaTalentId\":\"tal_bogdan_paun\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_irina_carl"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Am nevoie de cineva pentru o campanie de vară",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 1622,
+ "modelCalls": [
+  {
+   "ms": 1610,
+   "status": 200,
+   "output": "{\"projectType\":\"brand_campaign\",\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "projectType": "brand_campaign"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "groups",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Erika Isac + Killa Fonic",
+    "score": 88,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_killa_fonic\",\"distance\":2,\"viaTalentId\":\"tal_sickotoy\",\"projectIds\":[\"prj_ratat\",\"prj_killa_carlas_bambolina\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + INNA",
+    "score": 86,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_the_motans\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_the_motans_tare\"]}"
+    ]
+   },
+   {
+    "members": "Erika Isac + Ionuț Rusu",
+    "score": 85,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:2/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_ionut_rusu\",\"distance\":2,\"viaTalentId\":\"tal_costi_max\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_la_seral\"]}"
+    ]
+   },
+   {
+    "members": "INNA + Nicole Cherry",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_inna\",\"toId\":\"tal_nicole_cherry\",\"distance\":2,\"viaTalentId\":\"tal_carlas_dreams\",\"projectIds\":[\"prj_carlas_inna_pohui\",\"prj_nicole_carlas_din_cauz"
+    ]
+   },
+   {
+    "members": "DOMINO + INNA",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_domino\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_eva_timush\",\"projectIds\":[\"prj_eva_unde_esti_acum\",\"prj_bad_girls\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + Carla's Dreams",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_carlas_dreams\",\"distance\":2,\"viaTalentId\":\"tal_bogdan_paun\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_irina_carl"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Am nevoie de cineva pentru o campanie de vară",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 1204,
+ "modelCalls": [
+  {
+   "ms": 1197,
+   "status": 200,
+   "output": "{\"projectType\":\"brand_campaign\",\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "projectType": "brand_campaign"
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "groups",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Erika Isac + Killa Fonic",
+    "score": 88,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_killa_fonic\",\"distance\":2,\"viaTalentId\":\"tal_sickotoy\",\"projectIds\":[\"prj_ratat\",\"prj_killa_carlas_bambolina\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + INNA",
+    "score": 86,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:3/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_the_motans\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_the_motans_tare\"]}"
+    ]
+   },
+   {
+    "members": "Erika Isac + Ionuț Rusu",
+    "score": 85,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:2/undefined experience:10/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_erika_isac\",\"toId\":\"tal_ionut_rusu\",\"distance\":2,\"viaTalentId\":\"tal_costi_max\",\"projectIds\":[\"prj_buzz_house_1\",\"prj_la_seral\"]}"
+    ]
+   },
+   {
+    "members": "INNA + Nicole Cherry",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_inna\",\"toId\":\"tal_nicole_cherry\",\"distance\":2,\"viaTalentId\":\"tal_carlas_dreams\",\"projectIds\":[\"prj_carlas_inna_pohui\",\"prj_nicole_carlas_din_cauz"
+    ]
+   },
+   {
+    "members": "DOMINO + INNA",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "reach_gap",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_domino\",\"toId\":\"tal_inna\",\"distance\":2,\"viaTalentId\":\"tal_eva_timush\",\"projectIds\":[\"prj_eva_unde_esti_acum\",\"prj_bad_girls\"]}"
+    ]
+   },
+   {
+    "members": "Alina Eremia + Carla's Dreams",
+    "score": 83,
+    "reasons": "audience:35/undefined connection:10/undefined skills:8/undefined roles:5/undefined genre:5/undefined experience:5/undefined platform:10/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_carlas_dreams\",\"distance\":2,\"viaTalentId\":\"tal_bogdan_paun\",\"projectIds\":[\"prj_motans_alina_din_trecut\",\"prj_irina_carl"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 1
+ }
+}
+
+======== conversație ========
+{
+ "question": "Un featuring pentru MIRA, dar nu trap.",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 10027,
+ "modelCalls": [
+  {
+   "ms": 5960,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_mira\",\n  \"resultType\": \"people\",\n  \"projectType\": \"song\",\n  \"roles\": [\n    \"featured\"\n  ],\n  \"excludeGenreIds\": [\n    \"gen_trap\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  },
+  {
+   "ms": 4031,
+   "status": 200,
+   "output": "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"roles\":[\"featured\"],\"condition\":{\"not\":{\"field\":\"genreIds\",\"value\":\"gen_trap\"}},\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "condition": {
+   "not": {
+    "field": "genreIds",
+    "value": "gen_trap"
+   }
+  },
+  "anchorType": "talent",
+  "anchorId": "tal_mira",
+  "roles": [
+   "featured"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "MIRA",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Alina Eremia",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_alina_mario_ai_fost\",\"prj_mira_deziubeste_ma\"]}"
+    ]
+   },
+   {
+    "members": "Ștefania",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_stefania\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste_m"
+    ]
+   },
+   {
+    "members": "Laura Giurcanu",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_laura_giurcanu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "Olivia Addams",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_olivia_addams\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_bvcovia\",\"projectIds\":[\"prj_olivia_sa_nu_ma_poti_uita\",\"prj_mira_bye_bye\"]}"
+    ]
+   },
+   {
+    "members": "Alex Velea",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alex_velea\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste"
+    ]
+   },
+   {
+    "members": "Irina Deaconescu",
+    "score": 72,
+    "reasons": "audience:13/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_irina_deaconescu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 4
+ }
+}
+
+======== conversație ========
+{
+ "question": "Un featuring pentru MIRA, dar nu trap.",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 10354,
+ "modelCalls": [
+  {
+   "ms": 6575,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_mira\",\n  \"resultType\": \"people\",\n  \"projectType\": \"song\",\n  \"roles\": [\n    \"featured\"\n  ],\n  \"excludeGenreIds\": [\n    \"gen_trap\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  },
+  {
+   "ms": 3756,
+   "status": 200,
+   "output": "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"roles\":[\"featured\"],\"condition\":{\"not\":{\"field\":\"genreIds\",\"value\":\"gen_trap\"}},\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "condition": {
+   "not": {
+    "field": "genreIds",
+    "value": "gen_trap"
+   }
+  },
+  "anchorType": "talent",
+  "anchorId": "tal_mira",
+  "roles": [
+   "featured"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "MIRA",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Alina Eremia",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_alina_mario_ai_fost\",\"prj_mira_deziubeste_ma\"]}"
+    ]
+   },
+   {
+    "members": "Ștefania",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_stefania\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste_m"
+    ]
+   },
+   {
+    "members": "Laura Giurcanu",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_laura_giurcanu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "Olivia Addams",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_olivia_addams\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_bvcovia\",\"projectIds\":[\"prj_olivia_sa_nu_ma_poti_uita\",\"prj_mira_bye_bye\"]}"
+    ]
+   },
+   {
+    "members": "Alex Velea",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alex_velea\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste"
+    ]
+   },
+   {
+    "members": "Irina Deaconescu",
+    "score": 72,
+    "reasons": "audience:13/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_irina_deaconescu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 4
+ }
+}
+
+======== conversație ========
+{
+ "question": "Un featuring pentru MIRA, dar nu trap.",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 9647,
+ "modelCalls": [
+  {
+   "ms": 5899,
+   "status": 200,
+   "output": "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_mira\",\n  \"resultType\": \"people\",\n  \"projectType\": \"song\",\n  \"roles\": [\n    \"featured\"\n  ],\n  \"excludeGenreIds\": [\n    \"gen_trap\"\n  ],\n  \"unknownNames\": []\n}\n```"
+  },
+  {
+   "ms": 3733,
+   "status": 200,
+   "output": "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"roles\":[\"featured\"],\"condition\":{\"not\":{\"field\":\"genreIds\",\"value\":\"gen_trap\"}},\"unknownNames\":[]}"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "condition": {
+   "not": {
+    "field": "genreIds",
+    "value": "gen_trap"
+   }
+  },
+  "anchorType": "talent",
+  "anchorId": "tal_mira",
+  "roles": [
+   "featured"
+  ]
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": "MIRA",
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "Alina Eremia",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alina_eremia\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_alina_mario_ai_fost\",\"prj_mira_deziubeste_ma\"]}"
+    ]
+   },
+   {
+    "members": "Ștefania",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_stefania\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste_m"
+    ]
+   },
+   {
+    "members": "Laura Giurcanu",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_laura_giurcanu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   },
+   {
+    "members": "Olivia Addams",
+    "score": 84,
+    "reasons": "audience:25/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_olivia_addams\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_bvcovia\",\"projectIds\":[\"prj_olivia_sa_nu_ma_poti_uita\",\"prj_mira_bye_bye\"]}"
+    ]
+   },
+   {
+    "members": "Alex Velea",
+    "score": 79,
+    "reasons": "audience:20/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_alex_velea\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_mario_fresh\",\"projectIds\":[\"prj_asia_express_drumul_comorilor\",\"prj_mira_deziubeste"
+    ]
+   },
+   {
+    "members": "Irina Deaconescu",
+    "score": 72,
+    "reasons": "audience:13/undefined connection:20/undefined skills:8/undefined roles:8/undefined genre:10/undefined experience:3/undefined platform:5/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": [
+     "{\"fromId\":\"tal_irina_deaconescu\",\"toId\":\"tal_mira\",\"distance\":2,\"viaTalentId\":\"tal_dorian_popa\",\"projectIds\":[\"prj_5gang_un_altfel_de_craciun\",\"prj_mentorii\"]}"
+    ]
+   }
+  ],
+  "total": 10,
+  "tiesAtTop": 4
+ }
+}
+
+======== conversație ========
+{
+ "question": "care 3 persoane s-ar potrivi pentru o serie nouă pe youtube de comedie",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5651,
+ "modelCalls": [
+  {
+   "ms": 5642,
+   "status": 200,
+   "output": "```json\n{\n  \"resultType\": \"people\",\n  \"projectType\": \"video_series\",\n  \"platforms\": [\n    \"youtube\"\n  ],\n  \"genreIds\": [\n    \"gen_comedy\"\n  ],\n  \"limit\": 3,\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "resultType": "people",
+  "genreIds": [
+   "gen_comedy"
+  ],
+  "platforms": [
+   "youtube"
+  ],
+  "projectType": "video_series",
+  "limit": 3
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "BRomania",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Ionuț Rusu",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "George Tănase",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   }
+  ],
+  "total": 3,
+  "tiesAtTop": 3
+ }
+}
+
+======== conversație ========
+{
+ "question": "care 3 persoane s-ar potrivi pentru o serie nouă pe youtube de comedie",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5375,
+ "modelCalls": [
+  {
+   "ms": 5369,
+   "status": 200,
+   "output": "```json\n{\n  \"resultType\": \"people\",\n  \"projectType\": \"video_series\",\n  \"platforms\": [\n    \"youtube\"\n  ],\n  \"genreIds\": [\n    \"gen_comedy\"\n  ],\n  \"limit\": 3,\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "resultType": "people",
+  "genreIds": [
+   "gen_comedy"
+  ],
+  "platforms": [
+   "youtube"
+  ],
+  "projectType": "video_series",
+  "limit": 3
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "BRomania",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Ionuț Rusu",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "George Tănase",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   }
+  ],
+  "total": 3,
+  "tiesAtTop": 3
+ }
+}
+
+======== conversație ========
+{
+ "question": "care 3 persoane s-ar potrivi pentru o serie nouă pe youtube de comedie",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 5222,
+ "modelCalls": [
+  {
+   "ms": 5215,
+   "status": 200,
+   "output": "```json\n{\n  \"resultType\": \"people\",\n  \"projectType\": \"video_series\",\n  \"platforms\": [\n    \"youtube\"\n  ],\n  \"genreIds\": [\n    \"gen_comedy\"\n  ],\n  \"limit\": 3,\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "resultType": "people",
+  "genreIds": [
+   "gen_comedy"
+  ],
+  "platforms": [
+   "youtube"
+  ],
+  "projectType": "video_series",
+  "limit": 3
+ },
+ "engine": {
+  "intent": "rank",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "opportunities": [
+   {
+    "members": "BRomania",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "Ionuț Rusu",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   },
+   {
+    "members": "George Tănase",
+    "score": 59,
+    "reasons": "audience:10/undefined connection:10/undefined skills:8/undefined roles:8/undefined genre:5/undefined experience:10/undefined platform:3/undefined home:5/undefined",
+    "risks": "",
+    "unknowns": "availability_not_checked",
+    "path": []
+   }
+  ],
+  "total": 3,
+  "tiesAtTop": 3
+ }
+}
+
+======== conversație ========
+{
+ "question": "cu cine a lucrat Alex Velea anul ăsta?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 6544,
+ "modelCalls": [
+  {
+   "ms": 6533,
+   "status": 200,
+   "output": "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"from\": \"2026-01-01\",\n      \"to\": \"2026-12-31\"\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "intent": "facts",
+  "condition": {
+   "history": {
+    "withTalentId": "tal_alex_velea",
+    "from": "2026-01-01",
+    "to": "2026-12-31"
+   }
+  },
+  "resultType": "people"
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "facts": {
+   "count": 29,
+   "first": [
+    "Alina Eremia (1 credite)",
+    "Andrei Bănuță (1 credite)",
+    "Antonia (2 credite)",
+    "Babasha (2 credite)",
+    "Bvcovia (1 credite)",
+    "Carla's Dreams (1 credite)",
+    "Cătălin Bordea (1 credite)",
+    "Connect-R (3 credite)"
+   ]
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "cu cine a lucrat Alex Velea anul ăsta?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 6311,
+ "modelCalls": [
+  {
+   "ms": 6304,
+   "status": 200,
+   "output": "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"from\": \"2026-01-01\",\n      \"to\": \"2026-12-31\"\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "intent": "facts",
+  "condition": {
+   "history": {
+    "withTalentId": "tal_alex_velea",
+    "from": "2026-01-01",
+    "to": "2026-12-31"
+   }
+  },
+  "resultType": "people"
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "facts": {
+   "count": 29,
+   "first": [
+    "Alina Eremia (1 credite)",
+    "Andrei Bănuță (1 credite)",
+    "Antonia (2 credite)",
+    "Babasha (2 credite)",
+    "Bvcovia (1 credite)",
+    "Carla's Dreams (1 credite)",
+    "Cătălin Bordea (1 credite)",
+    "Connect-R (3 credite)"
+   ]
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "cu cine a lucrat Alex Velea anul ăsta?",
+ "current": null,
+ "preModelRoute": null,
+ "ms": 6294,
+ "modelCalls": [
+  {
+   "ms": 6287,
+   "status": 200,
+   "output": "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"from\": \"2026-01-01\",\n      \"to\": \"2026-12-31\"\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+  }
+ ],
+ "warnings": [],
+ "query": {
+  "intent": "facts",
+  "condition": {
+   "history": {
+    "withTalentId": "tal_alex_velea",
+    "from": "2026-01-01",
+    "to": "2026-12-31"
+   }
+  },
+  "resultType": "people"
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "people",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "facts": {
+   "count": 29,
+   "first": [
+    "Alina Eremia (1 credite)",
+    "Andrei Bănuță (1 credite)",
+    "Antonia (2 credite)",
+    "Babasha (2 credite)",
+    "Bvcovia (1 credite)",
+    "Carla's Dreams (1 credite)",
+    "Cătălin Bordea (1 credite)",
+    "Connect-R (3 credite)"
+   ]
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}

@@ -1,0 +1,33 @@
+turns 135
+fără model: 45  un apel: 72  două+ apeluri (retry): 18
+tură fără model (ms): n=30 min=1 med=2 p90=5 max=27
+tură cu 1 apel (ms): n=72 min=1045 med=5123 p90=6854 max=10428
+tură cu 2 apeluri (ms): n=18 min=4556 med=11013 p90=15593 max=25216
+un apel, doar modelul (ms): n=108 min=1042 med=5258 p90=7309 max=13562
+tură cu model, toate (ms): n=90 min=1045 med=5425 p90=11672 max=25216
+primul apel respins (ms): n=18 min=1617 med=6326 p90=10627 max=11628
+fracția din timpul total al turelor cu model care e apel respins: 21.3 %
+fracția turelor cu model care au retry: 20.0 %
+ture cu model peste 4000 ms: 68 din 90
+ture cu model peste 6000 ms: 33 din 90
+ture cu model peste 10000 ms: 13 din 90
+ture cu model peste 20000 ms: 1 din 90
+ture cu model peste 30000 ms: 0 din 90
+ture cu model peste 90000 ms: 0 din 90
+--- cele mai lente:
+25216 [11628, 13562] out-a-cazuri2.txt Caut trei invitați pentru BigBro Podcast, unul să fie cântăreț și ceil
+15593 [10627, 4955] out-a-cazuri1.txt Smiley și Alex Velea au cântat vreodată împreună?
+14734 [8925, 5750] out-a-cazuri1.txt ce au făcut împreună Delia și Smiley?
+14469 [7121, 7338] out-a-cazuri2.txt Un brand de bere vrea o campanie de vară cu doi artiști, pe cine propu
+14138 [8999, 5126] out-a-cazuri1.txt ce au facut impreuna INNA si Alex Velea
+12939 [7309, 5587] out-a-cazuri3.txt Un featuring pentru MIRA, dar nu trap.
+12771 [7080, 5673] out-a-cazuri3.txt fără cântat
+11759 [5471, 6275] out-a-cazuri2.txt Cine dintre ai noștri n-a apărut niciodată într-un podcast?
+--- statusuri non-200: []
+--- ture cu eroare AI (ai_invalid_output):
+14138 [8999, 5126] out-a-cazuri1.txt ce au facut impreuna INNA si Alex Velea
+14469 [7121, 7338] out-a-cazuri2.txt Un brand de bere vrea o campanie de vară cu doi artiști, pe cine propu
+25216 [11628, 13562] out-a-cazuri2.txt Caut trei invitați pentru BigBro Podcast, unul să fie cântăreț și ceil
+12771 [7080, 5673] out-a-cazuri3.txt fără cântat
+5476 [1617, 3851] out-a-cazuri3.txt doar unul singur, nu perechi
+11672 [7256, 4411] out-a-cazuri3.txt Am un brand de cosmetice, vreau două influencerițe pentru o campanie p

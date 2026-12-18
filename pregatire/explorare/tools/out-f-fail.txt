@@ -1,0 +1,10 @@
+A. port închis (conexiune refuzată)                37 ms | apeluri la server: - | ai_unreachable (HTTP 502) "The Model Provider could not be reached"
+B. server care nu răspunde (timeout 3 s)         3016 ms | apeluri la server: 1 | ai_timeout (HTTP 504) "No answer from the Model Provider within 3000 ms"
+C. HTTP 502 de la gateway                          17 ms | apeluri la server: 1 | ai_unreachable (HTTP 502) "The Model Provider answered with status 502"
+D. HTTP 200, pagină HTML (Funnel/login)            12 ms | apeluri la server: 2 | ai_invalid_output (HTTP 502) "The model's answer failed validation twice:"
+E. JSON invalid de două ori                        12 ms | apeluri la server: 2 | ai_invalid_output (HTTP 502) "The model's answer failed validation twice:"
+F. JSON invalid o dată, apoi valid (retry)         12 ms | apeluri la server: 2 | OK
+G. răspunde după 2.5 s (sub timeout)             2519 ms | apeluri la server: 1 | OK
+H. lent 2.5 s + invalid, apoi valid (retry)      5027 ms | apeluri la server: 2 | OK
+I. timeout la primul apel (nu se reîncearcă)     3004 ms | apeluri la server: 1 | ai_timeout (HTTP 504) "No answer from the Model Provider within 3000 ms"
+J. 202 preparing + manager (după 202 se poll)    2529 ms | apeluri la server: 3 | OK

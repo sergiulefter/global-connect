@@ -1,0 +1,638 @@
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Result Type, the goal, the language and today's date","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Anchor: kind and name, and for a Project its type, description and Open Roles","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > each member: name, type, Division, External or not, Genres, Audience Segments, Skills, Persona","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Fits Roles and the new audience","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Reasons that apply, without points, in two lists, each strongest first","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > a Reason that does not apply to the question is left out","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > names in place of counts: the Genres, Audience Segments and Platforms in common","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Connection Path with the names of its Talents and the titles of its Projects","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > a Talent Anchor comes with the same fields as a member","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Platforms of each member and of a Project Anchor","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Cei doi reiau refrenul piesei lor de succes.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: They reinterpret each other’s hits.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Fanii lor decid cine începe.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Cântă hiturile lor pe scenă.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Pornesc de la succesul piesei.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Their biggest hits open the show.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: They already have millions of followers.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: The song went viral.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: They bring their international festival following.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Her fans pick the ending.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Au deja o bază uriașă de fani.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: The song topped the charts.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries popularity claims on ordinary cards before caching the result: Concertul va deveni viral.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"checks title claims too: Hiturile lor","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"checks title claims too: Their chart-topping single","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"checks title claims too: Fanii lui Smiley","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a proposed action: Publicul alege ultima replică.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a proposed action: Se întorc în studioul de pe stradă.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a proposed action: Fanii aleg finalul.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a proposed action: They hit the first note.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a proposed action: They play the following verse.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a proposed action: The audience votes on the ending.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"retries Romanian prose for an English card while keeping Romanian names and titles","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Lasă muzica să răsoace.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Ei cântă acompaniamantul.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Un vers de meio-tempo.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Pe pe YouTube începe jocul.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the Platforms the idea may name: of the Query, else in common, else of the members, else of the Anchor, else none","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Intră în studio-ul gol.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > a planned Project is never given as work done","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Apare pe escenario.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Găsesc un hartă.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > a planned Project is no experience, no past collaboration Risk, and stays in an indirect path","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Se aude un înregistrare.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > each member's selected Projects, with type and Role, and never the Anchor Project","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > the words of a value in the language of the Pitch","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Apare o mesaj.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Descoperirea unei mesaje ascunse.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"returns a Romanian slip for correction: Cei doi reinterpretăază piesa.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"asks for a correction when a word has a duplicated ending: Semnul este greșitșit.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"asks for a correction when a word has a duplicated ending: The sound is repeatingting.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: the input ai.md lists > a group: every member, and the Reasons counted over pairs","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: what the model is never told > no Fee, no Budget amount, no Reach, no bio","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: what the model is never told > the Risk over_budget is named, without its Fee and its Budget","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"rejects a recycled title or lightly edited text for Altă idee","fakes":2,"scripted":4,"modelCalls":4}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: what the model is never told > names come from Active Data, not from the request","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: what the model is never told > the system message is the same for every card","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a pair for a Project Anchor > says the members would join the Project, and gives the Fits Roles per member","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a pair for a Project Anchor > gives what the Project shares with at least one member, never as shared by all members","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a pair for a Project Anchor > names only Segments the Project has and a member has","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a pair for a Project Anchor > a member with no Audience Segment is said to be unknown, and the overlap with the other is kept","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a pair for a Project Anchor > the connection line has the path between the members and each member's path to the host","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a pair for a Project Anchor > experience leaves the Project's own episodes out, as on the card","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a card that does not fit Active Data > a member that is no longer a Talent is not_found","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"the Pitch facts: a card that does not fit Active Data > any other id that is not in Active Data is invalid_request","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"rejects a recycled title or lightly edited text for Another idea","fakes":2,"scripted":4,"modelCalls":4}
+{"file":"pitchQuality.test.ts","name":"allows a targeted edit to keep the title and premise for Pe TikTok","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitchFacts.test.ts","name":"uses the verified group's acting experience to distinguish music video briefs","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"allows a targeted edit to keep the title and premise for Nu vreau altă idee, doar pe TikTok","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitchQuality.test.ts","name":"allows a targeted edit to keep the title and premise for Keep it on TikTok, not another idea","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitchFacts.test.ts","name":"surfaces relevant music ahead of repeated festival billing without inferring direct work","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"gives both shared releases and their reversed roles once, without future work or lineups","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"never caches a claim that fails both attempts","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"pitchFacts.test.ts","name":"gives Pitch the confirmed requirements for each assigned Talent without asserting alternatives","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"never gives Pitch a shared credit for tal_albert_nbn and tal_speak based on a montage or a series roster","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"never gives Pitch a shared credit for tal_alex_velea and tal_bromania based on a montage or a series roster","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"gives a joint performance and a broader search different starting points without overriding a requested format","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchFacts.test.ts","name":"protects the only individual vocal credit against newer production credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"keeps creative guidance stable across requests and varies it for independent pairs","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"varies the starting point between revisions while keeping the same Opportunity","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"retries a Pitch that returns prior guests to a series even when they appeared separately","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries ordinary ranked song cards for Pentru un videoclip pe YouTube, cei doi cântă pe rând. Refrenul revine la final.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries ordinary ranked song cards for They record a song for a YouTube video. They trade verses until the last chorus.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries ordinary ranked song cards for They complete a song started years ago. Both sing the chorus on YouTube.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"retries ordinary ranked song cards for Cei doi termină o piesă începută cu ani în urmă. Refrenul apare pe YouTube.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchQuality.test.ts","name":"varies the fictional premise across song partners and preserves the story on revision","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"rejects a malformed title or invented accolade The award-winning duo","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"rejects a malformed title or invented accolade Celebrele lor piese","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"rejects a malformed title or invented accolade The a studio","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"rejects a malformed title or invented accolade Piese pe de lataie","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchQuality.test.ts","name":"recognizes a rearranged idea even after changing the title and breaking trigrams","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"Pitch: the call > never pitches separate options as a single lineup","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"pitch.test.ts","name":"Pitch: the call > asks the fast model once and returns its Pitch, not cached","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitch.test.ts","name":"Pitch: the call > the body of the endpoint is the card as /api/opportunities returned it","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"Pitch: the cache > the same card, Query, Data Version and language is answered from memory","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitch.test.ts","name":"Pitch: the cache > another language, another Query or another Data Version is another Pitch","fakes":1,"scripted":4,"modelCalls":4}
+{"file":"pitch.test.ts","name":"Pitch: the cache > two requests for one card at the same time make one model call","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitch.test.ts","name":"Pitch: the cache > a failed call is not kept: the next request asks again","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"pitch.test.ts","name":"Pitch: what is refused before the model is asked > a dataVersion that is not the current one is invalid_request, also for a cached Pitch","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitch.test.ts","name":"Pitch: what is refused before the model is asked > a member that is no longer a Talent is not_found; an unknown id of the Query is invalid_request","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretCache.test.ts","name":"Interpret with fresh answers > shares only calls in progress when the setting is undefined","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > the lengths: title 60, text 700, and no other field","fakes":4,"scripted":8,"modelCalls":8}
+{"file":"interpretCache.test.ts","name":"Interpret with fresh answers > shares only calls in progress when the setting is false","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretCache.test.ts","name":"Interpret with fresh answers > shares only calls in progress when the setting is invalid","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretCache.test.ts","name":"Interpret with response caching enabled > shares the call and validation retry, then reuses the complete Query and warnings","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > the text has 2 to 5 sentences, in Romanian and in English","fakes":4,"scripted":8,"modelCalls":8}
+{"file":"interpretCache.test.ts","name":"Interpret with response caching enabled > shares a failed call but lets a later request try again","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"interpretCache.test.ts","name":"Interpret with response caching enabled > never keeps a timeout","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretCache.test.ts","name":"Interpret with response caching enabled > separates questions, dates, approvals and changed lists after a reset to the same Data Version","fakes":1,"scripted":0,"modelCalls":5}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > a number that is not among the facts goes back to the model; a small count of the idea does not","fakes":3,"scripted":6,"modelCalls":6}
+{"file":"interpretCache.test.ts","name":"Interpret with response caching enabled > each caller checks for an approval, even with an answer already in memory","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > a word about money goes back to the model, in either language","fakes":4,"scripted":8,"modelCalls":8}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > a name is not a word about money: Costi Max stays","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > the idea names a Platform the card allows, and no service the facts do not name","fakes":3,"scripted":5,"modelCalls":5}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > the verb live is not the Platform Live","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > a text that begins with Live sessions is not rejected because of the title before it","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > a Platform is a whole word: YouTubers is not YouTube, and TV or Live must be in the facts","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > next steps do not come back inside the text, in either language","fakes":4,"scripted":7,"modelCalls":7}
+{"file":"pitch.test.ts","name":"Pitch: what the model wrote is checked > twice wrong is ai_invalid_output","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitch.test.ts","name":"rejects unsupported Pitch claims even for small numbers in the message: A câștigat 73 de premii.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"rejects unsupported Pitch claims even for small numbers in the message: She has 73 awards.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"rejects unsupported Pitch claims even for small numbers in the message: Au 10 milioane de vizualizări.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"rejects unsupported Pitch claims even for small numbers in the message: The episode guarantees views.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"rejects unsupported Pitch claims even for small numbers in the message: Succesul e garantat.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitch.test.ts","name":"rejects unsupported Pitch claims even for small numbers in the message: Garantăm vizualizări.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCache.test.ts","name":"Interpret with response caching enabled > reuses only the 200 most recently used completed answers","fakes":1,"scripted":0,"modelCalls":202}
+{"file":"extract.test.ts","name":"Extract: the prompt > starts with the part that never changes, then the lists and dates of Interpret; the text is last in the user message","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: the prompt > holds what every prompt must: one JSON object, the fields and values, ids only from the lists, two examples","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"extract.test.ts","name":"Extract: the prompt > is the job extract: the fast model","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: from changes to Proposals > demo step 4: one Proposal with before, after, the fixed Source, the reason and the summary","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: from changes to Proposals > an empty list is a valid answer","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: from changes to Proposals > remove_unavailability: one Proposal per period of the Talent that ends today or later","fakes":2,"scripted":3,"modelCalls":2}
+{"file":"extract.test.ts","name":"Extract: from changes to Proposals > edit_talent: one field, with the value now in before; the summary in the language asked","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: from changes to Proposals > add_restriction and remove_restriction, whichever Talent is named first","fakes":2,"scripted":4,"modelCalls":2}
+{"file":"extract.test.ts","name":"Extract: from changes to Proposals > add_talent, remove_talent and add_project","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: what is dropped and what goes back to the model > a change that points to a record that does not exist is dropped; the others stay","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: what is dropped and what goes back to the model > a value that is already set, and a new Talent whose name is taken, are dropped","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"extract.test.ts","name":"Extract: what is dropped and what goes back to the model > a change that is not well formed goes back to the model once, then is ai_invalid_output","fakes":7,"scripted":14,"modelCalls":14}
+{"file":"extract.test.ts","name":"Extract: what is dropped and what goes back to the model > an answer that is not the object asked for is refused","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"extract.test.ts","name":"does not erase full periods when the source says George Tănase este din nou disponibil doar pe 1 martie 2027.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"does not erase full periods when the source says George Tănase e disponibil din nou mâine.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"does not erase full periods when the source says George Tănase is available again on Friday.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"does not erase full periods when the source says George Tănase is available again?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"does not erase full periods when the source says George Tănase is available again. Only on Friday.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"does not erase full periods when the source says INNA este din nou disponibilă.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"accepts a separate, unrestricted English return to availability","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extract.test.ts","name":"does not invert a partial return into a new blocked date for INNA este din nou disponibilă doar pe 10 februarie.","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"extract.test.ts","name":"does not invert a partial return into a new blocked date for INNA is available on February 10.","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > keeps the four held-out rankings and does not accept a different catalogue","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-1 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-2 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-3 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-4 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-5 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-6 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-7 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-8 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-9 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-10 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-11 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-12 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-13 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-14 reproduces dated results, including order and supporting credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > keeps an unrelated recent show out of the required shared credits while preserving the connection path","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > regenerates rankings on another date without overwriting the dated fixture","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > sends only the question to Interpret and only the actual first result to Pitch","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > distinguishes order, scores and identical results for different restrictions","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > rejects series-only evidence even when the guest IDs agree","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-15 requires an explicit limitation, never calls Pitch or treats zero results as proof","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > l6-ro-16 requires an explicit limitation, never calls Pitch or treats zero results as proof","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > retains the ranking on Pitch ai_timeout and rejects a different Data Version","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps other shared work for Recomandă-mi o artistă cu care Smiley nu a lansat nicio piesă.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"L6 handoff > retains the ranking on Pitch ai_invalid_output and rejects a different Data Version","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps other shared work for Recommend a female singer Smiley has never released a song with.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"retains the vocal credit on tal_smiley's lower-ranked cards without increasing the credit limit","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"returns directional evidence for Cine a produs muzică pentru Delia, fără să cânte alături de ea?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"retains the vocal credit on tal_connect_r's lower-ranked cards without increasing the credit limit","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"returns directional evidence for Who produced music for Delia without singing with her?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"evaluationL6.test.ts","name":"does not reserve a music slot for a production credit or for a recording outside the time filter","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"links the right evidence to Pitch for Vreau doi artiști care au cântat împreună, dar nu au făcut niciodată un podcast împreună.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"links the right evidence to Pitch for Find two singers who have sung together but never done a podcast together.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"combines format-specific constraints for Vreau o colaborare muzicală nouă, dar între persoane care au mai lucrat împreună în entertainment.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"combines format-specific constraints for I want a new musical collaboration between people who have worked together in entertainment.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"refines trios without losing existing requirements or leaking them to a new question","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"pauses ambiguous criteria and rejects invented gender filters","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps the anchor and performance exclusion when narrowing by gender","fakes":4,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"applies explicit casting criteria to listings and group members","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"a negative history question excludes the named performer and actual duets","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"retains gender and pair history when the model adds an unrelated condition","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"preserves gender and only excludes shared performance for Cu ce artistă ar putea Smiley să scoată prima lor piesă împreună?","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"preserves gender and only excludes shared performance for Cu care cântăreață poate Smiley să lanseze prima piesă împreună?","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"preserves gender and only excludes shared performance for Which female singer could record her first song with Smiley?","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"preserves gender and only excludes shared performance for Which female artist could Smiley release their first track with?","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps both role filters when paraphrased as Caut doi artiști care au cântat împreună dar n-au fost niciodată la același podcast.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps both role filters when paraphrased as Vreau un duo care a cântat împreună dar nu a fost împreună la podcast.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps both role filters when paraphrased as Suggest a duo that has sung together but never appeared on the same podcast.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"keeps both role filters when paraphrased as Find a trio who have sung together but have never been together on a podcast.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPairs.test.ts","name":"pauses when a first song has an unresolved participant or a qualifier that would be lost","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"extractChecks.test.ts","name":"Extract: the reason is one sentence > a reason of several sentences goes back to the model once, in Romanian and in English","fakes":2,"scripted":4,"modelCalls":4}
+{"file":"extractChecks.test.ts","name":"Extract: the reason is one sentence > a name with a full stop in it, a quotation and a number do not make a second sentence","fakes":3,"scripted":3,"modelCalls":3}
+{"file":"extractChecks.test.ts","name":"Extract: a change keeps the rules of the Dataset > the edits of one Talent are one Proposal: External and its Division are checked together","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extractChecks.test.ts","name":"Extract: a change keeps the rules of the Dataset > the edits of one Talent stand or fall together; an episode without its hosts is dropped","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extractChecks.test.ts","name":"Extract: a change keeps the rules of the Dataset > the same field twice for one Talent: the later value; the same reason is kept once","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extractChecks.test.ts","name":"Extract: a change keeps the rules of the Dataset > a value the Store cannot hold goes back to the model","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"extractChecks.test.ts","name":"Extract: Active Data that changes while the model writes > a Talent removed meanwhile: the changes about that Talent are dropped, the others stay","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extractChecks.test.ts","name":"Extract: Active Data that changes while the model writes > a value changed meanwhile: before and summary are written from Active Data as it is now","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extractChecks.test.ts","name":"Extract: Active Data that changes while the model writes > an unavailability approved meanwhile is found by remove_unavailability","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"extractChecks.test.ts","name":"Extract: Active Data that changes while the model writes > a reset meanwhile gives the same Data Version and other data: the Proposals are made from the data, not from the number","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"extractChecks.test.ts","name":"Extract: Active Data that changes while the model writes > nothing changed meanwhile: one Proposal for the Fee of Costi Max, one for Drăcea, one for the period","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"validates a nested condition and retains it when refining a factual answer","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"distinguishes an undocumented campaign from absence in documented programmes","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"rejects invented evidence, unknown nested ids and a stand-in for factual history","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"keeps the profile and Role slots while refining the casting period","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"keeps programme appearances separate from unrelated campaigns and future casting","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"interpretHistory.test.ts","name":"keeps existing filters while pausing an unverifiable follow-up","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"pauses ranked searches when only unknownNames identifies the missing history","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"keeps an explicit exclusion or a future campaign stand-in as a warning","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"removes a historical stand-in before a ranked search can resume","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"respects newly documented campaign coverage in Active Data","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"retries a valid but unrelated collaborator id, including inside a nested condition","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"keeps both vocal roles and applies the date to the same collaboration in Dintre ei, cu cine a lansat după 2023?","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"keeps both vocal roles and applies the date to the same collaboration in Among them, who released music after 2023?","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"preserves nested conditions when adding another criterion, and allows an independent new search","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"requires vocal credits on both sides for Cu cine a cântat MIRA în videoclipuri?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"requires vocal credits on both sides for Who did MIRA sing with in music videos?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"uses featured credits even when the profile skill is missing","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"does not accept an unrelated list of music credits after losing the named partner","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"rejects broadening a factual subset by dropping filters outside the history condition","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"keeps the negation on an absence of featured credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"narrows overlapping media and roles even when the model repeats the previous clause","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"keeps a separately requested later release independent from the original video","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"keeps all credited Talents when the model imports an internal-only restriction for Cine apare în programele NIBIRU?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"keeps all credited Talents when the model imports an internal-only restriction for Who participated in the NIBIRU programmes?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"preserves explicit roster restrictions on a new question and on refinement","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"answers Skill questions with facts even when the model defaults to ranking for Cine se pricepe la beauty și are experiență în campanii?","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"answers Skill questions with facts even when the model defaults to ranking for Who has both beauty content and campaign experience?","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"interpretHistory.test.ts","name":"keeps explicit casting and ranking requests for Cine se pricepe la beauty pentru o campanie?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"keeps explicit casting and ranking requests for Who has the most experience in gaming?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretHistory.test.ts","name":"leaves previous credits out of a fresh experience question for Now who has gaming and streaming experience?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"leaves previous credits out of a fresh experience question for Acum cine are experiență în gaming și streaming?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"keeps the previous history for a reference to it in Now who has the same experience?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretHistory.test.ts","name":"keeps the previous history for a reference to it in Acum cine are experiență în gaming dintre ei?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretProjects.test.ts","name":"interprets placement for a Talent, preserves it on refinement and resets for a new question","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"interpretProjects.test.ts","name":"does not use a stand-in for an unknown Talent","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"returns Open Projects with distinct ids for one fixed Talent through the API","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"builds Pitch for the selected Project only after checking the exact Engine card","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretProjects.test.ts","name":"Pitch gets the Engine format and group for a new concept, never a catalogue placement","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretProjects.test.ts","name":"keeps a longer stage name distinct from a shorter name inside it","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretProjects.test.ts","name":"places the exact trio for in ce proiect s-ar potrivi albert nbn, theo zeciu si iraffael? without asking the model to choose them","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"places the exact trio for În ce proiect s-ar potrivi Albert NBN, Theo Zeciu și iRaffael? without asking the model to choose them","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"places the exact trio for Which projects could Albert NBN, Theo Zeciu and iRaphahell join? without asking the model to choose them","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"requires documented places when a bare named trio explicitly asks to join together","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"preserves the full group through refinements and removes it on a new subject","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretProjects.test.ts","name":"accepts a model interpretation with a period and rejects incomplete or invented sets","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"interpretProjects.test.ts","name":"never truncates the named set Antonia și Necunoscut","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"never truncates the named set Antonia și INNA și Drăcea și Theo Zeciu","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"never truncates the named set INNA și INNA","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"checks duplicate, unknown, excluded and misplaced additional Talent ids at the API boundary","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretProjects.test.ts","name":"gives Pitch the chosen Project and every fixed member, and rejects a changed group","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitchRevise.test.ts","name":"Pitch: keeping the selected Project Idea format > does not turn editorial audience segments into a measured following","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"Pitch: keeping the selected Project Idea format > retries a draft that changes the live_show brief, including on revision","fakes":2,"scripted":4,"modelCalls":4}
+{"file":"pitchRevise.test.ts","name":"Pitch: keeping the selected Project Idea format > retries a draft that changes the song brief, including on revision","fakes":2,"scripted":4,"modelCalls":4}
+{"file":"pitchRevise.test.ts","name":"Pitch: revising the idea > sends the idea on screen and the request after the facts, and is never cached","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"Pitch: revising the idea > a Platform the request names must be the one of the idea","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"Pitch: revising the idea > a request is 1 to 200 characters","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: Fără TikTok.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: No TikTok.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: Don’t mention TikTok.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: Fara TikTok-ul si Instagram.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: Nu pe TikTok, doar pe YouTube.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: On YouTube instead of TikTok.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: YouTube only.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"excludes forbidden services in the title and text even if the previous version named them: Without TikTok or Instagram.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"forbids an excluded service in the text alongside an explicitly allowed one","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchRevise.test.ts","name":"allows a platform-free revision when every allowed service is excluded","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretProjectFacts.test.ts","name":"separates joint work from shared billing for Ce proiecte au făcut împreună Smiley și Connect-R?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"separates joint work from shared billing for Which projects did Smiley and Connect-R work on together?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"returns recordings for Pe ce piese apare Delia?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"returns recordings for Which songs does Delia appear on?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"counts distinct episodes for De câte ori a fost Selly la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"counts distinct episodes for How many times has Selly been on Acasă la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"documents each step of the indirect link for Ce legătură există între MIRA și Alina Eremia?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"documents each step of the indirect link for How are MIRA and Alina Eremia connected?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"keeps the Best Of outside the count for Care sunt toate episoadele Testul Poligraf în care a apărut Albert NBN?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"keeps the Best Of outside the count for Which episodes of Testul Poligraf did Albert NBN appear in?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"preserves both participants when refining and resets for an independent question","fakes":4,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"does not silently drop a name or requirement for Ce proiecte au făcut Smiley și Unknown Artist?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"does not silently drop a name or requirement for Ce legătură există între MIRA și MIRA?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"does not silently drop a name or requirement for Which songs feature Delia without a producer?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"does not silently drop a name or requirement for De câte ori a fost Selly la un podcast necunoscut?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"keeps musical counts distinct from other shared work and a mutual collaborator","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"resolves a named programme and keeps festival appearances separate","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"does not turn a new placement request into a factual search","fakes":2,"scripted":1,"modelCalls":1}
+{"file":"interpretProjectFacts.test.ts","name":"requires direct work on both legs for Ce legătură au MIRA și Alina Eremia?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"requires direct work on both legs for Prin cine se cunosc MIRA și Alina Eremia?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"requires direct work on both legs for Who connects MIRA and Alina Eremia?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"distinguishes cast from all film work for În ce filme a apărut Selly?","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"distinguishes cast from all film work for Which films did Selly act in?","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"interpretProjectFacts.test.ts","name":"distinguishes cast from all film work for What movies has Selly appeared in?","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"fixedIdeas.test.ts","name":"accepts a trio through the API with no explicit size and returns only the named group","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"fixedIdeas.test.ts","name":"keeps the fixed cast and brief for Vreau un duet de 30 de secunde pentru The Motans și Delia. Fără public, fără vot.","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"fixedIdeas.test.ts","name":"keeps the fixed cast and brief for Give me a 30-second duet for The Motans and Delia. No audience, no voting.","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"fixedIdeas.test.ts","name":"distinguishes known creative directions from unverifiable criteria","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"fixedIdeas.test.ts","name":"declines missing, invented, unknown or dropped participants","fakes":1,"scripted":4,"modelCalls":4}
+{"file":"fixedIdeas.test.ts","name":"honours a non-musical request, including in the draft","fakes":2,"scripted":3,"modelCalls":3}
+{"file":"fixedIdeas.test.ts","name":"checks names and the initial requirements on first draft, cache hits and revisions","fakes":1,"scripted":4,"modelCalls":4}
+{"file":"fixedIdeas.test.ts","name":"checks each name independently when one stage name contains another","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"fixedIdeas.test.ts","name":"does not accept a partner ranking or a repeated name for an explicit duet","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"fixedIdeas.test.ts","name":"keeps distribution separate from the performers' platform filters","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Cine apare în campaniile demonstrative pentru Kolvano?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Who appears in NIBIRU programmes?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Cine se potrivește la Testul Poligraf?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Cine s-ar potrivi cu INNA?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Cine are cel puțin trei credite muzicale?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Who has exactly 2 appearances?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Who has at most 5 collaborations?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Cine a participat după 2023?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"rejects a valid Query that contradicts Someone for a show, excluding INNA.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"retries a dropped exclusion and accepts the corrected answer","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretSafeguards.test.ts","name":"resolves a unique video title and keeps both roles for Cine a regizat Rămâi și cine a produs piesa?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"resolves a unique video title and keeps both roles for Who directed Rămâi and who produced the song?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"does not guess between videos with the same short title","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"explains unsupported requests before a broader search can run for Keep the first guest and replace the second.","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"explains unsupported requests before a broader search can run for Cine a fost invitatul cui între Delia și The Motans?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"explains unsupported requests before a broader search can run for Did Irina Rimes sing on Nota de plată or write it?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"explains unsupported requests before a broader search can run for What fits €5,000 and is available on Friday?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"flags a simultaneous guest request over capacity without changing exploratory group searches","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretSafeguards.test.ts","name":"does not turn a collaboration history into a shared episode for Ce doi invitați care au mai lucrat împreună ar merge la BigBro?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"does not turn a collaboration history into a shared episode for Find two guests who have never worked together for BigBro.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"respects simultaneous refinements and resets on separate appearances or a new Anchor","fakes":1,"scripted":5,"modelCalls":5}
+{"file":"interpretSafeguards.test.ts","name":"rejects contradictory requirements without treating OR alternatives as mandatory","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"does not turn a factual past question into a ranking","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"keeps the direction of a negative collaboration test","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSafeguards.test.ts","name":"allows a collaborator in a historical filter without assuming a fixed duet","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Cine a fost invitat în episodul 292 din Fain & Simplu?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Cine a fost invitat la Fain si Simplu #299?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Who was a guest in M.C.N. Podcast season 2 episode 9?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Cine a prezentat iUmor sezonul 14 episodul 7?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Who hosted DA BRAVO #99?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Who was a guest in episode 99 of DA BRAVO?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Cine a fost invitat în ep. 12 din Acasă la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"resolves the credited roles and exact episode for Who appeared on Fain & Simplu #1?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"does not guess for Who appeared in episode 9 of M.C.N. Podcast?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"does not guess for Cine a fost în episodul 999 din Fain & Simplu?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"does not guess for Who hosted episode 292?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"does not guess for Who appeared on BigBro #292?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"validates the episode id without discarding other criteria or accepting another episode","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretEpisodes.test.ts","name":"includes the host and other guests by default for Cu cine a fost Smiley în același episod Fain & Simplu?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"includes the host and other guests by default for Who was with Smiley in the same episode of Fain & Simplu?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"limits only the requested side to guests","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"requires guest credits in both shows for Cine a fost invitat și la Mihai Morar, și la Cătălin Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"requires guest credits in both shows for Who was a guest on both Mihai Morar's and Cătălin Măruță's shows?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"pauses instead of returning unrelated names or an empty list for Au fost Albert NBN și Speak adversari la Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"pauses instead of returning unrelated names or an empty list for Were Albert NBN and Speak opponents on Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"pauses instead of returning unrelated names or an empty list for Cine a produs Doar vina ta și cine a produs videoclipul?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"pauses instead of returning unrelated names or an empty list for Who produced the song and who produced the music video?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"lets Interpret use the previous series for an episode-only follow-up","fakes":2,"scripted":1,"modelCalls":1}
+{"file":"interpretEpisodes.test.ts","name":"requires individual Testul Poligraf episodes for Albert and distinguishes a compilation lookup","fakes":4,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"pauses when only a series credit documents the guest","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretEpisodes.test.ts","name":"counts a guest Role on the episode even if the model supplied a profile Role","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitchCache.test.ts","name":"keeps pending and completed Pitches separate for each browser's Model Provider","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"pitchCache.test.ts","name":"Pitch: the card must be the Engine's own > a card sent under the id of another is refused, and nothing is cached for that id","fakes":1,"scripted":2,"modelCalls":1}
+{"file":"pitchCache.test.ts","name":"Pitch: the card must be the Engine's own > a card with any value the Engine did not give is refused","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"pitchCache.test.ts","name":"Pitch: the card must be the Engine's own > a card of a Query is not a card of another Query","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"pitchCache.test.ts","name":"Pitch: the cache after a restore, when a Data Version comes back > the same key with other data behind it is a new Pitch","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchConstraints.test.ts","name":"round-trips constraints between three uncached revisions without leaking them into the first version","fakes":1,"scripted":4,"modelCalls":4}
+{"file":"pitchConstraints.test.ts","name":"stops a conflict before a model call and rejects stale or malformed constraints","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"pitchConstraints.test.ts","name":"retries a draft that loses an inherited direction","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchConstraints.test.ts","name":"retries a draft that loses an inherited direction","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchConstraints.test.ts","name":"retries a draft that loses an inherited direction","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchConstraints.test.ts","name":"fails cleanly after a second bad draft and never changes earlier requirements","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchConstraints.test.ts","name":"passes pinned team notes as directions, and never derives constraints from the generated text","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"pitchConstraints.test.ts","name":"checks explicit absences without treating negated language as a violation","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchConstraints.test.ts","name":"compares duration in equivalent units and verifies minimum and maximum lengths","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Cine a fost invitat la podcasturile lui Mihai Morar și Cătălin Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Cine a fost invitat la podcastul lui Mihai Morar și la podcastul lui Cătălin Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Cine a fost invitat la Fain & Simplu și Acasă la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Cine a fost invitat la Fain si Simplu si la Catalin Maruta?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Cine a fost invitat atât la Acasă la Măruță cât și la Fain și Simplu cu Mihai Morar?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Ce invitați au avut în comun Mihai Morar și Cătălin Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Cine a fost invitat în ambele podcasturi, Fain & Simplu și Acasă la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Who has been a guest on both Fain and Simplu and Acasă la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Who was a guest on both Fain & Simplu and Acasă la Măruță?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Who was a guest on Mihai Morar's podcast and Cătălin Măruță's podcast?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"requires two independent guest credits for Which guests appeared on both Mihai Morar’s and Cătălin Măruță’s shows?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"separates guest requests from any credited appearance and ignores series-level billing","fakes":3,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"preserves platform filters and applies a common date to both episodes","fakes":4,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"asks for the show title when hosts or series cannot identify two distinct shows in Cine a fost invitat la Micutzu și la Mihai Morar?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"asks for the show title when hosts or series cannot identify two distinct shows in Who was a guest on both Fain & Simplu and Mihai Morar's podcast?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"leaves other criteria and unknown references to Interpret for Cine a fost invitat la Mihai Morar sau la Cătălin Măruță?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"leaves other criteria and unknown references to Interpret for Cine a fost invitat la Mihai Morar și la Cătălin Măruță dar nu la Selly?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"leaves other criteria and unknown references to Interpret for Who was a guest on both Fain & Simplu and an unknown show?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretSeries.test.ts","name":"leaves other criteria and unknown references to Interpret for Among them, who was a guest on both Fain & Simplu and Acasă la Măruță?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"builds all 120 independent controls and editorial cases for ro","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"builds all 120 independent controls and editorial cases for plain","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"builds all 120 independent controls and editorial cases for en","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"carries the actual prior Query into a refinement and never supplies expected answers","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"distinguishes identical ids from identical conditions and rejects version drift","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"distinguishes a paused unsupported request from a broad ranking","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"still tests a request to replace a selection when the preceding search paused","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"checks both participants and the exclusion on a revision, without accepting a generic substitute","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"recognizes the one-take direction and distinguishes a negated vocal performance in Delia și The Motans, într-un singur cadru, fără a cânta.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"recognizes the one-take direction and distinguishes a negated vocal performance in Delia and The Motans, in one continuous take without singing.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"recognizes the one-take direction and distinguishes a negated vocal performance in A single-take film with The Motans and Delia, without speaking or singing.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"recognizes the one-take direction and distinguishes a negated vocal performance in The Motans and Delia in one shot. Delia sings the chorus.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"recognizes the one-take direction and distinguishes a negated vocal performance in Delia și The Motans încep să cânte într-un singur cadru.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"recognizes the one-take direction and distinguishes a negated vocal performance in Delia și The Motans într-un montaj.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"requires the actual ranked guest pairs and rejects a common skill filter","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"accepts reversed Skills on case 95 without ignoring missing evidence","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"fails an otherwise correct answer with a changed credit role","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"evaluation.test.ts","name":"reports equivalent profile predicates separately without relaxing the reference","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretConditions.test.ts","name":"ranks individuals when the model omits Result Type for Recommend singers for a new campaign who appeared in NIBIRU programmes.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretConditions.test.ts","name":"ranks individuals when the model omits Result Type for Recomandă interpreți pentru o campanie nouă care au apărut în programele NIBIRU.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretConditions.test.ts","name":"preserves explicit groups, requested slots, group sizes and refinements","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretConditions.test.ts","name":"pauses on a literal unknown Brand supplied as an id, without retrying or keeping its predicate","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretConditions.test.ts","name":"still rejects invented references and known names in place of catalogue ids","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretConditions.test.ts","name":"drops a placeholder EXISTS for the unresolved collaborator","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretConditions.test.ts","name":"one removal resumes the previous 44 Talents, including when a refinement replaces the condition","fakes":4,"scripted":4,"modelCalls":4}
+{"file":"interpretConditions.test.ts","name":"keeps a valid campaign and unrelated conditions when removing an unavailable history branch","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretConditions.test.ts","name":"retains a real history test when an excluded name only causes a warning","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > a name that is not written in the question goes back to the model","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > a name the lists do have is not unknown, also when it is the Anchor","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > a piece of a longer word is not written in the question: Toni is not in Antonia","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > a piece of the name of the Anchor is not unknown: the demo question and its series","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > the same for a piece of the name of a Talent the Query leaves out","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > a longer name that contains the Anchor's is another person: Antonia Bennett is not Antonia","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > a name the Query does not use stays a warning next to an Anchor","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > twice the same mistake is ai_invalid_output: no model text reaches the Interface","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an unknown name is shown to the user, so it must be the user's own words > case, diacritics, the kind of apostrophe and spacing do not matter","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: the Anchor is not repeated in a filter > a Genre Anchor is taken out of genreIds; the other Genres stay","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: the Anchor is not repeated in a filter > a Segment Anchor is taken out of audienceSegmentIds","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: the Anchor is not repeated in a filter > with another kind of Anchor the filters are kept as the model wrote them","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: a Brand Anchor and the Project Type > the prompt keeps brand_campaign out and lets the question name another kind of project","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretChecks.test.ts","name":"Interpret: a Brand Anchor and the Project Type > a song for a Brand is a Brand Anchor with projectType song","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: an approval while the model was reading > asks again, with the new lists, when the Query names a record that is gone","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an approval while the model was reading > rechecks on version changes even when every referenced ID survives","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretChecks.test.ts","name":"Interpret: an approval while the model was reading > asks once when nothing was approved meanwhile","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretChecks.test.ts","name":"Interpret: an approval while the model was reading > a second removal, during the second answer, is seen too","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"interpretChecks.test.ts","name":"Interpret: an approval while the model was reading > gives up after three asks instead of returning a Query that would be refused","fakes":1,"scripted":3,"modelCalls":3}
+{"file":"interpretFilm.test.ts","name":"requires actual cast evidence for Cine din grup are TikTok și a apărut în filme?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"requires actual cast evidence for Who in our group is on TikTok and has appeared in films?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"distinguishes cast, crew, proposed work and an explicit request for a Skill","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"retains a narrower role, periods and alternatives inside exclusions","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"requires a count on film credits for Cine a apărut în cel puțin trei filme?","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretFilm.test.ts","name":"requires a count on film credits for Who appeared in at least three films?","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretFilm.test.ts","name":"accepts a Skill or a realized cast credit without requiring both for Recomandă-mi pe cineva cu experiență în actorie.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"accepts a Skill or a realized cast credit without requiring both for Recommend someone with acting experience.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"keeps a film requirement narrower than general acting and preserves unrelated filters","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFilm.test.ts","name":"requires a real appearance even when the remaining predicates are valid","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: which server and model a job uses > changes the Interpret cache identity only with settings used by Interpret","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: which server and model a job uses > Interpret uses the accurate model; Pitch and Extract use the fast one","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: which server and model a job uses > an empty fast setting falls back to the setting of Interpret, each on its own","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: which server and model a job uses > the hosted provider uses one model for all three jobs","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the request > sends one system and one user message, and the temperature of the job","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the request > sends the bearer key when one is set, and none when it is not","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the provider chosen in the interface > a hosted model gets no temperature","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the provider chosen in the interface > starts from MODEL_PROVIDER, then every job goes to the provider chosen","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the provider chosen in the interface > each client made in a test keeps its own choice","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the provider chosen in a browser > each request keeps its own choice, also while they overlap, and none outlives its request","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the answer > records both failed Pitch attempts without logging the question, fields or output","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the answer > keeps the first rejection label after a successful Pitch retry","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the answer > accepts an answer in a code fence or after a <think> block","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the answer > asks once more with the validation errors, and takes a good second answer","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the answer > a second failure is ai_invalid_output, after exactly two calls","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the answer > an answer with no choices counts as an invalid answer","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: when the Model Provider does not answer > a connection failure is ai_unreachable, with no second call","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: when the Model Provider does not answer > a status that is not 2xx is ai_unreachable","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: when the Model Provider does not answer > a status that is not 2xx is ai_unreachable even when its body never arrives","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: when the Model Provider does not answer > no answer within AI_TIMEOUT_MS is ai_timeout","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: when the Model Provider does not answer > settings that cannot be used are ai_unreachable, and nothing is sent","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the log > logs provider, model, job, duration and outcome, and never a key or an address","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"the model client: the log > an error message never carries a key","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"modelStatus: GET /api/ai/status > makes one minimal call to each model and reports both","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"modelStatus: GET /api/ai/status > one call when both settings name the same server and model; the fast fields repeat it","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"modelStatus: GET /api/ai/status > a model that does not answer is not reachable and has no latency; the other is still reported","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"modelStatus: GET /api/ai/status > an answer that is not a completion is not a model answering, whatever its status","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"modelStatus: GET /api/ai/status > one address written with and without a final slash is one server: one call","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"modelStatus: GET /api/ai/status > settings without a model show as not reachable; an unknown provider is ai_unreachable","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"managed Local workers > only waits for explicit preparation and polls without the question","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"managed Local workers > does not submit an ambiguous generation twice","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelClient.test.ts","name":"managed Local workers > never prepares hosted models","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"keeps the two positions distinct for Vreau o pereche. Unul să cânte live și celălalt să facă improvizație.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretPositions.test.ts","name":"keeps the two positions distinct for Find a pair, one must sing live and the other must improvise.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretPositions.test.ts","name":"keeps independent counts free to overlap and disallows replacing counts with positions","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"rejects collapsed or duplicated profiles even without an explicit group noun","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"only counts people joining INNA and checks who filled each position","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"can exclude a named Talent for one position without excluding them from the group","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"retains the unrelated position on a paused history request and validates IDs inside positions","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"refines one position, preserves both on common changes and clears assignments when leaving groups","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPositions.test.ts","name":"retries a refinement missing the unchanged position","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretPositions.test.ts","name":"allows a named exclusion scoped to one partner in an idea","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretPositions.test.ts","name":"rejects moving the fixed Talent into a position that can also satisfy the count","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"requires both singers on the same finished credit for Recomandă artiști care au cântat o piesă împreună cu Feli.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"requires both singers on the same finished credit for Suggest artists who have performed a song with Feli.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"retains a narrower billing requirement, count and period","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"does not turn a broad collaboration or a technical credit into a vocal performance","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"counts completed music credits without excluding crew for Ce interpreți au cel puțin trei credite muzicale?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"counts completed music credits without excluding crew for Which singers have at least three music credits?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"does not include a film director solely because the question asks who appeared","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"retries an invented series filter but allows an independent one explicitly requested","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretCredits.test.ts","name":"rejects a recommendation that retained only general collaboration or allowed crew on either side","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"keeps the minimum count on a date refinement of the same collaboration","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"distinguishes the suggested partner from the past collaborator","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"does not assume the anchor performed on each of the requested songs","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCredits.test.ts","name":"does not turn a negated performance into a required collaboration","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretGroups.test.ts","name":"retries a common skill filter for Caut doi invitați noi pentru Testul Poligraf. Unul să improvizeze bine.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretGroups.test.ts","name":"retries a common skill filter for Caut doi invitati pentru Testul Poligraf. Cel putin unul sa improvizeze bine.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretGroups.test.ts","name":"retries a common skill filter for Find two new Testul Poligraf guests. At least one must be good at improvisation.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretGroups.test.ts","name":"retries a common skill filter for I want two guests. One must improvise.","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretGroups.test.ts","name":"checks exact counts and rejects repeating the condition on everyone","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretGroups.test.ts","name":"keeps unchanged rules, supports a replacement and clears group requirements on a mode change","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretGroups.test.ts","name":"distinguishes credits from members and guards identities in counted history","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretGroups.test.ts","name":"pauses without leaving a broad campaign condition to resume","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretGroups.test.ts","name":"counts actual external status and preserves explicit division requests","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretGroups.test.ts","name":"checks multiple counts without confusing the number of people with the number of credits","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in Cu cine s-a înfruntat Albert NBN la Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in Who faced Albert NBN on Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in Albert NBN și Speak s-au confruntat la Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in La Testul Poligraf, Albert NBN și Speak au fost adversari?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in S-a confruntat Speak cu Albert NBN?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in On Testul Poligraf, did Albert NBN face Speak?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in Did Speak go up against Albert NBN?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in Were Speak and Albert NBN in the same episode of Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"never substitutes a mutual contact for a pair comparison in Au fost Speak și Albert NBN în același episod din Testul Poligraf?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires separate video production evidence for Pentru Doar vina ta, cine a produs piesa și videoclipul?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires separate video production evidence for Cine s-a ocupat de producția muzicală și de producția video?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires separate video production evidence for Care e producătorul piesei și al videoclipului?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires separate video production evidence for Who produced both the track and the video for Doar vina ta?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires separate video production evidence for Who was the music video producer?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires separate video production evidence for Who produced the song and its video?","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps the distinct request available for Cine a produs piesa și cine a regizat videoclipul?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps the distinct request available for Who produced the track and directed the video?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps the distinct request available for Who could produce the music video?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps the distinct request available for Ar putea fi Albert NBN și Speak adversari la Testul Poligraf?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps the distinct request available for Would Speak and Albert NBN make good opponents?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps the distinct request available for Who appeared with both Speak and Albert NBN?","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"requires a guest credit on each named host's show","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"enforces both performances on the same finished work inside an AND for Pentru Feli, propune artiști care au cântat o piesă cu Feli și sunt pe Instagram.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"enforces both performances on the same finished work inside an AND for For Feli, suggest artists on Instagram who sang a song with Feli, excluding producers.","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"does not accept an optional, negated or zero-count credit as proof of performance","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"keeps an explicit alternative and a separate history restriction intact","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretCreditGuards.test.ts","name":"converts an explicit producer exclusion without dropping featured performers","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: a question that starts from a name the data does not have > a known name stands in through a Segment Anchor: stand_in, and people for it","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: a question that starts from a name the data does not have > a name the model does not know gives unknown_start and no Anchor; other names stay unknown_name","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: a question that starts from a name the data does not have > an unknownStart that is not in unknownNames, or with a Brand Anchor, goes back to the model","fakes":2,"scripted":4,"modelCalls":4}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: refining the search on screen > the model reads the current search as the fields that differ from their defaults","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: refining the search on screen > refine keeps every field the model did not write; a list written replaces the list","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: refining the search on screen > a refine with another Anchor brings back the defaults of Result Type and goal (rule 9)","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: refining the search on screen > new ignores the current search","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: refining the search on screen > with a current search, an answer without mode goes back to the model","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > changes only the preference for Prefer colaborări noi","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > changes only the preference for Prefer chimie demonstrată","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > changes only the preference for Use balanced connections","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > changes only the preference for Revino la modul automat","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > keeps a soft preference out of the model's eligibility decision for Pe cine recomanzi pentru Delia? Prefer colaborări noi.","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > keeps a soft preference out of the model's eligibility decision for Prefer chimia demonstrată, pe cine recomanzi pentru Delia?","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > keeps a soft preference out of the model's eligibility decision for Who would fit Delia? I prefer proven chemistry","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > keeps a soft preference out of the model's eligibility decision for Who would fit Delia preferably new collaborators","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > understands proven chemistry in a group brief","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > leaves constraints and negations intact for Who fits Delia? Only previous collaborators","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > leaves constraints and negations intact for Who fits Delia? I don't prefer new collaborators","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > leaves constraints and negations intact for Who fits Delia? Previous collaborators","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > leaves constraints and negations intact for Only a duo with proven chemistry","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > preserves explicit constraints in the same question","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > keeps an unrelated refinement and resets for new and factual searches","fakes":3,"scripted":3,"modelCalls":2}
+{"file":"interpretFollowUp.test.ts","name":"Interpret: connection preferences > does not confuse audience goals with connection preferences","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpret.test.ts","name":"Interpret: from the model's fields to a Query > fills the defaults, also the two that depend on the Anchor","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpret.test.ts","name":"Interpret: from the model's fields to a Query > no field at all is a Query too: groups of two, no Anchor","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpret.test.ts","name":"Interpret: from the model's fields to a Query > a pair for a Project Anchor is a Query: groups keep the Project's goal (rule 3 of query-spec.md)","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpret.test.ts","name":"Interpret: from the model's fields to a Query > each unknown name becomes one unknown_name warning","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpret.test.ts","name":"Interpret: from the model's fields to a Query > accepts an answer in a code fence after a <think> block","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpret.test.ts","name":"Interpret: the call > uses the accurate model, with the question alone in the user message","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpret.test.ts","name":"Interpret: the call > two questions get the same system message: the model server reads it once","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpret.test.ts","name":"Interpret: an answer that is not a valid Query goes back to the model once > an id that is not in Active Data, with the id named","fakes":3,"scripted":6,"modelCalls":6}
+{"file":"interpret.test.ts","name":"Interpret: an answer that is not a valid Query goes back to the model once > a rule of query-spec.md, with its number","fakes":3,"scripted":6,"modelCalls":6}
+{"file":"interpret.test.ts","name":"Interpret: an answer that is not a valid Query goes back to the model once > a field that is not a Query field, or a value that is not allowed","fakes":3,"scripted":6,"modelCalls":6}
+{"file":"interpret.test.ts","name":"Interpret: an answer that is not a valid Query goes back to the model once > a second bad answer is ai_invalid_output","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpret.test.ts","name":"Interpret: the schema alone > keeps the model's fields and adds nothing but defaults","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpret.test.ts","name":"Interpret: the schema alone > refuses unknownNames that is not a list of names","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"refuses Cât costă Alex Velea? even with a current search","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"refuses Cine e cel mai popular artist? even with a current search","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"refuses Salut, ce poți să faci? even with a current search","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"refuses Fă-mi un plan de campanie pentru Brizzo Fizz. even with a current search","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"refuses How much does INNA charge? even with a current search","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"refuses Write a campaign plan. even with a current search","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"accepts an explicit refusal or an empty answer without ranking anyone","fakes":2,"scripted":2,"modelCalls":2}
+{"file":"interpretScope.test.ts","name":"keeps casting with a campaign budget","fakes":1,"scripted":1,"modelCalls":1}
+{"file":"interpretScope.test.ts","name":"does not substitute collaborators for titles in În ce proiecte a apărut Antonia?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"does not substitute collaborators for titles in Care sunt proiectele la care a participat Micutzu?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"does not substitute collaborators for titles in Which projects has INNA worked on?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"does not substitute collaborators for titles in What has Alex Velea been in?","fakes":1,"scripted":1,"modelCalls":0}
+{"file":"interpretScope.test.ts","name":"does not substitute one Talent for two, a guessed name or a list of partners for Projects","fakes":3,"scripted":3,"modelCalls":3}
+{"file":"interpretScope.test.ts","name":"distinguishes group size from result count and retains separately requested limits","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretScope.test.ts","name":"normalizes a single casting criterion, preserving facts","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"interpretScope.test.ts","name":"leaves an unspecified new format to the Engine and rejects a stale Talent on a new question","fakes":1,"scripted":2,"modelCalls":2}
+{"file":"pitchSentences.test.ts","name":"Pitch sentences: quotation marks > a sentence that ends inside a quotation ends there","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchSentences.test.ts","name":"Pitch sentences: quotation marks > six sentences are six, also when one ends inside a quotation","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchSentences.test.ts","name":"Pitch sentences: abbreviations > an abbreviation in the middle of a sentence does not end it","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchSentences.test.ts","name":"Pitch sentences: abbreviations > 'etc.' before a capital letter is the end of a sentence","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchSentences.test.ts","name":"Pitch sentences: names and numbers > a full stop inside a name of Active Data does not end a sentence","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"pitchSentences.test.ts","name":"Pitch sentences: names and numbers > a sentence may begin with a number, and may end in '…', '!' or '?'","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"proposes only the requested day for INNA este din nou disponibilă doar pe 15 februarie 2027.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"proposes only the requested day for INNA is free on February 15, 2027.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"proposes only the requested day for INNA is available again on 2027-02-15.","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"clips ranges and only removes a whole block if covered","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"does not widen invalid, separate, ambiguous or non-overlapping dates February 29, 2027","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"does not widen invalid, separate, ambiguous or non-overlapping dates 2027-02-12 and 2027-02-15","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"does not widen invalid, separate, ambiguous or non-overlapping dates February 14","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"extractCalendar.test.ts","name":"does not widen invalid, separate, ambiguous or non-overlapping dates 2027-03-15","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > the job in one sentence and 'answer with one JSON object only'","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > every output field and every allowed value","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > the instruction to use only ids from the lists","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > two solved examples, one Romanian and one English, with ids that are not in the Dataset","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > groups for a Project Anchor only when several people are asked for together","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretNames.test.ts","name":"preserves the full search for Fără externi, SICKOTOY și Connect R","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretNames.test.ts","name":"preserves the full search for Among them, exclude externals, Alex Cotoi and ConnectR","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretNames.test.ts","name":"does not partially apply Except Delia","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > every Talent, Project and Brand, and every Division, Genre, Audience Segment and Skill","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > today's date and the period table, ready to copy","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: what it contains > only ids, names and Project types go to the model: no Fee, no bio","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretNames.test.ts","name":"does not partially apply Fără INNA și Cineva Necunoscut","fakes":1,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: the order > what never changes comes first, then the lists, then the date and the period table","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: the order > the instructions are the same text for any data and any day","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretPrompt.test.ts","name":"the Interpret prompt: the order > another day changes only the end of the message","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"interpretNames.test.ts","name":"resolves aliases in relationship searches and asks for clarification on a collision","fakes":2,"scripted":0,"modelCalls":0}
+{"file":"periods.test.ts","name":"the period table of the prompts > has the six rows of ai.md, in order","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"periods.test.ts","name":"the period table of the prompts > gives the dates the examples of ai.md and test-set.md expect","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"periods.test.ts","name":"the period table of the prompts > this year and next year are whole calendar years; next 3 months starts today","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"periods.test.ts","name":"the period table of the prompts > a day the end month does not have becomes its last day","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"jsonTextOf: the JSON object inside what the model wrote > keeps a bare object as it is","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"jsonTextOf: the JSON object inside what the model wrote > removes a <think> block, also one with braces in it","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"jsonTextOf: the JSON object inside what the model wrote > removes a code fence, with or without a language","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"jsonTextOf: the JSON object inside what the model wrote > keeps the text from the first { to the last }","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"jsonTextOf: the JSON object inside what the model wrote > is null when there is no object","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"readAnswer: parse, then validate with the schema of the job > returns the value the schema accepts","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"readAnswer: parse, then validate with the schema of the job > says so when there is no JSON object","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"readAnswer: parse, then validate with the schema of the job > says so when the object is not valid JSON","fakes":0,"scripted":0,"modelCalls":0}
+{"file":"modelOutput.test.ts","name":"readAnswer: parse, then validate with the schema of the job > names each field the schema rejects, for the model to correct","fakes":0,"scripted":0,"modelCalls":0}

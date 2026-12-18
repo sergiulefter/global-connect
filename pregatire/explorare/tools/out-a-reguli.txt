@@ -1,0 +1,736 @@
+{"source":"neon","dataVersion":8,"date":"2026-12-18","talents":118}
+
+======== conversație ========
+{
+ "question": "În ce proiecte au colaborat Smiley și Connect-R?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 6,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_smiley",
+   "withTalentId": "tal_connect_r",
+   "kind": "projects"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 3
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "In ce proiecte au colaborat Smiley si Connect-R?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_smiley",
+   "withTalentId": "tal_connect_r",
+   "kind": "projects"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 3
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "n ce proiecte au colaborat Smiley și Connect-R?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Ce proiecte au Smiley și Connect-R împreună?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {
+    "reason": "clarify"
+   }
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Ce proiecte au Smiley și Connect-R împreună?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Ce au făcut împreună Smiley și Connect-R?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Smiley și Connect-R au lucrat împreună?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Au colaborat Smiley și Connect-R?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_smiley",
+   "withTalentId": "tal_connect_r",
+   "kind": "projects"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 3
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Ce colaborări au Smiley și Connect-R?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {
+    "reason": "clarify"
+   }
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Ce colaborări au Smiley și Connect-R?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Proiectele comune ale lui Smiley și Connect-R",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Smiley x Connect-R, ce au în comun?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Ce proiecte a făcut Smiley?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_smiley",
+   "kind": "projects"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 19
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "În ce proiecte a apărut Selly?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_selly",
+   "kind": "projects"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 54
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Ce proiecte are Selly?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_selly",
+   "kind": "projects"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 54
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Ce a făcut Selly în 2025?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Pe ce piese apare Delia?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_delia",
+   "kind": "songs"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 5
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Piesele Deliei",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Ce piese are Delia?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_delia",
+   "kind": "songs"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 5
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Delia pe ce piese a cântat?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "De câte ori a fost Selly la Măruță?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 5,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_selly",
+   "kind": "episodes",
+   "projectId": "prj_acasa_la_maruta"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 2
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Câte episoade de Testul Poligraf are Smiley?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {
+    "reason": "clarify"
+   }
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Câte episoade de Testul Poligraf are Smiley?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Care sunt episoadele Testul Poligraf în care a apărut Smiley?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_smiley",
+   "kind": "episodes",
+   "projectId": "prj_testul_poligraf"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 1
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "În ce episoade din Testul Poligraf a apărut Smiley?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {
+    "reason": "clarify"
+   }
+  }
+ ],
+ "query": {
+  "unverified": [
+   "În ce episoade din Testul Poligraf a apărut Smiley?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Ce legătură e între Delia și Antonia?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 2,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_delia",
+   "withTalentId": "tal_antonia",
+   "kind": "relationship"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 0
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Cum se cunosc Delia și Antonia?",
+ "current": null,
+ "preModelRoute": "projectFactQuestion",
+ "ms": 3,
+ "modelCalls": [],
+ "warnings": [],
+ "query": {
+  "resultType": "projects",
+  "goal": "balanced",
+  "intent": "facts",
+  "projectFacts": {
+   "talentId": "tal_delia",
+   "withTalentId": "tal_antonia",
+   "kind": "relationship"
+  }
+ },
+ "engine": {
+  "intent": "facts",
+  "resultType": "projects",
+  "anchor": null,
+  "warnings": [],
+  "hidden": {
+   "unavailable": 0,
+   "exclusivity": 0,
+   "restriction": 0
+  },
+  "projectFacts": {
+   "credits": 0
+  },
+  "opportunities": [],
+  "total": 0,
+  "tiesAtTop": 0
+ }
+}
+
+======== conversație ========
+{
+ "question": "Delia și Antonia se cunosc?",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Cât costă INNA?",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Cât costă INNA?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "cat ar cere inna pt un concert",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Care e onorariul lui Smiley?",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Care e onorariul lui Smiley?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Fă-mi un plan de campanie.",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Fă-mi un plan de campanie."
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Scrie-mi un brief pentru campanie",
+ "current": null,
+ "preModelRoute": null,
+ "note": "ar merge la model"
+}
+
+======== conversație ========
+{
+ "question": "Cine e cel mai popular?",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Cine e cel mai popular?"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "salut",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "salut"
+  ]
+ }
+}
+
+======== conversație ========
+{
+ "question": "Ce poți să faci?",
+ "current": null,
+ "preModelRoute": "outsideScope",
+ "ms": 1,
+ "modelCalls": [],
+ "warnings": [
+  {
+   "code": "out_of_scope",
+   "params": {}
+  }
+ ],
+ "query": {
+  "unverified": [
+   "Ce poți să faci?"
+  ]
+ }
+}

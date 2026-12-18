@@ -1,0 +1,48 @@
+
+## talent·people (118 căutări, toți candidații)
+puncte medii: audience=8.8 connection=9.4 skills=8.0 roles=8.0 genre=5.5 experience=3.0 platform=4.9 home=2.3
+puncte nr.1 : audience=23.7 connection=19.5 skills=8.0 roles=8.0 genre=9.4 experience=3.0 platform=4.9 home=4.4
+cota din varianța scorului: audience=48% connection=33% skills=0% roles=0% genre=13% experience=0% platform=0% home=6%
+pe tip: editorial=61% credite=33% divizie=6%
+puncte medii pe tip: editorial=35.2 credite=12.4 divizie=2.3
+„De ce primul”: egal 46; altfel prima componentă „Mai bine”: {"home":25,"platform":6,"audience":27,"genre":11,"connection":3}
+
+## talent·groups2 (118 căutări, top 10)
+puncte medii: audience=20.5 connection=17.5 skills=8.0 roles=8.0 genre=8.6 experience=3.0 platform=4.9 home=3.0
+puncte nr.1 : audience=24.0 connection=19.5 skills=8.0 roles=8.0 genre=9.5 experience=3.0 platform=5.0 home=3.4
+cota din varianța scorului: audience=54% connection=27% skills=0% roles=0% genre=13% experience=0% platform=2% home=3%
+pe tip: editorial=69% credite=27% divizie=3%
+puncte medii pe tip: editorial=50.0 credite=20.5 divizie=3.0
+„De ce primul”: egal 51; altfel prima componentă „Mai bine”: {"connection":4,"home":28,"platform":2,"audience":24,"genre":9}
+
+## project·people (32 căutări, toți candidații)
+puncte medii: audience=6.8 connection=11.1 skills=6.7 roles=8.0 genre=2.0 experience=6.1 platform=4.4 home=2.3
+puncte nr.1 : audience=12.6 connection=17.1 skills=9.2 roles=9.3 genre=9.2 experience=9.8 platform=4.9 home=3.8
+cota din varianța scorului: audience=10% connection=31% skills=4% roles=8% genre=17% experience=28% platform=1% home=2%
+pe tip: editorial=39% credite=59% divizie=2%
+puncte medii pe tip: editorial=27.8 credite=17.2 divizie=2.3
+„De ce primul”: egal 16; altfel prima componentă „Mai bine”: {"audience":4,"home":6,"platform":1,"genre":3,"skills":2}
+
+## genre·people (12 căutări, toți candidații)
+puncte medii: audience=13.0 connection=10.0 skills=8.0 roles=8.0 genre=10.0 experience=3.0 platform=3.0 home=2.1
+puncte nr.1 : audience=13.0 connection=10.0 skills=8.0 roles=8.0 genre=10.0 experience=3.0 platform=3.0 home=5.0
+cota din varianța scorului: audience=0% connection=0% skills=0% roles=0% genre=0% experience=0% platform=0% home=100%
+pe tip: editorial=0% credite=0% divizie=100%
+puncte medii pe tip: editorial=42.0 credite=13.0 divizie=2.1
+„De ce primul”: egal 11; altfel prima componentă „Mai bine”: {"home":1}
+
+## segment·people (12 căutări, toți candidații)
+puncte medii: audience=8.6 connection=10.0 skills=8.0 roles=8.0 genre=5.0 experience=3.0 platform=3.0 home=2.6
+puncte nr.1 : audience=14.3 connection=10.0 skills=8.0 roles=8.0 genre=5.0 experience=3.0 platform=3.0 home=2.9
+cota din varianța scorului: audience=54% connection=0% skills=0% roles=0% genre=0% experience=0% platform=0% home=46%
+pe tip: editorial=54% credite=0% divizie=46%
+puncte medii pe tip: editorial=32.6 credite=13.0 divizie=2.6
+„De ce primul”: egal 8; altfel prima componentă „Mai bine”: {"audience":4}
+
+## brand·people (10 căutări, toți candidații)
+puncte medii: audience=6.5 connection=5.0 skills=8.0 roles=5.0 genre=3.0 experience=0.8 platform=5.0 home=2.3
+puncte nr.1 : audience=25.0 connection=5.0 skills=8.0 roles=5.0 genre=3.0 experience=6.0 platform=5.0 home=5.0
+cota din varianța scorului: audience=72% connection=0% skills=0% roles=0% genre=0% experience=15% platform=0% home=13%
+pe tip: editorial=72% credite=15% divizie=13%
+puncte medii pe tip: editorial=27.5 credite=5.8 divizie=2.3
+„De ce primul”: egal 5; altfel prima componentă „Mai bine”: {"audience":2,"experience":3}
