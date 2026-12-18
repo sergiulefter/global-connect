@@ -1,3 +1,4 @@
+import { retainedPeriods } from "../../shared/calendar";
 import { projectTree } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import {
@@ -27,6 +28,8 @@ export function resultOf(change: Change, data: ActiveData): ActiveData {
   switch (entity) {
     case "unavailability": {
       if (action === "remove") return { ...data, unavailability: without(data.unavailability, (u) => u.id === recordId) };
+      if (action === "edit") return { ...data, unavailability: data.unavailability.flatMap((u) =>
+        u.id === recordId ? retainedPeriods(change).map((part, i) => ({ ...u, ...part, id: i ? NEW_ID.unavailability : u.id })) : [u]) };
       const values = unavailabilityValuesSchema.parse(change.after);
       return { ...data, unavailability: [...data.unavailability, { id: NEW_ID.unavailability, ...values, ...STAMP }] };
     }

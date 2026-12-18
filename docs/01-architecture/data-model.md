@@ -219,12 +219,18 @@ Allowed combinations and the shape of `after`:
 
 | Entity         | Actions            | Fields in `after` |
 |----------------|--------------------|-------------------|
-| unavailability | add, remove        | talentId, startDate, endDate, reason |
+| unavailability | add, edit, remove | add has talentId, startDate, endDate, reason. Edit has availableFrom, availableTo |
 | talent         | add, edit, remove  | name, type, divisionId, isExternal, reach, reachTrend, bio, energyLevel, energyType, communicationStyle, fee |
 | project        | add, remove        | title, type, parentId, description, status, startDate, endDate, brandId, budget, returningGuests, talents: list of {talentId, role} |
 | restriction    | add, remove        | talentAId, talentBId, reason |
 
-For `edit`, `before` and `after` contain only the fields that change. All
+For a calendar edit, keep the full original record values in `before`.
+The inclusive release must be inside the original interval. On approval
+reject a changed original interval. Retain the unchanged days on either
+side together in the transaction, preserving the original reason. A full
+release uses remove. Each affected record gets its own Proposal.
+
+For a Talent `edit`, `before` and `after` contain only the fields that change. All
 other records (Exclusivity, link tables, Brands, shared lists) change only
 through the Dataset.
 

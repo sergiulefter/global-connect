@@ -41,9 +41,9 @@ export function summaryOf(change: Change, data: ActiveData, language: Language):
   switch (change.entity) {
     case "unavailability":
       return t(key, {
-        name: talentName(values.talentId),
-        start: formatDate(String(values.startDate), language),
-        end: formatDate(String(values.endDate), language),
+        name: talentName(values.talentId ?? change.before?.talentId),
+        start: formatDate(String(values.availableFrom ?? values.startDate), language),
+        end: formatDate(String(values.availableTo ?? values.endDate), language),
       });
     case "talent": {
       if (change.action !== "edit") {

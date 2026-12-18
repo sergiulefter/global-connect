@@ -151,6 +151,10 @@ cumulative Dataset, validate all seed files and preview `db:import`. Back up
 the entire Store including Proposals before using `db:import -- --apply`.
 Lock meta as for approval. Validate existing rows and the merged graph,
 insert only the additions, and increment the Data Version once if changed.
+Compare the previous approved Dataset, incoming Dataset and Store when a
+baseline is supplied. Preserve local changes and withdrawals. Flag incoming
+corrections, possible withdrawals and conflicts for separate review.
+Never restore a removed record or infer a deletion from a missing row.
 A conflict rolls back the transaction. Test fixtures can live alongside
 Engine tests. Never ship model evaluation answers in runtime code.
 

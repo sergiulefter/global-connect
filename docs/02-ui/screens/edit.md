@@ -91,3 +91,7 @@ Pending empty: EmptyState "Nothing to approve". Loading: Skeleton cards.
 3. Every decided Proposal is in History with its decision date.
 4. With the AI Switch off there is no Edit Box and no request to
    `/api/ai/*`; Pending and History still work.
+
+A partial calendar release shows the original blocked dates and all
+remaining blocked dates side by side. The summary names the exact days
+being released. The original reason stays with both remaining intervals.

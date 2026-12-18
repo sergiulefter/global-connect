@@ -1,3 +1,4 @@
+import { retainedPeriods } from "@/shared/calendar";
 /*
   The "Now" and "Proposed" columns of a Proposal card (screens/edit.md).
   `proposalRows` picks the fields to show; `shownValue` turns one stored
@@ -33,6 +34,13 @@ export function proposalRows(
 ): ProposalRow[] {
   const before = p.before ?? {};
   const after = p.after ?? {};
+  if (p.entity === "unavailability" && p.action === "edit") {
+    return [
+      { field: "talentId", before: before.talentId, after: before.talentId, changed: false },
+      { field: "blockedDates", before: [before], after: retainedPeriods(p), changed: true },
+      { field: "reason", before: before.reason, after: before.reason, changed: false },
+    ].filter((row) => row.changed || !isEmpty(row.before));
+  }
   return PROPOSAL_FIELDS[p.entity]
     .filter((field) => field in before || field in after)
     .map((field) => ({
@@ -124,6 +132,9 @@ export function shownValue(
           )
           .join(", "),
       };
+    case "blockedDates":
+      return { text: (value as { startDate: string; endDate: string }[]).map(({ startDate, endDate }) =>
+        [formatDate(startDate, lang), formatDate(endDate, lang)].join(" – ")).join(" / ") };
     case "startDate":
     case "endDate":
       return { text: formatDate(String(value), lang) };
