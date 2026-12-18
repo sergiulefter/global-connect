@@ -1,7 +1,7 @@
 import { pitchConstraintsSchema } from "./pitchConstraints";
 import { z } from "zod";
 import { idSchema, projectTypeSchema, proposalActionSchema, proposalEntitySchema, talentTypeSchema } from "./enums";
-import { capacitySchema, factsSchema, hiddenSchema, ideaFormatsSchema, opportunitySchema, positionIssueSchema, warningCodeSchema } from "./opportunity";
+import { capacitySchema, factsSchema, projectFactsSchema, hiddenSchema, ideaFormatsSchema, opportunitySchema, positionIssueSchema, warningCodeSchema } from "./opportunity";
 import { proposalSchema, proposalValuesSchema, storedTextSchema } from "./proposal";
 import { anchorTypeSchema, fillQueryDefaults, queryInputSchema, querySchema, type AnchorType, type Query } from "./query";
 import { audienceSegmentSchema, divisionSchema, genreSchema } from "./records";
@@ -56,6 +56,7 @@ export const answerSchema = z.strictObject({
   anchor: anchorSchema.nullable(),
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
+  projectFacts: projectFactsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),
   capacity: capacitySchema.optional(),
   ideaFormats: ideaFormatsSchema.optional(),

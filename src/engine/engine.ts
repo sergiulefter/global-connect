@@ -13,6 +13,7 @@ import { rank } from "./order";
 import { peopleOpportunities } from "./people";
 import { projectGroupOpportunities } from "./projectGroups";
 import { projectsForTalent } from "./projects";
+import { projectFacts } from "./projectFacts";
 import { buildTarget } from "./target";
 
 // The Engine of docs/01-architecture/engine.md. Pure: the same Query, Active
@@ -31,6 +32,9 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
   const index = indexData(data, today);
   if (queryConditions(query).some((c) => missingCampaignHistory(c, index))) {
     return { opportunities: [], hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: ["campaign_history_unavailable"] };
+  }
+  if (query.projectFacts) {
+    return { opportunities: [], projectFacts: projectFacts(query.projectFacts, index), hidden: { unavailable: 0, exclusivity: 0, restriction: 0 }, warnings: [] };
   }
   if (query.resultType === "projects") return projectsForTalent(query, data.projects, index, today);
   if (query.resultType === "ideas") {

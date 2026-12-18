@@ -36,13 +36,13 @@ filters edit it, the Engine consumes it. There is no other way to search.
 
 | Field        | Default |
 |--------------|---------|
-| `resultType` | `people` for facts or with an Anchor, otherwise `groups` |
+| `resultType` | `projects` for Project facts, `people` for Talent facts or with an Anchor, otherwise `groups` |
 | `goal`       | `similar_audience` when `anchorType` is `project`, `brand` or `segment`, or for `projects`. Otherwise `balanced` |
 
 ## Rules
 
 1. `anchorType` and `anchorId` are both null or both set.
-2. People may be requested without an Anchor. Facts always use people without an Anchor.
+2. People may be requested without an Anchor. Facts have no Anchor. Use people for Talent facts and projects for projectFacts.
 3. `resultType: groups` is allowed when `anchorType` is null, `talent` or
    `project`. With a Talent Anchor, every group includes it. With a Project
    Anchor, a group is 2 or 3 Talents proposed together for the Project.
@@ -110,7 +110,7 @@ never worked together":
 
 ## Historical and contextual fields
 
-- `intent` is `rank` by default, or `facts` for all qualifying Talents. For facts express the subject through filters. No casting period, budget, collaboration or team constraints apply.
+- `intent` is `rank` by default, or `facts` for all qualifying Talents or recorded Projects. For facts express the subject through filters. No casting period, budget, collaboration or team constraints apply.
 - `connectionPreference` defaults to `auto`. Ranked searches may choose `discovery`, `balanced` or `proven` to change only the connection component. Keep the collaboration filter and audience goal independent. Facts require `auto`.
 - `profile` defaults to `auto`. Overrides are baseline, music, entertainment or marketing.
 - `groupConditions` defaults to []. For ranked groups and ideas each entry contains an operator (`at_least`, `at_most` or `exactly`), an integer count from zero to the number of open positions, and a condition using the existing single-Talent syntax. Up to eight rules apply together. Count each proposed Candidate once per rule. A Talent Anchor occupies one place in groupSize and never satisfies a rule. One member may meet several rules. The Project team is outside the proposed group. Ordinary filters still apply to every Candidate. Use positions for distinct assignments.
@@ -134,7 +134,14 @@ Reset the switch when leaving the Project context.
 
 ## Projects for a Talent
 
-`projects` requires rank and a Talent Anchor. Default goal is
+For factual `projects`, provide `projectFacts` with talentId and kind (projects,
+songs, videos, episodes, films, festivals or relationship). Optional withTalentId
+selects a distinct second Talent. Relationship requires both Talents and uses
+the full catalogue. Other kinds allow inclusive from/to dates and an optional
+projectId for a Project and its descendants. Episodes can specify guestOnly.
+Keep these requests separate from Talent criteria and casting filters.
+
+Ranked `projects` requires a Talent Anchor. Default goal is
 `similar_audience`, as for a Project Anchor. No group constraints.
 The Talent Anchor and zero to two additionalTalentIds are the complete
 set of Candidates. All must be distinct, known and not excluded.

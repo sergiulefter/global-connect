@@ -160,3 +160,24 @@ it("returns the confirmed members per group condition and rejects a stale skill"
   }
   expect(refusalOf(withSkill("missing"))).toContain("missing");
 });
+
+describe("Project facts", () => {
+  const projectFacts = { kind: "songs", talentId: "tal_delia", withTalentId: "tal_the_motans" };
+
+  it("serves dated evidence without ranking or casting", () => {
+    const result = answerSchema.parse(answerOf({ query: { intent: "facts", projectFacts } }));
+    expect(result.opportunities).toEqual([]);
+    expect(result.projectFacts?.credits.map((r) => r.projectId)).toEqual(["prj_delia_ramai", "prj_the_motans_weekend"]);
+    expect(result.projectFacts?.credits[0].participants).toHaveLength(2);
+  });
+
+  it("rejects unknown ids, conflicting filters and incomplete relationships", () => {
+    for (const patch of [{ intent: "rank" }, { roles: ["lead"] }, { resultType: "people" },
+      { projectFacts: { ...projectFacts, withTalentId: "missing" } },
+      { projectFacts: { ...projectFacts, projectId: "missing" } },
+      { projectFacts: { ...projectFacts, talentId: "missing" } },
+      { projectFacts: { kind: "relationship", talentId: "tal_delia" } }]) {
+      expect(post({ query: { intent: "facts", projectFacts, ...patch } }).ok).toBe(false);
+    }
+  });
+});

@@ -29,7 +29,7 @@ export function seriesIn(text: string, data: ActiveData) {
 
 // Prefer an exact show title. Only use a person's name when the catalogue
 // actually lists that person as host, and keep ambiguous shows distinct.
-function resolveShow(reference: string, data: ActiveData) {
+export function resolveShow(reference: string, data: ActiveData) {
   const name = reference.replace(/^(?:la |in |on |pe )/, "")
     .replace(/^(?:ambele )?(?:podcastul|podcasturile|podcasturi|emisiunea|emisiunile|emisiuni) (?:lui |gazduite de )?/, "");
   const title = name.replace(/\band\b/g, "si");

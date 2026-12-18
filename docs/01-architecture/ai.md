@@ -497,8 +497,11 @@ across related briefs as well as schema and filter accuracy.
 ### Checks before presenting a search
 
 Asking for a list of past Projects is different from asking who took part.
-The former is outside the supported result shapes. Decline it and suggest
-a question about direct collaborators. A placement requires one to three
+Resolve explicit Romanian and English requests for Project titles, counts
+or a relationship using exact catalogue references before invoking the model.
+Keep Project facts distinct from casting. Require unique references and
+decline unsupported qualifiers. Preserve the subjects when refining a
+Project list by year or kind. A placement requires one to three
 identifiable Talents. An idea also accepts one to three. Decline ambiguous new versus
 existing requests, partial groups or an unsupported answer shape. Do not lose the constraints
 of a refinement. Use the same rule for a model returning an incompatible

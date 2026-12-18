@@ -10,7 +10,7 @@ projects and brands.
 
 The user types a question in plain language or sets filters by hand. The
 question can start from anything: a person, a project, a brand, a genre or
-an audience. The deterministic Engine returns factual Talent cards or ranked
+an audience. The deterministic Engine returns factual Talent cards, documented Projects and relationships, or ranked
 Opportunity Cards. Each card explains itself. Outside approved Dataset
 imports, data changes only through Proposals that a human approves.
 
@@ -26,7 +26,7 @@ which Fees and Exclusivity are hidden.
 
 1. Approved data is loaded as Active Data.
 2. The user asks a question or sets filters. Both produce one Query.
-3. The Engine turns Query + Active Data into ranked Opportunities.
+3. The Engine uses the Query and Active Data to return factual evidence or ranked Opportunities.
 4. On the Edit screen the user describes a change. It becomes a pending
    Proposal.
 5. Active Data and results do not change while the Proposal is pending.

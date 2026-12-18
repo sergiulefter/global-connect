@@ -55,6 +55,7 @@ export function answerQuery(query: Query, store: Pick<StoreContent, "data" | "da
       ...(result.ideaFormats && { ideaFormats: result.ideaFormats }),
       ...(result.capacity && { capacity: result.capacity }),
       ...(result.positionIssue && { positionIssue: result.positionIssue }),
+      ...(result.projectFacts && { projectFacts: result.projectFacts }),
       ...(result.facts ? { facts: result.facts } : {}),
     },
   };
