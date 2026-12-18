@@ -3,7 +3,7 @@ import { runEngine } from "../../engine/engine";
 import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type PitchBody } from "../../shared/api";
-import type { Measurement, RequestApp } from "./evaluation";
+import { responseError, type Measurement, type RequestApp } from "./evaluation";
 import { ranking, type L6Case } from "./evaluationL6Cases";
 import { pitchFacts } from "./pitchFacts";
 import { pitchWords } from "./pitchWords";
@@ -99,7 +99,6 @@ export async function measureL6(item: L6Case, request: RequestApp, run: Run): Pr
     const { pitch, cached } = pitchAnswerSchema.parse(await request("/api/ai/pitch", cards[0]));
     return finish({ ...row, pitch: pitch.title + " — " + pitch.text, cached });
   } catch (error) {
-    if (!(error instanceof Error) || error.message !== "ai_invalid_output") throw error;
-    return finish({ ...row, pass: false, error: "pitch: ai_invalid_output" });
+    return finish({ ...row, pass: false, error: `pitch: ${responseError(error)}` });
   }
 }

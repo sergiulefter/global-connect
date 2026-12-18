@@ -119,3 +119,41 @@ export function narrowHistory(question: string, before: Condition, after: Condit
   }
   return repeated ? after : { and: [before, after] };
 }
+
+// An example about internal programmes can leak an internal-only filter
+// into an unrestricted roster. Only normalize a complete, bare title so
+// explicit qualifiers and inherited filters cannot be lost.
+export function programmeRoster(text: string, fields: QueryInput, data: ActiveData) {
+  if (fields.intent !== "facts" || !fields.condition || !("history" in fields.condition)) return;
+  const h = fields.condition.history;
+  const subject = /^(?:cine (?:apare|a aparut|a participat|a fost) (?:in|la) (?:programele|subproiectele|emisiunile)(?: (?:din|de la))? (.+)|who (?:appears?|appeared|participated|has appeared) (?:in|on) (?:the )?(.+?) (?:programmes?|programs?|subprojects?|shows?))$/
+    .exec(text.replace(/[?.!]+$/, "").trim());
+  if (!subject) return;
+  const matches = data.projects.filter((p) => plain(p.title) === (subject[1] ?? subject[2]));
+  if (matches.length !== 1 || h.projectId !== matches[0].id) return;
+  fields.includeExternal = true;
+  h.scope = "descendants";
+  if (h.min === 1 && h.max === undefined) delete h.min;
+}
+
+// A list of Skills can arrive as either list filters or a condition.
+// "Who is skilled in ..." asks for evidence unless it requests a ranking.
+export function skillQuestion(text: string, fields: QueryInput) {
+  if (fields.resultType !== "people" || fields.anchorType || fields.projectType || fields.budget != null ||
+      fields.periodStart || fields.periodEnd || fields.groupSize || fields.limit != null) return false;
+  if (!/^(?:acum |now )?(?:cine (?:se pricepe la|are experienta)|who (?:is skilled in|has [^?!.]*\bexperience))\b/.test(text)) return false;
+  if (/\b(?:recomand\w*|recommend\w*|potrivit\w*|suggest\w*|pentru|for|top|best|better|most|mai|fit|ideal\w*|rank\w*)\b/.test(text)) return false;
+  const criteria = fields.condition ? leaves(fields.condition) : [];
+  return (!!fields.skillIds?.length || criteria.length > 0) &&
+    criteria.every((c) => "field" in c && c.field === "skillIds");
+}
+
+// When the subject changes from historical credits to a new experience
+// question, the previous collaborator can leak into the model's conditions.
+export function newExperienceQuestion(question: string, current: Query) {
+  if (current.intent !== "facts" || !current.condition ||
+      !leaves(current.condition).some((c) => "history" in c)) return false;
+  const text = plain(question).replace(/[?.!]+$/, "");
+  if (!/^(?:acum cine are experienta (?:in|cu) .+|now who has .+ experience(?: (?:with|in) .+)?)$/.test(text)) return false;
+  return !/\b(?:also|too|else|their|them|these|those|this|that|there|among|same|list|still|both of|previous|dintre|lista|ei|ele|acest\w*|acel\w*|asta|acolo|mai|tot|impreuna|anterior\w*)\b/.test(text);
+}

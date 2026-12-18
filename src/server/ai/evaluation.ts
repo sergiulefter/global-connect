@@ -1,3 +1,4 @@
+import { sameFactFilters } from "./evaluationFilters";
 import { isDeepStrictEqual } from "node:util";
 import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type InterpretAnswer } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
@@ -10,7 +11,7 @@ import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
 export type Measurement = {
   id: string; kind: EvaluationCase["kind"] | "strict" | "worked"; pass: boolean; ms: number;
-  intent?: boolean; identities?: boolean; history?: boolean; exactQuery?: boolean;
+  intent?: boolean; identities?: boolean; history?: boolean; sameFilters?: boolean; exactQuery?: boolean;
   results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
   set?: "diagnostic" | "control"; limitation?: string; warnings?: string[]; cached?: boolean;
   order?: boolean; scores?: boolean; evidence?: boolean; pitchEvidence?: boolean;
@@ -38,7 +39,7 @@ export function compareFacts(item: Extract<EvaluationCase, { kind: "facts" }>, q
   const history = isDeepStrictEqual(query.condition, item.query.condition);
   const exactQuery = isDeepStrictEqual(canonical(query), canonical(item.query));
   const results = ids !== undefined && isDeepStrictEqual([...ids].sort(), [...item.expected].sort());
-  return { intent, identities, history, exactQuery, results, pass: results && exactQuery,
+  return { intent, identities, history, sameFilters: sameFactFilters(query, item.query), exactQuery, results, pass: results && exactQuery,
     ...(item.previousQuestion && { refinement: results && exactQuery }),
     ...(!exactQuery && { actual: query }), ...(!results && { ids }) };
 }
@@ -105,11 +106,20 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     ...(item.previousQuestion && { refinement: checks.pass && evidence }) });
 }
 
+// Only failures of a single model response are safe to record and continue.
+// Configuration, connectivity and snapshot failures invalidate the run.
+export function responseError(error: unknown) {
+  if (error instanceof Error && (error.message === "ai_invalid_output" || error.message === "ai_timeout")) {
+    return error.message;
+  }
+  throw error;
+}
+
 export function summarize(rows: Measurement[]) {
   const times = rows.filter((r) => !r.error).map((r) => r.ms).sort((a,b) => a - b);
   const metrics = rows.some((r) => r.set)
     ? ["intent", "identities", "exactQuery", "results", "order", "scores", "evidence", "pitchEvidence", "paused"] as const
-    : ["intent", "identities", "history", "exactQuery", "results", "evidence", "refinement", "paused", "revisionCheck"] as const;
+    : ["intent", "identities", "history", "sameFilters", "exactQuery", "results", "evidence", "refinement", "paused", "revisionCheck"] as const;
   return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,
     medianMs: times[Math.floor(times.length / 2)] ?? null, p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
     metrics: Object.fromEntries(metrics.map((key) => [key, { passed: rows.filter((r) => r[key]).length,

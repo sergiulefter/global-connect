@@ -137,3 +137,15 @@ it("fails an otherwise correct answer with a changed credit role", async () => {
     6, false, { data, date });
   expect(check).toMatchObject({ results: true, evidence: false, pass: false });
 });
+
+it("reports equivalent profile predicates separately without relaxing the reference", () => {
+  const item = evaluationCases(meta, "ro", "catalogue")[94];
+  if (item.kind !== "facts") throw Error();
+  const skills = item.query.skillIds.map((value) => ({ field: "skillIds" as const, value }));
+  const asCondition = (condition: typeof item.query.condition) => compareFacts(item,
+    { ...item.query, skillIds: [], condition }, item.expected);
+  expect(asCondition({ and: skills })).toMatchObject({ results: true, pass: false, sameFilters: true });
+  expect(asCondition({ or: skills }).sameFilters).toBe(false);
+  expect(asCondition({ not: skills[0] }).sameFilters).toBe(false);
+  expect(asCondition({ history: { types: ["film"] } }).sameFilters).toBe(false);
+});

@@ -122,13 +122,13 @@ describe("L6 handoff", () => {
     }
   });
 
-  it("retains the ranking when Pitch fails and rejects a different Data Version", async () => {
+  it.each(["ai_timeout", "ai_invalid_output"])("retains the ranking on Pitch %s and rejects a different Data Version", async (code) => {
     const row = await measureL6(first, async (path) => {
       if (path === "/api/ai/interpret") return { query: first.query, warnings: [] };
       if (path === "/api/opportunities") return engine(first.query);
-      throw Error("ai_invalid_output");
+      throw Error(code);
     }, run);
-    expect(row).toMatchObject({ results: true, pass: false, error: "pitch: ai_invalid_output" });
+    expect(row).toMatchObject({ results: true, pass: false, error: "pitch: " + code });
     await expect(measureL6(first, async () => engine(first.query), { ...run, live: false, version: 8 }))
       .rejects.toThrow("Data Version changed");
   });

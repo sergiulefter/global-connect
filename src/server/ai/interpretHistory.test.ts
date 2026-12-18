@@ -204,3 +204,57 @@ it("keeps a separately requested later release independent from the original vid
   expect(query.condition).toEqual({ and: [mira.condition, condition] });
   expect(runEngine(query, data, today).facts?.map((row) => row.talentId)).toContain("tal_bvcovia");
 });
+
+it.each(["Cine apare în programele NIBIRU?", "Who participated in the NIBIRU programmes?"])(
+  "keeps all credited Talents when the model imports an internal-only restriction for %s", async (text) => {
+    const model = fakeModel({ intent: "facts", includeExternal: false, condition: { history: { ...programme.history, min: 1 } } });
+    const answer = await interpret(text, data, today, model.callModel);
+    expect(answer.query).toMatchObject({ condition: programme, includeExternal: true });
+    const rows = runEngine(answer.query, data, today).facts!;
+    expect(rows).toHaveLength(44);
+    expect(rows.filter((r) => data.talents.find((t) => t.id === r.talentId)?.isExternal)).toHaveLength(18);
+  });
+
+it("preserves explicit roster restrictions on a new question and on refinement", () => {
+  const internal = { intent: "facts", condition: programme, includeExternal: false };
+  expect(interpretedSchema(data, "Cine din grup apare în programele NIBIRU?").parse(internal).query.includeExternal).toBe(false);
+  const current = fillQueryDefaults({ intent: "facts", includeExternal: false });
+  expect(interpretedSchema(data, "Who appears in NIBIRU programmes?", current)
+    .parse({ mode: "refine", condition: programme }).query.includeExternal).toBe(false);
+});
+
+it.each(["Cine se pricepe la beauty și are experiență în campanii?", "Who has both beauty content and campaign experience?"])(
+  "answers Skill questions with facts even when the model defaults to ranking for %s", async (text) => {
+    const skillIds = ["skl_beauty_content", "skl_campaign_credit"];
+    for (const filters of [{ skillIds }, { condition: { and: skillIds.map((value) => ({ field: "skillIds", value })) } }]) {
+      const model = fakeModel({ intent: "rank", ...filters });
+      const { query } = await interpret(text, data, today, model.callModel);
+      expect(query.intent).toBe("facts");
+      expect(runEngine(query, data, today).facts?.map((row) => row.talentId).sort())
+        .toEqual(["tal_alina_ceusan", "tal_carmen_grebenisan"]);
+    }
+  });
+
+it.each(["Cine se pricepe la beauty pentru o campanie?", "Who has the most experience in gaming?"])(
+  "keeps explicit casting and ranking requests for %s", (text) => {
+    const fields = { intent: "rank", skillIds: ["skl_beauty_content"] };
+    expect(interpretedSchema(data, text).parse(fields).query.intent).toBe("rank");
+  });
+
+it.each(["Now who has gaming and streaming experience?", "Acum cine are experiență în gaming și streaming?"])(
+  "leaves previous credits out of a fresh experience question for %s", async (text) => {
+    const model = fakeModel({ intent: "facts", skillIds: ["skl_gaming_content", "skl_streaming_content"] });
+    const answer = await interpret(text, data, today, model.callModel, undefined, mira);
+    expect(model.sent[0].user).toBe(text);
+    expect(answer.query.condition).toBeNull();
+    expect(runEngine(answer.query, data, today).facts?.map((row) => row.talentId).sort())
+      .toEqual(["tal_theo_zeciu", "tal_xslayder"]);
+  });
+
+it.each(["Now who has the same experience?", "Acum cine are experiență în gaming dintre ei?"])(
+  "keeps the previous history for a reference to it in %s", async (text) => {
+    const model = fakeModel({ mode: "refine", skillIds: ["skl_gaming_content"] });
+    const answer = await interpret(text, data, today, model.callModel, undefined, mira);
+    expect(model.sent[0].user).toContain("tal_mira");
+    expect(answer.query.condition).toEqual(mira.condition);
+  });

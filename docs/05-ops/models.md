@@ -468,8 +468,8 @@ npm run test:catalogue -- --live --cases=88,90 --variant=en
 The default checks 100 structured factual Queries against the running
 Engine. With `--live` the runner sends only the question and any actual
 prior Query to Interpret. Local runs wait for Ask readiness before starting.
-Use `--suite=catalogue`, `--suite=scenarios` (17 editorial cases), or
-`--suite=all`. Variants are `ro`, `plain` (Romanian without diacritics),
+Use `--suite=catalogue`, `--suite=scenarios` (17 editorial cases and
+3 additional controls), or `--suite=all`. Variants are `ro`, `plain` (Romanian without diacritics),
 `en` and `all`. Case numbers are one-based within each selected suite.
 
 For an explicitly budgeted hosted run, supply `EVAL_HOSTED_PASSWORD`
@@ -477,11 +477,46 @@ privately to the process and select `--provider=hosted` or `--provider=both`.
 Only send the password to a trusted app origin. Each provider has a separate
 session. The report excludes credentials. Keep reports outside Git.
 
-A strict factual pass requires the same Query and the same set of Talent
-ids. Structurally different Queries can give the same answer. The report
-separates these measures. Time per case includes app requests, Engine and
-any preceding turn. Report errors separately. A version change invalidates
-the run. A safe pause records a limitation, not delivery of the unsupported
-feature. The two revision probes use a fixed preceding idea and check the names,
+A strict factual pass requires the same Query (ignoring Skill order), the
+same Talent IDs and the same supporting evidence. The separate
+`sameFilters` diagnostic recognizes equivalent conjunctions of Skills,
+single profile filters and internal status. It never changes the pass
+criterion. OR, NOT and historical filters stay distinct. Inspect
+disagreements even when the people currently coincide. Time per case
+includes app requests, Engine and any preceding turn. A model
+timeout or invalid output fails its case. The runner reports the error
+separately, continues and returns a failing exit status. A version change invalidates the run. A safe pause records
+a limitation. It does not show support for the requested feature.
+The two revision probes use a fixed preceding idea and check the names,
 required wording and explicit exclusions. Read the resulting text to evaluate creative quality.
 The command exits nonzero for failed checks.
+
+### Local catalogue review on 18 December 2026
+
+On Data Version 8, the live Romanian run at `eef3fa7` completed all
+100 questions without errors. Intent and referenced identities agreed
+on all 100. The same Talents came back for 99, the same evidence for 98
+and the exact Query for 25. Applying the separate filter comparison to
+those Queries found 97 equivalent filters. In particular, case 95
+expressed both Skills as conditions and returned the expected evidence.
+
+The three filter disagreements were reviewed individually.
+
+- Case 91 excluded 18 External Talents from a roster of 44. After the fix,
+  separate Romanian and English reruns both returned all 44, the expected
+  evidence and the exact Query.
+- Case 92 added an internal-only restriction to a Division that already
+  excludes External Talents. Results and supporting evidence agreed.
+- Case 97 returned the same six Talents. Film credits and the reference
+  Skill provide different evidence. Keep that disagreement visible until
+  the product team chooses the appropriate definition.
+
+The additional live scenarios exposed a ranking response to a Skill
+question and a previous collaborator carried into an independent English
+question. The first English attempt also hit a model timeout. After the
+intent fix, eight of nine scenarios returned the expected results. After
+the context fix, all three variants of scenario 20 returned the correct
+Talents and evidence in a targeted rerun. Across the latest checks, the
+three group cases passed strictly. The six factual cases returned the
+expected evidence and equivalent filters but expressed the two Skills
+through conditions. Their exact Query checks still fail.
