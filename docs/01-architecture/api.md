@@ -218,3 +218,8 @@ Return the initial ideaConstraints with the Pitch as editable constraints.
 The out_of_scope warning can include a `reason` in params for a localized
 example. The supported reasons are `past_projects` and `one_talent`.
 No AI prose crosses this boundary.
+
+An Opportunity for a ranked Query with pairHistory includes pairEvidence.
+Each entry names the requirement kind and contains the most recent qualifying
+Project credit for each applicable pair. An empty credits list represents a
+satisfied exclusion. The server recomputes this evidence for Pitch validation.

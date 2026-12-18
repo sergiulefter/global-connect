@@ -13,6 +13,7 @@ const fresh = { title: "Telefonul mut", text: "Pe YouTube, Drăcea mimează o co
 beforeEach(clearPitchCache);
 
 it.each([
+  "Cei doi reiau refrenul piesei lor de succes.", "They reinterpret each other’s hits.",
   "Fanii lor decid cine începe.", "Cântă hiturile lor pe scenă.", "Pornesc de la succesul piesei.",
   "Their biggest hits open the show.", "They already have millions of followers.", "The song went viral.",
   "They bring their international festival following.", "Her fans pick the ending.",
@@ -34,7 +35,14 @@ it.each(["Publicul alege ultima replică.", "Se întorc în studioul de pe strad
     expect(pitchOutputSchema("", "ro").safeParse({ ...idea, text: idea.text + " " + line }).success).toBe(true);
   });
 
-it.each(["Pe pe YouTube începe jocul.", "Intră în studio-ul gol.", "Apare pe escenario.", "Găsesc un hartă.", "Se aude un înregistrare.", "Apare o mesaj.", "Descoperirea unei mesaje ascunse.", "Cei doi reinterpretăază piesa."])(
+it("retries Romanian prose for an English card while keeping Romanian names and titles", async () => {
+  const english = { title: "The missing note", text: "On YouTube, Drăcea sings a line from «Pe drum și prin pădure». The hosts guess the missing note." };
+  const model = fakeModel({ ...idea, text: "Această piesă pentru YouTube este despre o umbră. Drăcea cântă și bate ritmul." }, english);
+  expect((await pitch({ ...body, language: "en" }, store, TODAY, model.callModel)).pitch).toEqual(english);
+  expect(model.sent[1].user).toContain("in English");
+});
+
+it.each(["Ei cântă acompaniamantul.", "Un vers de meio-tempo.", "Pe pe YouTube începe jocul.", "Intră în studio-ul gol.", "Apare pe escenario.", "Găsesc un hartă.", "Se aude un înregistrare.", "Apare o mesaj.", "Descoperirea unei mesaje ascunse.", "Cei doi reinterpretăază piesa."])(
   "returns a Romanian slip for correction: %s", async (line) => {
     const model = fakeModel({ ...idea, text: line + " " + idea.text }, fresh);
     expect((await pitch(body, store, TODAY, model.callModel)).pitch).toEqual(fresh);
@@ -118,4 +126,27 @@ it("retries a Pitch that returns prior guests to a series even when they appeare
   expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(retry);
   expect(model.sent[0].user).not.toContain('- "TESTUL POLIGRAF (Detectorul de Minciuni)"');
   expect(model.sent[1].user).toContain("cannot return");
+});
+
+it.each([
+  ["Pentru un videoclip pe YouTube, cei doi cântă pe rând. Refrenul revine la final.", "song itself"],
+  ["They record a song for a YouTube video. They trade verses until the last chorus.", "song itself"],
+  ["They complete a song started years ago. Both sing the chorus on YouTube.", "earlier recording"],
+  ["Cei doi termină o piesă începută cu ani în urmă. Refrenul apare pe YouTube.", "earlier recording"],
+])("retries ordinary ranked song cards for %s", async (text, hint) => {
+  const card = cardOf({ anchorType: "talent", anchorId: "tal_smiley", projectType: "song", talentTypes: ["singer"],
+    condition: { field: "gender", value: "female" }, pairHistory: [{ kind: "performance", mode: "never_worked" }] });
+  const corrected = { title: "Ultimul apel", text: "Smiley cântă despre un apel pierdut. Alina Eremia face din tonul de apel ritmul refrenului piesei de pe YouTube." };
+  const model = fakeModel({ title: "Prima strofă", text }, corrected);
+  expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(corrected);
+  expect(model.sent[1].user).toContain(hint);
+});
+
+it("varies the fictional premise across song partners and preserves the story on revision", () => {
+  const song = cardOf({ anchorType: "talent", anchorId: "tal_smiley", projectType: "song",
+    pairHistory: [{ kind: "performance", mode: "never_worked" }] });
+  const cue = (input: typeof song) => pitchFacts(input, data, TODAY).split("\n").find((s) => s.startsWith("Povestea din versuri"));
+  expect(cue(song)).toBeDefined();
+  expect(cue(cardOf(song.query, 1))).not.toEqual(cue(song));
+  expect(cue({ ...song, revise: { idea, request: "Doar pe YouTube" } })).toBeUndefined();
 });

@@ -1,4 +1,5 @@
 import type { OpeningCheck } from "./capacity";
+import { acceptsPairs, pairEvidence } from "./pairHistory";
 import { countedMembers } from "./groupConditions";
 import { weights } from "./profiles";
 import { positionPools, assignPositions } from "./positions";
@@ -33,6 +34,7 @@ export const pairsOf = (memberIds: readonly string[]): Pair[] =>
 /** Step 3, the four drop rules. */
 export function kept(pairs: readonly PairScore[], query: Query): boolean {
   if (pairs.some((pair) => pair.restricted)) return false;
+  if (query.pairHistory && !acceptsPairs(pairs, query.pairHistory)) return false;
   const worked = pairs.some((pair) => pair.workedTogether);
   if (query.collaboration === "never_worked" && worked) return false;
   if (query.collaboration === "worked_before" && !worked) return false;
@@ -40,7 +42,7 @@ export function kept(pairs: readonly PairScore[], query: Query): boolean {
   return true;
 }
 
-export type Group = { id: string; score: number; memberIds: string[]; capacityWarning?: Opportunity["capacityWarning"]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"]; positionTalentIds?: string[] };
+export type Group = { id: string; score: number; memberIds: string[]; capacityWarning?: Opportunity["capacityWarning"]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"]; pairEvidence?: Opportunity["pairEvidence"]; positionTalentIds?: string[] };
 
 /** Score every eligible group, retaining at most the Query limit (1 to 10). */
 export function rankGroups(
@@ -104,7 +106,14 @@ export function rankGroups(
       }
     }
   }
-  return best.map(({ item }) => counted ? { ...item, groupEvidence: counted.evidence(item.memberIds) } : item);
+  return best.map(({ item }) => {
+    if (counted) item.groupEvidence = counted.evidence(item.memberIds);
+    if (query.pairHistory) {
+      const pairs = pairsOf(item.memberIds).map(([a, b]) => table(a, b));
+      item.pairEvidence = pairEvidence(pairs, query.pairHistory, index);
+    }
+    return item;
+  });
 }
 
 /** Step 5 for one group. */
@@ -126,6 +135,7 @@ function toOpportunity(
     id: group.id,
     score: group.score,
     ...(group.positionTalentIds && { positionTalentIds: group.positionTalentIds }),
+    ...(group.pairEvidence && { pairEvidence: group.pairEvidence }),
     ...(group.groupEvidence && { groupEvidence: group.groupEvidence }),
     ...(group.assignments && { assignments: group.assignments }),
     members: memberIds.map((id) => toMember(id, index)),

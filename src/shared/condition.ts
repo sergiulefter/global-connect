@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { communicationStyleSchema, dateSchema, energyLevelSchema, idSchema, platformSchema, projectTypeSchema, roleSchema, talentTypeSchema } from "./enums";
+import { communicationStyleSchema, dateSchema, genderSchema, energyLevelSchema, idSchema, platformSchema, projectTypeSchema, roleSchema, talentTypeSchema } from "./enums";
 
 export const profileSchema = z.enum(["auto", "baseline", "music", "entertainment", "marketing"]);
 export type Profile = z.infer<typeof profileSchema>;
@@ -31,7 +31,7 @@ export const fields = {
   talentTypes: talentTypeSchema, divisionIds: idSchema, genreIds: idSchema,
   audienceSegmentIds: idSchema, skillIds: idSchema, roles: roleSchema, platforms: platformSchema,
   energyLevels: energyLevelSchema, communicationStyles: communicationStyleSchema,
-  talentId: idSchema, external: z.enum(["yes", "no"]),
+  gender: genderSchema, talentId: idSchema, external: z.enum(["yes", "no"]),
 };
 export type Field = keyof typeof fields;
 export const fieldNames = Object.keys(fields) as Field[];

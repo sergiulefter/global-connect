@@ -4,6 +4,7 @@ import type { Query } from "../shared/query";
 import { pathToTeam } from "./connection";
 import type { DataIndex } from "./indexData";
 import { opportunityRisks } from "./risks";
+import { acceptsPairs, pairCredits, pairEvidence } from "./pairHistory";
 import { scorePerson } from "./scorePerson";
 import { without } from "./sets";
 import type { Target } from "./target";
@@ -52,6 +53,11 @@ export function peopleOpportunities(
   for (const candidateId of candidateIds) {
     if (!keptByCollaboration(candidateId, target, query, index)) continue;
 
+    const rules = query.pairHistory;
+    const pairs = rules && target.team.map((id) => ({
+      ids: [candidateId, id] as const, history: pairCredits(candidateId, id, rules, index),
+    }));
+    if (rules && pairs && !acceptsPairs(pairs, rules)) continue;
     const placement = checkOpenings?.([candidateId], []);
     if (placement === null) continue;
     const path = pathToTeam(candidateId, target.team, index);
@@ -61,6 +67,7 @@ export function peopleOpportunities(
     opportunities.push({
       id: candidateId,
       ...placement,
+      ...(rules && pairs && { pairEvidence: pairEvidence(pairs, rules, index) }),
       score: reasons.reduce((sum, r) => sum + r.points, 0),
       members: [toMember(candidateId, index)],
       fitsRoles: roles?.params.matchedRoles ?? [],

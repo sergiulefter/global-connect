@@ -164,7 +164,8 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   const message = revision
     ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}\n\n# What the team asks\n${revision.request}${duration}${continuity}${another}`
     : base + instructions + duration + continuity;
-  const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, opportunity.ideaType).superRefine((draft, ctx) => {
+  const format = opportunity.ideaType ?? (input.query.projectType === "song" ? "song" : undefined);
+  const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, format).superRefine((draft, ctx) => {
     const problems = constraintProblems(draft, constraints ?? []);
     if (proposesReturn(draft, blocked)) {
       problems.push("A guest has already been on that series and cannot return. Invent a new format with a different name.");

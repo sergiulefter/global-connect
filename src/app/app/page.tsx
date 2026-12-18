@@ -51,7 +51,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 const PANEL_FIELDS: ChipField[] = [
   "condition", "intent", "simultaneous", "profile", "connectionPreference", "roleSlots", "positions", "groupConditions", "unverified",
   "period",
-  "collaboration",
+  "collaboration", "pairHistory",
   "includeExternal",
   "talentTypes",
   "divisionIds",
@@ -363,7 +363,7 @@ export default function AskPage() {
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
-    setQuery({ ...base, intent: "rank", simultaneous: false, nonMusic: undefined, ideaConstraints: undefined, additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
+    setQuery({ ...base, pairHistory: type === "talent" || type === "project" ? base.pairHistory : undefined, intent: "rank", simultaneous: false, nonMusic: undefined, ideaConstraints: undefined, additionalTalentIds: [], roleSlots: [], positions: [], groupConditions: [], anchorType: type, anchorId: id, resultType: d.resultType, goal: d.goal, excludeTalentIds });
     setPinnedId(null);
     setOpenId(null);
   };
@@ -388,7 +388,7 @@ export default function AskPage() {
     const simultaneous = query?.anchorType === "project" && query.simultaneous;
     const clearBrief = { nonMusic: undefined, ideaConstraints: undefined };
     if (v === "projects") update({ ...clearBrief, resultType: v, goal: "similar_audience", groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
-    else if (v === "people") update({ ...clearBrief, resultType: v, simultaneous, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
+    else if (v === "people") update({ ...clearBrief, pairHistory: query?.anchorType ? query.pairHistory : undefined, resultType: v, simultaneous, additionalTalentIds: [], goal, groupSize: 2, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false });
     else {
       const groupSize = v === "g3" || v === "idea3" ? 3 : 2;
       const keep = v.startsWith("idea") && query?.additionalTalentIds.length === groupSize - 1;

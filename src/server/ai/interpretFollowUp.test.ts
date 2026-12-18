@@ -112,9 +112,9 @@ describe("Interpret: connection preferences", () => {
   });
 
   it("understands proven chemistry in a group brief", async () => {
-    const { answer, sent } = ask("Propune un duo cu Delia cu chimie demonstrată", [{ ...anchor, resultType: "groups" }]);
+    const { answer, sent } = ask("Propune un duo cu Delia cu chimie demonstrată", []);
     expect((await answer).query).toMatchObject({ connectionPreference: "proven", collaboration: "any", resultType: "groups" });
-    expect(sent[0].user).toBe("Propune un duo cu Delia");
+    expect(sent).toHaveLength(0);
   });
 
   it.each(["Who fits Delia? Only previous collaborators", "Who fits Delia? I don't prefer new collaborators",

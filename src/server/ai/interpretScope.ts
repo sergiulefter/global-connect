@@ -155,7 +155,7 @@ export function normalizeCasting(question: string, fields: QueryInput) {
     delete fields.projectType;
   }
   const condition = fields.condition;
-  if (condition && "field" in condition && condition.field !== "external" && condition.field !== "talentId"
+  if (condition && "field" in condition && condition.field !== "gender" && condition.field !== "external" && condition.field !== "talentId"
       && !fields[condition.field]?.length) {
     Object.assign(fields, { [condition.field]: [condition.value] });
     delete fields.condition;

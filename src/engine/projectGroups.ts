@@ -51,6 +51,7 @@ function toOpportunity(
     id: group.id,
     score: group.score,
     ...(group.positionTalentIds && { positionTalentIds: group.positionTalentIds }),
+    ...(group.pairEvidence && { pairEvidence: group.pairEvidence }),
     ...(group.groupEvidence && { groupEvidence: group.groupEvidence }),
     ...(group.capacityWarning && { capacityWarning: group.capacityWarning }),
     ...(group.assignments && { assignments: group.assignments }),

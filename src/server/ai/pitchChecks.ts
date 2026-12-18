@@ -88,7 +88,7 @@ export function ideaProblems(pitch: Pitch, type?: ProjectType) {
   if (type === "live_show" && /\b(?:in fiecare episod|episod de episod|mai multe episoade|each episode|every episode|multiple episodes|weekly series)\b/.test(text)) {
     return ["describe a single live stage performance, without a recurring episode format"];
   }
-  if (type === "song" && /\b(?:formatul video|videoclipul (?:va|incepe|arata)|camera (?:pans|zooms|cuts|pulls)|(?:the )?video (?:will|opens|starts|begins))\b/.test(text)) {
+  if (type === "song" && /\b(?:formatul video|(?:pentru|intr-un|un) (?:un )?(?:videoclip|clip)(?: muzical)?|videoclipul (?:va|incepe|arata)|(?:for|in) (?:a |an |the )?(?:youtube |tiktok |music )*video|(?:film|shoot|create) a (?:music )?video|camera (?:pans|zooms|cuts|pulls)|(?:the )?video (?:will|opens|starts|begins))\b/.test(text)) {
     return ["describe the song itself, without video production or camera directions"];
   }
   return [];
@@ -101,6 +101,8 @@ export function claimProblems(pitch: Pitch) {
   const unsupported = /\b\d+(?:[.,]\d+)?\s*(?:(?:k|m|million|milioane|mii)\s+)?(?:de )?(?:awards?|premii|followers?|urmaritori|views?|vizuali[sz]ari|subscribers?|abonati|likes?|aprecieri|streams?|ascultari)\b/;
   const guaranteed = /\b(?:guarantees?|guaranteed|will succeed|garanteaza|garantam|garantat[aei]?|succes sigur)\b/;
   const problems: string[] = [];
+  const inventedRecording = /\b(?:(?:a |the |their )?(?:song|track|demo|recording|verse) (?:they )?(?:started|recorded|wrote|began|left unfinished) (?:years ago|last year|in the past)|(?:their|an?) (?:old|unreleased|unfinished|forgotten) (?:demo|recording)|(?:piesa|demo|melodie|inregistrare) (?:pe care au inceput o|inceputa|inregistrata|scrisa) (?:acum |cu )?(?:ani|mult timp) in urma|(?:vechiul lor|vechea lor) (?:demo|inregistrare))\b/;
+  if (inventedRecording.test(text.replace(/[-’]/g, " "))) problems.push("Do not invent an earlier recording. Describe a new song or action starting now.");
   if (unsupported.test(text)) problems.push("omit unsupported awards, audience and engagement figures");
   if (guaranteed.test(text)) problems.push("present an idea without promising a result");
   return problems;

@@ -15,8 +15,9 @@ import {
 import { mergeConstraints } from "@/shared/pitchConstraints";
 import { constraintLabel } from "./PitchRequests";
 import { PositionEditor } from "./Positions";
-import { collaborationSchema, connectionPreferenceSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
+import { supportsPairHistory, collaborationSchema, connectionPreferenceSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
+import { PairHistoryEditor } from "./PairHistory";
 import { ProjectFactFilters } from "./ProjectFactFilters";
 import { GroupConditionEditor } from "./GroupConditionEditor";
 import { Choice, ConditionEditor } from "./ConditionEditor";
@@ -160,7 +161,7 @@ export function FiltersPanel({
             set(intent === "facts" ? {
               intent, simultaneous: false, ideaConstraints: undefined, nonMusic: undefined, resultType: "people", additionalTalentIds: [],
               anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
-              projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any",
+              projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", pairHistory: undefined,
               connectionPreference: "auto", profile: "auto", goal: "balanced",
             } : { intent });
           }} />
@@ -235,6 +236,8 @@ export function FiltersPanel({
         />
       </Group>
 
+      {supportsPairHistory(draft) && <PairHistoryEditor t={t} rules={draft.pairHistory}
+        change={(pairHistory) => set({ pairHistory })} />}
       </>}
       <Group title={t("filters.includeExternal")}>
         <Switch checked={draft.includeExternal} onChange={(includeExternal) => set({ includeExternal })} label={t("filters.includeExternalLong")} />

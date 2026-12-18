@@ -259,3 +259,13 @@ else.
   seed file that breaks a rule above, including Graph rules 1 and 2.
 - No code path writes to an Active Data table except seed, reset and
   "Applying an approved Proposal".
+
+### Talent gender
+
+The nullable casting field `gender` uses female, male or non_binary. Use
+explicit public biography descriptions or confirmed catalogue entries.
+Leave unverified entries empty. Do not assign a value from a name, image,
+voice or inferred interests. New Talents start without a value.
+For The Motans and Carla's Dreams the casting value refers to the lead
+performer, as confirmed by the team. The same review confirmed Zbir,
+Cătălin Măruță, Costel Biju, Ursaru and Madatorricelli.

@@ -63,6 +63,7 @@ export const talents = pgTable(
     id: id(),
     name: text("name").notNull().unique(),
     type: talentType("type").notNull(),
+    gender: text("gender", { enum: values(e.genderSchema) }),
     divisionId: text("division_id").notNull().references(() => divisions.id),
     isExternal: boolean("is_external").notNull().default(false),
     reach: integer("reach"),
@@ -75,6 +76,7 @@ export const talents = pgTable(
     ...sourced(),
   },
   (t) => [
+    check("talents_gender", sql`${t.gender} in ('female', 'male', 'non_binary')`),
     check("talents_reach", sql`${t.reach} >= 0`),
     check("talents_fee", sql`${t.fee} >= 0`),
     check("talents_bio", sql`char_length(${t.bio}) <= 300`),

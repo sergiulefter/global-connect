@@ -43,6 +43,16 @@ function startingPoint(key: string, offset: number, ro: boolean, previous?: Pitc
   return ro ? place + " și " + device : place + " and " + device;
 }
 
+// Only supply fiction for a new song. A revision must keep the team's story.
+export function songDirection({ query, opportunity, language, revise }: PitchBody) {
+  if (query.projectType !== "song" || !query.pairHistory || revise || query.ideaConstraints?.length) return [];
+  const key = [query.anchorId, ...opportunity.members.map((t) => t.id)].filter(Boolean).sort().join("/");
+  const cue = startingPoint(key, 0, language === "ro");
+  return [language === "ro"
+    ? `Povestea din versuri are două elemente fictive, ${cue}. Cine cântă prima strofă și ce înțelege greșit? Ce dezvăluie cealaltă voce la refren? Dă piesei un titlu din poveste. Menționează platforma doar ca loc de lansare. Fără filmări, etichete de stil sau descrieri despre energie.`
+    : `Build the lyrics around two fictional elements, ${cue}. Who sings the first verse and what do they misunderstand? What does the other voice reveal in the chorus? Take the title from this story. Name a platform only as the release destination. Skip filming, genre labels and energy descriptions.`];
+}
+
 // A new title supplies a different starting point on each revision, even
 // when the cast, format and previous constraints must all stay the same.
 export function anotherDirection({ opportunity, language }: PitchBody, previous: Pitch) {

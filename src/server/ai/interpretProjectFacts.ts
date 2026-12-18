@@ -52,7 +52,7 @@ function answer(request: Request) {
 // a missing constraint or a placement request for future work.
 export function projectFactQuestion(question: string, data: ActiveData, previous?: Request) {
   const original = words(question);
-  const relationship = /^(?:ce (?:legatura|relatie) (?:exista |este |e )?intre|care (?:este|e) (?:legatura|relatia) dintre|what(?: s| is) the (?:connection|relationship) between|how (?:are|is)) (.+?)(?: connected| related)?$/.exec(original);
+  const relationship = /^(?:ce (?:legatura|relatie) (?:(?:exista |este |e )?intre|au)|(?:prin cine|cum) se cunosc|cine (?:ii|le) (?:leaga|conecteaza)|care (?:este|e) (?:legatura|relatia) dintre|what(?: s| is) the (?:connection|relationship) between|who connects|how (?:are|is)) (.+?)(?: connected| related)?$/.exec(original);
   if (relationship && (!original.startsWith("how ") || / (?:connected|related)$/.test(original))) {
     const ids = subjects(relationship[1], data);
     return ids?.withTalentId ? answer({ ...ids, kind: "relationship" }) : refusal(question, "clarify");

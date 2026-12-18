@@ -97,3 +97,10 @@ it("does not turn a new placement request into a factual search", async () => {
   expect(reply.query).toMatchObject({ intent: "rank", resultType: "projects", anchorId: "tal_inna" });
   expect(reply.query.projectFacts).toBeUndefined();
 });
+
+it.each(["Ce legătură au MIRA și Alina Eremia?", "Prin cine se cunosc MIRA și Alina Eremia?",
+  "Who connects MIRA and Alina Eremia?"])("requires direct work on both legs for %s", async (text) => {
+  const answer = await ask(text);
+  expect(answer.via?.talentId).toBe("tal_mario_fresh");
+  expect(answer.via?.credits.map((c) => c.lineup)).toEqual([false, false]);
+});

@@ -7,6 +7,7 @@ import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { Answer, Meta, Pitch } from "@/shared/api";
 import { PositionEvidence } from "./Positions";
 import type { Condition, GroupCondition } from "@/shared/condition";
+import { PairEvidence } from "./PairHistory";
 import { GroupEvidence } from "./GroupEvidence";
 import { canPitch, type Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
@@ -323,6 +324,9 @@ export function CardDetail({
 
       {o.positionTalentIds && <Block title={t("filters.positions")}>
         <PositionEvidence positions={positions} ids={o.positionTalentIds} labels={{ meta, names, t }} />
+      </Block>}
+      {o.pairEvidence && <Block title={t("filters.pairHistory")}>
+        <PairEvidence evidence={o.pairEvidence} names={names} t={t} />
       </Block>}
       {o.groupEvidence && <Block title={t("filters.groupConditions")}>
         <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />

@@ -4,7 +4,7 @@ import { creditSources, inWindow } from "./conditions";
 import { connectionPath } from "./connection";
 import type { DataIndex } from "./indexData";
 
-function credit(projectId: string, ids: string[], index: DataIndex): ProjectCredit {
+export function projectCredit(projectId: string, ids: string[], index: DataIndex): ProjectCredit {
   const { type, startDate, source } = index.project(projectId);
   const participants = ids.map((talentId) => ({ talentId, role: index.creditRole(projectId, talentId)! }));
   const appearanceOnly = index.history.appearanceOnly(projectId, participants[0].role);
@@ -61,7 +61,7 @@ export function projectFacts(request: ProjectFactRequest, index: DataIndex): Pro
     .sort((x, y) => index.project(y).startDate.localeCompare(index.project(x).startDate) || x.localeCompare(y));
   for (const id of keys) {
     if (b && !index.creditRole(id, b)) continue;
-    const row = credit(id, ids, index);
+    const row = projectCredit(id, ids, index);
     if (row.appearanceOnly) {
       if (!b && (kind === "projects" || kind === "episodes") && (!guestOnly || row.participants[0].role === "guest")) {
         result.archive.push(row);
@@ -83,8 +83,8 @@ export function projectFacts(request: ProjectFactRequest, index: DataIndex): Pro
     const { viaTalentId, projectIds } = connectionPath(a, b, index);
     if (viaTalentId) {
       result.via = { talentId: viaTalentId, credits: [
-        credit(projectIds[0], [a, viaTalentId], index),
-        credit(projectIds[1], [viaTalentId, b], index),
+        projectCredit(projectIds[0], [a, viaTalentId], index),
+        projectCredit(projectIds[1], [viaTalentId, b], index),
       ] };
     }
   }
