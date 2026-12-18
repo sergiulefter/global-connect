@@ -199,6 +199,22 @@ export const factsSchema = z.array(z.strictObject({
 }));
 export type Facts = z.infer<typeof factsSchema>;
 
+const projectCreditSchema = z.strictObject({
+  projectId: idSchema, type: projectTypeSchema, startDate: dateSchema,
+  sources: z.array(evidenceUrl),
+  participants: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).min(1).max(2),
+  appearanceOnly: appearanceOnlySchema.optional(),
+  lineup: z.boolean(),
+});
+export type ProjectCredit = z.infer<typeof projectCreditSchema>;
+export const projectFactsSchema = z.strictObject({
+  credits: z.array(projectCreditSchema),
+  lineups: z.array(projectCreditSchema),
+  archive: z.array(projectCreditSchema),
+  via: z.strictObject({ talentId: idSchema, credits: z.tuple([projectCreditSchema, projectCreditSchema]) }).optional(),
+});
+export type ProjectFacts = z.infer<typeof projectFactsSchema>;
+
 export const positionIssueSchema = z.strictObject({
   reason: z.enum(["empty", "overlap", "pool", "combination"]),
   counts: z.array(z.int().nonnegative()).max(3),
@@ -239,6 +255,7 @@ export function resolvedIdeaType(formats: IdeaFormat[]) {
 export const engineResultSchema = z.strictObject({
   opportunities: z.array(opportunitySchema),
   facts: factsSchema.optional(),
+  projectFacts: projectFactsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),
   capacity: capacitySchema.optional(),
   ideaFormats: ideaFormatsSchema.optional(),

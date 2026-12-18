@@ -40,7 +40,8 @@ it.each(["În ce proiecte a apărut Antonia?", "Care sunt proiectele la care a p
   "does not substitute collaborators for titles in %s", async (text) => {
     const model = fakeModel({ intent: "facts", condition: { history: { withTalentId: "tal_antonia" } } });
     const reply = await interpret(text, data, today, model.callModel);
-    expect(reply.warnings).toEqual([{ code: "out_of_scope", params: { reason: "past_projects" } }]);
+    expect(reply.warnings).toEqual([]);
+    expect(reply.query).toMatchObject({ intent: "facts", resultType: "projects", projectFacts: { kind: "projects" } });
     expect(model.sent).toHaveLength(0);
   },
 );

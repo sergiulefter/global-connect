@@ -16,6 +16,7 @@ import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
 import { resolveProfile } from "@/engine/profiles";
+import { ProjectFactList } from "@/components/ProjectFactList";
 import { FactList } from "@/components/FactList";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { Header } from "@/components/Header";
@@ -345,6 +346,7 @@ export default function AskPage() {
 
   const removeField = (field: ChipField) => {
     if (!query) return;
+    if (field === "intent" && query.projectFacts) return explore();
     const next = resetField(query, field);
     if (field === "anchor" && meta && names && !chipsFor(next, meta, names, t).length) return explore();
     setQuery(next);
@@ -357,7 +359,7 @@ export default function AskPage() {
   const setAnchor = (value: string) => {
     setSeason(null);
     setHoverId(null);
-    const base = query ?? defaultQuery();
+    const base = query && !query.projectFacts ? query : defaultQuery();
     const [type, id] = value.split(/:(.*)/) as [AnchorType, string];
     const d = defaultQuery(type, id);
     const excludeTalentIds = type === "talent" && id ? base.excludeTalentIds.filter((x) => x !== id) : base.excludeTalentIds;
@@ -412,7 +414,10 @@ export default function AskPage() {
   // The Globe should not single out one member of a fixed group. Keep the
   // answer stable on hover so the Project markers animate only once.
   const globeAnswer = useMemo(() => placementGroup ? { opportunities: list } : data, [placementGroup, list, data]);
-  const title = data?.anchor
+  const request = data?.query.projectFacts;
+  const subjects = request && names ? names.list([names.talent(request.talentId),
+    ...(request.withTalentId ? [names.talent(request.withTalentId)] : [])]) : "";
+  const title = request ? subjects : data?.anchor
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
@@ -422,6 +427,9 @@ export default function AskPage() {
   const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
   const answerLine = data
     ? data.query.unverified.length || missingCampaign ? t("history.paused")
+    : request && data.projectFacts ? t("credits.heading", {
+        names: subjects, kind: request.withTalentId && (request.kind === "relationship" || request.kind === "projects")
+          ? t("credits.direct") : t(`credits.${request.kind}`), n: data.projectFacts.credits.length })
     : data.facts ? t("history.total", { n: data.facts.length })
     : data.query.resultType === "ideas"
       ? t(list.length === 1 ? "results.ideaOne" : "results.ideas", { n: list.length, anchor: anchorName })
@@ -461,7 +469,8 @@ export default function AskPage() {
           onChange={setAnchor}
           onClear={() => removeField("anchor")}
         />
-        {query?.anchorType === "talent" ? (
+        {query?.projectFacts ? <Button variant="secondary" size="sm" onClick={explore}>{t("globe.explore")}</Button>
+          : query?.anchorType === "talent" ? (
           <Select
             className="max-md:order-last max-md:w-full md:w-48 md:[&>div:last-child]:max-w-full"
             label={t("filters.resultType")} placeholder={t("filters.resultType")}
@@ -630,6 +639,8 @@ export default function AskPage() {
               </Notice>)}
               <Button onClick={() => setFiltersOpen(true)}>{t("ask.filters")}</Button>
             </div>
+          ) : data.projectFacts && request ? (
+            <ProjectFactList key={answer?.key} result={data.projectFacts} request={request} names={names} t={t} />
           ) : data.facts ? (
             <FactList key={answer?.key} rows={data.facts} names={names} meta={meta} t={t} />
           ) : data.positionIssue ? (
@@ -959,6 +970,10 @@ export default function AskPage() {
           query={filtersQuery}
           onApply={(next) => {
             if (query || chipsFor(next, meta, names, t).length) {
+              if ((query?.projectFacts || next.projectFacts) && query !== next) {
+                resetBrowsing();
+                setComposerKey((k) => k + 1);
+              }
               setQuery(next);
               setOpenId(null);
               setPinnedId(null);

@@ -253,3 +253,13 @@ recognized requirements in Filters. Manual entry runs without a model.
 For existing Projects show all fixed Talents in the answer, with up to two
 additional Talents editable in Filters. For unclear placement, show an
 example distinguishing existing Projects from new ideas.
+
+### Project facts
+
+Show both names for a relationship. Give the documented total and a paged
+list of Project titles, dates, credited Roles and available source links.
+Label archive, shared billing and indirect evidence separately from direct
+work. Keep the catalogue limitation visible even with no results.
+Offer the same requests through Filters with a Talent, optional second
+Talent, kind, Project scope and date range. Relationship requires two
+Talents and uses the full catalogue.

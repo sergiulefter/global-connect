@@ -30,7 +30,23 @@ export type ConnectionPreference = z.infer<typeof connectionPreferenceSchema>;
 export const collaborationSchema = z.enum(["never_worked", "worked_before", "any"]);
 export type Collaboration = z.infer<typeof collaborationSchema>;
 
+export const projectFactKind = z.enum(["projects", "songs", "videos", "episodes", "films", "festivals", "relationship"]);
+const projectFactRequest = z.strictObject({
+  talentId: idSchema,
+  withTalentId: idSchema.optional(),
+  kind: projectFactKind,
+  projectId: idSchema.optional(),
+  guestOnly: z.literal(true).optional(),
+  from: dateSchema.optional(),
+  to: dateSchema.optional(),
+}).refine((r) => r.talentId !== r.withTalentId && (!r.from || !r.to || r.from <= r.to) &&
+  (!r.guestOnly || r.kind === "episodes") &&
+  (r.kind !== "relationship" || (r.withTalentId && !r.projectId && !r.from && !r.to)),
+  "choose distinct Talents and a valid Project scope");
+export type ProjectFactRequest = z.infer<typeof projectFactRequest>;
+
 const queryFields = z.strictObject({
+  projectFacts: projectFactRequest.optional(),
   intent: z.enum(["rank", "facts"]).default("rank"),
   connectionPreference: connectionPreferenceSchema.default("auto"),
   profile: profileSchema.default("auto"),
@@ -108,12 +124,17 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   if (q.simultaneous && (q.intent !== "rank" || (q.anchorType !== "project" && q.resultType !== "projects"))) {
     issue("simultaneous", "require openings only for a Project Anchor or Projects for Talents");
   }
-  if (q.intent === "facts" && (q.resultType !== "people" || q.anchorType !== null ||
+  if (q.projectFacts && (q.intent !== "facts" || q.condition || q.additionalTalentIds.length || !q.includeExternal ||
+      q.profile !== "auto" || q.goal !== "balanced" || [q.talentTypes, q.divisionIds, q.genreIds, q.audienceSegmentIds,
+        q.skillIds, q.roles, q.platforms, q.energyLevels, q.communicationStyles, q.excludeTalentIds].some((v) => v.length))) {
+    issue("projectFacts", "Project facts cannot be combined with casting or Talent filters");
+  }
+  if (q.intent === "facts" && (q.resultType !== (q.projectFacts ? "projects" : "people") || q.anchorType !== null ||
       q.periodStart !== null || q.budget !== null || q.collaboration !== "any" || q.connectionPreference !== "auto" ||
       q.projectType !== null || q.differentDivisions)) {
-    issue("intent", "facts require people and historical conditions without casting constraints");
+    issue("intent", "facts require a factual subject without casting constraints");
   }
-  if (q.resultType === "projects" && (q.anchorType !== "talent" || q.differentDivisions)) {
+  if (q.intent === "rank" && q.resultType === "projects" && (q.anchorType !== "talent" || q.differentDivisions)) {
     issue("resultType", "projects require a Talent Anchor without group constraints");
   }
   if (q.additionalTalentIds.length) {
@@ -185,8 +206,8 @@ export function fillQueryDefaults(input: QueryInput): Query {
     anchorId: null,
     additionalTalentIds: [],
     ...anchorDefaults(anchorType),
-    ...(input.resultType === "projects" ? { goal: "similar_audience" as const } : {}),
-    ...(input.intent === "facts" ? { resultType: "people" as const } : {}),
+    ...(input.resultType === "projects" && input.intent !== "facts" ? { goal: "similar_audience" as const } : {}),
+    ...(input.intent === "facts" ? { resultType: input.projectFacts ? "projects" as const : "people" as const } : {}),
     intent: "rank",
     condition: null,
     profile: "auto",
@@ -267,6 +288,12 @@ export function findUnknownQueryIds(query: Query, lists: QueryIdLists): string[]
     ["excludeTalentIds", query.excludeTalentIds, lists.talents],
     ["additionalTalentIds", query.additionalTalentIds, lists.talents],
   ];
+  if (query.projectFacts) {
+    const { talentId, withTalentId, projectId } = query.projectFacts;
+    checks.push(["projectFacts.talentId", [talentId], lists.talents]);
+    if (withTalentId) checks.push(["projectFacts.withTalentId", [withTalentId], lists.talents]);
+    if (projectId) checks.push(["projectFacts.projectId", [projectId], lists.projects]);
+  }
   if (query.anchorType !== null && query.anchorId !== null) {
     checks.unshift(["anchorId", [query.anchorId], anchorList[query.anchorType]]);
   }

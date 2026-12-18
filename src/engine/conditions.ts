@@ -11,7 +11,7 @@ function inScope(key: string, h: HistoryFilter, index: DataIndex) {
 }
 
 /** Campaign coverage and individual credits must use the same Project window. */
-function inWindow(key: string, h: HistoryFilter, index: DataIndex) {
+export function inWindow(key: string, h: HistoryFilter, index: DataIndex) {
   const p = index.project(key);
   if (!inScope(key, h, index) || !index.history.realized(key)) return false;
   if (h.status && p.status !== h.status) return false;
@@ -125,6 +125,11 @@ function profileValue(id: string, condition: Extract<Condition, { field: string 
   }
 }
 
+export function creditSources(source: string) {
+  return [...new Set(source.split(";").map((s) => s.trim()).filter((s) =>
+    /^https:\/\/\S+$/i.test(s) && evidenceUrl.safeParse(s).success))];
+}
+
 export function evidenceFor(talentId: string, query: Query, index: DataIndex): Facts[number] {
   const { condition } = query;
   const skills = new Set(query.skillIds);
@@ -145,8 +150,7 @@ export function evidenceFor(talentId: string, query: Query, index: DataIndex): F
     const { type, startDate, source } = index.project(projectId);
     const collaborators = [...others].sort().map((id) => ({ talentId: id, role: index.creditRole(projectId, id)! }));
     // Source notes may contain other text. Only expose explicit HTTPS links.
-    const sources = [...new Set(source.split(";").map((s) => s.trim()).filter((s) =>
-      /^https:\/\/\S+$/i.test(s) && evidenceUrl.safeParse(s).success))];
+    const sources = creditSources(source);
     const role = index.creditRole(projectId, talentId)!;
     const appearanceOnly = index.history.appearanceOnly(projectId, role);
     return { projectId, type, startDate, lineup: index.history.lineup(projectId),

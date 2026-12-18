@@ -17,6 +17,7 @@ import { constraintLabel } from "./PitchRequests";
 import { PositionEditor } from "./Positions";
 import { collaborationSchema, connectionPreferenceSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
+import { ProjectFactFilters } from "./ProjectFactFilters";
 import { GroupConditionEditor } from "./GroupConditionEditor";
 import { Choice, ConditionEditor } from "./ConditionEditor";
 import { Button } from "./Button";
@@ -116,6 +117,7 @@ export function FiltersPanel({
   const valid = recognized && requirements !== null && validQuery;
   const reset = () => {
     setBrief("");
+    if (draft.projectFacts) return setDraft(defaultQuery());
     const d = defaultQuery(draft.anchorType, draft.anchorId);
     setDraft({ ...d, intent: draft.intent, additionalTalentIds: draft.additionalTalentIds, resultType: draft.resultType, groupSize: draft.groupSize, goal: draft.goal, differentDivisions: draft.differentDivisions });
   };
@@ -145,13 +147,27 @@ export function FiltersPanel({
       }
     >
       <Group title={t("filters.intent")}>
-        <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.intent}
-          options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") }]}
-          onChange={(intent) => set(intent === "facts" ? {
-            intent, simultaneous: false, ideaConstraints: undefined, nonMusic: undefined, resultType: "people", additionalTalentIds: [], anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
-            projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any", connectionPreference: "auto", profile: "auto", goal: "balanced",
-          } : { intent })} />
+        <SegmentedControl className="w-full [&_button]:flex-1 [&_button]:whitespace-normal" label={t("filters.intent")} value={draft.projectFacts ? "credits" : draft.intent}
+          options={[{ value: "rank", label: t("history.rank") }, { value: "facts", label: t("history.facts") },
+            { value: "credits", label: t("credits.mode") }]}
+          onChange={(intent) => {
+            if (intent === "credits") {
+              if (!draft.projectFacts) setDraft({ ...defaultQuery(), intent: "facts", resultType: "projects",
+                projectFacts: { kind: "projects", talentId: draft.anchorType === "talent" ? draft.anchorId ?? "" : "" } });
+              return;
+            }
+            if (draft.projectFacts) return setDraft({ ...defaultQuery(), intent, resultType: "people" });
+            set(intent === "facts" ? {
+              intent, simultaneous: false, ideaConstraints: undefined, nonMusic: undefined, resultType: "people", additionalTalentIds: [],
+              anchorType: null, anchorId: null, roleSlots: [], positions: [], groupConditions: [], differentDivisions: false,
+              projectType: null, budget: null, periodStart: null, periodEnd: null, collaboration: "any",
+              connectionPreference: "auto", profile: "auto", goal: "balanced",
+            } : { intent });
+          }} />
       </Group>
+      {draft.projectFacts ? (
+        <ProjectFactFilters request={draft.projectFacts} change={(projectFacts) => set({ projectFacts })} t={t} names={names} meta={meta} />
+      ) : <>
       {draft.unverified.map((phrase, i) => <div key={i} className="mb-3 text-sm">
         <p>{t("history.unverified", { text: phrase })}</p>
         <Button size="sm" onClick={() => set({ unverified: draft.unverified.filter((_, n) => n !== i) })}>{t("history.remove")}</Button>
@@ -358,6 +374,7 @@ export function FiltersPanel({
           </Group>
         )
       )}
+      </>}
     </Panel>
   );
 }

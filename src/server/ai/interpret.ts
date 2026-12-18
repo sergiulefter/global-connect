@@ -1,3 +1,4 @@
+import { projectFactQuestion } from "./interpretProjectFacts";
 import { splitPreference } from "./interpretPreference";
 import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
@@ -27,7 +28,7 @@ import type { callModel } from "./modelClient";
  * could not match, the one of them the question starts from, and, with a
  * current search, whether the question refines it.
  */
-const modelOutputSchema = queryInputSchema.omit({ connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
+const modelOutputSchema = queryInputSchema.omit({ projectFacts: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
   // The model sometimes writes this shorthand instead of a negated criterion.
   // Never let it through to the Query or infer a type exclusion from a credit.
   excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
@@ -265,6 +266,12 @@ export async function interpret(
 async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretAnswer> {
+  const history = projectFactQuestion(question, data, current?.projectFacts);
+  if (history) return history;
+  if (current?.projectFacts) {
+    if (/^(?:doar|numai|fara|dintre|only|just|without|among)\b/.test(plain(question))) return refusal(question, "clarify");
+    current = undefined;
+  }
   const direct = outsideScope(question) ?? namedPlacement(question, data) ??
     episodeQuestion(question, data, !!current) ?? unsupportedRequest(question, data);
   if (direct) return direct;

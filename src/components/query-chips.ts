@@ -79,6 +79,10 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
     return r ? (names.lang === "ro" ? r.nameRo : r.nameEn) : id;
   };
 
+  if (query.projectFacts) {
+    add("intent", t(`credits.${query.projectFacts.kind}`));
+    return chips;
+  }
   if (query.intent === "facts") add("intent", t("history.facts"));
   if (query.condition) add("condition", conditionLabel(query.condition, { t, names, meta }));
   if (query.unverified.length) add("unverified", names.list(query.unverified));
@@ -121,6 +125,7 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
 
 /** The Query with one field back at its default. Removing the Anchor resets Result Type and goal (rule 9). */
 export function resetField(query: Query, field: ChipField): Query {
+  if (field === "intent" && query.projectFacts) return defaultQuery();
   if (field === "anchor") {
     const d = defaultQuery(null, null);
     return { ...query, simultaneous: false, anchorType: null, anchorId: null, additionalTalentIds: [], nonMusic: undefined, ideaConstraints: undefined, positions: [], roleSlots: [], groupConditions: [], resultType: d.resultType, goal: d.goal };

@@ -20,7 +20,7 @@ database, no clock.
 
 ## History and intent
 
-Pause on unverified criteria. Facts evaluate profile and historical conditions over all Talents without casting exclusions, returning Talent ids and supporting dated credits in stable id order. Ranked searches apply the same predicates before eligibility. History uses finished and started active Projects. Periods overlap the documented interval up to today. Proposed and future work stays separate. Use direct credits only for collaboration, paths, recent work and pair scoring. Experience and past guest exclusions traverse descendants, omitting the entire Anchor subtree for experience. Group slots require a complete one-to-one assignment, taking the first valid assignment in Talent id order.
+Pause on unverified criteria. Talent facts evaluate profile and historical conditions over all Talents without casting exclusions, returning Talent ids and supporting dated credits in stable id order. Ranked searches apply the same predicates before eligibility. History uses finished and started active Projects. Periods overlap the documented interval up to today. Proposed and future work stays separate. Use direct credits only for collaboration, paths, recent work and pair scoring. Experience and past guest exclusions traverse descendants, omitting the entire Anchor subtree for experience. Group slots require a complete one-to-one assignment, taking the first valid assignment in Talent id order.
 
 Keep the complete archive for appearance searches and Talent history.
 Explicit episode filters, episode experience and episode counts require
@@ -541,3 +541,19 @@ first for ranking. Without eligible credits default to video_series.
 These rules leave the underlying history and experience scoring unchanged.
 Run the unmodified Talent Anchor group search with this type. Include
 the resolved type on each Opportunity. The Engine never creates a Project.
+
+## Project facts
+
+Use started active and finished Projects. List qualifying credits newest
+first, breaking ties by Project id. Periods use the historical overlap rule.
+A series roster or compilation cannot establish a shared appearance or
+increase an episode count. Show archive evidence separately for an individual.
+A pair requires direct credits on the same Project. Show shared lineups
+separately. For a relationship without direct credits, use the Engine's
+two-step path and cite the Project on each side. Missing credits establish
+only the limits of the catalogue. Never award points or generate a Pitch.
+
+For songs, require lead or featured credits on a song or music video for
+each named Talent. Count a recording once when linked by a song parent
+or the same YouTube video id. Prefer the song entry. Similar titles alone
+do not establish identity.
