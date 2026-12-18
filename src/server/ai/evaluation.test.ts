@@ -10,11 +10,11 @@ const data = loadDataset("data/seed");
 const meta = buildMeta({ data, dataVersion: 6, pendingProposalCount: 0 });
 const scenarios = evaluationCases(meta, "ro", "scenarios");
 
-it.each(["ro", "plain", "en"] as const)("builds all 117 independent controls and editorial cases for %s", (variant) => {
+it.each(["ro", "plain", "en"] as const)("builds all 120 independent controls and editorial cases for %s", (variant) => {
   const catalogue = evaluationCases(meta, variant, "catalogue");
   const extra = evaluationCases(meta, variant, "scenarios");
   expect(catalogue).toHaveLength(100);
-  expect(extra).toHaveLength(17);
+  expect(extra).toHaveLength(20);
   for (const item of [...catalogue, ...extra]) {
     expect(item.text.length).toBeGreaterThan(5);
     expect(item.text).not.toContain("undefined");
@@ -112,4 +112,28 @@ it("requires the actual ranked guest pairs and rejects a common skill filter", a
     expect(result.pass).toBe(correct);
     expect(result.results).toBe(correct);
   }
+});
+
+it("accepts reversed Skills on case 95 without ignoring missing evidence", async () => {
+  const item = evaluationCases(meta, "ro", "catalogue")[94];
+  if (item.kind !== "facts") throw Error();
+  const query = { ...item.query, skillIds: [...item.query.skillIds].reverse() };
+  const date = "2026-12-17";
+  const result = runEngine(query, data, date);
+  const check = () => measure(item, async (path) => path.endsWith("interpret")
+    ? { query, warnings: [] } : { ...result, query, dataVersion: 6, anchor: null }, 6, true, { data, date });
+  expect(await check()).toMatchObject({ exactQuery: true, pass: true, evidence: true });
+  result.facts![0].skillIds.pop();
+  expect(await check()).toMatchObject({ results: true, pass: false, evidence: false });
+});
+
+it("fails an otherwise correct answer with a changed credit role", async () => {
+  const item = scenarios[0];
+  if (item.kind !== "facts") throw Error();
+  const date = "2026-12-17";
+  const result = runEngine(item.query, data, date);
+  result.facts![0].credits[0].role = "director";
+  const check = await measure(item, async () => ({ ...result, query: item.query, dataVersion: 6, anchor: null }),
+    6, false, { data, date });
+  expect(check).toMatchObject({ results: true, evidence: false, pass: false });
 });

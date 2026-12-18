@@ -80,7 +80,7 @@ async function evaluate() {
     const meta = metaSchema.parse(await request("/api/meta"));
     version ??= meta.dataVersion;
     if (version !== meta.dataVersion) throw Error("Data Version changed");
-    const data = suite === "l6" ? l6Dataset(meta) : undefined;
+    const data = l6Dataset(meta);
     const items = selectCases(meta);
     if (!items.length) throw Error("No cases selected");
     const rows: Measurement[] = [];
@@ -88,10 +88,9 @@ async function evaluate() {
       if (today() !== date) throw Error("Date changed, prepare the new prompts before restarting");
       try {
         if ("set" in item) {
-          if (!data) throw Error("Missing L6 Dataset");
           rows.push(await measureL6(item, request, { data, date, version, live }));
         } else {
-          rows.push(await measure(item, request, version, live));
+          rows.push(await measure(item, request, version, live, { data, date }));
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : "Request failed";
@@ -107,7 +106,7 @@ async function evaluate() {
     if (metaSchema.parse(await request("/api/meta")).dataVersion !== version) throw Error("Data Version changed");
     if (today() !== date) throw Error("Date changed during evaluation");
     const summary = summarize(rows);
-    const sets = data ? ["diagnostic", "control"].flatMap((set) => {
+    const sets = suite === "l6" ? ["diagnostic", "control"].flatMap((set) => {
       const group = rows.filter((row) => row.set === set);
       return group.length ? [{ set, ...summarize(group) }] : [];
     }) : undefined;

@@ -20,7 +20,11 @@ export async function POST(request: Request) {
   }
   try {
     const store = await readStore(getDb());
-    return Response.json(await forRequest(request, () => pitch(body.data, store, today(), callModel)));
+    const answer = await forRequest(request, () => pitch(body.data, store, today(), callModel));
+    if ((await readStore(getDb())).dataVersion !== store.dataVersion) {
+      return failure("invalid_request", "Active Data changed. Run the Query again before requesting a Pitch.");
+    }
+    return Response.json(answer);
   } catch (error) {
     if (error instanceof PitchRefusal || error instanceof AiError) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/pitch", error);
