@@ -9,9 +9,11 @@ import { TalentSummary } from "./AnchorPreview";
 import { Button } from "./Button";
 import { TalentUnit } from "./OpportunityCard";
 import { Panel } from "./Panel";
+import { ResultToggle, type ResultDisplay } from "./ResultToggle";
+import { previewCount } from "./conversation-state";
 import { ResultRow } from "./ResultRow";
 
-const size = 10;
+export const factPageSize = 10;
 
 export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "names" | "t"> & { fact: Facts[number]; compact?: boolean }) {
   const { credits, skillIds, audienceSegmentIds } = fact;
@@ -56,14 +58,19 @@ export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "name
   );
 }
 
-export function FactList({ rows, meta, names, t }: Labels & { rows: Facts }) {
-  const [page, setPage] = useState(0);
+export function FactList({ rows, meta, names, t, selection, display }: Labels & {
+  rows: Facts; display?: ResultDisplay; selection?: { picked: string[]; page: number; show: (page: number) => void; toggle: (id: string) => void };
+}) {
+  const [localPage, setPage] = useState(0);
+  const collapsed = display && !display.expanded;
+  const page = collapsed ? 0 : selection?.page ?? localPage;
   const [selected, setSelected] = useState<Facts[number] | null>(null);
   const close = useCallback(() => setSelected(null), []);
   const start = useRef<HTMLDivElement>(null);
-  const pages = Math.ceil(rows.length / size);
+  const pages = Math.ceil(rows.length / factPageSize);
   function show(next: number) {
     setPage(next);
+    selection?.show(next);
     start.current?.scrollIntoView({ block: "nearest" });
     start.current?.focus({ preventScroll: true });
   }
@@ -71,7 +78,7 @@ export function FactList({ rows, meta, names, t }: Labels & { rows: Facts }) {
     <div className="mt-4">
       <div ref={start} tabIndex={-1} className="text-xs text-text-subtle">{t("history.recorded")}</div>
       <ul className="mt-6 flex flex-col gap-1">
-        {rows.slice(page * size, (page + 1) * size).map((fact) => {
+        {rows.slice(page * factPageSize, collapsed ? previewCount : (page + 1) * factPageSize).map((fact) => {
           const talent = meta.talents.find((row) => row.id === fact.talentId);
           const name = names.talent(fact.talentId);
           const division = meta.divisions.find((row) => row.id === talent?.divisionId);
@@ -87,15 +94,23 @@ export function FactList({ rows, meta, names, t }: Labels & { rows: Facts }) {
                 </div>
                 <Evidence fact={fact} names={names} t={t} compact />
               </ResultRow>
+              {selection && <button type="button" aria-pressed={selection.picked.includes(fact.talentId)}
+                disabled={selection.picked.length >= 3 && !selection.picked.includes(fact.talentId)}
+                onClick={() => selection.toggle(fact.talentId)}
+                className="mb-1 min-h-11 rounded-control px-3 text-xs text-text-subtle hover:bg-raised aria-pressed:bg-raised aria-pressed:text-text disabled:opacity-40 lg:min-h-8">
+                {t(selection.picked.includes(fact.talentId) ? "chat.removeName" : "chat.pickName", { name })}
+              </button>}
             </li>
           );
         })}
       </ul>
-      {pages > 1 && <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      {!collapsed && pages > 1 && <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <Button size="sm" disabled={page === 0} onClick={() => show(page - 1)}>{t("history.prev")}</Button>
         <span aria-live="polite" className="text-xs">{t("history.page", { page: page + 1, total: pages })}</span>
         <Button size="sm" disabled={page + 1 === pages} onClick={() => show(page + 1)}>{t("history.next")}</Button>
       </div>}
+      {display && <ResultToggle t={t} count={rows.length} expanded={display.expanded}
+        change={(expanded) => { setPage(0); display.change(expanded); }} />}
       {/* Keep the panel outside the scrolling result list. Only the opened Talent needs a profile request. */}
       {selected && createPortal(
         <Panel open onClose={close} closeLabel={t("card.close")}

@@ -2,13 +2,18 @@
 
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Circle, Diamond, Globe2, History, SlidersHorizontal, Square } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Globe2, History, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { AnchorPreview } from "@/components/AnchorPreview";
 import { Button } from "@/components/Button";
 import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { PitchState } from "@/components/CardDetail";
+import { useConversation } from "@/components/useConversation";
+import { followUp } from "@/components/followUp";
+import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
+import { PriorTurns, Question, Replies, TurnHeading, Welcome } from "@/components/Conversation";
+import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
 import { Composer } from "@/components/Composer";
 import { queryProgress, searchProgress, type SearchProgress } from "@/components/search-progress";
 import { seasonName } from "@/components/globe-map";
@@ -17,11 +22,12 @@ import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
 import { resolveProfile } from "@/engine/profiles";
 import { ProjectFactList } from "@/components/ProjectFactList";
-import { FactList } from "@/components/FactList";
+import { FactList, factPageSize } from "@/components/FactList";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { Header } from "@/components/Header";
 import { Notice } from "@/components/Notice";
-import { FirstCard, OpportunityRow, divisionIndexOf } from "@/components/OpportunityCard";
+import { RankedCards } from "@/components/RankedCards";
+import { memberNames, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
 import { canPitch, resolvedIdeaType } from "@/shared/opportunity";
@@ -73,7 +79,6 @@ const subscribeLg = (cb: () => void) => {
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
 };
-const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
 type AskWarning = InterpretAnswer["warnings"][number];
 type AskState =
@@ -82,7 +87,11 @@ type AskState =
   | { status: "error"; code: string };
 
 export default function AskPage() {
-  const { t, lang, setLang, provider, aiOn, setAiOn, query, savedQuery, setQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const { t, lang, setLang, provider, aiOn, setAiOn, query, savedQuery, setQuery: commitQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const chat = useConversation();
+  const [mapOpen, showMap] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const questionId = useRef(0);
   const reduce = useReducedMotion();
   const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
@@ -114,10 +123,10 @@ export default function AskPage() {
     const type = params.get("anchorType");
     const id = params.get("anchorId");
     if (type && id && (anchorTypeSchema.options as readonly string[]).includes(type)) {
-      setQuery(defaultQuery(type as AnchorType, id));
+      commitQuery(defaultQuery(type as AnchorType, id));
       window.history.replaceState(null, "", window.location.pathname);
     }
-  }, [restored, setQuery]);
+  }, [restored, commitQuery]);
 
   const view = query && peopleView(query);
   const queryKey = query && view !== "browse" ? JSON.stringify(query) : null;
@@ -126,8 +135,15 @@ export default function AskPage() {
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | { firstIdea: Query } | null>(null);
   const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
+  const received = useEffectEvent((data: Answer) => {
+    const selected = chat.record(data, typeof openId === "object" && !!openId);
+    setPinnedId(selected);
+    if (!selected) setOpenId(null);
+    if (meta && data.dataVersion !== meta.dataVersion) {
+      getMeta().then(setMeta).catch(() => setMetaError("internal"));
+    }
+  });
   useEffect(() => {
     if (!queryKey) return;
     let alive = true;
@@ -135,6 +151,7 @@ export default function AskPage() {
       getOpportunities(JSON.parse(queryKey) as Query)
         .then((data) => {
           if (!alive) return;
+          received(data);
           setRunError(null);
           setAnswer({ key: queryKey, data });
         })
@@ -153,14 +170,22 @@ export default function AskPage() {
     };
   }, [queryKey, attempt]);
   const loading = queryKey !== null && answer?.key !== queryKey && runError?.key !== queryKey;
-  // Only a pending ranking may preview the previous ranking. Factual totals
-  // and supporting credits must always belong to the current filters.
-  const preview = loading && query?.intent === "rank" && !query.unverified.length && answer?.data.query.intent === "rank"
-    && answer.data.query.resultType === query.resultType && peopleView(answer.data.query) === view
-    && ((query.resultType !== "projects" && query.resultType !== "ideas") || (answer.data.query.anchorId === query.anchorId
-      && answer.data.query.additionalTalentIds.join() === query.additionalTalentIds.join()));
-  const data = answer && (answer.key === queryKey || preview) ? answer.data : null;
+  const data = answer?.key === queryKey ? answer?.data ?? null : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
+
+  const expanded = chat.current?.expanded ?? false;
+  const visible = useMemo(() => expanded ? list : list.slice(0, previewCount), [expanded, list]);
+  const display = { expanded, change: (value: boolean) => {
+    chat.select({ expanded: value, page: 0 });
+    if (!value) {
+      setHoverId(null);
+      if (list.slice(previewCount).some((o) => o.id === pinnedId)) {
+        setPinnedId(null);
+        chat.select({ pinned: null });
+      }
+      if (chat.comparing.some((id) => !list.slice(0, previewCount).some((o) => o.id === id))) chat.compare([]);
+    }
+  } };
 
   /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
   const listPanelRef = useRef<HTMLElement>(null);
@@ -169,12 +194,17 @@ export default function AskPage() {
     : openId?.firstIdea === query && !loading && list.length ? 0 : -1;
   const opened = openedIndex >= 0 ? list[openedIndex] : null;
   const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
-  const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
+  const nextOpp = openedIndex >= 0 && openedIndex < visible.length - 1 ? list[openedIndex + 1] : null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
   // While the detail is open, the Globe shows that Opportunity whatever the pointer hovers.
   const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? (view === "filtered" ? null : list[0] ?? null);
   const activeDivision = active && meta ? divisionIndexOf(meta, active.members[0].divisionId) : null;
-  const pin = useCallback((id: string) => setPinnedId((p) => (p === id ? null : id)), []);
+  const pin = (id: string) => {
+    chat.notify(null);
+    const next = pinnedId === id ? null : id;
+    setPinnedId(next);
+    chat.select({ pinned: next });
+  };
 
   /* ---------- detail and Pitch ---------- */
   const [pitches, setPitches] = useState<Record<string, PitchState>>({});
@@ -220,6 +250,7 @@ export default function AskPage() {
       return s?.status === "ready" ? { ...p, [k]: { ...s, reviseError: null, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
     });
   };
+  const { select: selectTurn } = chat;
   const openDetail = useCallback(
     (id: string) => {
       if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
@@ -233,9 +264,10 @@ export default function AskPage() {
       });
       setOpenId(id);
       setPinnedId(id);
+      selectTurn({ pinned: id });
       setHoverId(null);
     },
-    [openId, pitchKey],
+    [openId, pitchKey, selectTurn],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
   // Reset left-panel scroll when entering or switching detail; restore list scroll on return.
@@ -273,23 +305,154 @@ export default function AskPage() {
   }, [opened, isLg, prevOpp, nextOpp, openDetail]);
 
   /* ---------- asking ---------- */
-  const [browsing, setBrowsing] = useState(false);
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: "idle", warnings: [] });
   const progress = ask.status === "busy" ? ask.progress
     : ask.status === "idle" && loading && query && ask.submitted === query && !query.unverified.length
       ? queryProgress(query) : null;
-  const questionId = useRef(0);
-  const [composerKey, setComposerKey] = useState(0);
-  const submitQuestion = (text: string) => {
+  const [checking, setChecking] = useState(false);
+  const busy = checking || ask.status === "busy" || loading;
+  const picked = chat.current?.picked ?? [];
+  const page = chat.current?.page ?? 0;
+  const { compare } = chat;
+  const closeComparison = useCallback(() => compare([]), [compare]);
+  const comparison = chat.comparing.flatMap((id) => list.filter((o) => o.id === id));
+  const [submittedText, setSubmittedText] = useState("");
+  const message = ask.status === "busy" || loading ? submittedText : "";
+  const history = data && !message ? chat.turns.slice(0, -1) : chat.turns;
+  const replyCount = chat.current?.replies.length ?? 0;
+  const activeTurn = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = listPanelRef.current;
+    const latest = activeTurn.current;
+    if (el && latest && (answer || message)) {
+      if (!message && replyCount) {
+        el.scrollTop = el.scrollHeight;
+        savedScrollRef.current = el.scrollTop;
+        return;
+      }
+      const peek = latest.previousElementSibling ? Math.min(96, el.clientHeight / 5) : 0;
+      el.scrollTop += latest.getBoundingClientRect().top - el.getBoundingClientRect().top - 20 - peek;
+      savedScrollRef.current = el.scrollTop;
+    }
+  }, [answer, message, replyCount]); // Keep manual scrolling and detail navigation independent.
+
+  function setQuery(next: Query, question = "", options: {
+    restore?: Turn; note?: string; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
+  } = {}) {
+    questionId.current++;
+    setChecking(false);
+    showMap(false);
+    setSubmittedText(question);
+    chat.begin({ question, ...options });
+    setAnswer(null);
+    setRunError(null);
+    setHoverId(null);
+    setPinnedId(null);
+    setOpenId(options.idea ? { firstIdea: next } : null);
+    setAsk({ status: "idle", warnings: options.warnings ?? [], submitted: next });
+    commitQuery(next);
+    setAttempt((n) => n + 1);
+  }
+
+  function restore(turn: Turn, cardId?: string) {
+    chat.setDraft("");
+    setSeason(null);
+    setQuery(turn.query, turn.question, { restore: cardId ? { ...turn, pinned: cardId } : turn });
+    if (cardId) setOpenId(cardId);
+  }
+
+  const explore = () => {
+    questionId.current++;
+    setChecking(false);
+    setAsk({ status: "idle", warnings: [] });
+    setRunError(null);
+    setOpenId(null);
+    setPinnedId(null);
+    setHoverId(null);
+    setSeason(null);
+    showMap(false);
+    chat.clear();
+    commitQuery(null);
+    setAnswer(null);
+    if (listPanelRef.current) listPanelRef.current.scrollTop = 0;
+  };
+
+  // Re-run the exact Query before using an ordinal or a chosen group.
+  // Never apply "the second one" to a newly reordered list.
+  async function verified(action: () => void) {
+    if (!data || busy) return;
     const id = ++questionId.current;
+    setChecking(true);
+    try {
+      const fresh = await getOpportunities(data.query);
+      if (id !== questionId.current) return;
+      if (!sameResults(snapshot(data), fresh)) {
+        if (chat.current) restore(chat.current);
+        return;
+      }
+      action();
+    } catch (e) {
+      if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
+    } finally {
+      if (id === questionId.current) setChecking(false);
+    }
+  }
+
+  function applySelection(next: Query | null, question: string, note?: string) {
+    if (!next) return chat.notify("chat.locked");
+    void verified(() => setQuery(next, question, { note, expectedVersion: data?.dataVersion, idea: next.resultType === "ideas" }));
+  }
+
+  const submitQuestion = (text: string) => {
+    if (busy) return;
+    chat.notify(null);
+    setAsk({ status: "idle", warnings: [] });
     addRecentQuestion(text);
+    const command = data && meta && followUp(text, data, pinned, meta);
+    if (command && data) {
+      const reply = (labels: string[]) => [...(chat.current?.replies ?? []), { text, labels }];
+      if (command.kind === "clarify") return chat.notify("chat.clarify");
+      if (command.kind === "choose") {
+        const index = command.index;
+        const fact = index < factPageSize ? data.facts?.[page * factPageSize + index] : undefined;
+        const card = list[index];
+        if (!card && !fact) return chat.notify("chat.clarify");
+        return void verified(() => {
+          chat.setDraft("");
+          setOpenId(null);
+          if (fact && names) chat.select({ picked: [fact.talentId], expanded: expanded || index >= previewCount,
+            replies: reply([names.talent(fact.talentId)]) });
+          if (card) {
+            setPinnedId(card.id);
+            chat.select({ pinned: card.id, expanded: expanded || index >= previewCount,
+              replies: reply([memberNames(card)]) });
+          }
+        });
+      }
+      if (command.kind === "compare") {
+        if (view === "filtered") return chat.notify("chat.clarify");
+        return void verified(() => {
+          chat.select({ expanded: expanded || command.indices.some((i) => i >= previewCount),
+            replies: reply(command.indices.map((i) => memberNames(list[i]))) });
+          chat.compare(command.indices.map((i) => list[i].id));
+          chat.setDraft("");
+        });
+      }
+      if (command.kind === "replace") {
+        return applySelection(replaceMember(data, command.card, command.id, command), text);
+      }
+      const ids = pinned?.members.map((m) => m.id) ?? picked;
+      if (!ids.length || (command.count && ids.length !== command.count)) return chat.notify("chat.clarify");
+      return applySelection(selectedQuery(data, ids, command.kind), text);
+    }
+    const id = ++questionId.current;
+    setOpenId(null);
+    setSubmittedText(text);
     setAsk({ status: "busy", progress: searchProgress(text, query) });
-    // With results on screen, the question may refine them (ai.md): the conversation is the Query on screen.
     interpret(text, lang, query ?? undefined)
       .then((r) => {
         if (id !== questionId.current) return;
-        // A question about a name no one knows gets no results it did not ask for; the screen stays as it is.
         if (r.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !r.query.unverified.length))) {
           setAsk({ status: "idle", warnings: r.warnings });
           return;
@@ -297,37 +460,16 @@ export default function AskPage() {
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
-        setQuery(r.query);
-        setOpenId(r.query.resultType === "ideas" ? { firstIdea: r.query } : null);
-        setPinnedId(null);
-        setAsk({ status: "idle", warnings: r.warnings, submitted: r.query });
+        setQuery(r.query, text, { warnings: r.warnings, idea: r.query.resultType === "ideas" });
       })
       .catch((e) => {
         if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
       });
   };
 
-  const resetBrowsing = () => {
-    setBrowsing(false);
-    questionId.current++;
-    setAsk({ status: "idle", warnings: [] });
-  };
-  const explore = () => {
-    if (!query) return;
-    resetBrowsing();
-    setComposerKey((k) => k + 1);
-    setRunError(null);
-    setOpenId(null);
-    setPinnedId(null);
-    setHoverId(null);
-    setSeason(null);
-    setQuery(null);
-    setAnswer(null);
-  };
-
   /* ---------- filters ---------- */
   const [filtersOpen, setFiltersOpen] = useState<boolean | null>(null);
-  const closeFilters = useCallback(() => setFiltersOpen(false), []);
+  const closeFilters = useCallback(() => setFiltersOpen(false), [setFiltersOpen]);
   const chips = query && meta && names ? chipsFor(query, meta, names, t) : [];
   const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
   const update = (patch: Partial<Query>) => setQuery({ ...(query ?? defaultQuery()), ...patch });
@@ -413,7 +555,8 @@ export default function AskPage() {
   const placementGroup = data && data.query.additionalTalentIds.length > 0;
   // The Globe should not single out one member of a fixed group. Keep the
   // answer stable on hover so the Project markers animate only once.
-  const globeAnswer = useMemo(() => placementGroup ? { opportunities: list } : data, [placementGroup, list, data]);
+  const globeAnswer = useMemo(() => !data ? null : placementGroup
+    ? { opportunities: visible } : { ...data, opportunities: visible }, [placementGroup, visible, data]);
   const request = data?.query.projectFacts;
   const subjects = request && names ? names.list([names.talent(request.talentId),
     ...(request.withTalentId ? [names.talent(request.withTalentId)] : [])]) : "";
@@ -447,9 +590,7 @@ export default function AskPage() {
         name={anchor.name} names={names} t={t} desktop={isLg} showName={isLg || !answerLine.endsWith(anchor.name)} />
     ) : null;
 
-  const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3")];
   const exploring = restored && !queryKey;
-  const homepage = exploring && !query && !browsing;
   const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
 
   /* ---------- render ---------- */
@@ -496,7 +637,7 @@ export default function AskPage() {
     ) : null;
 
   const dockRow = query && query.intent === "rank" && view === "results" && (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
       <SegmentedControl
         label={t("filters.goal")}
         className="max-md:w-full max-md:[&_button]:flex-auto max-md:[&_button]:whitespace-normal max-md:[&_button]:px-1"
@@ -529,9 +670,11 @@ export default function AskPage() {
     ) : null;
 
   const resume = exploring && !query && savedQuery && (
-    <Button size="sm" onClick={() => setQuery(savedQuery)} className="pointer-events-auto min-w-11 bg-glass">
-      <History aria-hidden className="size-4" /><span className={browsing ? "max-[360px]:sr-only" : undefined}>{t("globe.resume")}</span>
-    </Button>
+    <Button size="sm" onClick={() => {
+      const last = readConversation().at(-1);
+      if (last && sameQuery(last.query, savedQuery)) restore(last);
+      else setQuery(savedQuery);
+    }}><History aria-hidden className="size-4" />{t("globe.resume")}</Button>
   );
 
   const listContent = (
@@ -624,6 +767,11 @@ export default function AskPage() {
             </div>
           )}
 
+          {dockRow && <details className="mt-3 text-xs text-text-subtle">
+            <summary className="cursor-pointer hover:text-text">{t("filters.goal")} · {names.enumLabel("goal", data.query.goal)}</summary>
+            {dockRow}
+          </details>}
+
           {data.warnings.includes("anchor_unavailable") && (
             <div className="mt-4">
               <Notice kind="info">{data.query.additionalTalentIds.length ? t("warnings.groupUnavailable") : t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
@@ -642,7 +790,10 @@ export default function AskPage() {
           ) : data.projectFacts && request ? (
             <ProjectFactList key={answer?.key} result={data.projectFacts} request={request} names={names} t={t} />
           ) : data.facts ? (
-            <FactList key={answer?.key} rows={data.facts} names={names} meta={meta} t={t} />
+            <FactList key={answer?.key} display={display} selection={{ picked, page,
+              show: (page) => chat.select({ page }), toggle: (id) => chat.select({
+                picked: picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id],
+              }) }} rows={data.facts} names={names} meta={meta} t={t} />
           ) : data.positionIssue ? (
             <PositionShortage query={data.query} issue={data.positionIssue} labels={{ meta, names, t }}
               edit={() => setFiltersOpen(true)} />
@@ -657,54 +808,11 @@ export default function AskPage() {
               }}>{t("results.clearFilters")}</Button>}
             />
           ) : (
-            <motion.ol
-              key={answer?.key}
-              className="mt-6 flex flex-col gap-1"
-              initial="hidden"
-              animate="shown"
-              variants={{ shown: { transition: { staggerChildren: reduce ? 0 : 0.04, delayChildren: reduce ? 0 : 0.12 } } }}
-            >
-              {list.map((o, i) => (
-                <motion.li
-                  key={o.id}
-                  className={i === 0 && view !== "filtered" && !fixedConcept ? "mb-2" : ""}
-                  variants={{
-                    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
-                    shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
-                  }}
-                >
-                  {i === 0 && view !== "filtered" && !fixedConcept ? (
-                    <FirstCard
-                      o={o}
-                      positions={data.query.positions} rules={data.query.groupConditions}
-                      list={list}
-                      meta={meta}
-                      t={t}
-                      names={names}
-                      active={active?.id === o.id}
-                      pinned={pinnedId === o.id}
-                      onHover={setHoverId}
-                      onOpen={openDetail}
-                      countKey={answer?.key ?? ""}
-                    />
-                  ) : (
-                    <OpportunityRow
-                      o={o}
-                      positions={data.query.positions} rules={data.query.groupConditions}
-                      list={list}
-                      meta={meta}
-                      t={t}
-                      names={names}
-                      rank={view === "filtered" || fixedConcept ? undefined : i + 1}
-                      active={active?.id === o.id}
-                      pinned={pinnedId === o.id}
-                      onHover={setHoverId}
-                      onOpen={openDetail}
-                    />
-                  )}
-                </motion.li>
-              ))}
-            </motion.ol>
+            <RankedCards key={answer?.key} data={data} labels={{ meta, names, t }} display={display} open={openDetail}
+              current={{ active: active?.id, pinned: pinnedId, hover: setHoverId, actions: (o) =>
+                <CardActions o={o} t={t} selected={pinnedId === o.id} comparing={chat.comparing}
+                  canCompare={view !== "filtered" && list.length > 1} disabled={busy}
+                  select={() => pin(o.id)} compare={chat.compare} /> }} />
           )}
         </div>
       )}
@@ -712,41 +820,43 @@ export default function AskPage() {
   );
 
   const detailInList = isLg && opened && data && meta && names;
+  const context = data && names && (pinned || picked.length) ? (
+    <SelectionActions key={pinned?.id ?? picked.join("+")} data={{ ...data, opportunities: visible }} selected={pinned} picked={picked}
+      t={t} names={names} busy={busy} change={applySelection} clear={() => {
+        setPinnedId(null);
+        setOpenId(null);
+        chat.select({ pinned: null, picked: [] });
+      }} />
+  ) : null;
+  const status = chat.notice ? <Notice kind="info">{t(chat.notice)}</Notice> : askStatus;
 
   return (
     <div
-      className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden"
+      className="flex h-dvh flex-col overflow-hidden"
       style={{ "--active-division": activeDivision === null ? "transparent" : divisionVar(activeDivision), transition: "--active-division .7s" } as CSSProperties}
     >
-      <Backdrop divisionIndex={activeDivision} globe={exploring || isLg} />
+      <Backdrop divisionIndex={activeDivision} globe={mapOpen || isLg} />
       <Header
         current="ask"
-        compact={!query}
+        compact
         center={center}
         t={t}
         lang={lang}
         onLang={setLang}
         aiOn={aiOn}
-        onAi={setAiOn}
+        onAi={(enabled) => {
+          if (!enabled && ask.status === "busy") {
+            questionId.current++;
+            setAsk({ status: "idle", warnings: [] });
+          }
+          setAiOn(enabled);
+        }}
         pendingCount={meta?.pendingProposalCount ?? 0}
       />
 
-      <main className={exploring
-        ? "explore relative grid flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] place-items-center px-4 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0"
-        : "flex flex-col gap-4 px-4 pt-4 pb-16 md:px-6 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:grid lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-0 lg:p-0 lg:[--stage-left:calc(var(--list-width)+var(--spacing)*4)]"}>
-        {/* Only the homepage overlays the Globe. The second row reserves the full dock while browsing and in search. */}
-        {(exploring || isLg) && meta && names && (
-          <section
-            aria-label={homepage ? undefined : t("globe.label")}
-            className={`absolute inset-y-0 right-0 transition-[left,opacity] duration-700 ease-out ${exploring ? "left-0 row-[1/2]" : "hidden lg:row-[1/2] lg:left-(--stage-left) lg:block"}`}
-          >
-            {resume && (
-              <div className={`pointer-events-none absolute z-10 text-xs text-text-muted ${
-                homepage ? "bottom-20 inset-x-0 flex justify-center md:inset-auto md:top-4 md:left-4" : "top-4 right-4"
-              }`}>
-                {resume}
-              </div>
-            )}
+      <main className="relative min-h-0 flex-1 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:[--thread:clamp(420px,40vw,640px)]">
+        {(isLg || mapOpen) && meta && names && (
+          <section aria-label={t("globe.label")} className="absolute inset-x-0 top-14 bottom-0 lg:top-0 lg:left-(--thread)">
             <Globe
               meta={meta}
               names={names}
@@ -755,8 +865,8 @@ export default function AskPage() {
               caption={placementGroup ? t("ask.resultGroup", { n: data.query.additionalTalentIds.length + 1 }) : undefined}
               anchorPreview={anchorPreview}
               hero={exploring}
-              decorative={homepage}
-              onResetView={exploring && !query ? resetBrowsing : undefined}
+              decorative={false}
+              dock={false}
               answer={globeAnswer}
               detail={!!opened}
               activeId={active?.id ?? null}
@@ -766,93 +876,32 @@ export default function AskPage() {
               onOpen={openDetail}
               onSelect={setAnchor}
             />
+            {exploring && <p className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
+              {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length, brands: meta.brands.length })}
+            </p>}
           </section>
         )}
-
-        {exploring && (
-          <h1 aria-hidden={!homepage}
-            className={`globe-heading pointer-events-none absolute inset-x-4 bottom-1/2 pb-12 text-center font-semibold text-balance transition-opacity duration-(--duration-base) ${homepage ? "opacity-100" : "opacity-0"}`}>
-            {t("ask.greeting")}
-          </h1>
-        )}
-
-        {restored && (exploring || aiOn || dockRow) && (
-          <div className={exploring
-            ? `pointer-events-none relative z-10 grid w-full min-w-0 max-w-2xl text-center transition-[grid-template-rows] duration-(--duration-base) ease-out ${
-              homepage ? "row-start-1 grid-rows-[0fr] pt-6 md:pt-10" : "row-start-2 grid-rows-[1fr]"
-            }`
-            : "order-1 lg:pointer-events-none lg:row-start-2 lg:z-20 lg:ml-(--stage-left) lg:flex lg:flex-col lg:items-center lg:justify-end lg:px-6 lg:pt-3 lg:pb-6"
-          }>
-            <div className={exploring ? `flex min-h-0 flex-col ${homepage ? "justify-center" : "justify-end"}` : "contents"}>
-              {exploring && !aiOn ? (
-                homepage && (
-                  <Button className="pointer-events-auto self-center bg-glass" disabled={!meta} onClick={() => setBrowsing(true)}>
-                    <Globe2 aria-hidden className="size-4" />{t("globe.browse")}
-                  </Button>
-                )
-              ) : (
-                <motion.div
-                  layout={reduce ? false : "position"}
-                  transition={SPRING}
-                  className={exploring
-                    ? `pointer-events-auto relative shrink-0 text-left ${homepage ? "" : "pb-4 md:pb-6"}`
-                    : "glass rounded-panel p-3 lg:pointer-events-auto lg:w-full lg:max-w-2xl"
-                  }
-                >
-                  {aiOn ? (
-                    <Composer
-                      key={composerKey}
-                      t={t}
-                      busy={ask.status === "busy"}
-                      progressKind={progress}
-                      examples={examples}
-                      recent={recentQuestions}
-                      onSubmit={submitQuestion}
-                      placement={exploring ? "explore" : isLg ? "bottom" : "inline"}
-                      onActivate={homepage ? () => setBrowsing(true) : undefined}
-                      controls={dockRow}
-                      status={askStatus}
-                    />
-                  ) : dockRow}
-                </motion.div>
-              )}
-              {exploring && metaError && (
-                <div className="mt-3 shrink-0 text-left">
-                  <Notice kind="error">{t(`errors.${metaError}` as MessageKey)}</Notice>
-                </div>
-              )}
-            </div>
+        <section aria-label={t("chat.thread")}
+          className={`absolute inset-0 flex flex-col lg:inset-y-4 lg:right-auto lg:left-4 lg:w-[calc(var(--thread)-1rem)] lg:rounded-composer lg:border lg:border-line ${mapOpen && !isLg ? "pointer-events-none" : "bg-glass"}`}>
+          <div className="pointer-events-auto flex min-h-14 shrink-0 items-center gap-1 border-b border-line px-3 md:gap-2 md:px-6">
+            <MessageSquare aria-hidden className="size-4 text-text-subtle" />
+            <h2 className="flex-1 truncate text-base font-medium">{t(mapOpen && !isLg ? "globe.label" : "chat.thread")}</h2>
+            {!!history.length && !opened && (!mapOpen || isLg) &&
+              <Button variant="ghost" size="sm" title={t("chat.previous")} aria-label={t("chat.previous")}
+                onClick={() => listPanelRef.current?.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" })}>
+                <History className="size-4" aria-hidden />{history.length}
+              </Button>}
+            <Button className="lg:hidden" size="sm" variant="ghost" onClick={() => showMap(!mapOpen)} disabled={!meta}>
+              <Globe2 className="size-4" aria-hidden />
+              <span className={query || busy || chat.draft || mapOpen ? "sr-only" : ""}>{t(mapOpen ? "chat.thread" : "globe.browse")}</span>
+            </Button>
+            {(query || busy || chat.draft || chat.turns.length > 0) &&
+              <Button variant="ghost" size="sm" aria-label={t("chat.new")} title={t("chat.new")} onClick={explore}>
+                <Plus className="size-4" aria-hidden /><span className="hidden md:inline">{t("chat.new")}</span>
+              </Button>}
           </div>
-        )}
-
-        {homepage && meta && (
-          <dl className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center text-xs whitespace-nowrap text-text-muted max-md:w-full max-md:max-w-md max-md:divide-x max-md:divide-line max-md:px-4 md:left-[5%] md:h-11 md:translate-x-0 md:gap-6 lg:bottom-6">
-            {[
-              { icon: Circle, label: t("ask.groupTalent"), n: meta.talents.length },
-              { icon: Diamond, label: t("ask.groupProject"), n: meta.projects.length },
-              { icon: Square, label: t("ask.groupBrand"), n: meta.brands.length },
-            ].map(({ icon: Icon, label, n }) => (
-              <div key={label} className="flex items-center gap-1 max-md:flex-1 max-md:flex-col-reverse md:gap-2">
-                <dt className="flex items-center gap-2"><Icon aria-hidden className="hidden size-3 md:block" />{label}</dt>
-                <dd className="tabular font-medium text-text max-md:text-lg">{n}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-
-        {/* Left panel: the result list, or the detail of one Opportunity in its place */}
-        <AnimatePresence>
-          {restored && !exploring && (
-            <motion.section
-              ref={listPanelRef}
-              key="list-panel"
-              aria-label={t("results.label")}
-              aria-busy={loading}
-              initial={reduce || !isLg ? false : { opacity: 0, x: -32 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ ...SPRING, delay: reduce ? 0 : 0.1 }}
-              className={`${detailInList ? "glass-strong glow-corner scroll-pt-24" : "glass"} scrollbar-quiet order-2 rounded-panel lg:absolute lg:top-4 lg:bottom-4 lg:left-4 lg:z-10 lg:w-[var(--list-width)] lg:overflow-y-auto`}
-            >
+          <section ref={listPanelRef} aria-label={t("results.label")} aria-busy={loading}
+            className={`scrollbar-quiet relative min-h-0 flex-1 overflow-y-auto overscroll-contain ${mapOpen && !isLg ? "hidden" : "flex flex-col"} ${detailInList ? "glow-corner scroll-pt-24" : ""}`}>
               <AnimatePresence mode="wait" initial={false}>
                 {detailInList ? (
                   <motion.div
@@ -883,7 +932,7 @@ export default function AskPage() {
                             <ChevronLeft aria-hidden className="size-4" />
                           </button>
                           <span className="tabular min-w-10 text-center text-xs text-text-muted">
-                            {t("card.position", { n: openedIndex + 1, total: list.length })}
+                            {t("card.position", { n: openedIndex + 1, total: visible.length })}
                           </span>
                           <button
                             type="button"
@@ -907,20 +956,41 @@ export default function AskPage() {
                 ) : (
                   <motion.div
                     key="list"
-                    className="p-4 md:p-6"
+                    className="flex min-h-full shrink-0 flex-col p-4 md:p-6"
                     initial={reduce ? false : { opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {listContent}
+                    {names && meta && <PriorTurns turns={history} t={t} meta={meta} names={names} restore={restore} expand={chat.expand} />}
+                    <div ref={activeTurn}>
+                      {!!message && <div className="mb-5"><Question text={message} /></div>}
+                      {!message && data && chat.current && names && meta &&
+                        <TurnHeading turn={chat.current} previous={history.at(-1)} labels={{ t, names, meta }} />}
+                      {ask.status !== "busy" && listContent}
+                      {!message && data && names && chat.current &&
+                        <Replies turn={chat.current} t={t} names={names} />}
+                    </div>
+                    {exploring && !message && <Welcome t={t} aiOn={aiOn} resume={resume} meta={meta} filters={() => setFiltersOpen(true)}
+                      fill={(text) => { chat.setDraft(text); document.getElementById("composer")?.focus(); }} />}
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.section>
-          )}
-        </AnimatePresence>
+          </section>
+          {restored && (!mapOpen || isLg) && (aiOn || context || chat.notice) &&
+            <div className="relative z-10 shrink-0 border-t border-line p-3 md:p-4">
+              {aiOn ? <>
+                {!busy && !status && chat.comparing.length === 1 &&
+                  <p className="mb-2 px-1 text-xs text-text-muted">{t("chat.comparing")}</p>}
+                {!context && !busy && !status && !chat.comparing.length && (list.length > 1 || !!data?.facts?.length) &&
+                  <p className="mb-2 px-1 text-xs text-text-subtle">{t(data?.facts ? "chat.factHint" : "chat.hint")}</p>}
+                <Composer t={t} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
+                  recent={recentQuestions} onSubmit={submitQuestion} context={message ? null : context} status={status} />
+              </> : <>{chat.notice && status}{context}</>}
+            </div>}
+        </section>
       </main>
+      {comparison.length === 2 && names && <Comparison cards={comparison} close={closeComparison} names={names} t={t} />}
 
       {!isLg && opened && data && meta && names && (
         <Panel
@@ -942,7 +1012,7 @@ export default function AskPage() {
                     <ChevronLeft aria-hidden className="size-4" />
                   </button>
                   <span className="tabular min-w-10 text-center text-xs text-text-subtle">
-                    {t("card.position", { n: openedIndex + 1, total: list.length })}
+                    {t("card.position", { n: openedIndex + 1, total: visible.length })}
                   </span>
                   <button
                     type="button"
@@ -970,10 +1040,6 @@ export default function AskPage() {
           query={filtersQuery}
           onApply={(next) => {
             if (query || chipsFor(next, meta, names, t).length) {
-              if ((query?.projectFacts || next.projectFacts) && query !== next) {
-                resetBrowsing();
-                setComposerKey((k) => k + 1);
-              }
               setQuery(next);
               setOpenId(null);
               setPinnedId(null);

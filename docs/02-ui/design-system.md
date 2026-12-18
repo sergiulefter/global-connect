@@ -64,9 +64,7 @@ interface (data source, version links).
 | Progress line and dotted Globe in the send button | Composer and Edit Box | Interpret or Extract is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Pitch skeleton and progress line | Landing Pitch replay | Use the Card detail loading state, then fade in the whole Pitch and revision controls at base duration. Reserve space so the card stays still. Skip loading and fading with reduced motion |
 | Smooth zoom | Globe in search and Edit | Travel through and beyond the catalogue |
-| Dark radial mask | Explore on entry | The Globe sits behind the greeting and Composer. Dim the centre most to keep the foreground readable |
-| Composer moves to the bottom, greeting and mask fade out | Explore | The catalogue becomes interactive. Use the layout spring and base fade duration. Ease the Globe's centre and size together with one critically damped spring, preserving velocity on reversals. Reverse on Reset and skip movement with reduced motion |
-| Globe moving to the right, list entering | Ask screen | The first answer arrived |
+| Cards enter in order and Globe markers update | Ask screen | A new answer arrived |
 | Route lines drawing in one after another | Card detail | How the members are connected |
 | Depth fade, slow rotation, Talent portraits and dotted shell | Globe | Distance to the focal depth, Division and Reach. Portraits stay upright as their positions turn |
 | Fast marker fade, base duration for names | Globe | Explore keeps names centred below their markers and fades them in place. Results allow short slides to avoid obstacles and fade before changing sides |
@@ -139,7 +137,7 @@ on hover.
 
 - Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64 px. Nothing in between.
 - Radius: 10 px panels and cards, 6 px inputs, buttons and pills, full for
-  chips. The centred Explore Composer has a 20 px radius and a circular send button.
+  chips. The Ask Composer has a 20 px radius and a circular send button.
 - Focus: 1.5 px `text-muted` outline, 2 px offset, on every interactive
   element.
 - Motion values (seconds): fast .16 (hover, fades), base .24 (bars,
@@ -160,22 +158,15 @@ on hover.
 
 ## Layout
 
-- **Explore at all widths:** centre the greeting and Composer over the
-  decorative Globe. Keep the Header above them. On first focus, move
-  the field to the bottom and open examples above it. Move the Globe
-  up and fit it into the space above the whole dock. Keep the field
-  at the bottom on blur and let the Globe reclaim the space previously
-  used by examples. Allow scrolling to reach
-  every question. The following Ask layout describes search results.
-- **From 1024 px:** header on top (56 px). Below it, the result list is a
-  floating glass panel on the left, 380 px wide (460 px from 1280 px). The
-  rest is the stage: the Globe, and the Composer dock floating at its
-  bottom. The page does not scroll; the list scrolls inside its panel.
+- **Ask from 1024 px:** header on top (56 px). A glass conversation panel
+  on the left holds the current answer and the Composer at its foot.
+  The conversation scrolls independently. The Globe occupies the remaining
+  stage from entry through results.
 - **The card detail** takes the place of the result list in the left
   panel from 1024 px (`screens/card-detail.md`).
 - **Side panels** ("Filters"; the card detail below 1024 px) slide in from the right
   over a `scrim`, at most 576 px wide.
-- **768 to 1023 px:** no Globe in results. One column: header, Composer, list. The
+- **768 to 1023 px:** one column with header, conversation and Composer. Toggle the Globe separately. The
   Backdrop stays.
 - **Below 768 px:** as above with 16 px side padding; side panels cover the
   screen.
@@ -202,7 +193,7 @@ on hover.
 | Switch | For booleans and the AI Switch |
 | Model Provider | In the Ask and Edit Header, Local is the default. Selecting LLM opens a centred strong glass dialog over a scrim. Explain that an external provider processes requests and relevant data using the team's API key. Every request costs money. Focus a masked password field with a show/hide button inside its right edge. Mask it again on submission and each time the dialog opens. Enter confirms, Escape and Cancel dismiss. Show errors inline and keep Local selected until the server confirms access. Return focus to the control. Selecting Local clears access without a password. |
 | SegmentedControl | Two or three options with a sliding highlight; Result Type with group size, goal |
-| Composer | See `screens/ask.md`. Centred on entry, docked while browsing and in search. The field grows with the draft |
+| Composer | See `screens/ask.md`. Docked below the conversation. The field grows with the draft |
 | EditBox | See `screens/edit.md` |
 | SendIcon | The Composer and Edit Box crossfade the arrow into a dotted Globe in the same space |
 | ProgressLine | Both fields show a short, localized status beside the sweep. Announce the status once to screen readers |
