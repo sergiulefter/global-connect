@@ -57,6 +57,7 @@ export function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] })
 export function ProjectFactList({ request, result, names, t }: Copy & { request: ProjectFactRequest; result: ProjectFacts }) {
   const { credits, via, lineups, archive } = result;
   const scope = [request.projectId && names.project(request.projectId), request.guestOnly && t("credits.guests"),
+    request.castOnly && t("credits.castOnly"),
     request.from && t("filters.from") + " " + formatDate(request.from, names.lang),
     request.to && t("filters.to") + " " + formatDate(request.to, names.lang)].filter(Boolean);
   return (

@@ -623,6 +623,7 @@
   "credits.second": "Second Talent",
   "credits.partner": "With (optional)",
   "credits.scope": "Project or series",
+  "credits.castOnly": "Cast roles only",
   "credits.guests": "Guests only",
   "credits.badDates": "The end date must be on or after the start date.",
   "credits.recordings": "Songs include lead and featured performances on songs and music videos. Linked recordings count once.",

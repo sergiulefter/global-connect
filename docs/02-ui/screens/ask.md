@@ -262,7 +262,8 @@ Label archive, shared billing and indirect evidence separately from direct
 work. Keep the catalogue limitation visible even with no results.
 Offer the same requests through Filters with a Talent, optional second
 Talent, kind, Project scope and date range. Relationship requires two
-Talents and uses the full catalogue.
+Talents and uses the full catalogue. For films, offer a cast-only
+switch in Filters and show when it is on above the list of credits.
 
 ### Role-specific collaborations
 

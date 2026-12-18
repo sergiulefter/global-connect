@@ -104,3 +104,16 @@ it.each(["Ce legătură au MIRA și Alina Eremia?", "Prin cine se cunosc MIRA ș
   expect(answer.via?.talentId).toBe("tal_mario_fresh");
   expect(answer.via?.credits.map((c) => c.lineup)).toEqual([false, false]);
 });
+
+it.each(["În ce filme a apărut Selly?", "Which films did Selly act in?", "What movies has Selly appeared in?"])(
+  "distinguishes cast from all film work for %s", async (question) => {
+    const all = await ask("Which films did Selly work on?");
+    expect(all.credits).toHaveLength(5);
+    const cast = await ask(question);
+    expect(cast.query.projectFacts?.castOnly).toBe(true);
+    expect(cast.credits).toHaveLength(4);
+    expect(cast.credits.every((c) => c.participants[0].role === "lead")).toBe(true);
+    const recent = await ask("Only after 2022", cast.query);
+    expect(recent.query.projectFacts?.castOnly).toBe(true);
+    expect(recent.credits).toHaveLength(3);
+  });

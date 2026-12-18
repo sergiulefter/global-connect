@@ -63,14 +63,14 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
   const invalid = dates.from && dates.to && dates.from > dates.to;
   if (previous && /^(?:doar|numai|only|just|si|and|dar|but|)$/.test(text) && Object.keys(dates).length) {
     if (invalid || previous.kind === "relationship") return refusal(question, "clarify");
-    const { talentId, withTalentId, projectId, kind, guestOnly } = previous;
-    return answer({ talentId, withTalentId, projectId, kind, guestOnly, ...dates });
+    const { talentId, withTalentId, projectId, kind, guestOnly, castOnly } = previous;
+    return answer({ talentId, withTalentId, projectId, kind, guestOnly, castOnly, ...dates });
   }
   const only = previous && terms.find(({ name }) => ["doar", "numai", "only", "just"].some((w) => text === w + " " + name));
   if (only && previous) {
-    if (invalid || previous.guestOnly && only.kind !== "episodes") return refusal(question, "clarify");
-    const { talentId, withTalentId, projectId, guestOnly, from, to } = previous;
-    return answer({ talentId, withTalentId, projectId, guestOnly, kind: only.kind,
+    if (invalid || (previous.guestOnly && only.kind !== "episodes") || (previous.castOnly && only.kind !== "films")) return refusal(question, "clarify");
+    const { talentId, withTalentId, projectId, guestOnly, castOnly, from, to } = previous;
+    return answer({ talentId, withTalentId, projectId, guestOnly, castOnly, kind: only.kind,
       ...(Object.keys(dates).length ? dates : { from, to }) });
   }
 
@@ -91,6 +91,7 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
   if (/\b(?:potrivi|merge|ar putea|putem|poate|pot|recomanzi|recomanda|nou|noi|would|could|can|should|suit|fit|new|open)\b/.test(rest)) return;
   if (invalid) return refusal(question, "clarify");
   if (count && /\b(?:cantat|sung|sang|sing)\b/.test(rest)) kind = "songs";
+  const castOnly = kind === "films" && /\b(?:aparut|apare|apar|jucat|interpretat|appear(?:ed)?|act(?:ed)?|star(?:red)?|been)\b/.test(rest);
   const guest = /\b(?:ca invitat[ai]?|invitat[ai]?|as (?:a )?guests?)\b/.test(rest);
   let projectId: string | undefined;
   const edition = /^(.+?) (?:in care|la care|where|did|has|have|featuring|with|cu) (.+)$/.exec(rest);
@@ -106,7 +107,7 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
     .replace(/^(?:has|have|did|does|do|was|were|is|are|feature|features|featuring|cu|with|by|ale lui|lui) /, "")
     .replace(/^(?:ca )?invitat[ai]? /, "")
     .replace(/ (?:together|impreuna|in comun)$/, "")
-    .replace(/ (?:worked on|work on|appeared in|appear in|appeared on|appear on|release|released|sang|sing|made|make|collaborated on|collaborate on|been in|appeared together in|appear together in|have in common|have)$/, "");
+    .replace(/ (?:worked on|work on|acted in|act in|starred in|star in|appeared in|appear in|appeared on|appear on|release|released|sang|sing|made|make|collaborated on|collaborate on|been in|appeared together in|appear together in|have in common|have)$/, "");
   const scope = /^(.+?) (?:la|din|in|on|at|appeared on|appear on|been on|been a guest on|guest on) (.+)$/.exec(rest);
   if (scope && !projectId) {
     const shows = show(scope[2], data);
@@ -123,5 +124,5 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
   rest = rest.replace(/ (?:au? |has |have )?(?:colaborat|cantat|lucrat|aparut|worked|sung|sang|sing|collaborated) (cu|with) /, " $1 ");
   const ids = subjects(rest, data);
   if (!ids || (count && !projectId && !ids.withTalentId) || (guest && kind !== "episodes")) return refusal(question, "clarify");
-  return answer({ ...ids, kind, projectId, ...dates, ...(guest && { guestOnly: true }) });
+  return answer({ ...ids, kind, projectId, ...dates, ...(guest && { guestOnly: true }), ...(castOnly && { castOnly: true }) });
 }

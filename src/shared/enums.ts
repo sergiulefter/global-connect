@@ -43,6 +43,7 @@ export const roleSchema = z.enum([
   "director",
 ]);
 export type Role = z.infer<typeof roleSchema>;
+export const filmCastRoles: readonly Role[] = ["lead", "featured", "guest"];
 
 export const platformSchema = z.enum(["youtube", "tiktok", "instagram", "tv", "live"]);
 export type Platform = z.infer<typeof platformSchema>;

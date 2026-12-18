@@ -139,6 +139,9 @@ songs, videos, episodes, films, festivals or relationship). Optional withTalentI
 selects a distinct second Talent. Relationship requires both Talents and uses
 the full catalogue. Other kinds allow inclusive from/to dates and an optional
 projectId for a Project and its descendants. Episodes can specify guestOnly.
+Films can specify castOnly to require a cast Role for each named Talent.
+Use it for explicit appearances and acting. A general list of film work
+includes all credited Roles.
 Keep these requests separate from Talent criteria and casting filters.
 
 Ranked `projects` requires a Talent Anchor. Default goal is

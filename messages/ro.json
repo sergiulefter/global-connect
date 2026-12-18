@@ -623,6 +623,7 @@
   "credits.second": "Al doilea talent",
   "credits.partner": "Cu (opțional)",
   "credits.scope": "Proiect sau serie",
+  "credits.castOnly": "Doar roluri în distribuție",
   "credits.guests": "Doar invitați",
   "credits.badDates": "Data de sfârșit trebuie să fie cel puțin egală cu data de început.",
   "credits.recordings": "Numărăm interpretările principale și colaborările vocale de pe piese și din videoclipuri. Înregistrările asociate se numără o singură dată.",

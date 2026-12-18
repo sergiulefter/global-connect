@@ -507,9 +507,9 @@ The three filter disagreements were reviewed individually.
   evidence and the exact Query.
 - Case 92 added an internal-only restriction to a Division that already
   excludes External Talents. Results and supporting evidence agreed.
-- Case 97 returned the same six Talents. Film credits and the reference
-  Skill provide different evidence. Keep that disagreement visible until
-  the product team chooses the appropriate definition.
+- Case 97 returned the same six Talents. The original reference used a
+  Skill. The approved reference now requires film cast credits for an
+  appearance. This change does not revise the historical run above.
 
 The additional live scenarios exposed a ranking response to a Skill
 question and a previous collaborator carried into an independent English

@@ -1,3 +1,4 @@
+import { filmCriteria } from "./interpretFilm";
 import { excludeFromSearch } from "./interpretExclusions";
 import { talentMentions } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
@@ -161,6 +162,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
+    filmCriteria(text, fields, data);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
