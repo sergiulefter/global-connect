@@ -572,3 +572,8 @@ direct work. A pair without a comparison target cannot pass a requirement.
 
 Show the newest qualifying credit with both Roles per positive requirement
 and participating pair. For exclusions report only absence in the catalogue.
+
+Group enumeration may prune candidates who cannot fill any of a fully
+specified set of positions. A forbidden pair eliminates every group
+containing it. A required shared credit can come from any pair in a trio.
+Keep the same exact ordering, tie-breaks, assignments and explanations.

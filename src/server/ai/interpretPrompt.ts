@@ -107,7 +107,7 @@ Answer: {"intent":"facts","includeExternal":false,"condition":{"history":{"proje
 
 The ids of the examples are not real. Use only the ids of the lists below.
 
-Example 1. The lists contain "prj_example_show | Emisiunea Exemplu | video_series". The period table says "next month | 2026-04-01 | 2026-04-30".
+Example 1. Projects of type video_series include "prj_example_show|Emisiunea Exemplu". The period table says "next month | 2026-04-01 | 2026-04-30".
 Question: Cine ar fi potrivit ca invitat în Emisiunea Exemplu luna viitoare, fără externi?
 Answer: {"anchorType":"project","anchorId":"prj_example_show","periodStart":"2026-04-01","periodEnd":"2026-04-30","roles":["guest"],"includeExternal":false,"unknownNames":[]}
 
@@ -133,6 +133,18 @@ type Line = (string | null)[];
 const list = (title: string, lines: Line[]) =>
   `${title}\n${lines.map((line) => line.filter((part) => part !== null).join(" | ")).join("\n")}`;
 
+// Type-specific sections save a repeated type and delimiter on each row.
+// Both jobs still receive the full catalogue in a stable order.
+function projectLists(data: ActiveData) {
+  const groups = new Map<string, string[]>();
+  for (const project of data.projects) {
+    const rows = groups.get(project.type) ?? [];
+    rows.push(`${project.id}|${project.title}`);
+    groups.set(project.type, rows);
+  }
+  return [...groups].map(([type, rows]) => `Projects of type ${type} (id|title):\n${rows.join("\n")}`);
+}
+
 /**
  * What Interpret and Extract both read after their instructions: the lists
  * (they change with an approval), then the date and the period table (they
@@ -143,7 +155,7 @@ export function listsAndDates(data: ActiveData, today: string): string[] {
   return [
     "# Lists",
     list("Talents (id | name):", data.talents.map((t) => [t.id, t.name])),
-    list("Projects (id | title | type):", data.projects.map((p) => [p.id, p.title, p.type])),
+    ...projectLists(data),
     list("Brands (id | name):", data.brands.map((b) => [b.id, b.name])),
     list("Divisions (id | name):", data.divisions.map((d) => [d.id, d.name])),
     list("Genres (id | Romanian name | English name):", named(data.genres)),

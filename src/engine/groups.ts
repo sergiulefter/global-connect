@@ -1,5 +1,6 @@
+import { enumerateGroups } from "./groupEnumeration";
 import type { OpeningCheck } from "./capacity";
-import { acceptsPairs, pairEvidence } from "./pairHistory";
+import { pairEvidence } from "./pairHistory";
 import { countedMembers } from "./groupConditions";
 import { weights } from "./profiles";
 import { positionPools, assignPositions } from "./positions";
@@ -31,17 +32,6 @@ export function combinations(ids: readonly string[], size: number): string[][] {
 export const pairsOf = (memberIds: readonly string[]): Pair[] =>
   memberIds.flatMap((a, i) => memberIds.slice(i + 1).map((b) => [a, b] as const));
 
-/** Step 3, the four drop rules. */
-export function kept(pairs: readonly PairScore[], query: Query): boolean {
-  if (pairs.some((pair) => pair.restricted)) return false;
-  if (query.pairHistory && !acceptsPairs(pairs, query.pairHistory)) return false;
-  const worked = pairs.some((pair) => pair.workedTogether);
-  if (query.collaboration === "never_worked" && worked) return false;
-  if (query.collaboration === "worked_before" && !worked) return false;
-  if (query.differentDivisions && pairs.some((pair) => pair.sameDivision)) return false;
-  return true;
-}
-
 export type Group = { id: string; score: number; memberIds: string[]; capacityWarning?: Opportunity["capacityWarning"]; assignments?: Opportunity["assignments"]; groupEvidence?: Opportunity["groupEvidence"]; pairEvidence?: Opportunity["pairEvidence"]; positionTalentIds?: string[] };
 
 /** Score every eligible group, retaining at most the Query limit (1 to 10). */
@@ -58,7 +48,7 @@ export function rankGroups(
   const pools = positionPools(ids, query, index);
   const best: { item: Group; reach: number }[] = [];
   function consider(memberIds: string[], pairs: PairScore[]) {
-    if (!kept(pairs, query) || (counted && !counted.accepts(memberIds))) return;
+    if (counted && !counted.accepts(memberIds)) return;
     const positions = pools.length ? assignPositions(memberIds, pools) : undefined;
     if (positions === null) return;
     const score = pointsOf(memberIds, pairs).reduce((sum, points) => sum + points, 0);
@@ -83,29 +73,10 @@ export function rankGroups(
     if (last) best.pop();
   }
 
-  if (query.anchorType === "talent" && query.anchorId !== null) {
-    // At most two Candidates here, and the Anchor may sort between them.
-    for (const choice of combinations(ids, query.groupSize - 1)) {
-      const members = sorted([query.anchorId, ...choice]);
-      consider(members, pairsOf(members).map(([a, b]) => table(a, b)));
-    }
-  } else if (ids.length >= query.groupSize) {
-    // Each pair occurs in many triples. Look it up once, then walk the
-    // lower triangle in id order without building the list of triples.
-    const rows = ids.map((b, j) => ids.slice(0, j).map((a) => table(a, b)));
-    for (let i = 0; i < ids.length; i++) {
-      for (let j = i + 1; j < ids.length; j++) {
-        const ab = rows[j][i];
-        if (query.groupSize === 2) {
-          consider([ids[i], ids[j]], [ab]);
-          continue;
-        }
-        for (let k = j + 1; k < ids.length; k++) {
-          consider([ids[i], ids[j], ids[k]], [ab, rows[k][i], rows[k][j]]);
-        }
-      }
-    }
-  }
+  // An unspecified position can still accept a member outside the pools.
+  const places = query.groupSize - Number(!!fixed);
+  const candidates = pools.length === places ? ids.filter((id) => pools.some((pool) => pool.has(id))) : ids;
+  enumerateGroups(candidates, query, table, consider);
   return best.map(({ item }) => {
     if (counted) item.groupEvidence = counted.evidence(item.memberIds);
     if (query.pairHistory) {
