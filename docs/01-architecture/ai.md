@@ -427,6 +427,15 @@ Revisions are never cached. Keep versions for the current card in memory.
 4. Searching the code for the model URL variables finds them in the model
    client only.
 
+## Connection preferences
+
+Interpret handles an explicit ranking clause such as “prefer colaborări noi”
+or “prefer proven chemistry” separately from the casting request. A standalone
+preference refines the current ranked Query. Keep the preference on unrelated
+refinements and reset it for a new search or Facts. “Only previous collaborators”
+and “never worked together” remain eligibility constraints. An audience goal
+does not select a connection preference.
+
 ## Historical questions
 
 Interpret writes intent, condition, positions, groupConditions, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. For a quantified subset of a group put the criterion in groupConditions only. “Unul să” and “one must” require at least one, while “doar unul” and “only one” require exactly one. Count historical credits inside the condition and members outside it. A changed list replaces the earlier list. Use positions for distinct people such as “one … the other” or two separately described profiles. Independent minimum counts may overlap. Only proposed partners satisfy positions and member counts. Preserve each position on refinement unless changed. Clear positions and group conditions on a new Anchor or when leaving groups and ideas. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.

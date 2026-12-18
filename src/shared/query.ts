@@ -24,11 +24,15 @@ export type ResultType = z.infer<typeof resultTypeSchema>;
 export const goalSchema = z.enum(["new_audience", "similar_audience", "balanced"]);
 export type Goal = z.infer<typeof goalSchema>;
 
+export const connectionPreferenceSchema = z.enum(["auto", "discovery", "balanced", "proven"]);
+export type ConnectionPreference = z.infer<typeof connectionPreferenceSchema>;
+
 export const collaborationSchema = z.enum(["never_worked", "worked_before", "any"]);
 export type Collaboration = z.infer<typeof collaborationSchema>;
 
 const queryFields = z.strictObject({
   intent: z.enum(["rank", "facts"]).default("rank"),
+  connectionPreference: connectionPreferenceSchema.default("auto"),
   profile: profileSchema.default("auto"),
   condition: conditionSchema.nullable().default(null),
   positions: z.array(conditionSchema).max(3).default([]),
@@ -69,6 +73,7 @@ const queryFields = z.strictObject({
 export const queryInputSchema = queryFields.extend({
   additionalTalentIds: queryFields.shape.additionalTalentIds.removeDefault(),
   intent: queryFields.shape.intent.removeDefault(),
+  connectionPreference: connectionPreferenceSchema,
   profile: profileSchema,
   condition: conditionSchema.nullable(),
   positions: queryFields.shape.positions.removeDefault(),
@@ -104,7 +109,8 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
     issue("simultaneous", "require openings only for a Project Anchor or Projects for Talents");
   }
   if (q.intent === "facts" && (q.resultType !== "people" || q.anchorType !== null ||
-      q.periodStart !== null || q.budget !== null || q.collaboration !== "any" || q.projectType !== null || q.differentDivisions)) {
+      q.periodStart !== null || q.budget !== null || q.collaboration !== "any" || q.connectionPreference !== "auto" ||
+      q.projectType !== null || q.differentDivisions)) {
     issue("intent", "facts require people and historical conditions without casting constraints");
   }
   if (q.resultType === "projects" && (q.anchorType !== "talent" || q.differentDivisions)) {
@@ -184,6 +190,7 @@ export function fillQueryDefaults(input: QueryInput): Query {
     intent: "rank",
     condition: null,
     profile: "auto",
+    connectionPreference: "auto",
     positions: [],
     groupConditions: [],
     simultaneous: false,

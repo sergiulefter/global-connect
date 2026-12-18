@@ -48,7 +48,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
-  "condition", "intent", "simultaneous", "profile", "roleSlots", "positions", "groupConditions", "unverified",
+  "condition", "intent", "simultaneous", "profile", "connectionPreference", "roleSlots", "positions", "groupConditions", "unverified",
   "period",
   "collaboration",
   "includeExternal",
@@ -559,6 +559,13 @@ export default function AskPage() {
             <p className="mt-1 text-xs text-text-muted">
               {view === "filtered" ? t("history.limited")
                 : t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
+            </p>
+          )}
+          {data.query.connectionPreference !== "auto" && list.length > 0 && (
+            <p className="mt-1 text-xs text-text-muted">
+              {t(`preference.${data.query.connectionPreference}`)} · {list.some((o) =>
+                o.reasons.some((r) => r.component === "connection" && r.applicable))
+                ? t(`preference.help.${data.query.connectionPreference}`) : t("preference.noTeam")}
             </p>
           )}
           {data.query.resultType === "ideas" && data.query.projectType && !loading && !data.query.unverified.length && (

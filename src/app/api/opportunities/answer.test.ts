@@ -65,7 +65,7 @@ describe("POST /api/opportunities: the answer", () => {
     expect(answer.query.additionalTalentIds).toEqual([]);
     expect(answer.query.groupConditions).toEqual([]);
     expect(answer.query.positions).toEqual([]);
-    expect(Object.keys(answer.query)).toHaveLength(32);
+    expect(Object.keys(answer.query)).toHaveLength(33);
   });
 
   it("carries the Data Version of the data it was calculated from", () => {
