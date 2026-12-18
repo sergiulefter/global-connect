@@ -21,6 +21,17 @@ function casting(text: string): QueryInput {
   return { ...(people ? {} : { talentTypes: ["singer"] }), ...(gender && { condition: { field: "gender", value: gender } }) };
 }
 
+// Bind the requested profile separately from the named performer. Both
+// word orders refer to the first song shared by the pair.
+function firstSong(text: string) {
+  const ro = /^cu (?:ce|care) (artista?|cantaret|cantareata) (?:ar putea|poate) (.+?) sa (?:scoata|lanseze|inregistreze|cante) prima (?:lor )?(?:piesa|melodie)(?: impreuna)?$/.exec(text);
+  const en = /^(?:which|what) ((?:(?:female|male) )?(?:singer|artist)) (?:could|can|should) (?:record|release|sing) (?:her|his|their|a) first (?:song|track) with (.+)$/.exec(text);
+  const partner = ro ?? en;
+  if (partner) return { profile: partner[1], name: partner[2] };
+  const reverse = /^(?:which|what) ((?:(?:female|male) )?(?:singer|artist)) (?:could|can|should) (.+?) (?:record|release|sing) (?:her|his|their|a) first (?:song|track) with$/.exec(text);
+  if (reverse) return { profile: reverse[1], name: reverse[2] };
+}
+
 function partnerName(clause: string) {
   const ro = /^cu care (.+?) (?:nu a|n a) (?:mai )?(?:lansat|cantat|inregistrat|scos) (?:niciodata )?(?:nici ?o (?:piesa|melodie)|impreuna)$/.exec(clause);
   const en = /^(?:(?:who|that) )?(.+?) (?:has never|hasn t|never) (?:released|recorded|sung) (?:a (?:song|track) )?with$/.exec(clause);
@@ -48,14 +59,16 @@ function refinement(text: string): PairHistory | undefined {
 
 // Consume a complete clause, including negation. A partially understood
 // exclusion must never turn into "no previous work of any kind".
-const sharedPerformance = /^(?:care au (?:mai )?cantat impreuna|who (?:have )?(?:sung|sang|performed) together)\b/;
+const sharedPerformance = /^(?:care au? (?:mai )?cantat (?:deja )?impreuna|(?:who|that) (?:(?:have|has) )?(?:sung|sang|performed) together)\b/;
+const noPodcastRo = /^(?:dar|si) (?:nu au?|n au?) (?:facut|avut|fost|aparut|participat) (?:niciodata )?(?:impreuna )?(?:(?:la|in|pe) )?(?:un |niciun |acelasi |vreun )?podcast(?: impreuna)?$/;
+const noPodcastEn = /^(?:but|and) (?:(?:have|has) )?never (?:did|done|made|recorded|appeared on|been on|appeared together on|been together on) (?:(?:a|the same) )?podcast(?: together)?$/;
 
 function groupRules(text: string): PairHistory | undefined {
   const singing = sharedPerformance.exec(text);
   if (!singing) return;
   const rest = text.slice(singing[0].length).trim();
   if (!rest) return [performed];
-  if (/^(?:(?:dar|si) (?:nu au|n au) (?:facut|avut) (?:niciodata )?(?:un|niciun) podcast(?: impreuna)?|(?:but|and) (?:have )?never (?:did|done|made|recorded|appeared on|been on) (?:a )?podcast(?: together)?)$/.test(rest) ||
+  if (noPodcastRo.test(rest) || noPodcastEn.test(rest) ||
       refinement(rest)?.[0].kind === "podcast") return [performed, noPodcast];
 }
 
@@ -93,7 +106,14 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     return answer({ intent: "facts", condition: crew[3] ? { and: [credit, musicHistory(id, "performer", true)] } : credit });
   }
 
-  const brief = text.replace(/^(?:vreau|caut|recomanda(?: mi)?|gaseste(?: mi)?|i want|recommend(?: me)?|suggest|find(?: me)?) /, "");
+  const first = firstSong(text);
+  if (first) {
+    const anchorId = named(first.name);
+    if (!anchorId) return clarify();
+    return answer({ ...casting(first.profile), anchorType: "talent", anchorId, projectType: "song", pairHistory: [newPerformance] });
+  }
+
+  const brief = text.replace(/^(?:vreau|caut|propune(?: mi)?|recomanda(?: mi)?|gaseste(?: mi)?|i want|recommend(?: me)?|suggest|find(?: me)?) /, "");
   const partner = /^(?:(?:o|un|a|an) )?((?:(?:female|male) )?(?:artista?|cantaret|cantareata|singer)) (.+)$/.exec(brief);
   if (partner) {
     const subject = casting(partner[1]);
@@ -113,6 +133,19 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
   if (absent) {
     const id = named(absent[1]);
     return id ? answer({ intent: "facts", condition: musicHistory(id, "performer", true) }) : clarify();
+  }
+
+  const team = /^(?:(?:un|a) )?(duo|trio) (.+)$/.exec(brief);
+  if (team) {
+    const groupSize = team[1] === "trio" ? 3 : 2;
+    const pairHistory = groupRules(team[2]);
+    if (pairHistory) return answer({ resultType: "groups", groupSize, pairHistory });
+    if (sharedPerformance.test(team[2])) return clarify();
+    // Only take a bare casting request. Two fixed names or a format
+    // description still need the creative brief and placement logic.
+    const withName = /^(?:cu|with) (.+)$/.exec(team[2]);
+    const anchorId = withName && named(withName[1]);
+    if (anchorId) return answer({ resultType: "groups", groupSize, anchorId, anchorType: "talent" });
   }
 
   const group = /^(doi|doua|trei|two|three|2|3) ((?:(?:female|male) )?(?:artisti|artiste|cantareti|cantarete|artists|singers|persoane|people))(?: (.+))?$/.exec(brief);
@@ -146,5 +179,5 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     return answer({ ...casting(brief), resultType: "people" });
   }
   // Pause if a more complex brief would silently lose its casting criterion.
-  if (/\b(?:o artista|o cantareata|doua artiste|trei artiste|(?:female|male) (?:singers?|artists?))\b/.test(brief)) return clarify();
+  if (/\b(?:(?:o|ce|care) (?:artista|cantareata)|doua artiste|trei artiste|(?:female|male) (?:singers?|artists?))\b/.test(brief)) return clarify();
 }

@@ -529,3 +529,17 @@ collaboration.
 Recognize explicit gender requests such as “o artistă” and “a female
 singer” as eligibility criteria. Generic plural words like “artiști” do
 not constrain gender. Do not ask the model to infer personal attributes.
+
+Treat a first song together as a request for a new performance pairing.
+Keep any explicit casting criterion. A bare duo or trio request asks for
+a group, including when it expresses a chemistry preference. A shared
+performance with no shared podcast uses both pair requirements. Pause if
+another qualifier cannot be accounted for. A question about how two
+Talents know each other uses documented relationship evidence only,
+without inferring personal acquaintance from event billing.
+
+Check the requested song format on ranked cards and revisions as well as
+ideas. Keep the Pitch about the song even when naming a platform. Do not
+invent prior recordings or an unfinished collaboration.
+Retry a Pitch written in Romanian for an English request. Allow Romanian
+stage names and Project titles in an English Pitch.

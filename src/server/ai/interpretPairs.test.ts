@@ -121,3 +121,34 @@ it("retains gender and pair history when the model adds an unrelated condition",
   expect(changed.condition).toEqual({ and: [query.condition, extra] });
   expect(changed.pairHistory).toEqual(query.pairHistory);
 });
+
+it.each([
+  "Cu ce artistă ar putea Smiley să scoată prima lor piesă împreună?",
+  "Cu care cântăreață poate Smiley să lanseze prima piesă împreună?",
+  "Which female singer could record her first song with Smiley?",
+  "Which female artist could Smiley release their first track with?",
+])("preserves gender and only excludes shared performance for %s", async (text) => {
+  const reference = await ask("Recomandă-mi o artistă cu care Smiley nu a lansat nicio piesă.");
+  expect(await ask(text)).toEqual(reference);
+});
+
+it.each([
+  "Caut doi artiști care au cântat împreună dar n-au fost niciodată la același podcast.",
+  "Vreau un duo care a cântat împreună dar nu a fost împreună la podcast.",
+  "Suggest a duo that has sung together but never appeared on the same podcast.",
+  "Find a trio who have sung together but have never been together on a podcast.",
+])("keeps both role filters when paraphrased as %s", async (text) => {
+  const { query, opportunities } = await ask(text);
+  expect(query).toMatchObject({ resultType: "groups", groupSize: text.includes("trio") ? 3 : 2,
+    pairHistory: [{ kind: "performance", mode: "worked_before" }, { kind: "podcast", mode: "never_worked" }] });
+  expect(opportunities.length).toBeGreaterThan(0);
+});
+
+it("pauses when a first song has an unresolved participant or a qualifier that would be lost", async () => {
+  for (const text of ["Cu ce artistă ar putea Unknown să scoată prima lor piesă împreună?",
+    "Cu ce artistă ar putea Smiley să scoată prima lor piesă împreună în 2028?",
+    "Vreau un duo care a cântat împreună dar nu a fost împreună la podcast în 2025"]) {
+    const reply = await interpret(text, data, today, fakeModel().callModel);
+    expect(reply.query.unverified).toEqual([text]);
+  }
+});

@@ -60,7 +60,8 @@ describe("Pitch: the cache", () => {
   });
 
   it("another language, another Query or another Data Version is another Pitch", async () => {
-    const model = fakeModel(GOOD, GOOD, GOOD, GOOD);
+    const english = { title: "Hidden hints", text: "On YouTube, Drăcea hides clues. The hosts race to find them." };
+    const model = fakeModel(GOOD, english, GOOD, GOOD);
     await pitch(B, store, TODAY, model.callModel);
     await pitch({ ...B, language: "en" }, store, TODAY, model.callModel);
     await pitch({ ...B, query: { ...B.query, limit: 5 } }, store, TODAY, model.callModel);

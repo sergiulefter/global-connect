@@ -33,7 +33,7 @@ export function popularityProblems(pitch: Pitch) {
   const following = /\b(?:[a-z]+'s|their|his|her) (?:[a-z]+ ){0,4}(?:following(?=[.,!?]|$)|followers|fan ?base|fans)\b/;
   const fans = /\b(?:urmaritorii|fanii) (?:sai|ei|lui|lor)\b|\bbaza (?:[a-z]+ ){0,2}de fani\b/;
   const audience = /\b(?:milioane de|millions of) (?:fani|fans|urmaritori|followers|views|vizualizari)\b/;
-  const hits = /\b(?:hiturile|hiturilor|hituri|hitul|un hit|piese de succes|succesul (?:piesei|videoclipului|colaborarii)|biggest hits?|(?:their|his|her|a) (?:smash )?hits?)\b/;
+  const hits = /\b(?:hiturile|hiturilor|hituri|hitul|un hit|pies(?:a|e|ei|elor) (?:lor |sa |lui |ei )?de succes|succesul (?:piesei|videoclipului|colaborarii)|biggest hits?|(?:their|his|her|a|each other's|one another's) (?:smash )?hits?)\b/;
   const charts = /\b(?:in topul clasamentelor|chart[- ]topping|topped the charts|(?:went|will go) viral|(?:a devenit|va deveni) virala?)\b/;
   if ([pitch.title, pitch.text].some((field) => {
     const s = plain(field);
@@ -53,7 +53,15 @@ export function languageProblems(pitch: Pitch, language: Language) {
   const stutter = /(?<!\p{L})\p{Ll}{3,}(\p{Ll}{3,6})\1(?!\p{L})/u;
   const word = stutter.exec(pitch.text)?.[0] ?? stutter.exec(pitch.title)?.[0];
   if (word) problems.push(`Correct the repeated ending in "${word}" or rephrase the sentence.`);
-  if (language !== "ro") return problems;
+  if (language === "en") {
+    // A Romanian name or quoted Project title can occur in an English
+    // sentence. Look for several distinct function words across the prose.
+    const markers = new Set(text.match(/\b(?:aceasta|acest|pentru|despre|intr|care|este|langa|prin|din|cu|pe|si|sau)\b/g));
+    if (markers.size >= 3 && !/\b(?:the|and|with|on|from|into|their|they|for|while)\b/.test(text)) {
+      problems.push("Rewrite the title and text in English. Keep the original stage names and Project titles.");
+    }
+    return problems;
+  }
   // Limit agreement checks to unambiguous common nouns. A final vowel
   // alone cannot establish gender, especially for stage names.
   const feminine = /\bun (inregistrare|melodie|piesa|fotografie|scrisoare|poveste|scena|masa|camera|voce|intrebare|replica|imagine|provocare|idee|harta|cutie|usa)\b/;
@@ -67,7 +75,7 @@ export function languageProblems(pitch: Pitch, language: Language) {
     }
   }
   if ([pitch.title, pitch.text].some((s) =>
-    /\b(?:unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
+    /\b(?:acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
     problems.push("Verifică ortografia și acordurile. Scrie în română firească, folosind forme precum «studioul», «reinterpretează» și «pe scenă».");
   }
   return problems;

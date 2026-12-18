@@ -5,7 +5,7 @@ import { projectHistory } from "../../engine/history";
 import type { ActiveData } from "../../shared/activeData";
 import type { Condition } from "../../shared/condition";
 import type { PitchBody } from "../../shared/api";
-import { ideaDirection, historyDirection } from "./pitchDirection";
+import { ideaDirection, historyDirection, songDirection } from "./pitchDirection";
 import { pitchCredits } from "./pitchCredits";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { isGroupForProject, reasonLines, riskLine } from "./pitchReasons";
@@ -166,6 +166,9 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       ...credits,
       ...direction,
     ] : []),
+    ...(opportunity.pairEvidence ? [
+      "Start the proposal in the present. The following credits establish roles only. Never invent an old demo, unused verse, unfinished song or prior private session. Use full stage names. No claims of hits or success.",
+    ] : []),
     ...(opportunity.pairEvidence ?? []).flatMap(({ kind, credits }) => credits.length
       ? credits.map(({ projectId, participants }) => {
         const roles = participants.map(({ talentId, role }) => w.talent(talentId).name + " (" + w.word("role", role) + ")");
@@ -174,7 +177,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       : [`No shared ${kind} credit in the catalogue. Never claim a first-ever collaboration.`]),
     ...(query.projectType === "song" || query.projectType === "music_video" ? [
       query.projectType === "song"
-        ? "Pitch the song itself. Start with a concrete story or image for the hook. Describe exactly what changes between verse and chorus and who performs each part."
+        ? "Pitch the song itself. Start with a specific object or phrase in the lyrics. Give each performer a different line or sound and show how the chorus transforms it. Name the allowed platform only as the release destination. Do not describe a video, shoot, camera, clip or episode."
         : "Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.",
       "Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.",
     ] : []),
@@ -190,6 +193,8 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       ...(query.nonMusic ? ["The concept must be entirely outside music. No songs, singing, concerts or musical challenges. Choose a non-musical story or activity. Name a specific object, location and final discovery. Show how each participant uses the object and what changes because of it."] : []),
       ...(opportunity.ideaType === "video_series" ? ["Show the recurring premise through a specific example. Name the exact challenge or prop. What unexpected thing happens at the end of that episode?"] : []),
     ] : []),
+    ...songDirection(body),
+    ...(language === "en" && opportunity.pairEvidence ? ["Write both the title and text in English. Keep the original stage names and credited titles."] : []),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
 }
