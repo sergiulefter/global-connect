@@ -45,12 +45,26 @@ function startingPoint(key: string, offset: number, ro: boolean, previous?: Pitc
 
 // Only supply fiction for a new song. A revision must keep the team's story.
 export function songDirection({ query, opportunity, language, revise }: PitchBody) {
-  if (query.projectType !== "song" || !query.pairHistory || revise || query.ideaConstraints?.length) return [];
+  if (!query.pairHistory || revise || query.ideaConstraints?.length) return [];
+  if (!query.projectType && !query.anchorId && query.resultType === "groups") {
+    const scene = startingPoint(opportunity.id, 0, language === "ro");
+    return [language === "ro"
+      ? `Propune o acțiune în afara studioului. Pornește de la ${scene}. Ce face fiecare și cum se termină? Evită discuțiile despre compoziție.`
+      : `Set the action outside the studio using ${scene}. What does each participant do and how does it end? Skip the songwriting process.`];
+  }
+  if (query.projectType !== "song") return [];
   const key = [query.anchorId, ...opportunity.members.map((t) => t.id)].filter(Boolean).sort().join("/");
   const cue = startingPoint(key, 0, language === "ro");
+  const choices = [
+    ["Fiecare voce descrie alt moment al aceleiași zile. Ce le unește la refren?", "Give each voice a different hour of the same day. What brings them together in the chorus?"],
+    ["Prima voce pune o întrebare. A doua răspunde schimbând un singur cuvânt.", "One voice asks a question. The other answers by changing one word."],
+    ["Fiecare propune alt final. În refren cântă ce ar fi făcut împreună.", "Give each voice a different ending. In the chorus they sing what they would have done together."],
+    ["Prima strofă spune o minciună. Un amănunt din refren o dă de gol.", "The opening verse tells a lie. A detail in the chorus gives it away."],
+  ];
+  const action = choices[Array.from(key).reduce((n, c) => n + c.charCodeAt(0), 0) % choices.length];
   return [language === "ro"
-    ? `Povestea din versuri are două elemente fictive, ${cue}. Cine cântă prima strofă și ce înțelege greșit? Ce dezvăluie cealaltă voce la refren? Dă piesei un titlu din poveste. Menționează platforma doar ca loc de lansare. Fără filmări, etichete de stil sau descrieri despre energie.`
-    : `Build the lyrics around two fictional elements, ${cue}. Who sings the first verse and what do they misunderstand? What does the other voice reveal in the chorus? Take the title from this story. Name a platform only as the release destination. Skip filming, genre labels and energy descriptions.`];
+    ? `Povestea din versuri are două elemente fictive, ${cue}. ${action[0]} Dă piesei un titlu din poveste. Menționează platforma doar ca loc de lansare. Fără filmări sau etichete de stil.`
+    : `Build the lyrics around two fictional elements, ${cue}. ${action[1]} Take the title from this story. Name a platform only as the release destination. Skip filming and genre labels.`];
 }
 
 // A new title supplies a different starting point on each revision, even

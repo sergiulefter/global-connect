@@ -557,3 +557,9 @@ longest whole mention and request clarification on a shared alias.
 A follow-up excluding named Talents adds to prior exclusions. Keep all
 other requirements, including conditions on a group or position. Never
 silently exclude an Anchor or remove a fixed participant.
+
+For each participant, including a Talent Anchor, prioritize individual
+credits that satisfy the requested history, role and format. Keep shared
+work separate. Give realized examples precedence over plans. Vary the
+lyrical structure or group activity across fresh concepts. Preserve the
+premise on targeted edits and avoid repeating it on another idea.

@@ -29,10 +29,10 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
   const { opportunity, query, language } = body;
   // For a partner search the credit that qualified this card can be older
   // than the pair's latest appearance. Reuse the Engine's exact role and date checks.
-  const index = query.resultType === "people" && query.anchorType === "talent" && query.condition
+  const index = query.condition
     ? indexData(data, today) : undefined;
   const history = index?.history ?? projectHistory(data.projects, today);
-  const qualifying = new Set(index ? evidenceFor(opportunity.members[0].id, query, index).credits
+  const qualifying = new Set(index && query.resultType === "people" && query.anchorType === "talent" ? evidenceFor(opportunity.members[0].id, query, index).credits
     .filter((c) => c.collaborators.some((other) => other.talentId === query.anchorId))
     .map((c) => c.projectId) : []);
   const groups = query.resultType === "groups";
@@ -77,14 +77,18 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
   const direction = historyBrief ? historyDirection(body, performanceBrief) : [];
   const members = opportunity.members.map(({ id }) => {
     const [head, ...lists] = profile(id);
-    return [`- ${head}`, ...lists, `  selected projects: ${individual(id)}`].join("\n");
+    const ids = index ? new Set(evidenceFor(id, query, index).credits.map((c) => c.projectId)) : undefined;
+    return [`- ${head}`, ...lists, `  selected projects: ${individual(id, ids)}`].join("\n");
   });
 
   const anchor = (): string => {
     const { anchorType: type, anchorId: id } = query;
     if (type === null || id === null) return "none";
     // A Talent Anchor is half of the pairing: the model needs it as well as it needs the member.
-    if (type === "talent") return `talent ${profile(id).join("\n")}`;
+    if (type === "talent") {
+      const own = opportunity.members.some((m) => m.id === id) ? "" : `\n  selected projects: ${individual(id)}`;
+      return `talent ${profile(id).join("\n")}${own}`;
+    }
     if (type === "brand") return `brand ${w.record(data.brands, "Brand", id).name}`;
     if (type === "genre") return `genre ${w.genre(id)}`;
     if (type === "segment") return `audience segment ${w.segment(id)}`;
@@ -194,6 +198,9 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       ...(opportunity.ideaType === "video_series" ? ["Show the recurring premise through a specific example. Name the exact challenge or prop. What unexpected thing happens at the end of that episode?"] : []),
     ] : []),
     ...songDirection(body),
+    ...(opportunity.pairEvidence ? [
+      "Use one action inspired by each participant's actual credited role. Never present an individual example as shared history. Give the idea a short, idiomatic title naming a specific object from the story.",
+    ] : []),
     ...(language === "en" && opportunity.pairEvidence ? ["Write both the title and text in English. Keep the original stage names and credited titles."] : []),
     `Platforms the idea may name: ${mayName.length > 0 ? mayName.join(", ") : "none (write the idea without a platform)"}`,
   ].join("\n\n");
