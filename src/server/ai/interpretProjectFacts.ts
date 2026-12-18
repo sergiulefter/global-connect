@@ -1,3 +1,4 @@
+import { namedTalents } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import { fillQueryDefaults, type ProjectFactRequest as Request } from "../../shared/query";
 import { refusal } from "./interpretScope";
@@ -36,7 +37,7 @@ function show(name: string, data: ActiveData) {
 }
 
 function subjects(text: string, data: ActiveData) {
-  const exact = (name: string) => data.talents.filter((t) => words(t.name) === name);
+  const exact = (name: string) => namedTalents(name, data);
   const parts = text.split(/ (?:si|and|cu|with) /);
   if (parts.length > 2) return;
   const [a, b] = parts.map(exact);

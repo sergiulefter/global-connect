@@ -550,3 +550,10 @@ Recheck the Data Version after Interpret, including cache hits. On a
 change, interpret again against the new snapshot, up to three attempts.
 Existing IDs can now mean something different. Reject a Pitch if the
 version changes while the model writes it, just as for a stale input.
+
+Use the full Talent name and both parts of a parenthesized stage name
+for lookup. Normalize case, accents, hyphens and apostrophes. Prefer the
+longest whole mention and request clarification on a shared alias.
+A follow-up excluding named Talents adds to prior exclusions. Keep all
+other requirements, including conditions on a group or position. Never
+silently exclude an Anchor or remove a fixed participant.

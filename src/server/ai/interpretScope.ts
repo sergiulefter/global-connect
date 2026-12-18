@@ -1,8 +1,9 @@
+import { namedTalents, talentMentions } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer, ScopeReason } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
 import { fillQueryDefaults, type Query, type QueryInput } from "../../shared/query";
-import { plain, wordPattern } from "./interpretEvidence";
+import { plain } from "./interpretEvidence";
 
 export const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
 
@@ -10,25 +11,8 @@ export function refusal(question: string, reason?: ScopeReason): InterpretAnswer
   return { query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: reason ? { reason } : {} }] };
 }
 
-function talentNames(name: string) {
-  const full = plain(name);
-  const alias = /^(.+?) \(([^()]+)\)$/.exec(full);
-  return alias ? [full, alias[1], alias[2]] : [full];
-}
-
-// Consume longer names first so e.g. Andra Gogan doesn't also select Andra.
 export function mentionedTalents(text: string, data: ActiveData) {
-  const names = data.talents.flatMap(({ id, name }) => talentNames(name)
-    .flatMap((n) => n.endsWith("a") ? [n, n.slice(0, -1) + "ei"] : [n])
-    .filter((n) => text.includes(n)).map((n) => ({ id, name: n })));
-  const ids = new Set<string>();
-  for (const { id, name } of names.sort((a, b) => b.name.length - a.name.length)) {
-    text = text.replace(wordPattern(name), () => {
-      ids.add(id);
-      return " ";
-    });
-  }
-  return ids;
+  return talentMentions(text, data).ids;
 }
 
 // Only a complete, bare list can skip the model. Leave periods, filters
@@ -41,7 +25,7 @@ export function namedPlacement(question: string, data: ActiveData): InterpretAns
   const parts = subject.replace(/ (?:impreuna|together)$/, "").split(/\s*,\s*(?:(?:si|and) )?| (?:si|and|&) /);
   if (parts.length < 2) return;
   const ids = parts.map((part) => {
-    const found = data.talents.filter((t) => talentNames(t.name).includes(part));
+    const found = namedTalents(part, data);
     return found.length === 1 ? found[0].id : null;
   });
   if (ids.some((id) => !id)) {
@@ -88,7 +72,7 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   if ((creative || idea.test(text)) && list && !/\b(?:who|care|excluding|without|fara|except|dar|but|worked|colaborat)\b/.test(list)) {
     const parts = list.split(/\s*,\s*(?:(?:si|and) )?| (?:si|and|&) /);
     if (parts.length > 1) {
-      const ids = parts.map((part) => data.talents.find((t) => talentNames(t.name).includes(part))?.id);
+      const ids = parts.map((part) => namedTalents(part, data)[0]?.id);
       if (ids.every((id) => id)) {
         const fixed = [query.anchorId, ...query.additionalTalentIds];
         if (query.resultType !== "ideas" || new Set(ids).size !== ids.length || ids.some((id) => !fixed.includes(id!))) {
