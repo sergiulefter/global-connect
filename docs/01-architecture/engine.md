@@ -557,3 +557,18 @@ For songs, require lead or featured credits on a song or music video for
 each named Talent. Count a recording once when linked by a song parent
 or the same YouTube video id. Prefer the song entry. Similar titles alone
 do not establish identity.
+
+## Role-specific pair requirements
+
+Apply each requirement before ranking. Compare only direct credits on
+realized Projects. A performance requires lead or featured roles for both
+Talents on the same song or music video. Production requires a producer
+and a performer on the same musical credit. Direction requires a director
+and performer on a music video. Treat an episode or series as a podcast
+or interview when it or an ancestor has the podcast/interview Genre.
+Entertainment covers series, episodes, films and direct live shows.
+Lineups, compilation credits and series guest records cannot establish
+direct work. A pair without a comparison target cannot pass a requirement.
+
+Show the newest qualifying credit with both Roles per positive requirement
+and participating pair. For exclusions report only absence in the catalogue.

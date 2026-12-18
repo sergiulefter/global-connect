@@ -162,3 +162,21 @@ fixed ideas to video series, episodes and films with no musical performance.
 `ideas` requires rank and a Talent Anchor. For one name use the same group size,
 constraints, Role slots, goal and defaults as `groups` with a Talent Anchor.
 Leave projectType null for an automatic format. An explicit format wins.
+
+## Role-specific collaboration history
+
+Ranked searches can set `pairHistory` to a list of distinct requirements.
+Each has one kind (performance, production, direction, podcast or entertainment)
+and one mode (worked_before or never_worked). Combine requirements with AND.
+Compare the same pairs as the collaboration filter. Individual searches need
+a Talent or Project Anchor. Project placements use the proposed members for
+groups and the existing Team for a single Talent. Facts about named Talents
+use the existing history condition with roles on both ends of a credit.
+
+Each positive requirement needs at least one qualifying pair. Any qualifying
+pair vetoes a negative requirement, including in trios. A new musical pairing
+excludes shared lead or featured performances only. Other work can still score.
+
+A profile condition can use `gender` (female, male or non_binary), including
+in a position or a counted rule. Missing values are unknown even under NOT.
+The criterion is opt-in and has no effect on points.

@@ -12,6 +12,7 @@ export function options(field: Field, { names, meta, t }: Labels): [string, stri
     case "genreIds": return meta.genres.map((r) => [r.id, names.lang === "ro" ? r.nameRo : r.nameEn]);
     case "audienceSegmentIds": return meta.audienceSegments.map((r) => [r.id, names.segment(r.id)]);
     case "skillIds": return meta.skills.map((r) => [r.id, names.skill(r.id)]);
+    case "gender": return fields.gender.options.map((v) => [v, names.enumLabel("gender", v)]);
     case "external": return [["yes", t("filters.yes")], ["no", t("filters.no")]];
     default: return fields[field].options.map((v) => [v, names.enumLabel(field.slice(0, -1), v)]);
   }

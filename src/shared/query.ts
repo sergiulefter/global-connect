@@ -30,6 +30,17 @@ export type ConnectionPreference = z.infer<typeof connectionPreferenceSchema>;
 export const collaborationSchema = z.enum(["never_worked", "worked_before", "any"]);
 export type Collaboration = z.infer<typeof collaborationSchema>;
 
+export const pairKindSchema = z.enum(["performance", "production", "direction", "podcast", "entertainment"]);
+export type PairKind = z.infer<typeof pairKindSchema>;
+const pairHistorySchema = z.array(z.strictObject({
+  kind: pairKindSchema,
+  mode: collaborationSchema.exclude(["any"]),
+})).min(1).max(pairKindSchema.options.length).refine(
+  (rules) => new Set(rules.map((rule) => rule.kind)).size === rules.length,
+  "select one mode per collaboration kind",
+);
+export type PairHistory = z.infer<typeof pairHistorySchema>;
+
 export const projectFactKind = z.enum(["projects", "songs", "videos", "episodes", "films", "festivals", "relationship"]);
 const projectFactRequest = z.strictObject({
   talentId: idSchema,
@@ -67,6 +78,7 @@ const queryFields = z.strictObject({
   periodEnd: dateSchema.nullable(),
   goal: goalSchema,
   collaboration: collaborationSchema,
+  pairHistory: pairHistorySchema.optional(),
   differentDivisions: z.boolean(),
   includeExternal: z.boolean(),
   talentTypes: z.array(talentTypeSchema),
@@ -100,6 +112,10 @@ export const queryInputSchema = queryFields.extend({
 }).partial();
 export type QueryInput = z.infer<typeof queryInputSchema>;
 
+export function supportsPairHistory(q: QueryInput) {
+  return q.intent === "rank" && (q.resultType !== "people" || q.anchorType === "talent" || q.anchorType === "project");
+}
+
 export function fixedIdea(q: Pick<QueryInput, "resultType" | "additionalTalentIds">) {
   return q.resultType === "ideas" && !!q.additionalTalentIds?.length;
 }
@@ -123,6 +139,9 @@ export const querySchema = queryFields.superRefine((q, ctx) => {
   }
   if (q.simultaneous && (q.intent !== "rank" || (q.anchorType !== "project" && q.resultType !== "projects"))) {
     issue("simultaneous", "require openings only for a Project Anchor or Projects for Talents");
+  }
+  if (q.pairHistory && !supportsPairHistory(q)) {
+    issue("pairHistory", "choose a ranked group, placement or people for a Talent or Project");
   }
   if (q.projectFacts && (q.intent !== "facts" || q.condition || q.additionalTalentIds.length || !q.includeExternal ||
       q.profile !== "auto" || q.goal !== "balanced" || [q.talentTypes, q.divisionIds, q.genreIds, q.audienceSegmentIds,

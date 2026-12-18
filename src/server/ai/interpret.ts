@@ -1,9 +1,10 @@
+import { pairQuestion } from "./interpretPairs";
 import { projectFactQuestion } from "./interpretProjectFacts";
 import { splitPreference } from "./interpretPreference";
 import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
-import type { Condition } from "../../shared/condition";
+import { queryConditions, leaves, type Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
@@ -28,7 +29,7 @@ import type { callModel } from "./modelClient";
  * could not match, the one of them the question starts from, and, with a
  * current search, whether the question refines it.
  */
-const modelOutputSchema = queryInputSchema.omit({ projectFacts: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
+const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, projectFacts: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
   // The model sometimes writes this shorthand instead of a negated criterion.
   // Never let it through to the Query or infer a type exclusion from a credit.
   excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
@@ -65,6 +66,7 @@ function refined(current: Query, changes: QueryFields): QueryFields {
   const anchorType = changes.anchorType === undefined ? current.anchorType : changes.anchorType;
   const anchorId = changes.anchorId === undefined ? current.anchorId : changes.anchorId;
   if (anchorType !== current.anchorType || anchorId !== current.anchorId) {
+    delete base.pairHistory;
     delete base.resultType;
     delete base.simultaneous;
     delete base.goal;
@@ -126,6 +128,12 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       return z.NEVER;
     }
 
+    // A model guess must never introduce a personal attribute filter.
+    if (queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
+      .some((c) => leaves(c).some((leaf) => "field" in leaf && leaf.field === "gender"))) {
+      problem("gender: never infer a gender criterion");
+      return z.NEVER;
+    }
     const subset = current?.intent === "facts" && /^(?:dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
     if (subset && mode !== "refine") {
       problem("mode: a subset of the current results requires refine");
@@ -180,9 +188,15 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       }
       if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
     }
+    // The model cannot repeat a gender filter when adding another condition.
+    if (!subset && previous?.condition && fields.condition &&
+        leaves(previous.condition).some((c) => "field" in c && c.field === "gender")) {
+      fields.condition = { and: [previous.condition, fields.condition] };
+    }
     projectParticipation(question, fields, previous);
     const asked: QueryFields = previous ? refined(previous, fields) : fields;
     if (asked.intent === "facts" && mode === "refine" && current?.intent === "rank") {
+      delete asked.pairHistory;
       Object.assign(asked, { anchorId: null, anchorType: null, resultType: "people", periodStart: null, periodEnd: null,
         simultaneous: false, projectType: null, budget: null, differentDivisions: false, roleSlots: [], positions: [], groupConditions: [], additionalTalentIds: [], connectionPreference: "auto", collaboration: "any" });
     }
@@ -266,6 +280,8 @@ export async function interpret(
 async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretAnswer> {
+  const pair = pairQuestion(question, data, current);
+  if (pair) return pair;
   const history = projectFactQuestion(question, data, current?.projectFacts);
   if (history) return history;
   if (current?.projectFacts) {
@@ -284,7 +300,7 @@ async function interpretCasting(
     system,
     // Keep the preference in the cache key and in refinements. The model
     // sees only the fields it can write.
-    user: interpretUserMessage(question, current && { ...current, connectionPreference: "auto" }),
+    user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
   if (outOfScope) return refusal(question);

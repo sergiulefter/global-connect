@@ -212,3 +212,14 @@ Talents currently have Persona populated (43 new Talents proposed for review).
    must contain" in the demo script holds.
 
 The cumulative export contains 865 Project credits, 506 Project–Platform links and 492 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
+
+Talent gender is optional. Record only documented or confirmed values
+(female, male, non_binary). An unclassified Talent stays eligible for
+searches without this criterion.
+
+For an existing Neon Store, preview with `npm run db:gender`. Only the
+migration operator needs `DATABASE_OWNER_URL` for `npm run db:gender -- --apply`.
+It must point to the same endpoint and database as `DATABASE_URL`. This
+transaction adds the column, fills missing reviewed values and advances
+Data Version once. Repeat the preview to verify zero changes. Leave the
+owner connection unset for development and deployment.

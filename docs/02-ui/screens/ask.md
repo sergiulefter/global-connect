@@ -263,3 +263,10 @@ work. Keep the catalogue limitation visible even with no results.
 Offer the same requests through Filters with a Talent, optional second
 Talent, kind, Project scope and date range. Relationship requires two
 Talents and uses the full catalogue.
+
+### Role-specific collaborations
+
+Offer independent required and excluded collaboration kinds in ranked
+Filters. Show the selected rules as a removable chip. Card details show
+dates, Project titles, both credited Roles and available sources for the
+qualifying pairs. Describe a negative result as missing recorded history.

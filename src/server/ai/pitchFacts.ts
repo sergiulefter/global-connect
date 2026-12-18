@@ -166,6 +166,12 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       ...credits,
       ...direction,
     ] : []),
+    ...(opportunity.pairEvidence ?? []).flatMap(({ kind, credits }) => credits.length
+      ? credits.map(({ projectId, participants }) => {
+        const roles = participants.map(({ talentId, role }) => w.talent(talentId).name + " (" + w.word("role", role) + ")");
+        return `Shared ${kind} credit: "${w.record(data.projects, "Project", projectId).title}" — ${roles.join(", ")}`;
+      })
+      : [`No shared ${kind} credit in the catalogue. Never claim a first-ever collaboration.`]),
     ...(query.projectType === "song" || query.projectType === "music_video" ? [
       query.projectType === "song"
         ? "Pitch the song itself. Start with a concrete story or image for the hook. Describe exactly what changes between verse and chorus and who performs each part."

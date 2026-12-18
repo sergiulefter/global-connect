@@ -111,6 +111,7 @@ function profileValue(id: string, condition: Extract<Condition, { field: string 
   const t = index.talent(id);
   const { field, value } = condition;
   switch (field) {
+    case "gender": return t.gender == null ? null : t.gender === value;
     case "talentId": return id === value;
     case "talentTypes": return t.type === value;
     case "divisionIds": return t.divisionId === value;

@@ -47,7 +47,7 @@ function distinctPeople(text: string) {
 function repeatedFilter(c: Condition, q: Query): boolean {
   if (isDeepStrictEqual(c, q.condition)) return true;
   if ("and" in c) return c.and.some((part) => repeatedFilter(part, q));
-  if (!("field" in c) || c.field === "talentId" || c.field === "external") return false;
+  if (!("field" in c) || c.field === "talentId" || c.field === "gender" || c.field === "external") return false;
   const values = q[c.field];
   return (c.field === "skillIds" || values.length === 1) && values.some((v) => v === c.value);
 }
@@ -93,7 +93,7 @@ export function groupCountProblems(text: string, query: Query, previous?: Query)
 
   for (const { condition, count, operator } of query.groupConditions) {
     if (count === openPlaces(query) && operator !== "at_most") continue;
-    const repeated = "field" in condition && condition.field !== "external" && condition.field !== "talentId" &&
+    const repeated = "field" in condition && condition.field !== "gender" && condition.field !== "external" && condition.field !== "talentId" &&
       query[condition.field].some((value) => value === condition.value) && query[condition.field].length === 1;
     if (repeated || isDeepStrictEqual(condition, query.condition)) {
       problems.push("groupConditions: remove the duplicate counted criterion from the common filters");

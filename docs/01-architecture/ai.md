@@ -515,3 +515,17 @@ sets the limit. No normalization of complex conditions or manual Queries.
 Reject a format invented by Interpret on an idea without a requested type
 by clearing it before ranking. Reject a model-selected Talent when the
 name was not supplied by the user or inherited from a refinement.
+
+### Role-specific collaborations
+
+Interpret distinguishes performing together from production and direction.
+For factual questions about a producer and a named performer, bind their
+Roles to the same song or music video. An explicit exclusion of joint vocals
+is a separate absence condition. For ranked pairs, use pairHistory. Keep
+unrelated refinements and connection preferences independent. Use credited
+titles and Roles in Pitch and avoid treating absent evidence as a first-ever
+collaboration.
+
+Recognize explicit gender requests such as “o artistă” and “a female
+singer” as eligibility criteria. Generic plural words like “artiști” do
+not constrain gender. Do not ask the model to infer personal attributes.

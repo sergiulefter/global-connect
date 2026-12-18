@@ -1,4 +1,5 @@
 import type { Query } from "../shared/query";
+import { pairCredits, type PairCredits } from "./pairHistory";
 import { connectionDistance } from "./connection";
 import { hasExperience } from "./experience";
 import { fraction, ZERO, type Fraction } from "./fraction";
@@ -18,9 +19,7 @@ import { audienceValue, connectionValue, genreValueBetweenTalents, MAX_POINTS, p
  * to this pair, and the pair counts 0.5 in the mean: one of the two has no
  * Audience Segment, no Genre or no Platform, or the Query has no projectType.
  */
-export type PairScore = {
-  /** The two Talents, the smaller id first. */
-  ids: readonly [string, string];
+export type PairScore = PairCredits & {
   audience: Fraction | null;
   connection: Fraction;
   genre: Fraction | null;
@@ -77,6 +76,7 @@ function compareMembers(first: PairMember, second: PairMember, query: Query, ind
   const internal = Number(!first.talent.isExternal) + Number(!second.talent.isExternal);
   return {
     ids: [a, b],
+    ...(query.pairHistory && { history: pairCredits(a, b, query.pairHistory, index) }),
     audience: first.segments.size && second.segments.size
       ? audienceValue(query.goal, jaccard(first.segments, second.segments)) : null,
     connection: query.connectionPreference === "auto" && query.resultType === "groups" &&

@@ -10,7 +10,7 @@ import { Button } from "./Button";
 type Copy = Pick<Labels, "names" | "t">;
 const size = 10;
 
-function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] }) {
+export function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] }) {
   const [page, setPage] = useState(0);
   const start = useRef<HTMLUListElement>(null);
   const pages = Math.ceil(rows.length / size);
@@ -22,7 +22,7 @@ function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] }) {
   return <>
     <ul tabIndex={-1} ref={start} className="grid gap-3">
       {rows.slice(page * size, (page + 1) * size).map((row) => (
-        <li key={row.projectId} className="grid min-w-0 gap-2 rounded-panel border border-line bg-raised p-4">
+        <li key={row.projectId + ":" + row.participants.map((p) => p.talentId).join("+")} className="grid min-w-0 gap-2 rounded-panel border border-line bg-raised p-4">
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-subtle">
             <time dateTime={row.startDate}>{formatDate(row.startDate, names.lang)}</time>
             <span>{names.enumLabel("projectType", row.type)}</span>

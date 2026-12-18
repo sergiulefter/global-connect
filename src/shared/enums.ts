@@ -3,6 +3,7 @@ import { z } from "zod";
 // Allowed values of docs/01-architecture/data-model.md. The order of each
 // list is the order of that table.
 
+export const genderSchema = z.enum(["female", "male", "non_binary"]);
 export const talentTypeSchema = z.enum([
   "singer",
   "youtuber",

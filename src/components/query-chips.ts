@@ -18,7 +18,7 @@ export type ChipField =
   | "resultType"
   | "period"
   | "goal"
-  | "collaboration"
+  | "collaboration" | "pairHistory"
   | "differentDivisions"
   | "includeExternal"
   | "talentTypes"
@@ -92,6 +92,8 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
     query.groupConditions.map((rule) => groupConditionLabel(rule, { t, names, meta })).join(" · "));
   if (query.simultaneous) add("simultaneous", t("filters.yes"));
   if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
+  if (query.pairHistory) add("pairHistory", query.pairHistory
+    .map(({ kind, mode }) => t(`pair.${kind}`) + " · " + t(`pair.${mode}`)).join(" / "));
   if (query.connectionPreference !== "auto") add("connectionPreference", t(`preference.${query.connectionPreference}`));
   if (query.profile !== "auto") add("profile", t(`history.${query.profile}`));
   if (query.anchorType) add("anchor", anchorLabel(query, meta, names));

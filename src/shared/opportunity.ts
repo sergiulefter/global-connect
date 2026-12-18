@@ -13,7 +13,7 @@ import {
   trendSchema,
 } from "./enums";
 import { profileSchema } from "./condition";
-import { goalSchema } from "./query";
+import { goalSchema, pairKindSchema } from "./query";
 
 // What the Engine returns: docs/01-architecture/engine.md step 5 and the
 // `POST /api/opportunities` answer of docs/01-architecture/api.md.
@@ -141,6 +141,20 @@ export const memberSchema = z.strictObject({
 });
 export type Member = z.infer<typeof memberSchema>;
 
+export const evidenceUrl = z.url({ protocol: /^https$/ }).refine((value) => {
+  const url = new URL(value);
+  return !url.username && !url.password;
+});
+
+const projectCreditSchema = z.strictObject({
+  projectId: idSchema, type: projectTypeSchema, startDate: dateSchema,
+  sources: z.array(evidenceUrl),
+  participants: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).min(1).max(2),
+  appearanceOnly: appearanceOnlySchema.optional(),
+  lineup: z.boolean(),
+});
+export type ProjectCredit = z.infer<typeof projectCreditSchema>;
+
 export const opportunitySchema = z.strictObject({
   /** `people`: the Talent's id. `groups`: the member ids, ascending, joined with `+`. */
   id: z.string().min(1),
@@ -154,6 +168,7 @@ export const opportunitySchema = z.strictObject({
   fitsRoles: z.array(roleSchema),
   /** In Query order. A member can qualify for several rules. */
   positionTalentIds: z.array(idSchema).min(1).max(3).optional(),
+  pairEvidence: z.array(z.strictObject({ kind: pairKindSchema, credits: z.array(projectCreditSchema) })).optional(),
   groupEvidence: z.array(z.strictObject({ talentIds: z.array(idSchema), unknownIds: z.array(idSchema) })).optional(),
   capacityWarning: z.enum(["unknown", "alternatives", "unmatched"]).optional(),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),
@@ -181,11 +196,6 @@ export type Hidden = z.infer<typeof hiddenSchema>;
 export const warningCodeSchema = z.enum(["anchor_unavailable", "campaign_history_unavailable"]);
 export type WarningCode = z.infer<typeof warningCodeSchema>;
 
-export const evidenceUrl = z.url({ protocol: /^https$/ }).refine((value) => {
-  const url = new URL(value);
-  return !url.username && !url.password;
-});
-
 export const factsSchema = z.array(z.strictObject({
   talentId: idSchema,
   skillIds: z.array(idSchema),
@@ -199,14 +209,6 @@ export const factsSchema = z.array(z.strictObject({
 }));
 export type Facts = z.infer<typeof factsSchema>;
 
-const projectCreditSchema = z.strictObject({
-  projectId: idSchema, type: projectTypeSchema, startDate: dateSchema,
-  sources: z.array(evidenceUrl),
-  participants: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).min(1).max(2),
-  appearanceOnly: appearanceOnlySchema.optional(),
-  lineup: z.boolean(),
-});
-export type ProjectCredit = z.infer<typeof projectCreditSchema>;
 export const projectFactsSchema = z.strictObject({
   credits: z.array(projectCreditSchema),
   lineups: z.array(projectCreditSchema),
