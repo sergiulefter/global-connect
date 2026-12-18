@@ -11,7 +11,7 @@ import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
-import { individualCasting, narrowHistory, separateHistory, widensSubset } from "./interpretConditions";
+import { individualCasting, narrowHistory, newExperienceQuestion, programmeRoster, separateHistory, skillQuestion, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -155,8 +155,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
+      if (skillQuestion(text, fields)) fields.intent = "facts";
       normalizeCasting(question, fields);
       historicalCredits(text, fields, partner);
+      programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
     countedStatus(question, fields);
@@ -283,6 +285,7 @@ async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretAnswer> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
+  if (current && newExperienceQuestion(question, current)) current = undefined;
   const exclusion = current && excludeFromSearch(question, data, current);
   if (exclusion) return exclusion;
   const pair = pairQuestion(question, data, current);

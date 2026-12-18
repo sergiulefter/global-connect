@@ -5,7 +5,7 @@ import { z } from "zod";
 import { metaSchema, type Meta } from "../../shared/api";
 import { modelProviderAnswerSchema } from "../../shared/aiStatus";
 import { today } from "../today";
-import { measure, summarize, type Measurement, type RequestApp } from "./evaluation";
+import { measure, responseError, summarize, type Measurement, type RequestApp } from "./evaluation";
 import { measureL6 } from "./evaluationL6";
 import { l6Cases, l6Dataset } from "./evaluationL6Cases";
 import { evaluationCases } from "./evaluationCases";
@@ -86,6 +86,7 @@ async function evaluate() {
     const rows: Measurement[] = [];
     for (const item of items) {
       if (today() !== date) throw Error("Date changed, prepare the new prompts before restarting");
+      const started = performance.now();
       try {
         if ("set" in item) {
           rows.push(await measureL6(item, request, { data, date, version, live }));
@@ -93,9 +94,8 @@ async function evaluate() {
           rows.push(await measure(item, request, version, live, { data, date }));
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Request failed";
-        if (message !== "ai_invalid_output") throw error;
-        rows.push({ id: item.id, kind: item.kind, ...("set" in item && { set: item.set }), pass: false, ms: 0, error: message });
+        rows.push({ id: item.id, kind: item.kind, ...("set" in item && { set: item.set }),
+          pass: false, ms: Math.round(performance.now() - started), error: responseError(error) });
       }
       const result = rows.at(-1)!;
       if (!result.pass) {

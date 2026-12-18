@@ -568,3 +568,17 @@ premise on targeted edits and avoid repeating it on another idea.
 In the shared Interpret and Extract lists, group Projects by type and
 write the type once in each section header. Retain every ID and title.
 Keep the lists independent of the question for prompt caching.
+
+For a new factual question asking who appears in a Project's programmes,
+the unqualified roster includes External Talents. Only restrict it when
+the user asks for an internal roster. Keep the existing scope on refinement.
+
+When a fresh question asks who has specific Skills or experience, return
+factual evidence for all qualifying Talents. Keep explicit requests for
+a recommendation, a ranking or a casting in ranking mode.
+
+After a factual history answer, a complete new question starting with
+“Acum cine are experiență în …” or “Now who has … experience?” starts
+fresh. Omit the previous history from the model input in that case.
+Keep the context when the question refers to the previous list or
+explicitly adds a requirement.
