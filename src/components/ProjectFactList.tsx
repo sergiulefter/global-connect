@@ -5,12 +5,15 @@ import { formatDate } from "@/i18n/format";
 import type { ProjectFactRequest } from "@/shared/query";
 import type { ProjectCredit, ProjectFacts } from "@/shared/opportunity";
 import type { Labels } from "./condition-labels";
+import { previewCount } from "./conversation-state";
+import { ResultToggle } from "./ResultToggle";
 import { Button } from "./Button";
 
 type Copy = Pick<Labels, "names" | "t">;
 const size = 10;
 
 export function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] }) {
+  const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(0);
   const start = useRef<HTMLUListElement>(null);
   const pages = Math.ceil(rows.length / size);
@@ -21,7 +24,7 @@ export function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] })
   }
   return <>
     <ul tabIndex={-1} ref={start} className="grid gap-3">
-      {rows.slice(page * size, (page + 1) * size).map((row) => (
+      {rows.slice(page * size, expanded ? (page + 1) * size : previewCount).map((row) => (
         <li key={row.projectId + ":" + row.participants.map((p) => p.talentId).join("+")} className="grid min-w-0 gap-2 rounded-panel border border-line bg-raised p-4">
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-subtle">
             <time dateTime={row.startDate}>{formatDate(row.startDate, names.lang)}</time>
@@ -46,11 +49,13 @@ export function CreditList({ rows, names, t }: Copy & { rows: ProjectCredit[] })
         </li>
       ))}
     </ul>
-    {pages > 1 && <div className="flex items-center justify-between gap-2">
+    {expanded && pages > 1 && <div className="flex items-center justify-between gap-2">
       <Button size="sm" disabled={!page} onClick={() => show(page - 1)}>{t("history.prev")}</Button>
       <span className="text-xs" aria-live="polite">{t("history.page", { page: page + 1, total: pages })}</span>
       <Button size="sm" disabled={page + 1 === pages} onClick={() => show(page + 1)}>{t("history.next")}</Button>
     </div>}
+    <ResultToggle t={t} count={rows.length} expanded={expanded}
+      change={(value) => { setPage(0); setExpanded(value); }} />
   </>;
 }
 

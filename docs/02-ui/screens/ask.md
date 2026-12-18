@@ -27,7 +27,10 @@ Regions and widths are in `design-system.md`, "Layout".
      do not fit are folded, from the last, into one "+{n}" chip that names
      them on hover and opens the "Filters" panel; "Clear all" stays at the
      end of the row.
-   - **Opportunity Cards**, ranked: the first card, then rows 2 to 10.
+   - **Opportunity Cards** start with the first three results. When more
+     are available, a button reveals the rest. Preserve the full ranking
+     for comparisons. Factual lists show the first three entries before
+     exposing the existing pagination. Keep totals visible.
 3. **Stage** (right) shows the Globe (`../disc.md`). The title uses the localized Anchor or a group
    template. For a Talent Anchor, show the Globe portrait beside the name
    above the Globe, with the same loading and initials rules as the map.
@@ -39,35 +42,46 @@ Regions and widths are in `design-system.md`, "Layout".
    Centre the title and optional portrait together over the Globe's
    connection point. Place the Talent or Project preview in the free
    space on the right. Loading or opening it never shifts the Anchor.
-4. **Composer dock** (centred on entry, bottom of the stage while browsing
-   or viewing results, glass). In results, the Composer, then on
-   one line: goal (SegmentedControl) and, for `groups` only, different
-   Divisions (Switch).
-   - Hidden Composer when the AI Switch is off; goal and Divisions stay.
-   - On focus or typing, reveal up to three example questions and the
-     last three questions asked (from `localStorage`). Choosing one fills
-     the field. In Explore the field moves to the bottom on first focus.
-     The panel opens above it at all widths.
-     In results it expands above the controls on desktop and below them
-     under 1024 px. Keep the field and controls anchored as it opens
-     and closes. The field grows with the draft up to three visible lines.
-   - Escape closes the Composer and releases focus without submitting
-     or clearing the draft. Focusing the field again reopens it.
-   - Submit with Enter or the button. Shift+Enter adds a line. Empty text
-     does nothing. After submit it closes and keeps the question text.
-   - While Interpret runs, keep the question visible and the controls in
-     place. Fade the send arrow into a rotating dotted Globe and disable submission.
-     Show a short search status beside an indeterminate progress line,
-     above the docked field in Explore. In results it sits above the field on
-     desktop and below the controls on smaller screens.
-     Announce the status once and clear it on completion or error.
+4. **Conversation and Composer.** Keep the Composer at the foot of the left
+   panel with the scrollable conversation above it. Show the greeting,
+   catalogue counts, three examples, recent questions and Resume on entry.
+   Keep the Globe interactive alongside. Show the submitted question with
+   its cards. Each follow-up appears below the previous results. Keep
+   earlier answers visible in chronological order, with independent
+   expansion. Resuming an earlier answer reruns its Query against current
+   data. After reload show previous names from the ordered IDs until resumed.
+   - Show changes to filters and flag unchanged requests. Keep goal and
+     Division controls with the answer. Preserve the active answer on
+     interpretation errors. An earlier answer stays accessible on failure.
+   - Enter sends, Shift+Enter inserts a line, Escape releases focus. The
+     draft grows to three lines. Clear after success, retain failed drafts.
+     Keep progress and the rotating send icon visible during a request.
+   - Manual Mode hides the Composer. Selection, comparison, changing a
+     group member and Filters work without a model.
 5. **"Filters" side panel:** every other Query field (period, collaboration,
    Talent types, Persona filters and the rest of `query-spec.md`), with
    "Reset" and "Apply".
 
-Below 1024 px results have no Globe. Show the Header with the Anchor select and
-"Filters" above the view options, followed by the Composer, goal and
-Divisions, answer line, Filter Chips, cards.
+Below 1024 px use the full width for the conversation and pinned Composer.
+Offer the Globe as a separate view. Keep the compact Header controls available.
+
+## Following up on a result
+
+Store the last 20 turns in this tab's session storage. Keep the Query,
+question, summary, ordered result and member IDs, selection and Data
+Version. Keep optional reasons for exclusions local. New conversation
+clears the thread. Recent questions retain their existing separate limit.
+Never send the transcript or private notes to a model. Check the version
+and order again before using a selection. Ask for clarification when
+a reference is ambiguous. Selection uses displayed order, never hover.
+
+Compare two ranked cards with their Reasons. From factual cards, select
+up to three Talents for a Project Idea or Project search. For an open
+group or idea, replace one partner by keeping the other members in their
+assigned positions. Keep the Anchor, roles and conditions. Exclude the
+departing member and, only on request, others shown. Use existing Query
+positions and exclusions before ranking. Explain conflicts without
+loosening requirements. A fixed brief requires an explicit edit in Filters.
 
 ## Anchor preview
 
@@ -152,11 +166,8 @@ button. A sliding highlight marks the active row.
 | Event | Result |
 |-------|--------|
 | Page opens | Load `/api/meta` and start in Explore. Fetch other routes on navigation. Load the advanced filters and card detail including Pitch on first use. Offer to resume a saved Query. An explicit `anchorType` and `anchorId` in the address start a Query for that Anchor. |
-| Return from results via Explore or Clear all | Clear the Query, selection and question. Return to the centred homepage. Ignore any outstanding answer. |
-| First Composer focus in Explore | Dock the field, fade the greeting and mask, and enable browsing on the same Globe. Reserve space below the Globe for the full dock including examples, progress and notices. Keep keyboard focus. No Query runs. |
-| Browse with AI off | A button under the greeting enables the same interactive Globe without a Composer. |
-| Blur, Escape or an Interpret error while browsing | Keep the docked layout, camera and draft. Closing examples never exits browsing. |
-| Reset view while browsing | Restore the centred homepage and initial camera. Keep the draft. The reset button, 0 outside an input and a double-click on empty space have the same effect. |
+| New conversation, Explore or Clear all | Clear the thread, Query, selection and draft. Ignore outstanding answers. |
+| Browse | The Globe works immediately. Reset restores the camera and keeps the draft. |
 | Enter search from Explore | Return the Globe to 1× zoom and clear pan while keeping its orientation, for every way of starting a Query. |
 | Any filter changes | Run the Query after 150 ms of no change; no AI call |
 | The Anchor changes by hand | Result Type and goal return to their defaults for that Anchor (`query-spec.md` rule 9) |
@@ -166,10 +177,8 @@ button. A sliding highlight marks the active row.
 | New answer | Rows enter one after another, the first score counts up, the Globe updates (`../disc.md`) |
 | Returning to this screen | Keep an active Query during in-app navigation and run it again with current data |
 
-With results on screen, a question refines the current search unless it
-starts a new one (`ai.md`); the Composer placeholder says so
-(`ask.refinePlaceholder`). The conversation is the Filter Chips: there are
-no chat bubbles and no list of earlier questions or answers on the page.
+Handle explicit card selections and member replacement locally. For
+other questions, Interpret receives only the current Query and new text.
 
 ## States
 
@@ -179,13 +188,8 @@ no chat bubbles and no list of earlier questions or answers on the page.
   "Clear filters" button. The Globe shows only the catalogue.
 - Warning `anchor_unavailable`: Notice above the empty list.
 - Explore is the default in both AI Switch states. It has no Query, result
-  list, selected Opportunity or highlighted rank. Centre the greeting and
-  Composer over the darkened Globe at all widths. Start with the examples
-  closed. Keep catalogue counts at the edge and Resume available when
-  there is a saved Query. With AI off, offer a button to browse the Globe.
-  Browsing is part of Explore. It stays active through AI and language
-  switches. The Globe can be searched without a Query until the user
-  selects an Anchor, submits a question or applies filters.
+  list, selected Opportunity or highlighted rank. Show the greeting and
+  examples in the conversation panel. Resume is available for a saved Query.
 - Explore is always available beside the Result Type options. It is an
   interface state, never a Result Type sent to the Engine. Selecting a
   group size explicitly runs a Query. Clearing the last Anchor with no
@@ -204,8 +208,7 @@ no chat bubbles and no list of earlier questions or answers on the page.
 7. At 375 px width nothing overflows and the filters are usable; at 1024
    px the Globe is shown.
 8. A fresh load and returning to Explore show no highlighted results in either AI Switch state.
-9. Opening the Composer once unlocks the Globe until Reset or a return
-   from search. Manual Mode can browse without calling a model.
+9. The Globe is interactive from entry. Manual Mode can browse without calling a model.
 10. Talent and Project previews work with pointer, touch and keyboard.
     Other Anchors and Explore show no preview.
 
