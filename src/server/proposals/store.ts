@@ -75,7 +75,11 @@ export async function readStoreWithPending(db: Db): Promise<{ data: ActiveData; 
 function changeToApply(row: Row, edited: DecisionBody["after"], data: ActiveData): Change {
   const after = edited ?? proposalValuesSchema.nullable().parse(row.after);
   try {
-    return readChange({ action: row.action, entity: row.entity, recordId: row.recordId, after }, data, edited ? "changed" : "all");
+    const change = readChange({ action: row.action, entity: row.entity, recordId: row.recordId, after }, data, edited ? "changed" : "all");
+    if (row.entity === "unavailability" && row.action !== "add" && !isDeepStrictEqual(row.before, change.before)) {
+      throw new ProposalRefusal("proposal_stale", "The blocked period changed");
+    }
+    return change;
   } catch (error) {
     if (!(error instanceof ProposalRefusal)) throw error;
     const stale = error.code === "not_found" || edited === undefined;

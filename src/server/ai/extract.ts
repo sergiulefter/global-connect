@@ -1,3 +1,4 @@
+import { datedRelease } from "./extractCalendar";
 import { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { Language } from "../../shared/api";
@@ -183,6 +184,8 @@ export async function extractFromStore(
   call: typeof callModel,
 ): Promise<Draft[]> {
   const asked = await read();
+  const release = datedRelease(text, language, asked.data, today, AI_SOURCE);
+  if (release) return release;
   const changes = await call({
     job: "extract",
     system: extractSystemMessage(asked.data, today),

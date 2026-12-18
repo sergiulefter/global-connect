@@ -1,3 +1,4 @@
+import { retainedPeriods } from "../../shared/calendar";
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import {
@@ -31,6 +32,12 @@ export async function applyChange(tx: DbOrTransaction, change: Change, source: s
   switch (entity) {
     case "unavailability": {
       if (action === "remove") return void (await tx.delete(schema.unavailability).where(eq(schema.unavailability.id, recordId)));
+      if (action === "edit") {
+        const [first, second] = retainedPeriods(change);
+        await tx.update(schema.unavailability).set({ ...first, ...stamp }).where(eq(schema.unavailability.id, recordId));
+        if (second) await tx.insert(schema.unavailability).values({ id: newId("una"), ...second, ...stamp });
+        return;
+      }
       const values = unavailabilityValuesSchema.parse(change.after);
       return void (await tx.insert(schema.unavailability).values({ id: newId("una"), ...values, ...stamp }));
     }

@@ -193,6 +193,8 @@
   "unknown.audience_missing": "Public necunoscut: {name}",
   "unknown.fee_missing": "Onorariu necunoscut: {name}",
   "unknown.availability_not_checked": "Disponibilitatea nu e verificată: întrebarea nu are o perioadă",
+  "proposal.summary.unavailability.edit": "Se eliberează pentru {name} doar perioada {start} – {end}. Celelalte zile rămân blocate.",
+  "proposal.field.blockedDates": "Perioade blocate",
   "proposal.summary.unavailability.add": "Se adaugă o perioadă de indisponibilitate pentru {name}: {start} – {end}.",
   "proposal.summary.unavailability.remove": "Se șterge perioada de indisponibilitate {start} – {end} pentru {name}.",
   "proposal.summary.talent.add": "Se adaugă o persoană nouă: {name} ({type}, {division}).",

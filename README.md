@@ -219,3 +219,16 @@ Production builds from `main` with OpenNext. Use `npm run build:cloudflare` to b
 | Model integration | [AI jobs](src/server/ai) | [AI contracts](docs/01-architecture/ai.md) |
 
 Start with the [glossary](docs/00-product/glossary.md) for terminology or the [documentation index](docs/README.md) for the full reading order and dependency map.
+
+For a three-way import preview, pass the previous approved seed directory
+with `npm run db:import -- --baseline=/path/to/previous/seed --json`.
+The report identifies changed fields by record key. Local edits and
+removals are preserved. Incoming corrections, possible withdrawals and
+conflicts block publication pending review. Resolve them through approved
+Proposals or a separately reviewed migration. The importer remains
+additive and cannot override approved Proposals with a baseline flag.
+
+In Edit, a standalone statement such as “INNA is available on 2027-02-15”
+proposes releasing only the requested date. Check the original period
+and release dates before approving. Both remaining periods are written
+in the same transaction. An ambiguous date cannot release a whole period.

@@ -295,9 +295,10 @@ other (External and its Division) are checked together. A change
 that points to a record that does not exist is dropped. For
 `remove_unavailability` one Proposal is made per unavailability record of
 that Talent that ends on or after today. Require an explicit, unrestricted
-return to availability in the original text. A partial return cannot be
-represented by this change. Drop it and reject attempts to turn affirmative
-availability into a new blocked period.
+return to availability in the original text. For a standalone dated return, resolve the Talent
+and explicit dates directly from the source. Draft only the intersection
+with existing blocks from today onwards. A partial release is an edit.
+Drop unclear dates and reject attempts to invert availability.
 
 Examples (entered on 2026-12-13):
 

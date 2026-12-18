@@ -136,3 +136,14 @@ describe("proposalMembers", () => {
     ).toEqual([{ id: "tal_a", name: "Drăcea" }]);
   });
 });
+
+it("shows both pieces of the calendar after releasing one day", () => {
+  const rows = proposalRows({ action: "edit", entity: "unavailability",
+    before: { talentId: "tal_a", startDate: "2027-02-10", endDate: "2027-02-20" },
+    after: { availableFrom: "2027-02-15", availableTo: "2027-02-15" } });
+  expect(rows[1].after).toHaveLength(2);
+  for (const lang of ["ro", "en"] as const) {
+    const { text } = shownValue("unavailability", rows[1].field, rows[1].after, meta, lang);
+    expect(text).toMatch(/10.*14.*16.*20/);
+  }
+});

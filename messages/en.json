@@ -193,6 +193,8 @@
   "unknown.audience_missing": "Audience not known: {name}",
   "unknown.fee_missing": "Fee not known: {name}",
   "unknown.availability_not_checked": "Availability not checked: the question has no period",
+  "proposal.summary.unavailability.edit": "Releases {name} only for {start} – {end}. All other blocked days remain.",
+  "proposal.field.blockedDates": "Blocked dates",
   "proposal.summary.unavailability.add": "Adds an unavailability period for {name}: {start} – {end}.",
   "proposal.summary.unavailability.remove": "Removes the unavailability period {start} – {end} for {name}.",
   "proposal.summary.talent.add": "Adds a new person: {name} ({type}, {division}).",

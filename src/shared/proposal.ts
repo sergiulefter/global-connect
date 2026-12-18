@@ -29,6 +29,9 @@ export const unavailabilityValuesSchema = z
   })
   .refine(endNotBeforeStart.check, endNotBeforeStart.issue);
 
+export const releaseSchema = z.strictObject({ availableFrom: day, availableTo: day })
+  .refine((r) => r.availableFrom <= r.availableTo, { message: "Invalid release dates" });
+
 const talentFields = {
   name: text,
   type: e.talentTypeSchema,
@@ -101,7 +104,7 @@ export const restrictionValuesSchema = z
 
 /** The actions each entity allows (data-model.md, "Allowed combinations"). */
 export const PROPOSAL_ACTIONS: Record<e.ProposalEntity, readonly e.ProposalAction[]> = {
-  unavailability: ["add", "remove"],
+  unavailability: ["add", "edit", "remove"],
   talent: ["add", "edit", "remove"],
   project: ["add", "remove"],
   restriction: ["add", "remove"],
@@ -109,7 +112,7 @@ export const PROPOSAL_ACTIONS: Record<e.ProposalEntity, readonly e.ProposalActio
 
 /** The fields of `before` and `after` of each entity, in the order of data-model.md. */
 export const PROPOSAL_FIELDS: Record<e.ProposalEntity, readonly string[]> = {
-  unavailability: ["talentId", "startDate", "endDate", "reason"],
+  unavailability: ["talentId", "startDate", "endDate", "reason", "availableFrom", "availableTo"],
   talent: TALENT_FIELDS,
   project: ["title", "type", "parentId", "description", "status", "startDate", "endDate", "brandId", "budget", "returningGuests", "talents"],
   restriction: ["talentAId", "talentBId", "reason"],

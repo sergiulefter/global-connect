@@ -2,6 +2,7 @@ import type { z } from "zod";
 import type { ActiveData } from "../../shared/activeData";
 import type { ProposalAction, ProposalEntity } from "../../shared/enums";
 import {
+  releaseSchema,
   PROPOSAL_ACTIONS,
   TALENT_FIELDS,
   projectValuesSchema,
@@ -169,6 +170,15 @@ function checkedChange(input: ChangeInput, data: ActiveData, keep: "changed" | "
     return { action, entity, recordId, before: current, after: null };
   }
   if (after === null) refuse("after: required for edit");
+  if (entity === "unavailability") {
+    const dates = parsed(releaseSchema, after);
+    const original = parsed(unavailabilityValuesSchema, current);
+    if (dates.availableFrom < original.startDate || dates.availableTo > original.endDate ||
+        (dates.availableFrom === original.startDate && dates.availableTo === original.endDate)) {
+      refuse("after: expected a partial release inside the blocked period", true);
+    }
+    return { action, entity, recordId, before: current, after: dates };
+  }
   const fields = Object.entries(checkedAfter(input, recordId, data)).filter(
     ([field, value]) => keep === "all" || value !== current[field],
   );

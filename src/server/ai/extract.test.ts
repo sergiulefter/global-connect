@@ -185,7 +185,7 @@ it("accepts a separate, unrestricted English return to availability", async () =
   expect(drafts.map((d) => d.recordId)).toEqual(["una_now", "una_later"]);
 });
 
-it.each(["INNA este din nou disponibilă doar pe 10 februarie 2027.", "INNA is available on February 10."])(
+it.each(["INNA este din nou disponibilă doar pe 10 februarie.", "INNA is available on February 10."])(
   "does not invert a partial return into a new blocked date for %s", async (source) => {
     const model = fakeModel({ changes: [{ ...step4, talentId: "tal_inna", startDate: "2027-02-10", endDate: "2027-02-10" }] });
     expect(await extract(source, "ro", data, TODAY, model.callModel)).toEqual([]);

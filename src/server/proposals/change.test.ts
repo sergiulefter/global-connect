@@ -25,7 +25,7 @@ function refusal(input: ChangeInput, keep?: "changed" | "all"): string {
 
 describe("Proposal: the allowed combinations", () => {
   it("each entity takes only its own actions", () => {
-    expect(refusal({ action: "edit", entity: "unavailability", recordId: "una_inna", after: {} })).toContain("invalid_request: action");
+    expect(refusal({ action: "edit", entity: "unavailability", recordId: "una_inna", after: {} })).toContain("invalid_request: after");
     expect(refusal({ action: "edit", entity: "project", recordId: "prj_a_fost_o_gluma", after: {} })).toContain("invalid_request: action");
     expect(refusal({ action: "edit", entity: "restriction", recordId: "res_x", after: {} })).toContain("invalid_request: action");
   });
