@@ -1,3 +1,4 @@
+import { namedTalents } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
@@ -76,7 +77,7 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
   const text = words(question);
   const clarify = () => refusal(question, "clarify");
   const named = (name: string) => {
-    const rows = data.talents.filter((t) => words(t.name) === name);
+    const rows = namedTalents(name, data);
     return rows.length === 1 ? rows[0].id : undefined;
   };
   const only = /^(?:doar|numai|only|just) (artiste|cantarete|femei|barbati|(?:female|male) (?:singers|artists))$/.exec(text);

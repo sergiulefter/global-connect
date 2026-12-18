@@ -1,3 +1,5 @@
+import { excludeFromSearch } from "./interpretExclusions";
+import { talentMentions } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { projectFactQuestion } from "./interpretProjectFacts";
 import { splitPreference } from "./interpretPreference";
@@ -134,7 +136,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       problem("gender: never infer a gender criterion");
       return z.NEVER;
     }
-    const subset = current?.intent === "facts" && /^(?:dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
+    const subset = current?.intent === "facts" && /^(?:doar dintre|din lista (?:asta|aceasta)|from (?:this|that) list|only among them|dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
     if (subset && mode !== "refine") {
       problem("mode: a subset of the current results requires refine");
       return z.NEVER;
@@ -280,6 +282,9 @@ export async function interpret(
 async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretAnswer> {
+  if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
+  const exclusion = current && excludeFromSearch(question, data, current);
+  if (exclusion) return exclusion;
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
   const history = projectFactQuestion(question, data, current?.projectFacts);

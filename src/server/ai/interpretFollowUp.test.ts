@@ -55,9 +55,9 @@ describe("Interpret: refining the search on screen", () => {
   it("the model reads the current search as the fields that differ from their defaults", async () => {
     expect(currentSearchFields(BRAND)).toEqual({ anchorType: "brand", anchorId: "brd_brizzo_fizz", platforms: ["instagram"] });
     expect(currentSearchFields(defaultQuery())).toEqual({});
-    const { answer, sent } = ask("fără externi", [{ mode: "refine", includeExternal: false, unknownNames: [] }], BRAND);
+    const { answer, sent } = ask("limitează lista la talente interne", [{ mode: "refine", includeExternal: false, unknownNames: [] }], BRAND);
     await answer;
-    expect(sent[0].user).toBe(`Current search: ${JSON.stringify(currentSearchFields(BRAND))}\nQuestion: fără externi`);
+    expect(sent[0].user).toBe(`Current search: ${JSON.stringify(currentSearchFields(BRAND))}\nQuestion: limitează lista la talente interne`);
   });
 
   it("refine keeps every field the model did not write; a list written replaces the list", async () => {
@@ -79,7 +79,7 @@ describe("Interpret: refining the search on screen", () => {
   });
 
   it("with a current search, an answer without mode goes back to the model", async () => {
-    const { answer, sent } = ask("fără externi", [{ includeExternal: false, unknownNames: [] }, { mode: "refine", includeExternal: false, unknownNames: [] }], BRAND);
+    const { answer, sent } = ask("limitează lista la talente interne", [{ includeExternal: false, unknownNames: [] }, { mode: "refine", includeExternal: false, unknownNames: [] }], BRAND);
     expect((await answer).query.platforms).toEqual(["instagram"]);
     expect(sent[1].user).toContain("write mode new or refine");
   });

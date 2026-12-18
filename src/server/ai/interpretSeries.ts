@@ -1,3 +1,4 @@
+import { namedTalents } from "./interpretNames";
 import { projectTree } from "../../engine/history";
 import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
@@ -36,7 +37,7 @@ export function resolveShow(reference: string, data: ActiveData) {
   const titles = seriesIn(title, data).filter((s) => s.alias === title);
   if (titles.length) return titles.map((s) => s.id);
   const host = name.replace(/ (?:podcasts?|shows?)$/, "").replace(/ s$/, "").replace(/^lui /, "");
-  const hosts = data.talents.filter((t) => words(t.name) === host);
+  const hosts = namedTalents(host, data);
   if (!hosts.length) return [];
   const ids = new Set(data.projectTalents.filter((c) => (c.role === "host" || c.role === "co_host") &&
     hosts.some((t) => t.id === c.talentId)).map((c) => c.projectId));

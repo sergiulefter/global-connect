@@ -1,3 +1,4 @@
+import { namedTalents } from "./interpretNames";
 import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretAnswer } from "../../shared/api";
@@ -61,7 +62,7 @@ function sharedEpisode(text: string, data: ActiveData, question: string) {
   const who = /^(cu cine a fost|cine a fost cu|ce invitati au fost cu|who (?:was|appeared) with|which guests were with) (.+?) (?:in acelasi episod|in the same episode)(?: (?:din|la|of|on))? (.+)$/.exec(text);
   if (!who) return;
   const series = seriesIn(who[3], data).filter((p) => p.alias === who[3]);
-  const names = data.talents.filter((t) => words(t.name) === who[2]);
+  const names = namedTalents(who[2], data);
   if (series.length !== 1 || names.length !== 1) return;
   const projectId = series[0].id;
   const episodes = episodeIds(data, projectId);
