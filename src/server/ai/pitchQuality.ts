@@ -24,7 +24,13 @@ export function repeatsIdea(draft: Pitch, previous: Pitch) {
   const before = phrases(previous.text);
   const after = phrases(draft.text);
   const overlap = [...after].filter((phrase) => before.has(phrase)).length;
-  return overlap >= 0.7 * Math.max(before.size, after.size);
+  if (overlap >= 0.7 * Math.max(before.size, after.size)) return true;
+  // Catch a rearrangement of the same distinctive words even if each
+  // sentence has been paraphrased enough to break up the trigrams.
+  const terms = (s: string) => new Set(plain(s).match(/[a-z]{5,}/g));
+  const a = terms(previous.text), b = terms(draft.text);
+  const shared = [...a].filter((term) => b.has(term)).length;
+  return shared >= 8 && shared >= 0.85 * Math.max(a.size, b.size);
 }
 
 // Audience labels and recorded credits provide no charts or fan counts.
@@ -34,10 +40,11 @@ export function popularityProblems(pitch: Pitch) {
   const fans = /\b(?:urmaritorii|fanii) (?:sai|ei|lui|lor)\b|\bbaza (?:[a-z]+ ){0,2}de fani\b/;
   const audience = /\b(?:milioane de|millions of) (?:fani|fans|urmaritori|followers|views|vizualizari)\b/;
   const hits = /\b(?:hiturile|hiturilor|hituri|hitul|un hit|pies(?:a|e|ei|elor) (?:lor |sa |lui |ei )?de succes|succesul (?:piesei|videoclipului|colaborarii)|biggest hits?|(?:their|his|her|a|each other's|one another's) (?:smash )?hits?)\b/;
+  const reputation = /\b(?:sold[- ]out (?:shows|concerts|tours)|award[- ]winning|platinum single|concerte sold[- ]out|recorduri de vizualizari|celebrele lor (?:piese|melodii))\b/;
   const charts = /\b(?:in topul clasamentelor|chart[- ]topping|topped the charts|(?:went|will go) viral|(?:a devenit|va deveni) virala?)\b/;
   if ([pitch.title, pitch.text].some((field) => {
     const s = plain(field);
-    return [following, fans, audience, hits, charts].some((claim) => claim.test(s));
+    return [following, fans, audience, hits, charts, reputation].some((claim) => claim.test(s));
   })) return ["audience labels and credits do not establish popularity. Remove claims about followers, hits and success. Describe the action instead"];
   return [];
 }
@@ -53,6 +60,9 @@ export function languageProblems(pitch: Pitch, language: Language) {
   const stutter = /(?<!\p{L})\p{Ll}{3,}(\p{Ll}{3,6})\1(?!\p{L})/u;
   const word = stutter.exec(pitch.text)?.[0] ?? stutter.exec(pitch.title)?.[0];
   if (word) problems.push(`Correct the repeated ending in "${word}" or rephrase the sentence.`);
+  if (/\b(?:pe de lataie|in the of|from the of|the a|of the the)\b/.test(plain(pitch.title))) {
+    problems.push("Rewrite the title as a short natural phrase naming an object in the story.");
+  }
   if (language === "en") {
     // A Romanian name or quoted Project title can occur in an English
     // sentence. Look for several distinct function words across the prose.
@@ -75,7 +85,7 @@ export function languageProblems(pitch: Pitch, language: Language) {
     }
   }
   if ([pitch.title, pitch.text].some((s) =>
-    /\b(?:acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
+    /\b(?:rasoace|acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
     problems.push("Verifică ortografia și acordurile. Scrie în română firească, folosind forme precum «studioul», «reinterpretează» și «pe scenă».");
   }
   return problems;

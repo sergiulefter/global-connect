@@ -42,7 +42,7 @@ it("retries Romanian prose for an English card while keeping Romanian names and 
   expect(model.sent[1].user).toContain("in English");
 });
 
-it.each(["Ei cântă acompaniamantul.", "Un vers de meio-tempo.", "Pe pe YouTube începe jocul.", "Intră în studio-ul gol.", "Apare pe escenario.", "Găsesc un hartă.", "Se aude un înregistrare.", "Apare o mesaj.", "Descoperirea unei mesaje ascunse.", "Cei doi reinterpretăază piesa."])(
+it.each(["Lasă muzica să răsoace.", "Ei cântă acompaniamantul.", "Un vers de meio-tempo.", "Pe pe YouTube începe jocul.", "Intră în studio-ul gol.", "Apare pe escenario.", "Găsesc un hartă.", "Se aude un înregistrare.", "Apare o mesaj.", "Descoperirea unei mesaje ascunse.", "Cei doi reinterpretăază piesa."])(
   "returns a Romanian slip for correction: %s", async (line) => {
     const model = fakeModel({ ...idea, text: line + " " + idea.text }, fresh);
     expect((await pitch(body, store, TODAY, model.callModel)).pitch).toEqual(fresh);
@@ -149,4 +149,17 @@ it("varies the fictional premise across song partners and preserves the story on
   expect(cue(song)).toBeDefined();
   expect(cue(cardOf(song.query, 1))).not.toEqual(cue(song));
   expect(cue({ ...song, revise: { idea, request: "Doar pe YouTube" } })).toBeUndefined();
+});
+
+it.each(["The award-winning duo", "Celebrele lor piese", "The a studio", "Piese pe de lataie"])(
+  "rejects a malformed title or invented accolade %s", (title) => {
+    expect(pitchOutputSchema("", "ro").safeParse({ ...idea, title }).success).toBe(false);
+  });
+
+it("recognizes a rearranged idea even after changing the title and breaking trigrams", async () => {
+  const { repeatsIdea } = await import("./pitchQuality");
+  const a = { title: "Lighthouse", text: "Smiley plays music inside a lighthouse. Antonia carries a lantern across the harbour." };
+  const b = { title: "Harbour", text: "Across the harbour Antonia carries music. Inside a lighthouse Smiley plays with a lantern." };
+  expect(repeatsIdea(a, b)).toBe(true);
+  expect(repeatsIdea(a, fresh)).toBe(false);
 });

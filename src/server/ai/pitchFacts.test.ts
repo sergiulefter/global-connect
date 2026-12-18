@@ -91,7 +91,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
   it("a Talent Anchor comes with the same fields as a member", () => {
     const text = pitchFacts(cardOf({ anchorType: "talent", anchorId: "tal_antonia" }), data, TODAY);
     expect(text).toContain("Anchor: talent Antonia: Cântăreț; division Global Records; signed to the group\n  genres: Pop, ");
-    expect(text).toMatch(/Anchor: talent Antonia: [^]*\n {2}audience segments: [^\n]+\n {2}platforms: [^\n]+\n {2}skills: [^\n]+\n {2}persona: [^\n]+\n\nMembers:/);
+    expect(text).toMatch(/Anchor: talent Antonia: [^]*\n {2}audience segments: [^\n]+\n {2}platforms: [^\n]+\n {2}skills: [^\n]+\n {2}persona: [^\n]+\n {2}selected projects: [^\n]+\n\nMembers:/);
   });
 
   it("the Platforms of each member and of a Project Anchor", () => {
@@ -381,3 +381,18 @@ it.each([["tal_albert_nbn", "tal_speak"], ["tal_alex_velea", "tal_bromania"]])(
     expect(text).not.toContain("TESTUL POLIGRAF BEST OF");
   },
 );
+
+it("protects the only individual vocal credit against newer production credits", () => {
+  const sample = structuredClone(data);
+  const video = sample.projects.find((p) => p.type === "music_video" && p.status === "finished")!;
+  sample.projectTalents = sample.projectTalents.filter((c) => c.talentId !== "tal_delia");
+  for (const i of [1, 2, 3, 4]) {
+    const id = "prj_solo_" + i;
+    const startDate = "2025-01-0" + i;
+    sample.projects.push({ ...video, id, title: "Individual " + i, startDate, endDate: startDate });
+    sample.projectTalents.push({ projectId: id, talentId: "tal_delia", role: i === 1 ? "lead" : "producer" });
+  }
+  const text = pitchFacts({ ...musicCard, opportunity: { ...musicCard.opportunity, connectionPaths: [] } }, sample, TODAY);
+  expect(text).toContain('selected projects: "Individual 1"');
+  expect(text).not.toContain("Individual 2");
+});

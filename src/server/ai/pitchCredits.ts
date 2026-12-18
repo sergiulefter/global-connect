@@ -58,14 +58,23 @@ export function pitchCredits({ opportunity, query }: PitchBody, data: ActiveData
     for (const row of rows) used.set(row.talentId, (used.get(row.talentId) ?? 0) + 1);
   }
 
-  const individual = (talentId: string) => {
+  const individual = (talentId: string, evidence = new Set<string>()) => {
     const limit = MAX_PROJECTS - (used.get(talentId) ?? 0);
     const selected: string[] = [];
     const lineups = new Set<string>();
-    for (const { project, rows, shared } of projects) {
-      if (shared) continue;
+    // A person's own Role matters. For a musical pairing, a recent crew
+    // credit should not push the only example of their singing out of view.
+    const examples = projects.flatMap(({ project, rows, shared }) => {
       const own = rows.find((r) => r.talentId === talentId);
-      if (!own) continue;
+      if (shared || !own) return [];
+      const requested = query.roles.length ? query.roles.includes(own.role)
+        : ((target && music(target)) || query.pairHistory?.some((rule) => rule.kind === "performance"))
+          && music(project.type) && vocal(own.role);
+      const priority = !history.realized(project.id) ? 6 : evidence.has(project.id) ? 0
+        : requested && related(project) ? 1 : requested ? 2 : related(project) ? 3 : history.lineup(project.id) ? 5 : 4;
+      return [{ project, own, priority }];
+    });
+    for (const { project, own } of examples.sort((a, b) => a.priority - b.priority)) {
       const lineup = history.lineup(project.id);
       if (lineup) {
         const root = [...history.ancestors(project.id)].at(-1) ?? project.id;
