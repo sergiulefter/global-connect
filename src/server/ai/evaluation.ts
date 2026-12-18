@@ -1,6 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
 import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type InterpretAnswer } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
+import { runEngine } from "../../engine/engine";
+import type { Facts } from "../../shared/opportunity";
+import type { ActiveData } from "../../shared/activeData";
 import type { Query } from "../../shared/query";
 import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 
@@ -24,18 +27,23 @@ function references(q: Query) {
   )].filter(Boolean).sort();
 }
 
+// Skill selection is unordered. Keep ordered fields such as positions intact.
+function canonical<T extends { skillIds: string[] }>(value: T) {
+  return { ...value, skillIds: [...value.skillIds].sort() };
+}
+
 export function compareFacts(item: Extract<EvaluationCase, { kind: "facts" }>, query: Query, ids?: string[]) {
   const intent = query.intent === item.query.intent;
   const identities = isDeepStrictEqual(references(item.query), references(query));
   const history = isDeepStrictEqual(query.condition, item.query.condition);
-  const exactQuery = isDeepStrictEqual(query, item.query);
+  const exactQuery = isDeepStrictEqual(canonical(query), canonical(item.query));
   const results = ids !== undefined && isDeepStrictEqual([...ids].sort(), [...item.expected].sort());
   return { intent, identities, history, exactQuery, results, pass: results && exactQuery,
     ...(item.previousQuestion && { refinement: results && exactQuery }),
     ...(!exactQuery && { actual: query }), ...(!results && { ids }) };
 }
 
-export async function measure(item: EvaluationCase, request: RequestApp, version: number, live: boolean): Promise<Measurement> {
+export async function measure(item: EvaluationCase, request: RequestApp, version: number, live: boolean, reference?: { data: ActiveData; date: string }): Promise<Measurement> {
   const started = performance.now();
   const finish = (result: Omit<Measurement, "id" | "kind" | "ms">): Measurement =>
     ({ id: item.id, kind: item.kind, ms: Math.round(performance.now() - started), ...result });
@@ -82,19 +90,26 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     const actual = (await answer(query)).opportunities;
     const expected = (await answer(item.query)).opportunities;
     const results = expected.length > 0 && isDeepStrictEqual(actual, expected);
-    const exactQuery = isDeepStrictEqual(query, item.query);
+    const exactQuery = isDeepStrictEqual(canonical(query), canonical(item.query));
     return finish({ results, exactQuery, pass: results && exactQuery,
       ...(!exactQuery && { actual: query }), ...(!results && { ids: actual.map((o) => o.id) }) });
   }
-  const ids = (await answer(query)).facts?.map((row) => row.talentId);
-  return finish(compareFacts(item, query, ids));
+  const rows = (await answer(query)).facts;
+  const checks = compareFacts(item, query, rows?.map((row) => row.talentId));
+  // The reference Query is independent of Interpret. Compare each Talent's
+  // supporting roles, dates, collaborators, source links and profile evidence.
+  const expected = reference ? runEngine(item.query, reference.data, reference.date).facts : (await answer(item.query)).facts;
+  const ordered = (facts: Facts) => facts.map(canonical).sort((a, b) => a.talentId.localeCompare(b.talentId));
+  const evidence = !!rows && !!expected && isDeepStrictEqual(ordered(rows), ordered(expected));
+  return finish({ ...checks, evidence, pass: checks.pass && evidence,
+    ...(item.previousQuestion && { refinement: checks.pass && evidence }) });
 }
 
 export function summarize(rows: Measurement[]) {
   const times = rows.filter((r) => !r.error).map((r) => r.ms).sort((a,b) => a - b);
   const metrics = rows.some((r) => r.set)
     ? ["intent", "identities", "exactQuery", "results", "order", "scores", "evidence", "pitchEvidence", "paused"] as const
-    : ["intent", "identities", "history", "exactQuery", "results", "refinement", "paused", "revisionCheck"] as const;
+    : ["intent", "identities", "history", "exactQuery", "results", "evidence", "refinement", "paused", "revisionCheck"] as const;
   return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,
     medianMs: times[Math.floor(times.length / 2)] ?? null, p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
     metrics: Object.fromEntries(metrics.map((key) => [key, { passed: rows.filter((r) => r[key]).length,

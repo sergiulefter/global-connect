@@ -172,7 +172,7 @@ On 17 December 2026, the Data Version 7 import (`b1f8b93`) passed all 100 struct
 | Search | Original finding | Status on `fix/episode-history-precision` |
 | --- | --- | --- |
 | Fain & Simplu, episode 292 | Interpret required the parent series and returned HTTP 502 twice. The Engine could answer the episode Query directly. | Fixed. The guest search returns Alex Velea, Connect-R and Smiley. A shared-episode search without a role restriction also includes the host. |
-| Catalogue 95 · campaign and beauty experience | The same two Skills appeared in a different order. | Comparison only. Check whether unordered Skill lists should compare as sets. This case was outside the targeted live retest. |
+| Catalogue 95 · campaign and beauty experience | The same two Skills appeared in a different order. | Compare Skill IDs independent of order. Require the complete supporting evidence on each Talent as well as the expected names. |
 | Catalogue 96 · TikTok and adventure reality | An extra video series filter introduced unrelated credits. | Fixed in the live retest. The two requested criteria were combined with AND, so the Query still differed from the reference. |
 | Catalogue 97 · TikTok and film appearances | Interpret used film credits where the reference used the film cast Skill. | Open. Both identify the same 36 cast members before the other filters on this snapshot. Decide which evidence to require if they diverge. Keep crew-only credits out of cast results. |
 | Catalogue 98 · at least three music credits | The Query omitted the finished status, which could count active work. | Fixed. The live retest matched the reference Query, including the minimum and finished status. |

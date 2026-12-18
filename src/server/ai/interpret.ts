@@ -343,7 +343,7 @@ export async function interpretFromStore(
       interpret(question, data, today, call, system, current),
     );
     const now = await read();
-    if (now.dataVersion === lists.dataVersion || findUnknownQueryIds(answer.query, now.data).length === 0) return answer;
+    if (now.dataVersion === lists.dataVersion) return answer;
     lists = now;
   }
   throw new Error(`Active Data changed under the question ${MAX_ASKS} times in a row`);

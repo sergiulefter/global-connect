@@ -101,6 +101,18 @@ function scenarios(n: number) {
       expected: ["tal_albert_nbn","tal_alex_velea","tal_alina_eremia","tal_andra","tal_bastien","tal_bvcovia","tal_carlas_dreams","tal_delia",
         "tal_eva_timush","tal_ian","tal_inna","tal_irina_rimes","tal_killa_fonic","tal_marko_glass","tal_nane",
         "tal_selly","tal_speak","tal_the_motans","tal_theo_rose"] },
+    // Separate wording from the catalogue controls. Pass the real first
+    // answer through the same continuation path as the Composer.
+    { kind: "facts", text: ["Cine se pricepe la beauty și are experiență în campanii?", "Who has both beauty content and campaign experience?"][n],
+      query: fillQueryDefaults({ intent: "facts", skillIds: ["skl_beauty_content", "skl_campaign_credit"] }),
+      expected: ["tal_alina_ceusan", "tal_carmen_grebenisan"] },
+    { kind: "groups", previousQuestion: ["Caut doi artiști care au cântat împreună.", "Find two singers who have sung together."][n],
+      text: ["Fără podcast împreună.", "Without a shared podcast."][n],
+      query: fillQueryDefaults({ resultType: "groups", groupSize: 2, talentTypes: ["singer"],
+        pairHistory: [{ kind: "performance", mode: "worked_before" }, { kind: "podcast", mode: "never_worked" }] }) },
+    { kind: "facts", previousQuestion: mira[n], text: ["Acum cine are experiență în gaming și streaming?", "Now who has gaming and streaming experience?"][n],
+      query: fillQueryDefaults({ intent: "facts", skillIds: ["skl_streaming_content", "skl_gaming_content"] }),
+      expected: [...controls[99].expected] },
   ] satisfies Scenario[];
 }
 

@@ -145,11 +145,11 @@ describe("Interpret: an approval while the model was reading", () => {
     expect(answer.warnings).toEqual([{ code: "unknown_name", params: { name: "BigBro Podcast" } }]);
   });
 
-  it("keeps the answer when the approval did not touch what the Query names", async () => {
-    const model = fakeModel(SHOW);
+  it("rechecks on version changes even when every referenced ID survives", async () => {
+    const model = fakeModel(SHOW, SHOW);
     const read = storeOf(data, without("prj_testul_poligraf"));
     expect((await interpretFromStore("Who fits BigBro Podcast?", read, TODAY, ...clientOf(model))).query).toMatchObject(SHOW);
-    expect(model.sent).toHaveLength(1);
+    expect(model.sent).toHaveLength(2);
   });
 
   it("asks once when nothing was approved meanwhile", async () => {

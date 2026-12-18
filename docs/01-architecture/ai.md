@@ -543,3 +543,10 @@ ideas. Keep the Pitch about the song even when naming a platform. Do not
 invent prior recordings or an unfinished collaboration.
 Retry a Pitch written in Romanian for an English request. Allow Romanian
 stage names and Project titles in an English Pitch.
+
+### Data changes during generation
+
+Recheck the Data Version after Interpret, including cache hits. On a
+change, interpret again against the new snapshot, up to three attempts.
+Existing IDs can now mean something different. Reject a Pitch if the
+version changes while the model writes it, just as for a stale input.
