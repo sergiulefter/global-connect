@@ -553,6 +553,10 @@ separately. For a relationship without direct credits, use the Engine's
 two-step path and cite the Project on each side. Missing credits establish
 only the limits of the catalogue. Never award points or generate a Pitch.
 
+For film appearances, count each realized film once. A cast-only list
+requires a lead, featured or guest Role for every requested Talent.
+A general list of film work also includes other credited Roles.
+
 For songs, require lead or featured credits on a song or music video for
 each named Talent. Count a recording once when linked by a song parent
 or the same YouTube video id. Prefer the song entry. Similar titles alone

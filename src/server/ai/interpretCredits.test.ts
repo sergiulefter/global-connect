@@ -52,7 +52,7 @@ it.each(["Ce interpreți au cel puțin trei credite muzicale?", "Which singers h
 
 it("does not include a film director solely because the question asks who appeared", () => {
   const { query } = interpretedSchema(data, "Who appeared in films?").parse({ intent: "facts", condition: { history: { types: ["film"] } } });
-  expect(query.condition).toEqual({ history: { types: ["film"], roles: ["lead", "featured"] } });
+  expect(query.condition).toEqual({ history: { types: ["film"], roles: ["lead", "featured", "guest"] } });
   expect(runEngine(query, data, date).facts!.every((r) => r.credits.every((c) => c.role !== "director" && c.role !== "producer"))).toBe(true);
 });
 

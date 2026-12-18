@@ -21,7 +21,8 @@ export function ProjectFactFilters({ request, change, t, names, meta }: Labels &
           <button type="button" key={value} aria-pressed={kind === value}
             className={`min-h-9 rounded-full px-3 text-xs ${kind === value ? "bg-text text-text-on-light" : "bg-raised text-text-muted"}`}
             onClick={() => value === "relationship" ? change({ talentId, withTalentId, kind: value })
-              : set({ kind: value, guestOnly: value === "episodes" ? request.guestOnly : undefined })}>
+              : set({ kind: value, guestOnly: value === "episodes" ? request.guestOnly : undefined,
+                castOnly: value === "films" ? request.castOnly : undefined })}>
             {t(`credits.${value}`)}
           </button>
         ))}
@@ -37,6 +38,8 @@ export function ProjectFactFilters({ request, change, t, names, meta }: Labels &
           onChange={(projectId) => set({ projectId })} onClear={() => set({ projectId: undefined })} />
         {kind === "episodes" && <Switch label={t("credits.guests")} checked={!!request.guestOnly}
           onChange={(value) => set({ guestOnly: value || undefined })} />}
+        {kind === "films" && <Switch label={t("credits.castOnly")} checked={!!request.castOnly}
+          onChange={(value) => set({ castOnly: value || undefined })} />}
         <div className="grid grid-cols-2 gap-2">
           {(["from", "to"] as const).map((field) => <TextInput key={field} type="date" label={t(`filters.${field}`)}
             value={request[field] ?? ""} onChange={(e) => set({ [field]: e.target.value || undefined })} />)}

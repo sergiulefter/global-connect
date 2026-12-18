@@ -1,3 +1,4 @@
+import { filmProblem } from "./interpretFilm";
 import { numberedEpisode } from "./interpretEpisodes";
 import { groupCountProblems } from "./interpretGroups";
 import type { ActiveData } from "../../shared/activeData";
@@ -142,6 +143,8 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
       problems.push("anchorId: keep the named Talent as the fixed Anchor, separate from the new group members");
     }
   }
+  const film = filmProblem(text, q);
+  if (film) problems.push(film);
   if (contradiction(q)) problems.push("condition: the same requirement is both mandatory and excluded");
   if (q.intent !== "facts" && /^(?:cu cine a (?:cantat|lansat|lucrat|colaborat)|cine a (?:aparut|cantat|avut|participat|lucrat|colaborat)|who (?:has (?:appeared|sung|worked|released)|appeared|sang|worked|released))\b/.test(text) &&
       !/\b(?:recomanda|caut|potrivit|recommend|would|could|should)\b/.test(text)) {
@@ -153,12 +156,13 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
       problems.push("condition: require zero previous collaborations with the named Talent");
     }
   }
-  const bounds = text.matchAll(/\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly) (\w+) (?:de )?(?:credite?|credits?|aparitii|appearances|participari|colaborari|collaborations|episoade|episodes)\b/g);
+  const bounds = text.matchAll(/\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly) (\w+) (?:de )?(?:credite?|credits?|aparitii|appearances|participari|colaborari|collaborations|episoade|episodes|filme?|films|movies?)\b/g);
   for (const bound of bounds) {
     const n = counts[bound[2]] ?? Number(bound[2]);
     const exact = bound[1].startsWith("exact");
     const upper = /^(cel mult|maximum|at most)$/.test(bound[1]);
-    if (Number.isSafeInteger(n) && !histories.some((h) => exact ? h.min === n && h.max === n :
+    const relevant = / (?:filme?|films|movies?)$/.test(bound[0]) ? histories.filter((h) => h.types?.includes("film")) : histories;
+    if (Number.isSafeInteger(n) && !relevant.some((h) => exact ? h.min === n && h.max === n :
       upper ? h.max === n && !h.min : (h.min ?? 1) === n && h.max === undefined)) {
       problems.push(`history: preserve the requested project count "${bound[0]}" with the correct min and max`);
     }

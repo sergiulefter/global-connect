@@ -48,10 +48,12 @@ const projectFactRequest = z.strictObject({
   kind: projectFactKind,
   projectId: idSchema.optional(),
   guestOnly: z.literal(true).optional(),
+  castOnly: z.literal(true).optional(),
   from: dateSchema.optional(),
   to: dateSchema.optional(),
 }).refine((r) => r.talentId !== r.withTalentId && (!r.from || !r.to || r.from <= r.to) &&
   (!r.guestOnly || r.kind === "episodes") &&
+  (!r.castOnly || r.kind === "films") &&
   (r.kind !== "relationship" || (r.withTalentId && !r.projectId && !r.from && !r.to)),
   "choose distinct Talents and a valid Project scope");
 export type ProjectFactRequest = z.infer<typeof projectFactRequest>;

@@ -1,3 +1,4 @@
+import { filmCastRoles } from "../shared/enums";
 import type { ProjectCredit, ProjectFacts } from "../shared/opportunity";
 import type { ProjectFactRequest } from "../shared/query";
 import { creditSources, inWindow } from "./conditions";
@@ -73,7 +74,8 @@ export function projectFacts(request: ProjectFactRequest, index: DataIndex): Pro
     if (kind === "videos" && row.type !== "music_video") continue;
     if (kind === "episodes" && (row.type !== "episode" ||
         (guestOnly && row.participants.some((p) => p.role !== "guest")))) continue;
-    if (kind === "films" && row.type !== "film") continue;
+    if (kind === "films" && (row.type !== "film" ||
+        (request.castOnly && row.participants.some((p) => !filmCastRoles.includes(p.role))))) continue;
     if (kind === "festivals" && row.type !== "festival") continue;
     if (b && row.lineup) result.lineups.push(row);
     else if (!b || (shared && shared.has(id))) result.credits.push(row);

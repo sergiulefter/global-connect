@@ -51,3 +51,18 @@ describe("Project facts", () => {
     expect(result({ kind: "projects", from: "2025-01-01", to: "2025-01-01" }).credits.map((r) => r.projectId)).toEqual(["other"]);
   });
 });
+
+it("checks both participants in a cast-only list and keeps ordinary film work available", () => {
+  const sample = testData({
+    talents: [{ id: "a" }, { id: "b" }],
+    projects: [
+      { id: "cast", type: "film", talents: [["a", "lead"], ["b", "guest"]] },
+      { id: "crew", type: "film", talents: [["a", "featured"], ["b", "director"]] },
+    ],
+  });
+  const list = (castOnly?: true) => runEngine(fillQueryDefaults({ intent: "facts", projectFacts: {
+    talentId: "a", withTalentId: "b", kind: "films", castOnly,
+  } }), sample, "2026-12-18").projectFacts!.credits.map((row) => row.projectId);
+  expect(list()).toEqual(["cast", "crew"]);
+  expect(list(true)).toEqual(["cast"]);
+});

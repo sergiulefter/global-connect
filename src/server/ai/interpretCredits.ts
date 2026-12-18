@@ -29,10 +29,6 @@ export function historicalCredits(text: string, fields: QueryInput, partner?: st
   musicCredits(text, fields);
   const c = fields.condition;
   if (!c) return;
-  if ("history" in c && c.history.types?.length === 1 && c.history.types[0] === "film" &&
-      !c.history.roles && filmAppearance(text)) {
-    c.history.roles = ["lead", "featured"];
-  }
   // Fill a single unambiguous requirement. Never attach a partner to a
   // separate credit, an alternative or an exclusion.
   const music = mandatoryCredits(c).filter(musicOnly);
@@ -60,10 +56,6 @@ export function historicalCredits(text: string, fields: QueryInput, partner?: st
   }
 }
 
-function filmAppearance(text: string) {
-  return /\b(?:aparut|jucat|appeared|acted|starred) (?:in |intr-un )(?:a |the )?(?:film\w*|movies?)\b/.test(text);
-}
-
 // Matching a single leaf under NOT or an unrelated OR does not establish
 // that every person returned by the Engine must have performed with the partner.
 function requiresPerformance(c: Condition, partner: string, alternatives: boolean): boolean {
@@ -83,9 +75,6 @@ export function historyProblems(text: string, q: Query, partner?: string) {
   if (q.resultType === "people" && partner &&
       (!q.condition || !requiresPerformance(q.condition, partner, /\b(?:or|sau)\b/.test(text)))) {
     return ["history: require the two performance roles using roles and withRoles on the same finished musical credit"];
-  }
-  if (filmAppearance(text) && histories.some((h) => h.types?.includes("film") && (!h.roles || h.roles.some((r) => r === "director" || r === "producer")))) {
-    return ["history.roles: require cast roles for a film appearance, not crew"];
   }
   const reality = q.skillIds.includes("skl_reality_race") || parts.some((c) =>
     "field" in c && c.field === "skillIds" && c.value === "skl_reality_race");

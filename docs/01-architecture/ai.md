@@ -582,3 +582,17 @@ After a factual history answer, a complete new question starting with
 fresh. Omit the previous history from the model input in that case.
 Keep the context when the question refers to the previous list or
 explicitly adds a requirement.
+
+### Film appearances and acting experience
+
+For “who appeared in films?” use realized film history with cast Roles
+(lead, featured or guest). Preserve narrower billing, dates, counts and
+Boolean conditions. Count distinct Projects. A Skill or a crew credit
+alone cannot establish an appearance. Keep explicit profile Skill lookups
+and general film production or directing questions separate.
+
+For an individual casting request for acting experience, accept Acting,
+Film cast experience or realized film cast history. When the request
+specifies film acting, use Film cast experience or film cast history.
+Explicit past appearances still require the credit. These are eligibility
+conditions and do not change scoring.
