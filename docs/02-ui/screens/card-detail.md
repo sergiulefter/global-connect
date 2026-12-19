@@ -13,6 +13,9 @@ At the top of the scroll, the title starts below the blur.
 Scroll the title and detail beneath it and leave room for
 keyboard focus to remain visible. Below 1024 px keep the close and
 previous/next controls in the fixed header of the full-screen sheet (`Panel`).
+In the full-screen conversation, the detail opens in the side `Panel`.
+Switching layouts leaves an open detail where it was opened until it is
+closed.
 
 ## Content, top to bottom
 
