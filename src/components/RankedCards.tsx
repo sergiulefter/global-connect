@@ -18,7 +18,7 @@ export function RankedCards({ data, labels, display, open, current }: {
   const { query, opportunities: list } = data;
   const visible = display.expanded ? list : list.slice(0, previewCount);
   return <>
-    <motion.ol className="mt-3 flex flex-col gap-1" initial={reduce ? false : "hidden"} animate="shown"
+    <motion.ol className="mt-2 flex flex-col gap-1" initial={reduce ? false : "hidden"} animate="shown"
       variants={{ shown: { transition: { staggerChildren: reduce ? 0 : 0.04, delayChildren: reduce ? 0 : 0.12 } } }}>
       {visible.map((o, i) => (
         <motion.li key={o.id} id={current ? "result-" + i : undefined}

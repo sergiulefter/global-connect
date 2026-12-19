@@ -600,7 +600,7 @@
   "landing.close.gain2": "Descoperă artiști care n-au mai lucrat împreună.",
   "landing.close.gain3": "Află cine le poate face cunoștință.",
   "landing.close.cta": "Pune prima întrebare",
-  "landing.close.data": "Oamenii și proiectele sunt reale, din surse publice. Brandurile sunt fictive. Onorariile, bugetele și disponibilitatea sunt date demonstrative. Scorurile și ideea din exemplu au fost create pentru această pagină.",
+  "landing.close.data": "Oamenii și proiectele sunt reale, din surse publice. Fără branduri și fără onorarii până la o colaborare. Exemplul și ideea de pe această pagină sunt ilustrative.",
   "landing.sections": "Secțiuni",
   "landing.section.hero": "Start",
   "landing.section.examples": "Exemple",
@@ -790,5 +790,7 @@
   "describe.budget": "buget {budget}",
   "describe.castOnly": "doar în distribuție",
   "describe.guestsOnly": "doar invitați",
-  "describe.paused": "Nu pot verifica „{text}”"
+  "describe.paused": "Nu pot verifica „{text}”",
+  "layout.focus": "Conversație pe tot ecranul",
+  "layout.split": "Globul lângă conversație"
 }

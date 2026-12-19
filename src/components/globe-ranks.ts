@@ -62,8 +62,8 @@ function place(m: Highlight, shown: Highlight[], hits: Hit[], view: Projection, 
   }
 }
 
-function caption(ctx: CanvasRenderingContext2D, m: Highlight, hits: Hit[], view: Projection, names: NamesLayout) {
-  const rank = m.number ? String(m.number).padStart(2, "0") : "";
+function caption(ctx: CanvasRenderingContext2D, m: Highlight, hits: Hit[], view: Projection, names: NamesLayout, showRank: boolean) {
+  const rank = showRank && m.number ? String(m.number).padStart(2, "0") : "";
   const gap = m.r + 10;
   const name = rank ? [rank, m.marker.name].join("  ") : m.marker.name;
   const id = "rank:" + m.marker.id;
@@ -142,8 +142,10 @@ export function ranks(
     if (m.x !== m.origin.x || m.y !== m.origin.y) arc(ctx, m.origin, m, map.white, 0.76, 1);
   }
   // Reserve ranks first and paint them last, above any departing catalogue markers.
+  // Omit "01 / 02 / 03" prefixes for groups so the same group rank is not repeated across members.
+  const showRank = !list.some((o) => !o.project && o.members.length > 1);
   for (const m of shown.toSorted((a, b) => Number(b.on) - Number(a.on))) {
-    if (!pendingPortrait(m.marker) && (!detail || m.on || !m.number)) caption(ctx, m, hits, view, names);
+    if (!pendingPortrait(m.marker) && (!detail || m.on || !m.number)) caption(ctx, m, hits, view, names, showRank);
   }
   function paint() {
     names.paint(ctx, true, map.white, map.panel);

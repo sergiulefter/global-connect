@@ -8,7 +8,7 @@ import { globeViewport } from "./globe-viewport";
 import { createVisibility } from "./globe-visibility";
 
 export type GlobeState = Omit<Frame, "hover" | "font" | "dots" | "progress"> & {
-  reduced: boolean; paused: boolean; onResetView?: () => void;
+  reduced: boolean; paused: boolean; turning?: boolean; centerX?: number; onResetView?: () => void;
   onHover: (id: string | null) => void; onPin: (id: string) => void;
   onOpen: (id: string) => void; onSelect: (id: string) => void;
 };
@@ -32,7 +32,8 @@ export function attachCamera(
   let hits: Hit[] = [];
   let hover: Hit | undefined;
   let pressed: Hit | undefined;
-  let animating = false, dragged = false, downX = 0, downY = 0;
+  let animating = false, dragged = false, touched = false, downX = 0, downY = 0;
+  let pendingDive: { depth: number; ids: string[]; force: boolean } | null = null;
   const pointers = new Map<number, PointerEvent>();
   const controller = new AbortController();
   const options = { signal: controller.signal };
@@ -50,9 +51,11 @@ export function attachCamera(
     const state = read();
     const portraits = getPortraits();
     if (!portraits) return;
-    // Keep the decorative rotation at 60 FPS on high-refresh screens.
+    // Keep automatic rotation at 60 FPS on high-refresh screens.
     // Carry fractional frames forward without catching up after a pause.
-    if (state.landing && !state.paused && !state.reduced) {
+    const autoRotate = !state.reduced && !state.paused && camera.zoom === 1 && !pointers.size && !animating &&
+      Math.abs(vx) + Math.abs(vy) <= 0.01 && (state.decorative || (!!state.turning && !touched));
+    if ((state.landing && !state.paused && !state.reduced) || autoRotate) {
       if (now + 0.5 < nextRotation) return update();
       if (now - nextRotation > ROTATION_INTERVAL) nextRotation = now;
       nextRotation += ROTATION_INTERVAL;
@@ -63,6 +66,11 @@ export function attachCamera(
     last = now;
     ({ width, height } = viewport.frame(state.hero, state.reduced, dt));
     if (!width || !height) return;
+    if (pendingDive) {
+      const next = pendingDive;
+      pendingDive = null;
+      diveTo(next.depth, next.ids, { force: next.force });
+    }
     animating = zooming.advance(animating ? Math.min(0.1, elapsed / 1000) : 1 / 60, state.reduced);
     if (animating) update();
     if (!animating && !state.reduced && !pointers.size) {
@@ -70,9 +78,9 @@ export function attachCamera(
         turn(vx * dt, vy * dt);
         vx *= Math.exp(-7 * dt);
         vy *= Math.exp(-7 * dt);
-      } else if (state.decorative && !state.paused && camera.zoom === 1) turn(dt * 0.038, 0);
+      } else if ((state.decorative || (state.turning && !touched)) && !state.paused && camera.zoom === 1) turn(dt * 0.038, 0);
     }
-    const view = projection(width, height, camera, state.hero);
+    const view = projection(width, height, camera, state.hero, state.centerX);
     if (answer !== state.answer) {
       answer = state.answer;
       start = now;
@@ -110,6 +118,10 @@ export function attachCamera(
   }
   function reset(scope: "all" | "zoom" = "all") {
     zooming.reset(scope);
+    if (scope === "all") {
+      touched = false;
+      pendingDive = null;
+    }
     vx = vy = 0;
     preview();
     update();
@@ -119,14 +131,20 @@ export function attachCamera(
     read().onResetView?.();
   }
   function pan(dx: number, dy: number) {
-    const view = projection(width, height, camera, read().hero);
+    const state = read();
+    const view = projection(width, height, camera, state.hero, state.centerX);
     zooming.pan(dx, dy, view.radius / camera.zoom);
     vx = vy = 0;
     update();
   }
-  function zoom(distance: number, x = width / 2, y = height / 2) {
+  function zoom(distance: number, x = width * (read().centerX ?? 0.5), y = height / 2, fromUser = true) {
+    if (fromUser) {
+      touched = true;
+      pendingDive = null;
+    }
     preview();
-    zooming.travel(distance, x, y, width, height, read().hero);
+    const state = read();
+    zooming.travel(distance, x, y, width, height, state.hero, state.centerX);
     vx = vy = 0;
     update();
   }
@@ -134,18 +152,25 @@ export function attachCamera(
    * Go up to `depth` times closer, from the unzoomed view. With `ids`, the
    * camera centres their markers and stops closer only while they all fit.
    */
-  function diveTo(depth: number, ids: string[] = []) {
+  function diveTo(depth: number, ids: string[] = [], { force = true }: { force?: boolean } = {}) {
+    if (!force && (animating || pointers.size > 0)) return;
+    if (!width || !height) {
+      pendingDive = { depth, ids, force };
+      update();
+      return;
+    }
     reset("zoom");
-    const hero = read().hero;
-    const view = projection(width, height, { ...camera, zoom: 1, x: 0, y: 0 }, hero);
-    const points = read().map.markers.filter((m) => ids.includes(m.id)).map((m) => view.project(m));
-    if (!points.length || !width) return zoom(Math.log(depth));
+    const state = read();
+    const centerX = state.centerX ?? 0.5;
+    const view = projection(width, height, { ...camera, zoom: 1, x: 0, y: 0 }, state.hero, centerX);
+    const points = state.map.markers.filter((m) => ids.includes(m.id)).map((m) => view.project(m));
+    if (!points.length) return zoom(Math.log(depth), width * centerX, height / 2, false);
     const x = points.reduce((sum, p) => sum + p.x, 0) / points.length;
     const y = points.reduce((sum, p) => sum + p.y, 0) / points.length;
     const spread = Math.max(1, ...points.map((p) => Math.hypot(p.x - x, p.y - y)));
     const fit = clamp((0.42 * Math.min(width, height)) / spread, 1.4, depth);
-    zooming.travel(Math.log(fit), x, y, width, height, hero);
-    zooming.pan(width / 2 - x, height / 2 - y, view.radius);
+    zooming.travel(Math.log(fit), x, y, width, height, state.hero, centerX);
+    zooming.pan(width * centerX - x, height / 2 - y, view.radius);
     update();
   }
   canvas.addEventListener("wheel", (e) => {
@@ -155,6 +180,8 @@ export function attachCamera(
   canvas.addEventListener("pointerleave", () => preview(), options);
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
+    touched = true;
+    pendingDive = null;
     // Blurring the Composer resizes the Globe before the pointer comes up.
     if (read().hero) pressed = pick(e);
     canvas.setPointerCapture(e.pointerId);
@@ -211,6 +238,8 @@ export function attachCamera(
   }, options);
   canvas.addEventListener("keydown", (e) => {
     if (!e.key.startsWith("Arrow")) return;
+    touched = true;
+    pendingDive = null;
     e.preventDefault();
     e.stopPropagation();
     preview();

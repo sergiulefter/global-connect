@@ -600,7 +600,7 @@
   "landing.close.gain2": "Find artists who haven’t worked together yet.",
   "landing.close.gain3": "Find out who could introduce them.",
   "landing.close.cta": "Ask your first question",
-  "landing.close.data": "The people and projects are real and come from public sources. Brands are fictional. Fees, budgets and availability are for demonstration only. We wrote the example scores and idea for this page.",
+  "landing.close.data": "The people and projects are real, from public sources. No brands and no fees until a collaboration. The example and idea on this page are illustrative.",
   "landing.sections": "Sections",
   "landing.section.hero": "Start",
   "landing.section.examples": "Examples",
@@ -790,5 +790,7 @@
   "describe.budget": "budget {budget}",
   "describe.castOnly": "cast only",
   "describe.guestsOnly": "guests only",
-  "describe.paused": "Cannot verify “{text}”"
+  "describe.paused": "Cannot verify “{text}”",
+  "layout.focus": "Full-screen conversation",
+  "layout.split": "Globe beside conversation"
 }

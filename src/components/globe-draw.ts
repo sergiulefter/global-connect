@@ -54,10 +54,11 @@ export function draw(
   for (const m of ranked.shown) if (!m.on) requestPortrait(m.marker, true);
   const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
   const visible: Visible[] = [];
+  const named = new Set(frame.named);
   for (const m of map.markers) {
     if (ranked.members.has(m.id)) continue;
     const { x, y, z } = points.get(m.id)!;
-    const important = m.id === hover || linked.has(m.id);
+    const important = m.id === hover || linked.has(m.id) || named.has(m.id);
     const clarity = view.clarity(z);
     const previous = visibility.get(m.id);
     if (!important && clarity < 0.055 && !previous) continue;
@@ -75,7 +76,6 @@ export function draw(
   // Reserve the hovered name before laying out lower-priority markers.
   const hot = visible.find((m) => m.id === hover && !pendingPortrait(m));
   if (hot) labels.place(hot, true);
-  const named = new Set(frame.named);
   for (const m of visible) if (named.has(m.id) && m !== hot && !pendingPortrait(m)) labels.place(m, true);
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;
@@ -115,7 +115,8 @@ export function draw(
   // Paint exiting markers below the names and portraits taking their place.
   const paint = (m: Visible) => {
     const { x, y, r, color, kind, clarity } = m;
-    ctx.globalAlpha = m.alpha * (m.focus ? 1 : (list.length ? detail ? 0.13 : 0.46 : hover ? 0.48 : 1) * clamp(clarity * 1.2, 0.14, 1));
+    const dimmed = hover || frame.glow?.length || named.size > 0;
+    ctx.globalAlpha = m.alpha * (m.focus ? 1 : (list.length ? detail ? 0.13 : 0.46 : dimmed ? 0.48 : 1) * clamp(clarity * 1.2, 0.14, 1));
     if (kind === "talent") drawTalent(ctx, m, x, y, r, map);
     else if (kind === "project") {
       const light = m.focus ? 1 : clamp((clarity - 0.7) / 0.2, 0, 1);

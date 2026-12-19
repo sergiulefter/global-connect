@@ -113,3 +113,9 @@ it("refreshes the public catalogue while keeping the exclusions of the landing s
     .toEqual(["tal_alex_velea","tal_connect_r","tal_mihai_morar","tal_smiley"]);
   expect(ids.has("prj_pol_albert_badd")).toBe(false);
 });
+
+it.each(LANGS)("keeps %s landing data note free of fictional brands, budgets, demo values and scores", (lang) => {
+  const note = MESSAGES[lang]["landing.close.data"];
+  expect(note).not.toMatch(/fictiv|fictional|buget|budget|demonstrat|scor|score/i);
+  expect(note).toMatch(/public/i);
+});
