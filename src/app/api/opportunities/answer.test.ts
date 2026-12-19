@@ -38,7 +38,7 @@ describe("POST /api/opportunities: the answer", () => {
 
   it("has the shape of api.md", () => {
     expect(answerSchema.safeParse(answer).success).toBe(true);
-    expect(Object.keys(answer)).toEqual(["query", "dataVersion", "warnings", "hidden", "anchor", "opportunities", "capacity"]);
+    expect(Object.keys(answer)).toEqual(["query", "dataVersion", "warnings", "hidden", "anchor", "opportunities", "availabilityKnown", "capacity"]);
     expect(answer.capacity).toMatchObject({ kind: "project", blocked: false, missing: [] });
   });
 
@@ -80,6 +80,26 @@ describe("POST /api/opportunities: the answer", () => {
     expect(answer.opportunities).toHaveLength(10);
     expect(answer.opportunities.every((o) => o.members.length === 1)).toBe(true);
     expect(answer.warnings).toEqual([]);
+  });
+
+  it("reports availabilityKnown only when the Query has a period", () => {
+    const withoutPeriod = answerOf({ query: { anchorType: "project", anchorId: "prj_a_fost_o_gluma", roles: ["guest"] } });
+    expect(withoutPeriod.availabilityKnown).toBeUndefined();
+    expect(answer.availabilityKnown).toBe(false);
+    const covered = {
+      ...store,
+      data: {
+        ...store.data,
+        unavailability: store.data.talents.map((t, i) => ({
+          id: `u_${i}`, talentId: t.id, startDate: "2027-06-01", endDate: "2027-06-02", reason: "Tour", source: "test", updatedAt: TODAY,
+        })),
+      },
+    };
+    const parsed = readQuery({ query: STEP_1 });
+    if (!parsed.ok) throw new Error(parsed.message);
+    const known = answerQuery(parsed.value, covered, TODAY);
+    if (!known.ok) throw new Error(known.message);
+    expect(known.value.availabilityKnown).toBe(true);
   });
 
   it("an empty Query is a valid one: groups of two, no Anchor", () => {

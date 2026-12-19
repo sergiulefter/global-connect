@@ -706,6 +706,12 @@ export default function AskPage() {
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(data.query.resultType === "projects" ? "results.hiddenProjects" : hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
           )}
+          {!paused && list.length > 0 && data.query.periodStart && data.query.periodEnd && data.availabilityKnown === false && (
+            <p className="mt-1 text-xs text-text-muted">{t("answer.noAvailability")}</p>
+          )}
+          {!paused && list.length > 0 && data.query.budget != null && list.some((o) => o.members.some((m) => m.fee == null)) && (
+            <p className="mt-1 text-xs text-text-muted">{t("answer.noFees")}</p>
+          )}
           {!paused && (
             <p className="mt-1 text-xs text-text-subtle">
               {t(resultCount === 1 ? "chat.summaryOne" : "chat.summary", { n: resultCount })} · {t("answer.partial")}

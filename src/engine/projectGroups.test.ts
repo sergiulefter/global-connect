@@ -98,7 +98,7 @@ describe("worked example 3: a pair for a Project", () => {
       { matchedSkillIds: ["k1", "k2"], missingSkillIds: [] },
       { matchedRoles: ["guest"] },
       { sharedCount: 2 },
-      { projectType: "video_series", withExperience: 1, total: 2 },
+      { projectType: "video_series", withExperience: 1, total: 2, examples: [{ talentId: "G2", projectId: "v9" }] },
       { sharedPlatforms: ["youtube"] },
       { internalCount: 1, total: 2 },
     ]);

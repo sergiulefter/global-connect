@@ -275,9 +275,9 @@ export function CardDetail({
     <div>
       {o.capacityWarning && <Notice kind="info">{t(`capacity.${o.capacityWarning}`)}</Notice>}
       {showScore && (
-        <div className="flex items-end justify-between gap-4 pb-6">
+        <div className="flex items-center justify-between gap-4 pb-6">
           <p className="max-w-64 text-xs text-text-subtle">{t(fixedConcept ? "card.compatibility" : "card.scoreNote")}</p>
-          <ScoreMark score={o.score} size="2xl" count />
+          <ScoreMark score={o.score} size="base" />
         </div>
       )}
 

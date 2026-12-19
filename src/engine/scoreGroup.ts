@@ -1,7 +1,7 @@
 import { weights, type Weights } from "./profiles";
 import { COMPONENTS, type Component, type Reason, type ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
-import { hasExperience } from "./experience";
+import { experienceExample } from "./experience";
 import { HALF, meanPoints, toPoints, type Fraction } from "./fraction";
 import type { DataIndex } from "./indexData";
 import type { PairScore } from "./pairs";
@@ -66,8 +66,14 @@ export function groupReasons(
   const segments = memberIds.map(index.segmentsOf);
   const count = (distance: 1 | 2 | null) => pairs.filter((p) => p.distance === distance).length;
   const { projectType } = target;
-  const experienced =
-    projectType === null ? 0 : memberIds.filter((id) => hasExperience(id, projectType, null, index)).length;
+  const examples =
+    projectType === null
+      ? []
+      : memberIds.flatMap((id) => {
+          const projectId = experienceExample(id, projectType, null, index);
+          return projectId === null ? [] : [{ talentId: id, projectId }];
+        });
+  const experienced = examples.length;
   const internal = memberIds.filter((id) => !index.talent(id).isExternal).length;
 
   return [
@@ -91,6 +97,7 @@ export function groupReasons(
       projectType,
       withExperience: experienced,
       total: memberIds.length,
+      ...(examples.length > 0 ? { examples } : {}),
     }),
     reason("platform", applies((p) => p.platform), {
       sharedPlatforms: sharedByAll(memberIds.map(index.platformsOf)),

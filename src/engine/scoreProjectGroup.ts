@@ -79,6 +79,10 @@ export function projectGroupReasons(
       projectType: target.projectType,
       withExperience: sum((parts) => parts.experience.params.withExperience),
       total: members.length,
+      ...(() => {
+        const examples = members.flatMap((parts) => parts.experience.params.examples ?? []);
+        return examples.length > 0 ? { examples } : {};
+      })(),
     }),
     reason("platform", applies("platform"), {
       sharedPlatforms: target.platforms === null ? [] : shared(target.platforms, ofAnyMember(index.platformsOf)),

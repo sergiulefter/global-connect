@@ -1,7 +1,7 @@
 import { weights, type Weights } from "./profiles";
 import type { Component, ConnectionPath, Reason, ReasonOf } from "../shared/opportunity";
 import type { Query } from "../shared/query";
-import { hasExperience } from "./experience";
+import { experienceExample } from "./experience";
 import { fraction, HALF, ONE, toPoints, ZERO, type Fraction } from "./fraction";
 import type { DataIndex } from "./indexData";
 import { jaccard, overlap, shared, without } from "./sets";
@@ -136,11 +136,13 @@ function experience(id: string, target: Target, query: Query, index: DataIndex):
     return part("experience", null, { projectType: null, withExperience: 0, total: 1 });
   }
   const anchorProjectId = query.anchorType === "project" ? query.anchorId : null;
-  const experienced = hasExperience(id, projectType, anchorProjectId, index);
+  const projectId = experienceExample(id, projectType, anchorProjectId, index);
+  const experienced = projectId !== null;
   return part("experience", experienced ? ONE : ZERO, {
     projectType,
     withExperience: experienced ? 1 : 0,
     total: 1,
+    ...(projectId !== null ? { examples: [{ talentId: id, projectId }] } : {}),
   });
 }
 

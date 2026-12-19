@@ -40,8 +40,10 @@ it("keeps follow-ups below their cards and expands only the requested answer", (
   expect(before.indexOf("Original question")).toBeLessThan(before.indexOf("Show 7 more results"));
   expect(before.indexOf("Show 7 more results")).toBeGreaterThan(0);
   expect(before.indexOf("I like option two")).toBeGreaterThan(before.indexOf("Show 7 more results"));
-  expect(before.match(/bg-meter-fill/g)).toHaveLength(3);
-  expect(after.match(/bg-meter-fill/g)).toHaveLength(10);
+  expect(before.match(/aria-label="About /g)).toHaveLength(3);
+  expect(after.match(/aria-label="About /g)).toHaveLength(10);
+  expect(before).not.toContain("bg-meter-fill");
+  expect(after).not.toContain("bg-meter-fill");
   expect(after).toContain("Show only the first 3");
 });
 

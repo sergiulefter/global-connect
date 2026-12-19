@@ -57,7 +57,17 @@ export function runEngine(query: Query, data: ActiveData, today: string): Engine
   const candidates = selectCandidates(query, target, index, today);
 
   if (query.intent === "facts") {
-    const facts = candidates.ids.map((id) => evidenceFor(id, query, index));
+    const facts = candidates.ids
+      .map((id) => evidenceFor(id, query, index))
+      .sort((a, b) => {
+        if (b.credits.length !== a.credits.length) return b.credits.length - a.credits.length;
+        const dateA = a.credits[0]?.startDate ?? "";
+        const dateB = b.credits[0]?.startDate ?? "";
+        if (dateB !== dateA) return dateB.localeCompare(dateA);
+        const nameDiff = index.talent(a.talentId).name.localeCompare(index.talent(b.talentId).name, "ro");
+        if (nameDiff !== 0) return nameDiff;
+        return a.talentId.localeCompare(b.talentId);
+      });
     return { opportunities: [], facts, warnings: [], hidden: candidates.hidden };
   }
   if (candidates.anchorUnavailable) {
