@@ -16,6 +16,35 @@ export function createShell() {
   };
 }
 
+// How far the light around the rim spreads, in rim radii.
+const SHADE_REACH = 1.08;
+const shades = new Map<string, HTMLCanvasElement>();
+
+/**
+ * The light inside the Globe, painted once. As a live gradient, each new
+ * opacity or edge made the GPU compile a shader and froze the page for about
+ * half a second when the Ask layout first changed.
+ */
+function shade(white: string) {
+  const existing = shades.get(white);
+  if (existing) return existing;
+  const tile = document.createElement("canvas");
+  const half = 768;
+  tile.width = tile.height = half * 2;
+  const ctx = tile.getContext("2d")!;
+  const light = ctx.createRadialGradient(half, half, 0, half, half, half);
+  light.addColorStop(0, white + "03");
+  light.addColorStop(0.72, white + "06");
+  light.addColorStop(0.87, white + "12");
+  light.addColorStop(0.92, white + "32");
+  light.addColorStop(0.93, white + "10");
+  light.addColorStop(1, white + "00");
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, half * 2, half * 2);
+  shades.set(white, tile);
+  return tile;
+}
+
 export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Catalogue, dots: Point[], opacity: number, batch = false) {
   const { cx, cy, radius: r, project, width, height, zoom } = view;
   const { white } = map;
@@ -24,15 +53,8 @@ export function surface(ctx: CanvasRenderingContext2D, view: Projection, map: Ca
   ctx.globalAlpha = opacity;
   // The projected silhouette expands slightly faster than the equator.
   const rim = r / Math.sqrt(1 - view.lens ** 2);
-  const shade = ctx.createRadialGradient(cx, cy, 0, cx, cy, rim * 1.08);
-  shade.addColorStop(0, white + "03");
-  shade.addColorStop(0.72, white + "06");
-  shade.addColorStop(0.87, white + "12");
-  shade.addColorStop(0.92, white + "32");
-  shade.addColorStop(0.93, white + "10");
-  shade.addColorStop(1, white + "00");
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, width, height);
+  const reach = rim * SHADE_REACH;
+  ctx.drawImage(shade(white), cx - reach, cy - reach, reach * 2, reach * 2);
   ctx.fillStyle = white;
   const dotScale = Math.sqrt(zoom);
   // Group the landing page's thousands of same-colour dots by opacity.

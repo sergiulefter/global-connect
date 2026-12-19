@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionStyle } from "motion/react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Columns2, Globe2, History, Maximize2, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
@@ -10,6 +10,7 @@ import { Button } from "@/components/Button";
 import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { PitchState } from "@/components/CardDetail";
 import { useConversation } from "@/components/useConversation";
+import { useFullChat } from "@/components/useFullChat";
 import { followUp } from "@/components/followUp";
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
 import { AskStatus, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
@@ -577,6 +578,16 @@ export default function AskPage() {
 
   const exploring = restored && !queryKey;
   const focusMode = isLg && focusChat;
+  const fullChat = useFullChat(focusMode, restored && isLg, listPanelRef);
+  const besideOpacity = useTransform(fullChat, [0, 1], [1, 0]);
+  // An open detail stays where it was opened when the layout changes.
+  const [heldDetail, holdDetail] = useState<"list" | "panel" | null>(null);
+  if (heldDetail && !opened) holdDetail(null);
+  const detailPlace = !isLg ? "panel" : heldDetail ?? (focusChat ? "panel" : "list");
+  const switchLayout = () => {
+    if (opened) holdDetail(detailPlace);
+    setFocusChat(!focusChat);
+  };
   const visibleFacts = useMemo(() => {
     if (!data?.facts) return [];
     return expanded ? data.facts.slice(page * factPageSize, (page + 1) * factPageSize) : data.facts.slice(0, previewCount);
@@ -799,7 +810,7 @@ export default function AskPage() {
     </>
   );
 
-  const detailInList = isLg && !focusChat && opened && data && meta && names;
+  const detailInList = detailPlace === "list" && opened && data && meta && names;
   const context = data && names && (pinned || picked.length) ? (
     <SelectionActions key={pinned?.id ?? picked.join("+")} data={{ ...data, opportunities: visible }} selected={pinned} picked={picked}
       t={t} names={names} busy={busy} change={applySelection} clear={() => {
@@ -836,7 +847,7 @@ export default function AskPage() {
 
       <main className="relative min-h-0 flex-1 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:[--thread:clamp(420px,40vw,640px)]">
         {(isLg || mapOpen) && meta && names && (
-          <section aria-label={t("globe.label")} className={`absolute inset-x-0 top-14 bottom-0 lg:top-0 ${focusMode ? "lg:left-0" : "lg:left-(--thread)"}`}>
+          <section aria-label={t("globe.label")} className="absolute inset-x-0 top-14 bottom-0 lg:top-0 lg:left-(--thread)">
             <Globe
               meta={meta}
               names={names}
@@ -847,12 +858,13 @@ export default function AskPage() {
               hero={exploring}
               decorative={false}
               background={focusMode}
+              recede={fullChat}
               turning={focus.turning}
               glow={focus.glow}
-              named={focusMode && !opened ? undefined : focus.named}
+              named={focus.named}
               dive={focus.dive}
               dock={false}
-              answer={focusMode && !opened ? null : globeAnswer}
+              answer={globeAnswer}
               detail={!!opened}
               activeId={active?.id ?? null}
               pinned={pinned?.id ?? null}
@@ -861,16 +873,14 @@ export default function AskPage() {
               onOpen={openDetail}
               onSelect={setAnchor}
             />
-            {exploring && !focusMode && <p className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
+            {exploring && <motion.p aria-hidden={focusMode} style={{ opacity: besideOpacity }} className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
               {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length })}
-            </p>}
+            </motion.p>}
           </section>
         )}
-        <section aria-label={t("chat.thread")}
-          className={`absolute inset-0 flex flex-col lg:inset-y-2 lg:rounded-composer lg:border lg:border-line ${
-            focusMode
-              ? "lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(var(--focus-width),calc(100%-2rem))] bg-stage/94"
-              : `lg:right-auto lg:left-4 lg:w-[calc(var(--thread)-1rem)] ${mapOpen && !isLg ? "pointer-events-none" : "bg-glass"}`
+        <motion.section aria-label={t("chat.thread")} style={{ "--full-chat": fullChat } as MotionStyle}
+          className={`absolute inset-0 flex flex-col lg:chat-column lg:inset-y-2 lg:rounded-composer lg:border lg:border-line ${
+            mapOpen && !isLg ? "pointer-events-none" : "bg-glass"
           }`}>
           <div className="pointer-events-auto flex min-h-12 shrink-0 items-center gap-1 border-b border-line px-3 md:gap-2 md:px-6 lg:min-h-11">
             <MessageSquare aria-hidden className="size-4 text-text-subtle" />
@@ -891,7 +901,7 @@ export default function AskPage() {
               aria-pressed={focusChat}
               aria-label={t(focusChat ? "layout.split" : "layout.focus")}
               title={t(focusChat ? "layout.split" : "layout.focus")}
-              onClick={() => setFocusChat(!focusChat)}
+              onClick={switchLayout}
             >
               {focusChat ? <Columns2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
             </Button>
@@ -988,11 +998,11 @@ export default function AskPage() {
                   recent={recentQuestions} onSubmit={submitQuestion} context={message ? null : context} status={status} />
               </> : <>{chat.notice && status}{context}</>}
             </div>}
-        </section>
+        </motion.section>
       </main>
       {comparison.length === 2 && names && <Comparison cards={comparison} close={closeComparison} names={names} t={t} />}
 
-      {(!isLg || focusChat) && opened && data && meta && names && (
+      {detailPlace === "panel" && opened && data && meta && names && (
         <Panel
           open={!!opened}
           onClose={closeDetail}

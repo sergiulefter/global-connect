@@ -1,7 +1,8 @@
-import { clamp, tau, type Catalogue, type GlobeEntry, type Marker, type Point, type Projection } from "./globe-map";
+import { clamp, mix, tau, type Catalogue, type GlobeEntry, type Marker, type Point, type Projection } from "./globe-map";
 import { drawTalent, pendingPortrait } from "./globe-portraits";
 import { arc } from "./globe-surface";
 import type { NamesLayout } from "./globe-names";
+import type { Visibility } from "./globe-visibility";
 
 export type Hit = {
   x: number; y: number; w: number; h: number;
@@ -25,6 +26,11 @@ export function rankMembers(list: GlobeEntry[], active?: GlobeEntry) {
     }
   });
   return members;
+}
+
+/** Radius of a marker that no answer or pointer emphasizes. */
+export function catalogueRadius(m: Marker, z: number, view: Projection) {
+  return (m.kind === "talent" ? 12 + m.size : m.size) * clamp(0.82 * view.perspective(z), 0.46, 1.4) * Math.sqrt(view.zoom);
 }
 
 type Highlight = Point & {
@@ -119,8 +125,9 @@ export function highlights(
 export function ranks(
   ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, list: GlobeEntry[],
   active: GlobeEntry | undefined, detail: boolean, points: Map<string, Point>, hits: Hit[], progress: number, linked: Set<string>,
-  names: NamesLayout,
+  visibility: Visibility, emphasis: number,
 ) {
+  const { names } = visibility;
   const { width } = view;
   const title = { x: width / 2, y: 1, z: 1 };
   const members = rankMembers(list, active);
@@ -130,27 +137,37 @@ export function ranks(
     }
   }
   const shown = highlights(map.markers, members, points, view, hits, detail);
+  // As the answer fades, each highlight returns to its own catalogue marker.
+  const opacity = new Map<string, number>();
+  for (const m of shown) {
+    opacity.set(m.marker.id, visibility.show(m.marker.id, true, emphasis === 1));
+    m.x = mix(m.origin.x, m.x, emphasis);
+    m.y = mix(m.origin.y, m.y, emphasis);
+    m.r = mix(catalogueRadius(m.marker, m.z, view), m.r, emphasis);
+  }
   ctx.setLineDash([3, 5]);
   for (const m of shown) {
     if (!m.number) continue;
     const color = m.on ? m.marker.color : map.white;
     const alpha = m.on ? 1 : detail ? 0.1 : 0.36 + m.z * 0.14;
-    arc(ctx, title, m.origin, color, progress * alpha, m.on ? 2.2 : 1.1);
+    arc(ctx, title, m.origin, color, progress * emphasis * alpha, m.on ? 2.2 : 1.1);
   }
   ctx.setLineDash([]);
   for (const m of shown) {
-    if (m.x !== m.origin.x || m.y !== m.origin.y) arc(ctx, m.origin, m, map.white, 0.76, 1);
+    if (m.x !== m.origin.x || m.y !== m.origin.y) arc(ctx, m.origin, m, map.white, 0.76 * emphasis, 1);
   }
   // Reserve ranks first and paint them last, above any departing catalogue markers.
   // Omit "01 / 02 / 03" prefixes for groups so the same group rank is not repeated across members.
   const showRank = !list.some((o) => !o.project && o.members.length > 1);
   for (const m of shown.toSorted((a, b) => Number(b.on) - Number(a.on))) {
-    if (!pendingPortrait(m.marker) && (!detail || m.on || !m.number)) caption(ctx, m, hits, view, names, showRank);
+    if (emphasis > 0.5 && !pendingPortrait(m.marker) && (!detail || m.on || !m.number)) caption(ctx, m, hits, view, names, showRank);
   }
   function paint() {
     names.paint(ctx, true, map.white, map.panel);
     for (const m of shown) {
-      ctx.globalAlpha = m.on || !m.number ? 1 : detail ? 0.28 : clamp(0.91 + m.z * 0.24, 0.7, 1);
+      const strength = m.on || !m.number ? 1 : detail ? 0.28 : clamp(0.91 + m.z * 0.24, 0.7, 1);
+      const alpha = opacity.get(m.marker.id)! * mix(clamp(view.clarity(m.z) * 1.2, 0.14, 1), strength, emphasis);
+      ctx.globalAlpha = alpha;
       if (m.marker.kind === "project") {
         ctx.save();
         ctx.translate(m.x, m.y);
@@ -162,6 +179,7 @@ export function ranks(
       }
       drawTalent(ctx, m.marker, m.x, m.y, m.r, map);
       if (pendingPortrait(m.marker)) continue;
+      ctx.globalAlpha = alpha * emphasis;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r + (m.marker.external ? 7 : 4), 0, Math.PI * 2);
       ctx.lineWidth = m.on ? 2.5 : 1;
@@ -175,8 +193,9 @@ export function ranks(
 
 export function rankSelector(
   ctx: CanvasRenderingContext2D, map: Catalogue, { width, height }: Projection,
-  list: GlobeEntry[], active: GlobeEntry | undefined, hits: Hit[],
+  list: GlobeEntry[], active: GlobeEntry | undefined, hits: Hit[], opacity: number,
 ) {
+  ctx.globalAlpha = opacity;
   const slot = Math.min(50, (width - 100) / list.length);
   ctx.textAlign = "center";
   for (const [i, o] of list.entries()) {
@@ -191,4 +210,5 @@ export function rankSelector(
     hits.push({ x: x - slot / 2, y: y - 22, w: slot, h: 44, rank: o.id });
   }
   ctx.textAlign = "start";
+  ctx.globalAlpha = 1;
 }
