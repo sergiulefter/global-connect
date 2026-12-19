@@ -264,8 +264,8 @@ single request tool. No project code is written for it.
 
 Test set, written by the team and kept in this folder as `test-set.md`:
 - 20 questions for Interpret, 10 Romanian and 10 English, each with the
-  expected Query fields. Start from the examples in `ai.md`. Cover all
-  five Anchor kinds, a question with no Anchor, and both Result Types.
+  expected Query fields. Start from the examples in `ai.md`. Cover every
+  Anchor kind that has records, a question with no Anchor, and both Result Types.
   The prompt used for the test carries the full lists (40 Talents, 60
   Projects, 10 Brands), because the list length affects accuracy and
   speed.

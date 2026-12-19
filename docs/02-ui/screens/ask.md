@@ -12,21 +12,27 @@ Regions and widths are in `design-system.md`, "Layout".
 
 1. **Header.** On this screen its centre holds the Anchor select (one
    searchable select, grouped by People, Projects, Brands, Genres,
-   Audiences, with a button that clears it), the Result Type control
+   Audiences, without the groups that have no records, with a button that
+   clears it), the Result Type control
    (Explore / People / Group of 2 / Group of 3) and a "Filters" button with the number
    of filters that have a value. From 1024 to 1279 px, show the product
    logo alone to leave room for the selected Anchor.
 2. **Result list** (left panel).
-   - **Answer line** in `xl`. One sentence built from a template, not by
-     the AI: "{n} people for {anchor}" or "{n} groups", then "Data version
-     {n}". When `hidden` has a count above 0, a second muted line: "{n}
-     people not shown: {reasons}".
-   - **Filter Chips.** One chip for every field that differs from its
-     default. Removing a chip resets that field. "Clear all" appears with 2
-     or more. The chips sit on one compact row and never wrap: the chips that
-     do not fit are folded, from the last, into one "+{n}" chip that names
-     them on hover and opens the "Filters" panel; "Clear all" stays at the
-     end of the row.
+   - **Answer line** in `xl`. One sentence that says what was understood,
+     built by the Interface from the Query, never by the AI: "People for
+     INNA, for a song, who have not worked together". Muted lines under it,
+     each only when it applies:
+     - "Could not filter by “{words}”." for `notApplied`;
+     - "{n} people not shown: {reasons}" when `hidden` has a count above 0;
+     - "We have no data on availability." when the Query has a period and
+       `availabilityKnown` is false;
+     - "We have no data on fees." when the Query has a budget and a listed
+       Talent has no Fee;
+     - "The catalogue is partial: only credits with a public source."
+   - **Filter Chips.** Only for fields the sentence does not say, at most 2.
+     The rest fold into "Applied filters ({n})", which opens the "Filters"
+     panel. No chip for the Anchor while the Anchor select shows it.
+     Removing a chip resets that field. "Clear all" appears with 2 or more.
    - **Opportunity Cards** start with the first three results. When more
      are available, a button reveals the rest. Preserve the full ranking
      for comparisons. Factual lists show the first three entries before
@@ -44,7 +50,7 @@ Regions and widths are in `design-system.md`, "Layout".
    space on the right. Loading or opening it never shifts the Anchor.
 4. **Conversation and Composer.** Keep the Composer at the foot of the left
    panel with the scrollable conversation above it. Show the greeting,
-   catalogue counts, three examples, recent questions and Resume on entry.
+   catalogue counts (People and Projects), three examples, recent questions and Resume on entry.
    Keep the Globe interactive alongside. Show the submitted question with
    its cards. Each follow-up appears below the previous results. Keep
    earlier answers visible in chronological order, with independent
@@ -105,9 +111,10 @@ the card never changes a Query, camera position or Opportunity selection.
 ## Opportunity Card (in the list)
 
 Every card answers three questions, always in this order, so the eye
-learns where to look and the card can be read aloud as a recommendation:
-**who**, **why this one**, **what to check**. Points per Reason ("17 / 25")
-appear only in the detail panel.
+learns where to look and the card can be read aloud:
+**who**, **why this one**, **what to check**. The score and the points per
+Reason appear only in the detail panel. All cards have the same size and
+show no rank. Their order is the Engine's.
 
 1. **Who.** One unit per member, in this order: a dot in its Division
    colour (the same as the portrait rim on the Globe), the name in
@@ -116,49 +123,29 @@ appear only in the detail panel.
    do not fit on one line, a whole unit moves to the next line. There is no
    separator between units, no second line of types and no name shown
    twice. Then, on its own line, the total Reach (with its Trend for one
-   member) and the estimated Fee: "~ {sum}" when every Fee is known,
-   "≥ {sum}" when only some are (the sum of the known Fees is a lower
-   bound), "Fee unknown" when none is. Then the Fits Roles: "Fits as
+   member). No Fee. Then the Fits Roles: "Fits as
    {roles}". For a group with a Project Anchor whose members do not fit
    the same Roles, the line names who fits: "Fits as {roles}: {names}",
    once per different list of Roles; a member who can play none is not
    named.
-2. **Why this one** (rows 2 to 10). "Edge" and the sentence of the Reason
-   on which this Opportunity is furthest above the rest of the list:
-   the largest (points − median of that Reason over the list) / maxPoints,
-   among applicable Reasons; ties go to the larger share of maxPoints, then
-   to the table order of `engine.md`. When no Reason is above the median:
-   "Strength" and the strongest Reason (`engine.md`).
-   The strongest Reason alone is not used: it is almost always Audience,
-   so every row said the same thing.
+2. **Why this one.** One or two sentences, without points, only from the
+   `connection` Reason (its Connection Path, with the Project titles) and
+   the `experience` Reason (its `examples`). Each sentence names a real
+   Project. When neither has one: "No documented Project for this request."
+   Audience, Genre, Skills, Platform and home are editorial labels and
+   stay in the detail panel.
 3. **What to check.** The first Risk as a sentence, then "+{n}" for the
-   others; the number of Unknowns with its icon. On rows: one line, cut
-   with "…", the full text on hover.
+   others, except `reach_gap`, which is never on a card. One line, cut with
+   "…", the full text on hover. No count of Unknowns.
 
-**The first card** is larger (`glass-strong`, a glow in its Division
-colour, the score in `2xl`) and replaces "Edge" with **"Why first"**: a
-comparison with the second card on the applicable Reasons.
-- At most two Reasons where the first has more points and one where it
-  has fewer, ordered by the difference as a share of maxPoints.
-- The second is named when it is one Talent, and "no. 2" when it is a
-  group.
-- When both have the same points on every Reason: "Equal with {name} on
-  every part: their order does not matter." (The Engine breaks such ties
-  by id only.)
-- Up to two Risks, two lines each.
-- Details opens the panel at the top. With the AI Switch on, the Pitch
-  stays inside that panel. The first card has no separate Pitch button.
-- On mouse hover, the first card tilts gently towards the pointer and
-  returns to rest on exit. Keep the list layout and hover area fixed.
-  Touch and reduced motion skip this effect. Rows 2 to 10 stay flat.
+When the answer uses an Open Role count, show once: "format of the show,
+estimated".
 
-These comparisons are pure functions over the answer received, with
-tests. Nothing is stored and nothing is scored again.
-
-Each ranked Opportunity Card, including the first, has one button covering
+Each ranked Opportunity Card has one button covering
 the whole card. Hover or keyboard focus makes its Opportunity active on
-the Globe. A single click, tap, Enter or Space pins that Opportunity and
-opens the detail panel. The Details label or icon is part of the same
+the Globe. A single click, tap, Enter or Space opens the detail panel and
+shows that Opportunity on the Globe. It does not select it: only the
+"Choose" button selects a result for the next question. The Details label or icon is part of the same
 button. A sliding highlight marks the active row.
 
 ## Behaviour
@@ -174,7 +161,7 @@ button. A sliding highlight marks the active row.
 | Question submitted | Progress line in the dock; with results on screen, send the current Query with the question (`ai.md`, refining). On success replace the whole Query with the result, then run it; on `unknown_name` show a Notice naming the name; on `stand_in` show a Notice that the Anchor stands in for the name and was chosen by the AI |
 | Answer with `unknown_start` | Do not run the Query and keep what is on screen; show a Notice that the name is not in the data and the AI does not know it, asking for the public or the genre |
 | AI error | Notice with `errors.{code}`; filters and results stay usable |
-| New answer | Rows enter one after another, the first score counts up, the Globe updates (`../disc.md`) |
+| New answer | Rows enter one after another, the Globe updates (`../disc.md`) |
 | Returning to this screen | Keep an active Query during in-app navigation and run it again with current data |
 
 Handle explicit card selections and member replacement locally. For
@@ -203,8 +190,10 @@ other questions, Interpret receives only the current Query and new text.
 4. With the AI Switch off there is no Composer and no request to
    `/api/ai/*`.
 5. No text written by the model appears on this screen.
-6. Rows 2 to 10 do not all show the same "Edge" sentence on the demo
-   questions, and the first card names what puts it ahead of the second.
+6. Every sentence of "why this one" names a real Project. At 1440 px the
+   first result starts in the top quarter of the screen. The answer line,
+   the cards and the detail use no glossary term (Talent, Query, Anchor,
+   segment, reach) in either language.
 7. At 375 px width nothing overflows and the filters are usable; at 1024
    px the Globe is shown.
 8. A fresh load and returning to Explore show no highlighted results in either AI Switch state.
@@ -222,9 +211,9 @@ facts clears the preference.
 
 Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the total and dated supporting credits, without Pitch or Score. Explain limited ranking evidence when no Anchor supplies a Target.
 
-On `out_of_scope` show a localized Notice with a supported example,
-preserve the current filters and draft and skip the search. If there are
-earlier results, make clear they still belong to the previous search.
+On `out_of_scope` show the text of its Scope Reason and one button per
+Nearest Query, named by its sentence. A button runs the Query without a
+model. Preserve the current filters and draft and skip the search.
 
 For a Project Anchor and for Projects for named Talents, offer a filter
 requiring documented openings for everyone together. Show it as a removable
@@ -234,12 +223,12 @@ openings, and show assignments when a group fits.
 
 With a Talent Anchor offer Projects in the Result Type control. Show the
 Project count and count hidden Projects. Rank Project markers on the Globe.
-Name each Project on its card and include type, status, scoring profile,
-Score, Fits Roles or an explicit indication that no Open Role is listed,
-Reasons and Risks. Keep the Project search when clearing other filters.
+Name each Project on its card and include type, status, Fits Roles or an
+explicit indication that no Open Role is listed, the sentences of "why this
+one" and the first Risk. Keep the Project search when clearing other filters.
 
 With a Talent Anchor include Project Ideas for two or three members.
-Show the resolved type, its scoring profile and group on the answer.
+Show the resolved type and group on the answer.
 For automatic selection show the supporting credit and count. Offer the
 second format when available, with its own evidence. Choosing it sets the
 Project Type and ranks again with the same constraints. Clearing the type

@@ -3,8 +3,9 @@
 The Dataset is prepared before the event and is written: `data/seed/`
 (December 2026, 118 Talents). The tables below say what it contains. Talents and Projects are real
 and come only from public information (allowed in writing by the organiser
-on 8 December 2026). Brands are fictional. Fields that are not public are
-empty or Demonstration Values. It is described in the project description
+on 8 December 2026). There are no Brands, campaigns, Fees, Budgets,
+unavailability or Exclusivities: these fields stay empty until the group
+gives real values, for example through Edit. It is described in the project description
 as `05-ops/submission.md` says.
 
 ## Files (in `data/seed/`)
@@ -21,8 +22,8 @@ fields in camelCase. Link tables use their documented composite keys:
 `projectPlatforms.json`, `projectSkills.json`, `projectRoles.json`.
 
 For (S) tables set `source` to the public source (site name or address)
-for real records, and to "Demonstration value" for invented records.
-Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry a field-level marker in `source`.
+for every record. No invented records.
+Set `updatedAt` to the last update, in ISO 8601 UTC.
 
 ## Sizes
 
@@ -33,24 +34,22 @@ Set `updatedAt` to the last update, in ISO 8601 UTC. Demo fees and budgets carry
 | genres | 12 | Real genre words are fine (pop, trap, folk, comedy...) |
 | audienceSegments | 12 | E.g. "Gen Z, urban": age band 18_24, geography urban, interest "music and gaming" |
 | skills | 39 | E.g. interviewing, improvisation, singing live, dancing, acting, editing, hosting, challenges, comedy writing |
-| brandCategories | 5 | E.g. soft drinks, telecom, fashion, banking, snacks |
-| brands | 10 | Fictional names (rule 1); 2 Brands in each category |
-| projects | 369 | 354 real-project catalog entries, 10 fictional Brand Campaigns, 5 demonstration proposals |
+| brandCategories | 0 | Empty with the Brands (Graph rule 1) |
+| brands | 0 | None until real ones are approved |
+| projects | 354 | Real-project catalog entries |
 | restrictions | 0 | None: an invented Restriction between real people suggests a real conflict between them |
-| unavailability | 5 | Demonstration Values. None touching January 2027 for a Talent who can play guest |
-| exclusivities | 4 | Demonstration Values, held by fictional Brands. Each still running on 13 December 2026 |
+| unavailability | 0 | Not public |
+| exclusivities | 0 | Not public |
 
 ## Project mix
 
 | What | Count | Notes |
 |------|-------|-------|
-| video_series | 27 | 9 active, 18 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills, Audience Segments and a demo Budget. A fost o Glumă is S of the demo. |
+| video_series | 27 | 9 active, 18 finished. Testul Poligraf, BigBro Podcast and A fost o Glumă have Open Roles, needed Skills and Audience Segments. Their Open Role counts are the team's estimate of the show's format, labelled so on screen. |
 | episode | 97 | 96 individual episodes and one annotated Testul Poligraf Best Of compilation. Record each episode’s actual host for hosted series. One BT Talks episode is held for host verification. |
 | festival and live_show | 84 | NIBIRU and 79 programs, Beach, Please! and its two editions, and the 2024 Bucharest Gaming Week broadcast. |
-| brand_campaign | 10 | One per fictional Brand. Each has one Talent and Demonstration Values. |
 | song, music_video, film | 146 | Includes 34 songs, 93 music videos and 19 films. |
-| proposed Projects | 5 | Dated 2027, with Open Roles, required Skills and a Budget. Demonstration Values. |
-| Total | 369 | 865 Project–Talent credits. |
+| Total | 354 | 855 Project–Talent credits. |
 
 The L6 API control that includes the Testul Poligraf compilation in the
 guest list now needs a history filter without `types: ["episode"]` to
@@ -164,7 +163,7 @@ which there is evidence. Use the producer's brief for the intended
 audience, Skills and Open Roles of a Project. A historical credit
 belongs in `projectTalents`.
 
-All 118 Talents have Audience Segments. 82 are without a Fee (36 hold demo Fees).
+All 118 Talents have Audience Segments. None has a Fee.
 Reach is the rounded public subscriber count of the Talent's own
 YouTube channel. It is populated for 106 Talents. Trend is populated for
 100 Talents with comparable observations of the same channel.
@@ -177,14 +176,13 @@ Talents currently have Persona populated (43 new Talents proposed for review).
 
 1. Talents, Divisions and Projects are real. Every Talent, Project and
    link between them (who was on which Project, in which Role) must be
-   checkable in public information. Never invent a public fact. Brands are
-   fictional: search every Brand name online; if it matches a real company,
-   change it. No images, voices or music in seed data. The team confirmed
+   checkable in public information. Never invent a public fact or a Brand.
+   No images, voices or music in seed data. The team confirmed
    permission for public Talent portraits on the Globe for this demo.
    Keep the assets and their source references separate from Active Data.
 2. Ids are lower case, prefix + short slug: `tal_george_tanase`.
-3. The Dataset must satisfy "What the Dataset must contain" in
-   `00-product/demo-script.md`. Write the real cast names into that file.
+3. The Dataset must answer the four scenarios of the January demo
+   (`00-product/demo-script.md`, first note).
 4. The Dataset must satisfy "Graph rules" in `01-architecture/data-model.md`:
    no orphans, one whole.
 5. Choose Talents so the group's real structure shows: producers shared
@@ -194,11 +192,7 @@ Talents currently have Persona populated (43 new Talents proposed for review).
    Platform to make a result look better.
 7. The music producer checks every public fact against its source before
    the event.
-8. Demonstration Values are allowed only for fields that are not public:
-   Fee, Budget, unavailability, Exclusivity, Restriction, proposed Projects,
-   and Brands with their campaigns. Which ones are used is an open item in
-   `PROJECT-BRIEF.md` section 7. The presentation says which values are
-   Demonstration Values.
+8. No Demonstration Values. A field that is not public stays empty.
 
 ## Done means
 
@@ -206,12 +200,11 @@ Talents currently have Persona populated (43 new Talents proposed for review).
 2. Every rule of `data-model.md` holds: unique names, existing ids, every
    `brand_campaign` has a Brand, every `episode` has a Parent Project, the
    Graph rules.
-3. The demo cast table in `demo-script.md` has real names.
-4. With automatic scoring the Engine returns B first, C second and E fourth for step 1,
-   and B then C with External Talents switched off. Every item in "What the Dataset
-   must contain" in the demo script holds.
+3. "Demonstration value" appears nowhere in `data/seed/`, and no Talent is
+   credited on an invented campaign.
+4. The four scenarios of the January demo give the expected answers.
 
-The cumulative export contains 865 Project credits, 506 Project–Platform links and 492 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
+The cumulative export contains 855 Project credits, 476 Project–Platform links and 492 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
 
 Talent gender is optional. Record only documented or confirmed values
 (female, male, non_binary). An unclassified Talent stays eligible for

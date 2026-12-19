@@ -37,21 +37,23 @@ which Fees and Exclusivity are hidden.
 
 **F1 Ask.** The user types a question in the Composer, in Romanian or
 English.
-Done means: the Query appears as Filter Chips, results are shown as cards,
+Done means: one sentence above the answer says what was understood, Filter
+Chips show what the sentence leaves out, results are shown as cards,
 no paragraph of AI text is shown in place of results, and if the AI fails
 or returns an invalid Query the user sees a message and the filters still
 work.
 
 **F2 Filters.** Every field of the Query can be set by hand. Common filters
 are always visible; the rest are behind "Filters".
-Done means: a filter set by the AI is shown as a Filter Chip even if it is
-one of the hidden filters; changing any filter recalculates results without
+Done means: a filter set by the AI is visible in the sentence, as a Filter
+Chip or behind "Applied filters ({n})", even if it is one of the hidden filters; changing any filter recalculates results without
 calling the AI.
 
 **F3 Start from anything.** The Anchor of a Query can be a Talent, a
 Project, a Brand, a Genre or an Audience Segment.
-Done means: each of the five Anchor types returns ranked results, both from
-a typed question and from the Anchor filter.
+Done means: each Anchor type that has records returns ranked results, both
+from a typed question and from the Anchor filter. A type without records
+(Brands, for now) is not offered.
 
 **F3a History.** Search without an Anchor, combine positive and negative criteria, count documented Projects in a period, and inspect supporting credits. Factual answers list all qualifying Talents in pages, without a score or Pitch. Pause on unverifiable criteria. Ranked groups can require different Talents for different Roles.
 Done means the same Query can be expressed in both languages and by hand.
@@ -61,8 +63,8 @@ Opportunity Score first. A card is one Talent (Result Type `people`) or a
 group of 2 or 3 Talents (Result Type `groups`), or an Open Project for one to three named Talents together (Result Type `projects`).
 Done means: each card shows the Talents, their Divisions, the External
 mark where it applies, the Roles they fit when the Anchor has Open Roles,
-the score, the Reason that sets it apart from the rest of the list, and
-the first Risk (`02-ui/screens/ask.md`).
+one or two sentences that name a real Project, and the first Risk
+(`02-ui/screens/ask.md`). The score is only in the card detail.
 
 **F5 Card detail.** Done means: the panel shows the score, all Reasons, the
 Connection Path, audience expansion, Persona, Risks, Unknowns and, when the
@@ -122,10 +124,10 @@ call.
 6. The interface is a dark studio console: premium, but every effect
    carries information. See `02-ui/design-system.md`.
 7. Talents and Projects are real and come only from public information.
-   Brands are fictional. The Globe may use permitted public Talent
+   There are no Brands until real ones are approved. The Globe may use permitted public Talent
    portraits from local assets for the demo. No other images, voices or music. A value that is not
-   public (for example a Fee) is empty or a Demonstration Value; the
-   presentation says so.
+   public (for example a Fee) is empty, and the answer says when a
+   question needed it. Open Role counts are estimates, labelled so.
 8. The answer to a question is cards. The only AI-written text on screen is
    the Pitch.
 9. Everything in the data is linked to something, and only Projects make a
@@ -166,9 +168,11 @@ Genres or Audience Segments.
 ## Ask outside the supported scope
 
 When the requested answer cannot be expressed as a search, explain the
-limit and show a supported question in the interface language. This includes
+limit and, where there is one, offer a search that works. This includes
 price lookups, popularity rankings, campaign plans and general conversation.
-A casting budget or a request for people for a campaign remains supported.
+A casting budget remains supported, and so does a request for people for a
+campaign that names a brand, an audience or a platform. Without any of them
+the app asks for one.
 Done means no search is run, including when a previous search is on screen.
 
 ## New Project for a Talent

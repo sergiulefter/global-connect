@@ -19,8 +19,8 @@ again.
    colours, and they appear only on data: a Talent's dot, sphere or portrait rim, a
    Globe marker, the light of the selection. Scores, bars, Risks,
    Unknowns, errors and buttons have no hue.
-3. **Light follows the selection.** The stage background, the glow of the
-   first card and the glow of the detail panel
+3. **Light follows the selection.** The stage background and the
+   glow of the detail panel
    take the Division colour of the first member of the active Opportunity.
    Active means: hovered, else pinned, else the first in the list.
 4. **Glass only on what floats:** header, result list, Composer dock,
@@ -54,8 +54,8 @@ interface (data source, version links).
 | Moving mesh background (`Backdrop`) | Behind everything | Its colour is the Division of the active Opportunity (rule 3), changing over 700 ms; neutral graphite on other screens. Its slow drift is ambient |
 | Glass | Floating panels (rule 4) | "This floats over the stage" |
 | Fading glass | Desktop card detail navigation | Use a solid panel surface behind the controls, continuing the Division glow. Below the buttons, fade the surface into a band of blurred content, then into clear content. Omit the divider and shadow. |
-| Glow from one corner | First card; detail panel | Division of the active Opportunity |
-| Score counting up | First card, detail panel | A new answer arrived |
+| Glow from one corner | Detail panel | Division of the active Opportunity |
+| Score counting up | Landing page only | The example has been replayed |
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Slight lift, tilt and soft reflection at the pointer | First Opportunity Card | The pointer is over the top result. Limit rotation to four degrees per axis and use the panel spring to follow the pointer and settle on exit. Disable for touch and reduced motion |
@@ -92,7 +92,7 @@ Define them once as theme values; never write a hex value in a component.
 | `text-on-light` | `#070709` | Text on the primary button |
 | `mark` | `rgb(246 246 245 / .08)` | Changed values (Edit), selected rows |
 | `glass` | `rgb(13 13 16 / .86)`, blur 22 px, saturate 140% | List, header, dock |
-| `glass-strong` | `rgb(20 20 24 / .94)`, same blur | Popovers, side panels, first card |
+| `glass-strong` | `rgb(20 20 24 / .94)`, same blur | Popovers, side panels |
 | `meter-track` / `meter-fill` | `rgb(255 255 255 / .09)` / `#c7c7cb` | Score and Reason bars |
 | `division-1` … `division-6` | `#5694ff`, `#ebb244`, `#ff6242`, `#45c58f`, `#c08bff`, `#ff7eb6` | Division colours |
 
@@ -121,7 +121,7 @@ three weights may replace it, if the type scale and rule 7 still hold.
 | `md` | 17 / 24 | Composer and Edit Box text, card names |
 | `lg` | 20 / 26 | Section and panel titles |
 | `xl` | 28 / 32 | Page titles, the answer line |
-| `2xl` | 44 / 44 | Score number on the first card and in the detail panel |
+| `2xl` | 44 / 44 | Titles and the score on the landing page |
 
 On the public landing page only, enlarge the same steps for reading at a
 distance. Use 14 / 19, 16 / 23, 18 / 25, 22 / 28, 30 / 34 and 48 / 49
@@ -176,8 +176,8 @@ on hover.
 - **Pages:** one column, at most 1120 px, centred, on the Backdrop; their
   content sits in glass panels.
 - The Ask screen takes the typing habit of a chat and nothing else from
-  it: no bubbles, no avatars, no scrolling conversation. The answer is
-  cards.
+  it: no bubbles, no avatars. Earlier answers stay above the current one
+  (`screens/ask.md`). The answer is cards.
 - Touch targets at least 44 px high.
 
 ## Components (one file each, in `src/components/`)
@@ -199,7 +199,6 @@ on hover.
 | ProgressLine | Both fields show a short, localized status beside the sweep. Announce the status once to screen readers |
 | FilterChip | `raised` pill, label + value + remove button |
 | OpportunityCard | See `screens/ask.md` |
-| FirstCardSurface | Fixed hover area around the first card. Apply perspective to the card surface inside it. |
 | ScoreMark | The score number with a thin `meter` bar below, filled to the score |
 | Globe | Canvas projection, labels, catalogue key and camera controls in `disc.md` |
 | AnchorPreview | A stable summary of key facts beside the title with a chevron. Open a strong glass popover on the stage or a flat inline section below the answer line on smaller screens. See `screens/ask.md`. |

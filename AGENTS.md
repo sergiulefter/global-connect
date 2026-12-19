@@ -53,9 +53,9 @@ If two docs disagree, stop and tell the human. Do not pick one.
     `docs/02-ui/design-system.md` lists them. No sparkle icons, emoji or
     chat bubbles. The answer to a question is cards, not text.
 12. Data rules (`docs/03-data/dataset-template.md`): Talents and Projects are
-    real and come only from public information; Brands are fictional; only permitted demo portraits
-    in `public/assets/talents/` on the Globe, no other images, voices or music; a value that is not public is empty or
-    a Demonstration Value, never presented as fact.
+    real and come only from public information; the Dataset has no Brands until real ones are approved; only permitted demo portraits
+    in `public/assets/talents/` on the Globe, no other images, voices or music; a value that is not public is empty. An Open Role count is an estimate
+    and is labelled so on screen.
 13. Never commit `.env.local` or any key.
 14. Do not build anything listed under "Out of scope" in `product.md`.
 15. Never store a value that can be calculated from Active Data (see

@@ -22,7 +22,7 @@ previous/next controls in the fixed header of the full-screen sheet (`Panel`).
    no separator and no name shown twice; when a unit is wider than the
    panel, the Division is cut with "…" first, never the name. Each name links to its page. With an Anchor, one line
    above: "For {anchor name}", linking to the Anchor's page when it has one.
-2. **ScoreMark** in `2xl`, counting up when the panel opens, with the label
+2. **ScoreMark**, small (`base`), without counting up, with the label
    "Potrivire cu criteriile tale" / "Fit with your criteria".
 3. **How they are connected**, drawn as a metro line: one vertical line
    per Connection Path, with a station per Talent. No boxes and no circles
@@ -78,15 +78,16 @@ previous/next controls in the fixed header of the full-screen sheet (`Panel`).
 9. **Risks.** One `risk` Notice per Risk. Hidden when there are none.
 10. **Not known.** One `unknown` Notice per Unknown. Hidden when none.
 
-Fee is shown inside the `over_budget` Risk sentence, as the estimate on
-the Opportunity Card (`ask.md`) and on the Talent's page.
+Fee is shown inside the `over_budget` Risk sentence and on the Talent's
+page.
 
 The detail is lit from the top in the
 Division colour of its first member.
 
 ## Behaviour
 
-- Opens from a card and pins its Opportunity, resetting the panel scroll to
+- Opens from a card and shows its Opportunity, without selecting it for the
+  next question, resetting the panel scroll to
   the top; while it is open, the Globe shows this Opportunity in focus mode
   whatever the pointer hovers, and clicking another ranked portrait or using
   previous/next (or Left/Right arrow keys) steps to that Opportunity.

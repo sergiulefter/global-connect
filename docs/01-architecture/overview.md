@@ -40,7 +40,7 @@ never blocks the Interface.
    inputs. It reuses a completed Interpret answer only when
    `INTERPRET_RESPONSE_CACHE=true` (`ai.md`, Job 1). Otherwise
    the Model client calls the Model Provider and validates the JSON.
-   The API returns a Query and warnings.
+   The API returns a Query, warnings, `notApplied` and `nearest`.
 3. Interface puts the Query into the filters (Filter Chips).
 4. Continue with Flow 2. The answer on screen is cards, never model text.
 

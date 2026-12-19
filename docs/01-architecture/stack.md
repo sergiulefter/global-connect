@@ -155,6 +155,9 @@ Compare the previous approved Dataset, incoming Dataset and Store when a
 baseline is supplied. Preserve local changes and withdrawals. Flag incoming
 corrections, possible withdrawals and conflicts for separate review.
 Never restore a removed record or infer a deletion from a missing row.
+A Dataset that removes or corrects records goes into a new empty Store with
+`db:push` and `db:seed`. The team lead or the owner switches `DATABASE_URL`
+and keeps the previous Store as the backup. Proposals stay in the old one.
 A conflict rolls back the transaction. Test fixtures can live alongside
 Engine tests. Never ship model evaluation answers in runtime code.
 
