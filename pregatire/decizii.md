@@ -287,4 +287,4 @@ altceva („au cântat împreună” devine „au mai lucrat împreună”, „n
 
 **Niciunul dintre cele 4 scenarii nu depinde de ele.**
 
-**Ce se blochează.** Doar ștergerea celor două fișiere. Restul curățeniei merge înainte.
+**Ce se blochează.** Doar ștergerea celor două fișiere. Restul regulilor dinainte de model sunt deja șterse.

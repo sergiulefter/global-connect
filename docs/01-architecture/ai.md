@@ -179,19 +179,18 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
-An explicit Best Of lookup can show a unique reviewed compilation for
-the named series. For a shared episode request, pause with
-`missing_episode` if the named Talent has no individual episode credit.
+The model writes a Best Of as its own Project. A shared episode request with
+no individual episode credit for the named Talent gives an empty list.
 Pitch may use series rosters as background only. Omit guest summaries and
 compilations from its selected work and direct evidence. A question about
 guests in multiple episodes requires the guest Role on each counted episode.
 Omit series that exclude a participant as a returning guest from possible
 Pitch destinations. Retry proposals to place them back on that show.
 
-For an unambiguous music video title, a joint director and producer lookup
-requires both credits. Ambiguous titles need clarification. Flag explicit
-requests for replacing a selected member, unsupported
-pair comparisons, writing credits or commercial confirmation. An explicit
+For a question about who directed a video and who produced its song, the
+model writes both Roles on the video. It refuses, with a reason, requests to
+replace a selected member, unsupported pair comparisons, writing credits or
+commercial confirmation. An explicit
 same-episode request that exceeds the documented guest openings receives a
 capacity warning. Set simultaneous for explicit participation together or
 a request for documented openings, including on refinements. Clear it for
@@ -202,8 +201,8 @@ alternatives that cannot share the listed places or have no compatible Role.
 Check explicit Project and Brand names, count operators, year boundaries,
 exclusions and contradictory mandatory conditions against the returned Query.
 Validate collaborator and Talent filter ids against names in the question or the
-current search. Explicit subset requests such as “Dintre ei” refine factual
-results. A date narrowing a single collaboration applies to the same credit,
+current search. The model writes a request about the people on screen
+(“Dintre ei”) as a refinement with the whole changed condition. A date narrowing a single collaboration applies to the same credit,
 keeping both participants’ roles.
 
 For facts or historical criteria, including requirements on ranked searches, report missing evidence in unverified and pause the search. Keep the other filters when refining. An unknown name cannot silently drop a requirement. Explicit exclusions may remain warnings. Only future casting uses the following stand-in rules.
@@ -546,10 +545,11 @@ The model writes a request for Project titles, counts or a relationship as
 subjects when refining a Project list by year or kind. A name that fits
 several Talents is refused with `clarify` before the model call.
 
-The server does not read phrases of the question to refuse, rewrite or
-answer it without the model. It checks the model's answer against the data:
+The server does not read phrases of the question to answer it or refuse it
+before the model call. It checks the model's answer against the data:
 ids that exist, names that are in the question, a numbered episode, the same
-people after a retry. Two exceptions remain until decision D9
+people after a retry. Some corrections of the model's answer still read the
+question (films, rosters, counts, group sizes). Two exceptions remain until decision D9
 (`pregatire/decizii.md`): `pairHistory` and `connectionPreference`, which the
 model may not write.
 

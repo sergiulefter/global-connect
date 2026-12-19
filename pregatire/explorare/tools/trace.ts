@@ -15,15 +15,10 @@ import { interpret, currentSearchFields } from "../../../src/server/ai/interpret
 import { interpretSystemMessage } from "../../../src/server/ai/interpretPrompt";
 import { createModelClient } from "../../../src/server/ai/modelClient";
 import { pairQuestion } from "../../../src/server/ai/interpretPairs";
-import { projectFactQuestion } from "../../../src/server/ai/interpretProjectFacts";
-import { checkScope, namedPlacement, outsideScope } from "../../../src/server/ai/interpretScope";
-import { episodeQuestion } from "../../../src/server/ai/interpretEpisodes";
-import { sameEpisodeLimit, unsupportedRequest } from "../../../src/server/ai/interpretSafeguards";
-import { excludeFromSearch } from "../../../src/server/ai/interpretExclusions";
+import { checkScope } from "../../../src/server/ai/interpretScope";
+import { sameEpisodeLimit } from "../../../src/server/ai/interpretSafeguards";
 import { talentMentions } from "../../../src/server/ai/interpretNames";
 import { splitPreference } from "../../../src/server/ai/interpretPreference";
-import { newExperienceQuestion } from "../../../src/server/ai/interpretConditions";
-import { missingNibiruCampaign, standaloneCampaign } from "../../../src/server/ai/interpretEvidence";
 import { answerQuery } from "../../../src/app/api/opportunities/answer";
 import { followUp } from "../../../src/components/followUp";
 import { today } from "../../../src/server/today";
@@ -66,21 +61,12 @@ const client = createModelClient({
 });
 
 // Aceeași ordine ca interpretCasting() din src/server/ai/interpret.ts. Dacă acolo se schimbă, schimbă și aici.
-function preModelRoute(question: string, data: ActiveData, current: Query | undefined, date: string): string | null {
+function preModelRoute(question: string, data: ActiveData, current: Query | undefined): string | null {
   const split = splitPreference(question);
   if (!split.question && split.preference) return "splitPreference(doar preferință)";
   const q = split.question;
   if (talentMentions(q, data).ambiguous) return "talentMentions.ambiguous -> refusal(clarify)";
-  let cur = current;
-  if (cur && newExperienceQuestion(q, cur)) cur = undefined;
-  if (cur && excludeFromSearch(q, data, cur)) return "excludeFromSearch";
-  if (pairQuestion(q, data, cur)) return "pairQuestion";
-  if (projectFactQuestion(q, data, cur?.projectFacts)) return "projectFactQuestion";
-  if (outsideScope(q)) return "outsideScope";
-  if (namedPlacement(q, data)) return "namedPlacement";
-  if (episodeQuestion(q, data)) return "episodeQuestion";
-  if (unsupportedRequest(q, data)) return "unsupportedRequest";
-  if (!cur && missingNibiruCampaign(q, data, date) && standaloneCampaign(q)) return "missingNibiruCampaign+standalone";
+  if (pairQuestion(q, data, current)) return "pairQuestion";
   return null;
 }
 
@@ -136,7 +122,7 @@ async function main() {
         const f = followUp(question, shown, null, meta);
         if (f) { out.clientFollowUp = f.kind; console.log(JSON.stringify(out, null, 1)); continue; }
       }
-      out.preModelRoute = preModelRoute(question, data, current, date);
+      out.preModelRoute = preModelRoute(question, data, current);
       if (!out.preModelRoute && flag("--no-model")) { out.note = "ar merge la model"; console.log(JSON.stringify(out, null, 1)); continue; }
       const t = performance.now();
       let model: unknown;
