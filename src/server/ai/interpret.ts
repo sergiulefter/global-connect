@@ -1,6 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
 import { filmCriteria } from "./interpretFilm";
-import { excludeFromSearch } from "./interpretExclusions";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { projectFactQuestion } from "./interpretProjectFacts";
@@ -417,8 +416,6 @@ async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretResult> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
-  const exclusion = current && excludeFromSearch(question, data, current);
-  if (exclusion) return exclusion;
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
   const history = projectFactQuestion(question, data, current?.projectFacts);

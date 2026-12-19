@@ -11,14 +11,10 @@ const current = fillQueryDefaults({ anchorType: "talent", anchorId: "tal_delia",
 });
 it.each(["Fără externi, SICKOTOY și Connect R", "Among them, exclude externals, Alex Cotoi and ConnectR"])(
   "preserves the full search for %s", async (text) => {
-    const answer = await interpret(text, data, TODAY, fakeModel().callModel, undefined, current);
-    expect(answer.query).toEqual({ ...current, includeExternal: false,
-      excludeTalentIds: ["tal_inna", "tal_sickotoy", "tal_connect_r"] });
+    const changes = { includeExternal: false, excludeTalentIds: ["tal_inna", "tal_sickotoy", "tal_connect_r"] };
+    const answer = await interpret(text, data, TODAY, fakeModel({ mode: "refine", ...changes }).callModel, undefined, current);
+    expect(answer.query).toEqual({ ...current, ...changes });
   });
-it.each(["Except Delia", "Fără INNA și Cineva Necunoscut"])("does not partially apply %s", async (text) => {
-  const result = await interpret(text, data, TODAY, fakeModel().callModel, undefined, current);
-  expect(result.query.unverified).toEqual([text]);
-});
 it("resolves aliases in relationship searches and asks for clarification on a collision", async () => {
   const text = "Who connects SICKOTOY and INNA?";
   const ask = (snapshot: typeof data) => interpret(text, snapshot, TODAY, fakeModel().callModel);
