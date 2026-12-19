@@ -1,5 +1,5 @@
 import { runEngine } from "../../engine/engine";
-import { namedTalents, talentMentions, talentReferences } from "./interpretNames";
+import { talentMentions, talentReferences } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import { NEAREST_MAX, type InterpretResult, type ScopeReason } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
@@ -79,47 +79,6 @@ export function bareCampaignBrief(query: Query, unknownNames: string[], unknownS
 
 export function mentionedTalents(text: string, data: ActiveData) {
   return talentMentions(text, data).ids;
-}
-
-// Only a complete, bare list can skip the model. Leave periods, filters
-// and references to other collaborators to the full interpretation.
-export function namedPlacement(question: string, data: ActiveData): InterpretResult | undefined {
-  const text = plain(question).replace(/[?!.]+$/, "").trim();
-  const subject = /^(?:(?:in|pe) ce proiecte? (?:s-ar potrivi|ar merge|ar putea intra)|unde s-ar potrivi|(?:which|what) projects? (?:would|could) suit) (.+)$/.exec(text)?.[1]
-    ?? /^(?:where would|(?:which|what) projects? (?:could|can|would)) (.+?) (?:fit|join)(?: together)?$/.exec(text)?.[1];
-  if (!subject) return;
-  const parts = subject.replace(/ (?:impreuna|together)$/, "").split(/\s*,\s*(?:(?:si|and) )?| (?:si|and|&) /);
-  if (parts.length < 2) return;
-  const ids = parts.map((part) => {
-    const found = namedTalents(part, data);
-    return found.length === 1 ? found[0].id : null;
-  });
-  if (ids.some((id) => !id)) {
-    if (/\b(?:luna|anul|next|this|pentru|in|cu|fara|with|without|as|ca|for|care|who|from|din|buget|budget)\b|\d{4}/.test(subject)) return;
-    return refusal(question, "one_talent");
-  }
-  const [anchorId, ...additionalTalentIds] = ids.filter((id) => id !== null);
-  if (ids.length > 3 || new Set(ids).size !== ids.length) return refusal(question, "one_talent");
-  const simultaneous = /\b(?:impreuna|together)\b/.test(text);
-  return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds, simultaneous }), warnings: [] };
-}
-
-/** Only unambiguous tasks skip the model. A casting budget remains valid. */
-export function outsideScope(question: string, data: ActiveData, today: string) {
-  const text = plain(question);
-  if (/^(?:vreau|caut|as vrea|i want|find me) (?:un proiect (?:cu|pentru)|a project (?:with|for)) [\p{L} '’-]+[.?!]*$/u.test(text)) {
-    return refusal(question, "one_talent");
-  }
-  const price = /\b(?:cat costa|cat cere|(?:cat|care) (?:e|este) (?:pretul|onorariul|tariful)|how much (?:does|would|is)|what(?:'s| is) (?:the )?price)\b/;
-  const plan = /\b(?:(?:campaign|marketing) plan|plan (?:de |pentru o )?(?:campanie|marketing))\b/;
-  const popularity = /\b(?:most popular|most followers|(?:cel|cea) mai popular[a]?|cei mai multi urmaritori)\b/;
-  const conversation = /^(?:(?:salut|buna|hello|hi|hey)[!,.? ]*)?(?:ce (?:mai faci|poti (?:sa )?faci)|what can you do|how are you)?[!,.? ]*$/;
-  const reason: ScopeReason | undefined = price.test(text) ? "price"
-    : plan.test(text) ? "plan"
-    : popularity.test(text) ? "popularity"
-    : conversation.test(text) && /[a-z]/.test(text) ? "chat"
-    : undefined;
-  if (reason) return refusal(question, reason, nearestQueries(question, reason, data, today));
 }
 
 /** Check the subject and direction independently of a well-formed model answer. */

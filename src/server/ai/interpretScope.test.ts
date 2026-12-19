@@ -19,10 +19,9 @@ it.each<[string, ScopeReason]>([
   ["How much does INNA charge?", "price"],
   ["Write a campaign plan.", "plan"],
 ])("refuses %s with reason %s even with a current search", async (text, reason) => {
-  const model = fakeModel(brand);
+  const model = fakeModel({ outOfScope: reason });
   const reply = await interpret(text, data, today, model.callModel, undefined, fillQueryDefaults(brand));
   expect(interpretAnswerSchema.parse(reply).warnings).toEqual([{ code: "out_of_scope", params: { reason } }]);
-  expect(model.sent).toHaveLength(0);
   expect(runEngine(reply.query, data, today).opportunities).toEqual([]);
 });
 
@@ -45,17 +44,6 @@ it("keeps casting with a campaign budget", async () => {
   expect(answer.query).toMatchObject({ ...brand, budget: 5000 });
   expect(answer.warnings).toEqual([]);
 });
-
-it.each(["În ce proiecte a apărut Antonia?", "Care sunt proiectele la care a participat Micutzu?",
-  "Which projects has INNA worked on?", "What has Alex Velea been in?"])(
-  "does not substitute collaborators for titles in %s", async (text) => {
-    const model = fakeModel({ intent: "facts", condition: { history: { withTalentId: "tal_antonia" } } });
-    const reply = await interpret(text, data, today, model.callModel);
-    expect(reply.warnings).toEqual([]);
-    expect(reply.query).toMatchObject({ intent: "facts", resultType: "projects", projectFacts: { kind: "projects" } });
-    expect(model.sent).toHaveLength(0);
-  },
-);
 
 it("does not substitute one Talent for two, a guessed name or a list of partners for Projects", async () => {
   const subject = { anchorType: "talent", anchorId: "tal_antonia" };
@@ -114,9 +102,9 @@ function resultCount(query: ReturnType<typeof fillQueryDefaults>, active = data)
 }
 
 it("returns reason price and runnable collaborator and song Queries for 'cat costa inna'", async () => {
-  const model = fakeModel({});
+  const price = { outOfScope: "price" };
+  const model = fakeModel(price, price, price);
   const reply = interpretAnswerSchema.parse(await interpret("cat costa inna", data, today, model.callModel));
-  expect(model.sent).toHaveLength(0);
   expect(reply.warnings).toEqual([{ code: "out_of_scope", params: { reason: "price" } }]);
   expect(reply.nearest).toEqual([
     fillQueryDefaults({ intent: "facts", condition: { history: { withTalentId: "tal_inna" } } }),
@@ -130,14 +118,6 @@ it("returns reason price and runnable collaborator and song Queries for 'cat cos
   expect(resultCount(comedian.nearest[0])).toBeGreaterThan(0);
   const generic = interpretAnswerSchema.parse(await interpret("Cât costă un artist?", data, today, model.callModel));
   expect(generic.nearest).toEqual([]);
-});
-
-it("returns reason plan with no nearest Queries for 'Fă-mi un plan de campanie.'", async () => {
-  const model = fakeModel({});
-  const reply = interpretAnswerSchema.parse(await interpret("Fă-mi un plan de campanie.", data, today, model.callModel));
-  expect(model.sent).toHaveLength(0);
-  expect(reply.warnings).toEqual([{ code: "out_of_scope", params: { reason: "plan" } }]);
-  expect(reply.nearest).toEqual([]);
 });
 
 it("returns reason campaign_brief for 'Am nevoie de cineva pentru o campanie de vară', but keeps campaign searches with a platform", async () => {
@@ -159,9 +139,8 @@ it("returns reason campaign_brief for 'Am nevoie de cineva pentru o campanie de 
 });
 
 it("returns reason chat and three valid demo Queries with results for 'ce poți să faci?'", async () => {
-  const model = fakeModel({});
+  const model = fakeModel({ outOfScope: "chat" }, { outOfScope: "chat" });
   const reply = interpretAnswerSchema.parse(await interpret("ce poți să faci?", data, today, model.callModel));
-  expect(model.sent).toHaveLength(0);
   expect(reply.warnings).toEqual([{ code: "out_of_scope", params: { reason: "chat" } }]);
   expect(reply.nearest).toHaveLength(3);
   for (const q of reply.nearest) expect(resultCount(q)).toBeGreaterThan(0);

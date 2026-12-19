@@ -1,31 +1,9 @@
-import { missingCampaignHistory } from "../../engine/conditions";
-import { indexData } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
 import type { Query } from "../../shared/query";
 
 export const plain = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
     .replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, " ").trim();
-
-// Only short, unambiguous single questions can skip Interpret. Mixed requests
-// and refinements need their other fields and the model's new/refine decision.
-const standalone = /^(?:cine (?:nu )?a (?:facut|avut|promovat|derulat) (?:o )?campani(?:e|i|a) (?:pentru )?nibiru|who (?:has )?(?:never )?(?:worked on|appeared in|did|ran) (?:a |the )?(?:nibiru campaigns?|campaigns? for nibiru))[?.!]*$/;
-
-export function standaloneCampaign(question: string) {
-  return standalone.test(plain(question));
-}
-
-// Require a historical predicate governing the campaign itself. "Appeared
-// at NIBIRU and worked on a campaign" has two independent scopes.
-export function missingNibiruCampaign(question: string, data: ActiveData, today: string) {
-  const text = plain(question);
-  if (!/\b(?:worked on|appeared in|did|ran|done|history of|facut|avut|promovat|derulat|aparut in|fost in|apare in|istoric de) (?:a |the |o |vreo |any )?(?:nibiru campaigns?|campaigns? for nibiru|campani\w* (?:pentru |la )?nibiru)\b/.test(text)) return false;
-  const project = data.projects.find((p) => plain(p.title) === "nibiru");
-  if (!project) return true;
-  return missingCampaignHistory(
-    { history: { projectId: project.id, types: ["brand_campaign"] } }, indexData(data, today),
-  );
-}
 
 /** Unknown requirements block both intents. Only an explicit exclusion
  * or a future casting subject can safely remain just a warning. */

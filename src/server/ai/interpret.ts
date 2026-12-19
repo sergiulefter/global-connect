@@ -1,11 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
 import { filmCriteria } from "./interpretFilm";
-import { excludeFromSearch } from "./interpretExclusions";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
-import { projectFactQuestion } from "./interpretProjectFacts";
 import { splitPreference } from "./interpretPreference";
-import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
+import { episodeGuestRole } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import { queryConditions, leaves, type Condition } from "../../shared/condition";
@@ -17,15 +15,14 @@ import {
   type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields,
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
-import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
-import { individualCasting, narrowHistory, newExperienceQuestion, podcastAbsence, programmeRoster, separateHistory, skillQuestion, widensSubset, withoutPodcastGenre } from "./interpretConditions";
+import { individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
-  hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
+  hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { bareCampaignBrief, checkScope, historyIdentityProblems, namedPlacement, nearestQueries, normalizeCasting, projectParticipation, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, projectParticipation, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
-import { constraintProblems, sameEpisodeLimit, titles, unsupportedRequest } from "./interpretSafeguards";
+import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
 import { AiError, type callModel } from "./modelClient";
 import { jsonTextOf } from "./modelOutput";
@@ -35,7 +32,8 @@ import { jsonTextOf } from "./modelOutput";
 // here, and the Engine alone chooses Talents.
 
 /** The reasons the model may give for a question it cannot turn into a Query. The server finds the others. */
-const modelReasonSchema = scopeReasonSchema.extract(["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief"]);
+const modelReasonSchema = scopeReasonSchema.extract(["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief",
+  "missing_credits", "pair_history", "feasibility"]);
 
 /** A fact request as the model writes it. `factRequest` settles the combinations its kind does not take. */
 const modelFactsSchema = projectFactFields.extend({
@@ -51,13 +49,11 @@ const modelFactsSchema = projectFactFields.extend({
  * whether the question refines it.
  */
 const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
-  // The model sometimes writes this shorthand instead of a negated criterion.
-  // Never let it through to the Query or infer a type exclusion from a credit.
-  excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
   projectFacts: modelFactsSchema.optional(),
   excludeGenreIds: z.array(idSchema).optional(),
   notApplied: z.array(z.string().trim().min(1)).optional(),
   outOfScope: z.union([z.boolean(), modelReasonSchema]).optional(),
+  genderWord: z.string().trim().min(1).optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
@@ -156,8 +152,6 @@ export function sameRequest(question: string, data: ActiveData) {
   };
 }
 
-const genderWords = /\b(?:artist[ae]|artistele|cantareat[ae]|cantarete(?:le)?|actrit[ae]|actritele|femei(?:e|le|a)?|fete(?:le)?|barbat(?:i|ii|ul)?|baieti(?:i)?|influencerit[ae]|prezentatoare(?:le)?|wom[ae]n|m[ae]n|females?|males?|girls?|boys?)\b/;
-
 /** The words of the question no field expresses, as the question has them. What pauses the search is in `unverified`. */
 function saidAndNotApplied(question: string, phrases: string[], unverified: string[]) {
   const text = plain(question);
@@ -226,12 +220,11 @@ export function interpretUserMessage(question: string, current?: Query): string 
  * question" are part of it, so an answer that breaks one goes back to the
  * model once, with the rule that failed.
  */
-export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
+export function interpretedSchema(data: ActiveData, question: string, current?: Query, today?: string) {
   const text = plain(question);
-  const partner = performancePartner(text, data);
-  return z.preprocess((answer) => withoutPodcastGenre(question, answer), modelOutputSchema).transform((output, ctx): Interpreted => {
+  return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
     const {
-      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, unknownNames: written = [], unknownStart, mode: writtenMode, ...rest
+      outOfScope, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
     } = output;
     // A name with a typing slip is not unknown when the answer already uses its Talent.
     const used = [rest.anchorId, ...(rest.additionalTalentIds ?? []), ...(rest.excludeTalentIds ?? []), projectFacts?.talentId, projectFacts?.withTalentId,
@@ -241,13 +234,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const refused = (reason?: ScopeReason): Interpreted => (
       { outOfScope: true, ...(reason && { reason }), query: pausedQuery(question), unknownNames: [], unknownStart: null });
     const empty = !reported.length && !unknownStart && !Object.keys(fields).length && !excludeGenreIds.length && !projectFacts;
-    if (outOfScope || (writtenMode !== "refine" && empty)) {
+    if (outOfScope || (mode !== "refine" && empty)) {
       // Only an idea on screen has a box for its style.
       if (outOfScope === "idea_request" && current?.resultType !== "ideas") return refused("clarify");
       return refused(typeof outOfScope === "string" ? outOfScope : undefined);
     }
-    const subset = current?.intent === "facts" && !current.projectFacts && /^(?:doar dintre|din lista (?:asta|aceasta)|from (?:this|that) list|only among them|dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
-    const mode = subset ? "refine" : writtenMode;
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
     if (current !== undefined && !current.projectFacts && mode === undefined) {
       problem("mode: the message gives a current search; write mode new or refine");
@@ -262,24 +253,17 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (projectFacts) fields = factFields(fields, factRequest(projectFacts, data));
     const previous = mode === "refine" && !projectFacts ? current : undefined;
 
-    // A model guess must never introduce a personal attribute filter. The
-    // question asks for it in words, or the current search already has it.
+    // A model guess must never introduce a personal attribute filter. The model
+    // shows the word of the question that asks for it, outside any name, or the
+    // current search already has it.
     const gendered = (c: Condition) => leaves(c).some((leaf) => "field" in leaf && leaf.field === "gender");
-    if (!genderWords.test(text) && !(previous?.condition && gendered(previous.condition)) && queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
+    const said = genderWord && hasWords(text, plain(genderWord)) && hasWords(talentMentions(question, data).rest, plain(genderWord));
+    if (!said && !(previous?.condition && gendered(previous.condition)) && queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
       .some(gendered)) {
-      problem("gender: never infer a gender criterion");
+      problem("gender: never infer a gender criterion. Write it only with genderWord, the exact word of the question that asks for it");
       return z.NEVER;
     }
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") return refused();
-    if (excludeTalentTypes) {
-      if (!/\b(?:(?:exclude|excluding|without) producers|(?:fara|exclude) producatori(?:i)?)\b/.test(text)) {
-        problem("excludeTalentTypes: use a negated talentTypes condition only for an explicitly excluded Talent type");
-        return z.NEVER;
-      }
-      const excluded: Condition = { not: { field: "talentTypes", value: excludeTalentTypes[0] } };
-      const kept = fields.condition === undefined ? previous?.condition : fields.condition;
-      fields.condition = kept ? { and: [excluded, kept] } : excluded;
-    }
     // One described person is a filter, not a position of a group.
     if (fields.resultType === "people" && fields.positions?.length === 1) {
       fields.condition = fields.condition ? { and: [fields.condition, fields.positions[0]] } : fields.positions[0];
@@ -292,12 +276,9 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (individualCasting(question, fields)) fields.resultType = "people";
       if (skillQuestion(text, fields)) fields.intent = "facts";
       normalizeCasting(question, fields);
-      historicalCredits(text, fields, partner);
       programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
-    const podcast = projectFacts ? "none" : podcastAbsence(question, fields, data);
-    if (podcast === "unclear") return refused("clarify");
     filmCriteria(text, fields, data);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
@@ -323,15 +304,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const unknownNames = [...new Set([...reported, ...recovered])];
     if (history) fields.condition = history.condition ?? previous?.condition ?? null;
-    if (subset && previous?.condition && !history?.campaign && !recovered.length) {
-      if (fields.condition === null) {
-        problem("condition: keep the current search when narrowing the results");
-        return z.NEVER;
-      }
-      if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
-    }
     // The model cannot repeat a gender filter when adding another condition.
-    if (!subset && previous?.condition && fields.condition && gendered(previous.condition) && !gendered(fields.condition)) {
+    if (previous?.condition && fields.condition && gendered(previous.condition) && !gendered(fields.condition)) {
       fields.condition = { and: [previous.condition, fields.condition] };
     }
     projectParticipation(question, fields, previous);
@@ -352,7 +326,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     for (const name of missing) {
       if (![...paused].some((phrase) => hasWords(plain(phrase), plain(name)))) paused.add(name);
     }
-    if (missingCampaign && ![...paused].some((phrase) => /nibiru/i.test(phrase))) paused.add(question);
     if ((history?.campaign || unavailable.some((check) => check.campaign)) && !paused.size) paused.add(question);
     if (paused.size) asked.unverified = [...paused];
     // An unresolved name occasionally becomes a bare EXISTS. Do not retain
@@ -369,15 +342,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
       return z.NEVER;
     }
-    if (subset && previous && widensSubset(previous, complete.data)) {
-      problem("mode: a subset must preserve all existing filters and exclusions. Write only fields that narrow the results.");
-      return z.NEVER;
-    }
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
       ...(complete.data.projectFacts ? factProblems(question, complete.data.projectFacts, data, current) : []),
       ...constraintProblems(question, complete.data, data, previous),
-      ...(!previous && !complete.data.unverified.length ? historyProblems(text, complete.data, partner) : []),
       ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
       ...unknownStartProblems(unknownStart, unknownNames, complete.data),
@@ -388,8 +356,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     // What became a direction for the Pitch of an idea is applied.
     const lost = saidAndNotApplied(question, notApplied, complete.data.unverified)
-      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length)
-      .filter((phrase) => podcast !== "applied" || !/podcast/i.test(phrase));
+      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length);
     // The same search again is no answer to a question that asked for a change.
     if (empty && !lost.length && previous && isDeepStrictEqual(complete.data, previous)) return refused("clarify");
     // A stand-in for an unknown historical subject must not survive when
@@ -431,20 +398,8 @@ async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretResult> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
-  if (current && newExperienceQuestion(question, current)) current = undefined;
-  const exclusion = current && excludeFromSearch(question, data, current);
-  if (exclusion) return exclusion;
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
-  const history = projectFactQuestion(question, data, current?.projectFacts);
-  if (history) return history;
-  const direct = outsideScope(question, data, today) ?? namedPlacement(question, data) ??
-    episodeQuestion(question, data) ?? unsupportedRequest(question, data);
-  if (direct) return direct;
-  const missingCampaign = missingNibiruCampaign(question, data, today);
-  if (!current && missingCampaign && standaloneCampaign(question)) {
-    return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
-  }
   const read = await call({
     job: "interpret",
     system,
@@ -452,7 +407,7 @@ async function interpretCasting(
     // Keep the preference in the cache key and in refinements. The model
     // sees only the fields it can write.
     user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
-    schema: interpretedSchema(data, question, current, missingCampaign, today),
+    schema: interpretedSchema(data, question, current, today),
   }).catch((error: unknown) => {
     // Two answers that cannot be used mean the question was not understood.
     if (error instanceof AiError && error.code === "ai_invalid_output") return null;

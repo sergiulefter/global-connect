@@ -62,7 +62,7 @@ it("can exclude a named Talent for one position without excluding them from the 
 
 it("retains the unrelated position on a paused history request and validates IDs inside positions", () => {
   const text = "Find a singer and a producer with a NIBIRU campaign.";
-  const schema = interpretedSchema(data, text, undefined, false, date);
+  const schema = interpretedSchema(data, text, undefined, date);
   const positions = [sing, { and: [{ field: "talentTypes", value: "producer" },
     { history: { projectId: "prj_nibiru", types: ["brand_campaign"] } }] }];
   const { query } = schema.parse({ ...pair, positions });

@@ -126,7 +126,10 @@ Output from the model: any subset of the Query fields, plus `unknownNames`
 it starts from one), plus `mode` (`new` or `refine`) when a current search
 was given, plus `notApplied` (below), plus `excludeGenreIds` (Genres the
 question rules out; the server turns each into a negated `genreIds`
-condition and keeps the conditions already there). The model may write
+condition and keeps the conditions already there), plus `genderWord` (the
+word of the question that asks for a gender). Inside a history test the
+model may write the podcast/interview Genre as `genreIds`; the server turns
+it into the podcasts of the catalogue. The model may write
 `projectFacts`. It may not write `pairHistory`, `connectionPreference`,
 `nonMusic` or `ideaConstraints`: the server sets those.
 
@@ -176,19 +179,18 @@ validation failure (step 5 of the client).
 
 ### A name the data does not have
 
-An explicit Best Of lookup can show a unique reviewed compilation for
-the named series. For a shared episode request, pause with
-`missing_episode` if the named Talent has no individual episode credit.
+The model writes a Best Of as its own Project. A shared episode request with
+no individual episode credit for the named Talent gives an empty list.
 Pitch may use series rosters as background only. Omit guest summaries and
 compilations from its selected work and direct evidence. A question about
 guests in multiple episodes requires the guest Role on each counted episode.
 Omit series that exclude a participant as a returning guest from possible
 Pitch destinations. Retry proposals to place them back on that show.
 
-For an unambiguous music video title, a joint director and producer lookup
-requires both credits. Ambiguous titles need clarification. Flag explicit
-requests for replacing a selected member, unsupported
-pair comparisons, writing credits or commercial confirmation. An explicit
+For a question about who directed a video and who produced its song, the
+model writes both Roles on the video. It refuses, with a reason, requests to
+replace a selected member, unsupported pair comparisons, writing credits or
+commercial confirmation. An explicit
 same-episode request that exceeds the documented guest openings receives a
 capacity warning. Set simultaneous for explicit participation together or
 a request for documented openings, including on refinements. Clear it for
@@ -199,8 +201,8 @@ alternatives that cannot share the listed places or have no compatible Role.
 Check explicit Project and Brand names, count operators, year boundaries,
 exclusions and contradictory mandatory conditions against the returned Query.
 Validate collaborator and Talent filter ids against names in the question or the
-current search. Explicit subset requests such as “Dintre ei” refine factual
-results. A date narrowing a single collaboration applies to the same credit,
+current search. The model writes a request about the people on screen
+(“Dintre ei”) as a refinement with the whole changed condition. A date narrowing a single collaboration applies to the same credit,
 keeping both participants’ roles.
 
 For facts or historical criteria, including requirements on ranked searches, report missing evidence in unverified and pause the search. Keep the other filters when refining. An unknown name cannot silently drop a requirement. Explicit exclusions may remain warnings. Only future casting uses the following stand-in rules.
@@ -479,10 +481,11 @@ Interpret writes intent, condition, positions, groupConditions, profile, roleSlo
 
 Interpret can return `{"outOfScope":true}` instead of fields, even during a
 refinement, or one of these reasons in place of `true`: `selection`,
-`idea_request`, `price`, `plan`, `popularity`, `chat`, `campaign_brief`.
+`idea_request`, `price`, `plan`, `popularity`, `chat`, `campaign_brief`,
+`missing_credits`, `pair_history`, `feasibility`.
 `campaign_brief` is a request for people for a campaign with no brand,
-audience or platform. The server can recognize unambiguous price, popularity, plan and
-greeting requests before the model call. An empty interpretation of a new
+audience or platform. The model gives the reason; the server does not look
+for such requests in the words of the question. An empty interpretation of a new
 question also fails closed. Never repurpose a request for a different task
 as casting. A related search with an unverifiable filter still uses
 `unverified`. Only the Interface supplies the wording. The server adds
@@ -495,9 +498,7 @@ For placement in existing Projects ("În ce proiect îl putem pune pe X?",
 "Where would X fit?") write `projects` and the named Talent Anchor.
 For two or three named Talents joining together, use the first as Anchor
 and put the others in additionalTalentIds. Preserve the complete set on
-refinements. Clear it for a new subject or another Result Type. The server
-can resolve a direct placement question containing only a list of known
-Talent names without a model call. Preserve dates and explicit type or Role. Requests for partners still use
+refinements. Clear it for a new subject or another Result Type. Preserve dates and explicit type or Role. Requests for partners still use
 people or groups. Never select a Project as an answer. Missing or unknown
 Talent is a refusal, never a stand-in. For Pitch validate the complete
 Opportunity by rerunning the Engine, then describe its Project as the
@@ -539,13 +540,18 @@ across related briefs as well as schema and filter accuracy.
 ### Checks before presenting a search
 
 Asking for a list of past Projects is different from asking who took part.
-Resolve explicit Romanian and English requests for Project titles, counts
-or a relationship using exact catalogue references before invoking the model.
-Keep Project facts distinct from casting. Require unique references and
-decline unsupported qualifiers. Preserve the subjects when refining a
-Project list by year or kind. When such an exact reading fails, send the
-question to the model instead of refusing. A name that fits several Talents
-is still refused with `clarify`.
+The model writes a request for Project titles, counts or a relationship as
+`projectFacts`. Keep Project facts distinct from casting. Preserve the
+subjects when refining a Project list by year or kind. A name that fits
+several Talents is refused with `clarify` before the model call.
+
+The server does not read phrases of the question to answer it or refuse it
+before the model call. It checks the model's answer against the data:
+ids that exist, names that are in the question, a numbered episode, the same
+people after a retry. Some corrections of the model's answer still read the
+question (films, rosters, counts, group sizes). Two exceptions remain until decision D9
+(`pregatire/decizii.md`): `pairHistory` and `connectionPreference`, which the
+model may not write.
 
 A question about what two named Talents did together, how they are linked or
 whether they fit is `projectFacts` with both Talents and kind
@@ -557,9 +563,9 @@ names, the server gives their `relationship`.
 
 "Never appeared in a podcast" excludes every Role, the host included,
 unless the question names the Role. A podcast is a Project with the
-podcast/interview Genre, or a Project under one. The server writes this
-exclusion from the catalogue. When it cannot place it in the model's
-answer, it refuses with `clarify`.
+podcast/interview Genre, or a Project under one. The model writes that
+Genre inside the history test and the server replaces it with the podcasts
+of the catalogue.
 
 Check names against the ids resolved from the question, never against the
 words of a name list. A group count that differs from the question is not
@@ -591,8 +597,9 @@ collaboration.
 Recognize explicit gender requests such as “o artistă” and “a female
 singer” as eligibility criteria. Generic plural words like “artiști” do
 not constrain gender. Do not ask the model to infer personal attributes.
-Accept a gender criterion from the model only when the question has such a
-word ("artiste", "femei", "bărbați", "women"), never from a name.
+Accept a gender criterion from the model only with `genderWord`, a word
+written in the question that is not part of a name ("artiste", "femei",
+"bărbați", "women"). Without it the answer goes back to the model.
 "Cineva" and "someone" ask for individual options.
 
 Treat a first song together as a request for a new performance pairing.
