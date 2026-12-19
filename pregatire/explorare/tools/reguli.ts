@@ -60,6 +60,8 @@ const client = createModelClient({
   },
 });
 
+// {"and":[x]} e același lucru cu x.
+const single = (v: unknown): unknown => v && typeof v === "object" && "and" in v && Array.isArray(v.and) && v.and.length === 1 ? v.and[0] : v;
 const set = (v: unknown) => Array.isArray(v) ? [...v].map((x) => JSON.stringify(x)).sort() : v;
 function ok(e: Expect, row: Row, query: Query): boolean {
   const refusal = row.warnings.find((w) => w.startsWith("out_of_scope"));
@@ -73,7 +75,7 @@ function ok(e: Expect, row: Row, query: Query): boolean {
     return !!f && isDeepStrictEqual(set([f.talentId, ...(f.withTalentId ? [f.withTalentId] : [])]), set(e.pf)) && (!e.k || e.k.includes(f.kind));
   }
   if (e.ids && !isDeepStrictEqual(set(row.ids), set(e.ids))) return false;
-  if (e.q) for (const [k, v] of Object.entries(e.q)) if (!isDeepStrictEqual(set(query[k as keyof Query]), set(v))) return false;
+  if (e.q) for (const [k, v] of Object.entries(e.q)) if (!isDeepStrictEqual(set(single(query[k as keyof Query])), set(v))) return false;
   return true;
 }
 
@@ -88,7 +90,7 @@ async function bare(question: string, data: ActiveData, date: string, system: st
   if (!read) return refusal(question, "clarify");
   if (read.outOfScope) return refusal(question, read.reason);
   return { query: read.query, notApplied: read.notApplied, warnings: read.unknownNames.map((name) =>
-    ({ code: name === read.unknownStart ? read.query.anchorType ? "stand_in" : "unknown_start" : "unknown_name", params: { name } })) as InterpretResult["warnings"] };
+    ({ code: name === read.unknownStart ? read.query.anchorType || read.standIn ? "stand_in" : "unknown_start" : "unknown_name", params: { name } })) as InterpretResult["warnings"] };
 }
 
 async function main() {

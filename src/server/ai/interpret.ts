@@ -18,7 +18,7 @@ import {
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
-import { individualCasting, narrowHistory, newExperienceQuestion, podcastAbsence, programmeRoster, separateHistory, skillQuestion, widensSubset, withoutPodcastGenre } from "./interpretConditions";
+import { individualCasting, narrowHistory, newExperienceQuestion, podcastHistory, programmeRoster, separateHistory, skillQuestion, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -35,7 +35,8 @@ import { jsonTextOf } from "./modelOutput";
 // here, and the Engine alone chooses Talents.
 
 /** The reasons the model may give for a question it cannot turn into a Query. The server finds the others. */
-const modelReasonSchema = scopeReasonSchema.extract(["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief"]);
+const modelReasonSchema = scopeReasonSchema.extract(["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief",
+  "missing_credits", "pair_history", "feasibility"]);
 
 /** A fact request as the model writes it. `factRequest` settles the combinations its kind does not take. */
 const modelFactsSchema = projectFactFields.extend({
@@ -58,6 +59,7 @@ const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, connectionP
   excludeGenreIds: z.array(idSchema).optional(),
   notApplied: z.array(z.string().trim().min(1)).optional(),
   outOfScope: z.union([z.boolean(), modelReasonSchema]).optional(),
+  genderWord: z.string().trim().min(1).optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
@@ -229,9 +231,9 @@ export function interpretUserMessage(question: string, current?: Query): string 
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
   const text = plain(question);
   const partner = performancePartner(text, data);
-  return z.preprocess((answer) => withoutPodcastGenre(question, answer), modelOutputSchema).transform((output, ctx): Interpreted => {
+  return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
     const {
-      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, unknownNames: written = [], unknownStart, mode: writtenMode, ...rest
+      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode: writtenMode, ...rest
     } = output;
     // A name with a typing slip is not unknown when the answer already uses its Talent.
     const used = [rest.anchorId, ...(rest.additionalTalentIds ?? []), ...(rest.excludeTalentIds ?? []), projectFacts?.talentId, projectFacts?.withTalentId,
@@ -296,8 +298,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
-    const podcast = projectFacts ? "none" : podcastAbsence(question, fields, data);
-    if (podcast === "unclear") return refused("clarify");
     filmCriteria(text, fields, data);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
@@ -388,8 +388,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     // What became a direction for the Pitch of an idea is applied.
     const lost = saidAndNotApplied(question, notApplied, complete.data.unverified)
-      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length)
-      .filter((phrase) => podcast !== "applied" || !/podcast/i.test(phrase));
+      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length);
     // The same search again is no answer to a question that asked for a change.
     if (empty && !lost.length && previous && isDeepStrictEqual(complete.data, previous)) return refused("clarify");
     // A stand-in for an unknown historical subject must not survive when

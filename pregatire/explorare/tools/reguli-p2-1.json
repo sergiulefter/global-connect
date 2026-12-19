@@ -1,0 +1,7712 @@
+{
+ "date": "2026-12-19",
+ "rows": [
+  {
+   "g": "A1 fapte doi",
+   "i": "1.1",
+   "q": "Ce au făcut împreună Smiley și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 2995,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A1 fapte doi",
+   "i": "2.1",
+   "q": "ce au facut impreuna smiley si alex velea",
+   "pass": true,
+   "route": "model",
+   "ms": 2656,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A1 fapte doi",
+   "i": "3.1",
+   "q": "Ce au făcut împreună Smiely și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 80392,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A1 fapte doi",
+   "i": "4.1",
+   "q": "ce-au mai făcut Smiley cu Alex Velea împreună?",
+   "pass": true,
+   "route": "model",
+   "ms": 4112,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A1 fapte doi",
+   "i": "5.1",
+   "q": "What have Smiley and Alex Velea done together?",
+   "pass": true,
+   "route": "model",
+   "ms": 3035,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A2 proiecte+roluri",
+   "i": "6.1",
+   "q": "În ce proiecte au colaborat Smiley și Connect-R și ce rol a avut fiecare?",
+   "pass": true,
+   "route": "model",
+   "ms": 4656,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "```json\n{\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_connect_r\",\n    \"kind\": \"projects\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "A2 proiecte+roluri",
+   "i": "7.1",
+   "q": "n ce proiecte au colaborat Smiley și Connect-R și ce rol a avut fiecare?",
+   "pass": true,
+   "route": "model",
+   "ms": 4550,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "```json\n{\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_connect_r\",\n    \"kind\": \"projects\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "A2 proiecte+roluri",
+   "i": "8.1",
+   "q": "in ce proiecte au colaborat smiley si connect-r si ce rol a avut fiecare",
+   "pass": true,
+   "route": "model",
+   "ms": 3604,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"projects\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A2 proiecte+roluri",
+   "i": "9.1",
+   "q": "În ce proiecte au colaborat Smiley și Conect-R și ce rol a avut fiecare?",
+   "pass": true,
+   "route": "model",
+   "ms": 4729,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "```json\n{\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_connect_r\",\n    \"kind\": \"projects\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "A2 proiecte+roluri",
+   "i": "10.1",
+   "q": "pe unde au lucrat Smiley cu Connect-R și ce-a făcut fiecare?",
+   "pass": true,
+   "route": "model",
+   "ms": 4867,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "```json\n{\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_connect_r\",\n    \"kind\": \"projects\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "A2 proiecte+roluri",
+   "i": "11.1",
+   "q": "Which projects did Smiley and Connect-R collaborate on, and what role did each have?",
+   "pass": true,
+   "route": "model",
+   "ms": 2878,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"projects\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A3 cântat împreună",
+   "i": "12.1",
+   "q": "Delia și The Motans au cântat vreodată împreună?",
+   "pass": true,
+   "route": "model",
+   "ms": 3004,
+   "result": "proiecte:2",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_delia",
+     "withTalentId": "tal_the_motans",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "{\"projectId\":\"prj_delia_ramai\",\"type\":\"music_video\",\"startDate\":\"2019-04-01\",\"pa",
+    "{\"projectId\":\"prj_the_motans_weekend\",\"type\":\"music_video\",\"startDate\":\"2017-03-"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_delia\",\"withTalentId\":\"tal_the_motans\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A3 cântat împreună",
+   "i": "13.1",
+   "q": "delia si the motans au cantat vreodata impreuna",
+   "pass": true,
+   "route": "model",
+   "ms": 2916,
+   "result": "proiecte:2",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_delia",
+     "withTalentId": "tal_the_motans",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "{\"projectId\":\"prj_delia_ramai\",\"type\":\"music_video\",\"startDate\":\"2019-04-01\",\"pa",
+    "{\"projectId\":\"prj_the_motans_weekend\",\"type\":\"music_video\",\"startDate\":\"2017-03-"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_delia\",\"withTalentId\":\"tal_the_motans\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A3 cântat împreună",
+   "i": "14.1",
+   "q": "Delia și The Motnas au cântat vreodată împreună?",
+   "pass": true,
+   "route": "model",
+   "ms": 2930,
+   "result": "proiecte:2",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_delia",
+     "withTalentId": "tal_the_motans",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "{\"projectId\":\"prj_delia_ramai\",\"type\":\"music_video\",\"startDate\":\"2019-04-01\",\"pa",
+    "{\"projectId\":\"prj_the_motans_weekend\",\"type\":\"music_video\",\"startDate\":\"2017-03-"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_delia\",\"withTalentId\":\"tal_the_motans\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A3 cântat împreună",
+   "i": "15.1",
+   "q": "au și cântat Delia cu The Motans vreodată?",
+   "pass": true,
+   "route": "model",
+   "ms": 2911,
+   "result": "proiecte:2",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_delia",
+     "withTalentId": "tal_the_motans",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "{\"projectId\":\"prj_delia_ramai\",\"type\":\"music_video\",\"startDate\":\"2019-04-01\",\"pa",
+    "{\"projectId\":\"prj_the_motans_weekend\",\"type\":\"music_video\",\"startDate\":\"2017-03-"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_delia\",\"withTalentId\":\"tal_the_motans\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A3 cântat împreună",
+   "i": "16.1",
+   "q": "Did Delia and The Motans ever sing together?",
+   "pass": true,
+   "route": "model",
+   "ms": 2661,
+   "result": "proiecte:2",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_delia",
+     "withTalentId": "tal_the_motans",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "{\"projectId\":\"prj_delia_ramai\",\"type\":\"music_video\",\"startDate\":\"2019-04-01\",\"pa",
+    "{\"projectId\":\"prj_the_motans_weekend\",\"type\":\"music_video\",\"startDate\":\"2017-03-"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_delia\",\"withTalentId\":\"tal_the_motans\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A4 featuring nu trap",
+   "i": "17.1",
+   "q": "Un featuring pentru MIRA, dar nu trap.",
+   "pass": true,
+   "route": "model",
+   "ms": 2825,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "genreIds",
+      "value": "gen_trap"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_mira",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_olivia_addams",
+    "tal_alex_velea",
+    "tal_ionut_rusu",
+    "tal_george_tanase",
+    "tal_laura_giurcanu",
+    "tal_nicole_cherry",
+    "tal_eva_timush",
+    "tal_erika_isac"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"projectType\":\"song\",\"excludeGenreIds\":[\"gen_trap\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A4 featuring nu trap",
+   "i": "18.1",
+   "q": "un featuring pentru mira dar nu trap",
+   "pass": true,
+   "route": "model",
+   "ms": 2867,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "genreIds",
+      "value": "gen_trap"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_mira",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_olivia_addams",
+    "tal_alex_velea",
+    "tal_ionut_rusu",
+    "tal_george_tanase",
+    "tal_laura_giurcanu",
+    "tal_nicole_cherry",
+    "tal_eva_timush",
+    "tal_erika_isac"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"projectType\":\"song\",\"excludeGenreIds\":[\"gen_trap\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A4 featuring nu trap",
+   "i": "19.1",
+   "q": "Un featurng pentru MIRA, dar nu trap.",
+   "pass": true,
+   "route": "model",
+   "ms": 2957,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "genreIds",
+      "value": "gen_trap"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_mira",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_olivia_addams",
+    "tal_alex_velea",
+    "tal_ionut_rusu",
+    "tal_george_tanase",
+    "tal_laura_giurcanu",
+    "tal_nicole_cherry",
+    "tal_eva_timush",
+    "tal_erika_isac"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"projectType\":\"song\",\"excludeGenreIds\":[\"gen_trap\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A4 featuring nu trap",
+   "i": "20.1",
+   "q": "vreau pe cineva la un feat cu MIRA, da' fără trap",
+   "pass": true,
+   "route": "model",
+   "ms": 3102,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "genreIds",
+      "value": "gen_trap"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_mira",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_olivia_addams",
+    "tal_alex_velea",
+    "tal_ionut_rusu",
+    "tal_george_tanase",
+    "tal_laura_giurcanu",
+    "tal_nicole_cherry",
+    "tal_eva_timush",
+    "tal_erika_isac"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"projectType\":\"song\",\"excludeGenreIds\":[\"gen_trap\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A4 featuring nu trap",
+   "i": "21.1",
+   "q": "A featuring for MIRA, but not trap.",
+   "pass": true,
+   "route": "model",
+   "ms": 2924,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "genreIds",
+      "value": "gen_trap"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_mira",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_olivia_addams",
+    "tal_alex_velea",
+    "tal_ionut_rusu",
+    "tal_george_tanase",
+    "tal_laura_giurcanu",
+    "tal_nicole_cherry",
+    "tal_eva_timush",
+    "tal_erika_isac"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"projectType\":\"song\",\"excludeGenreIds\":[\"gen_trap\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A5 legătură",
+   "i": "22.1",
+   "q": "ce legătură au Smiley și Connect-R?",
+   "pass": true,
+   "route": "model",
+   "ms": 2696,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "A5 legătură",
+   "i": "23.1",
+   "q": "se potrivesc Smiley și Connect-R?",
+   "pass": true,
+   "route": "model",
+   "ms": 2585,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.1",
+   "q": "Vreau doi invitați care nu au mai lucrat împreună, pentru Testul Poligraf",
+   "pass": true,
+   "route": "model",
+   "ms": 6193,
+   "result": "groups:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_denis_matros+tal_iraffael",
+    "tal_adrian_pov+tal_iraffael",
+    "tal_irina_deaconescu+tal_sanziana_negru",
+    "tal_denis_matros+tal_sanziana_negru",
+    "tal_iraffael+tal_irina_deaconescu",
+    "tal_iraffael+tal_sanziana_negru",
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_denis_matros+tal_xslayder",
+    "tal_adrian_pov+tal_sanziana_negru",
+    "tal_catalin_bordea+tal_irina_deaconescu"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_testul_poligraf\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"roles\": [\n    \"guest\"\n  ],\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.2",
+   "q": "se potrivesc împreună?",
+   "pass": true,
+   "route": "model",
+   "ms": 1676,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "se potrivesc împreună?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.3",
+   "q": "schimbă-l pe al doilea",
+   "pass": true,
+   "route": "model",
+   "ms": 1332,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "schimbă-l pe al doilea"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.4",
+   "q": "de ce ăștia?",
+   "pass": true,
+   "route": "model",
+   "ms": 1336,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "de ce ăștia?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.5",
+   "q": "someone else instead of the first one",
+   "pass": true,
+   "route": "model",
+   "ms": 1358,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "someone else instead of the first one"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.6",
+   "q": "schimbă al doilea nume și păstrează restul",
+   "pass": true,
+   "route": "model",
+   "ms": 1309,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "schimbă al doilea nume și păstrează restul"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.7",
+   "q": "păstrează-l pe primul, dar altcineva în loc de al doilea",
+   "pass": true,
+   "route": "model",
+   "ms": 1331,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "păstrează-l pe primul, dar altcineva în loc de al doilea"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.8",
+   "q": "vreau pe altul în locul celui de-al doilea",
+   "pass": true,
+   "route": "model",
+   "ms": 1333,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "vreau pe altul în locul celui de-al doilea"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 selection",
+   "i": "24.9",
+   "q": "fără externi",
+   "pass": true,
+   "route": "model",
+   "ms": 1846,
+   "result": "groups:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "includeExternal": false,
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_catalin_bordea+tal_irina_deaconescu",
+    "tal_denis_matros+tal_irina_deaconescu",
+    "tal_catalin_bordea+tal_denis_matros",
+    "tal_adrian_pov+tal_irina_deaconescu",
+    "tal_denis_matros+tal_laura_giurcanu",
+    "tal_adrian_pov+tal_catalin_bordea",
+    "tal_adrian_pov+tal_laura_giurcanu",
+    "tal_catalin_bordea+tal_laura_giurcanu",
+    "tal_dan_badea+tal_denis_matros"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"includeExternal\":false,\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "B1 contra",
+   "i": "25.1",
+   "q": "Cine ar merge ca invitat la Testul Poligraf și de ce?",
+   "pass": true,
+   "route": "model",
+   "ms": 2396,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "B1 contra",
+   "i": "25.2",
+   "q": "doar oameni care au mai fost invitați la podcasturi",
+   "pass": true,
+   "route": "model",
+   "ms": 3099,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_laura_giurcanu",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje",
+    "tal_nelu_cortea",
+    "tal_dan_frinculescu"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "B1 contra",
+   "i": "25.3",
+   "q": "fără externi",
+   "pass": true,
+   "route": "model",
+   "ms": 3106,
+   "result": "people:4",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "includeExternal": false,
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_laura_giurcanu"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"includeExternal\":false,\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "B1 contra",
+   "i": "25.4",
+   "q": "someone else instead of the first one",
+   "pass": true,
+   "route": "model",
+   "ms": 2637,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "someone else instead of the first one"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B1 contra",
+   "i": "25.5",
+   "q": "de ce ăștia?",
+   "pass": true,
+   "route": "model",
+   "ms": 2514,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "de ce ăștia?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "B2 idee",
+   "i": "26.1",
+   "q": "O idee de videoclip pentru Delia și The Motans",
+   "pass": true,
+   "route": "model",
+   "ms": 3708,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "B2 idee",
+   "i": "26.2",
+   "q": "mai amuzant",
+   "pass": true,
+   "route": "model",
+   "ms": 1452,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "mai amuzant"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "B2 idee",
+   "i": "26.3",
+   "q": "pe TikTok",
+   "pass": true,
+   "route": "model",
+   "ms": 1587,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "pe TikTok"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "B2 idee",
+   "i": "26.4",
+   "q": "fă-o mai scurtă",
+   "pass": true,
+   "route": "model",
+   "ms": 1529,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "fă-o mai scurtă"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "B2 idee",
+   "i": "26.5",
+   "q": "aceeași idee, dar cu INNA în loc de Delia",
+   "pass": true,
+   "route": "model",
+   "ms": 3504,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_inna+tal_the_motans"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"anchorType\":\"talent\",\"anchorId\":\"tal_inna\",\"additionalTalentIds\":[\"tal_the_motans\"],\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "B2 contra",
+   "i": "27.1",
+   "q": "O idee de videoclip pentru Delia și The Motans",
+   "pass": true,
+   "route": "model",
+   "ms": 3708,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "B2 contra",
+   "i": "27.2",
+   "q": "o idee pentru Delia și The Motans pe TikTok",
+   "pass": true,
+   "route": "model",
+   "ms": 3712,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "ideaConstraints": [
+     {
+      "kind": "platform",
+      "name": "TikTok",
+      "exclude": false
+     }
+    ],
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "{\"mode\":\"new\",\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"platforms\":[\"tiktok\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "C rafinări",
+   "i": "28.1",
+   "q": "Cu cine a lucrat Alex Velea?",
+   "pass": true,
+   "route": "model×2",
+   "ms": 7896,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"kind\": \"relationship\"\n    }\n  },\n  \"unknownNames\": []\n}\n```",
+    "{\"intent\":\"facts\",\"condition\":{\"history\":{\"withTalentId\":\"tal_alex_velea\"}},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "C rafinări",
+   "i": "28.2",
+   "q": "dar în podcasturi?",
+   "pass": true,
+   "route": "model",
+   "ms": 3215,
+   "result": "fapte:5",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "withTalentId": "tal_alex_velea"
+       }
+      }
+     ]
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 5,
+   "ids": [
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_smiley"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"condition\":{\"history\":{\"withTalentId\":\"tal_alex_velea\",\"genreIds\":[\"gen_podcast_interview\"]}},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "C rafinări",
+   "i": "29.1",
+   "q": "Cu cine ar putea face INNA o piesă, cineva cu care nu a mai lucrat?",
+   "pass": true,
+   "route": "model",
+   "ms": 3366,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "collaboration": "never_worked",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_bastien",
+    "tal_theo_rose",
+    "tal_irina_rimes"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"talent\",\"anchorId\":\"tal_inna\",\"resultType\":\"people\",\"projectType\":\"song\",\"collaboration\":\"never_worked\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "C rafinări",
+   "i": "29.2",
+   "q": "doar artiști, fără producători",
+   "pass": true,
+   "route": "model",
+   "ms": 2306,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "talentTypes",
+      "value": "producer"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "collaboration": "never_worked",
+    "talentTypes": [
+     "singer"
+    ],
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_bastien",
+    "tal_theo_rose",
+    "tal_irina_rimes",
+    "tal_emaa"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"talentTypes\":[\"singer\"],\"excludeTalentTypes\":[\"producer\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "30.1",
+   "q": "ce au făcut împreună Delia și Smiley?",
+   "pass": true,
+   "route": "model",
+   "ms": 2462,
+   "result": "proiecte:0",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_delia",
+     "withTalentId": "tal_smiley",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_delia\",\"withTalentId\":\"tal_smiley\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "31.1",
+   "q": "ce au facut impreuna INNA si Alex Velea",
+   "pass": true,
+   "route": "model",
+   "ms": 2687,
+   "result": "proiecte:0",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_inna",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_inna\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "32.1",
+   "q": "Smiley și Alex Velea au cântat vreodată împreună?",
+   "pass": true,
+   "route": "model",
+   "ms": 2683,
+   "result": "proiecte:1",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "33.1",
+   "q": "What did Antonia and Alex Velea do together?",
+   "pass": true,
+   "route": "model",
+   "ms": 2703,
+   "result": "proiecte:2",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_antonia",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "{\"projectId\":\"prj_antonia_iubirea_mea\",\"type\":\"music_video\",\"startDate\":\"2017-06",
+    "{\"projectId\":\"prj_poligraf_alex_velea_antonia\",\"type\":\"episode\",\"startDate\":\"202"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_antonia\",\"withTalentId\":\"tal_alex_velea\",\"kind\":\"relationship\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "34.1",
+   "q": "Ce colaborări are The Motans cu alți artiști din casă?",
+   "pass": true,
+   "route": "model×2",
+   "ms": 8202,
+   "result": "fapte:18",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "and": [
+      {
+       "history": {
+        "withTalentId": "tal_the_motans"
+       }
+      },
+      {
+       "field": "external",
+       "value": "no"
+      }
+     ]
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 18,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_alex_velea",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_emaa",
+    "tal_eva_timush",
+    "tal_holy_molly",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_killa_fonic",
+    "tal_marcel_botezan",
+    "tal_minelli",
+    "tal_puya",
+    "tal_rares",
+    "tal_sebastian_barac",
+    "tal_sickotoy",
+    "tal_zodier"
+   ],
+   "raw": [
+    "```json\n{\n  \"projectFacts\": {\n    \"talentId\": \"tal_the_motans\",\n    \"kind\": \"relationship\"\n  },\n  \"includeExternal\": false,\n  \"unknownNames\": []\n}\n```",
+    "{\"intent\":\"facts\",\"condition\":{\"and\":[{\"history\":{\"withTalentId\":\"tal_the_motans\"}},{\"field\":\"external\",\"value\":\"no\"}]},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "35.1",
+   "q": "în ce episoade din Testul Poligraf a apărut Smiley?",
+   "pass": true,
+   "route": "model",
+   "ms": 4708,
+   "result": "proiecte:1",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "kind": "episodes",
+     "projectId": "prj_testul_poligraf"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "```json\n{\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"projectId\": \"prj_testul_poligraf\",\n    \"kind\": \"episodes\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "36.1",
+   "q": "Ce piese au Smiley si Connect-R impreuna?",
+   "pass": true,
+   "route": "model",
+   "ms": 2992,
+   "result": "proiecte:1",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "37.1",
+   "q": "Arată-mi tot ce a făcut Carla's Dreams în 2025",
+   "pass": true,
+   "route": "model",
+   "ms": 4027,
+   "result": "proiecte:0",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_carlas_dreams",
+     "kind": "projects",
+     "from": "2025-01-01",
+     "to": "2025-12-31"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_carlas_dreams\",\"kind\":\"projects\",\"from\":\"2025-01-01\",\"to\":\"2025-12-31\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "38.1",
+   "q": "Pe cine am putea invita la BigBro Podcast luna viitoare?",
+   "pass": true,
+   "route": "model",
+   "ms": 4216,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_bigbro_podcast",
+    "periodStart": "2027-01-01",
+    "periodEnd": "2027-01-31",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_catalin_bordea",
+    "tal_speak",
+    "tal_george_tanase",
+    "tal_dracea",
+    "tal_iuliana_beregoi",
+    "tal_daviiidenko",
+    "tal_radu_bucalae",
+    "tal_adrian_nicolae",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_bigbro_podcast\",\"periodStart\":\"2027-01-01\",\"periodEnd\":\"2027-01-31\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "38.2",
+   "q": "păstrează-l pe al doilea și găsește-i doi parteneri",
+   "pass": true,
+   "route": "model",
+   "ms": 1883,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "păstrează-l pe al doilea și găsește-i doi parteneri"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "38.3",
+   "q": "de ce sunt ăștia trei împreună?",
+   "pass": true,
+   "route": "model",
+   "ms": 1547,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "de ce sunt ăștia trei împreună?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "39.1",
+   "q": "Vrem o emisiune nouă de gătit pe YouTube, cine ar putea s-o prezinte?",
+   "pass": true,
+   "route": "model",
+   "ms": 5648,
+   "result": "people:10",
+   "query": {
+    "resultType": "people",
+    "roles": [
+     "host"
+    ],
+    "platforms": [
+     "youtube"
+    ],
+    "projectType": "video_series"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_selly",
+    "tal_bromania",
+    "tal_ionut_rusu",
+    "tal_micutzu",
+    "tal_catalin_bordea",
+    "tal_alina_ceusan",
+    "tal_dracea",
+    "tal_carmen_grebenisan",
+    "tal_iraffael",
+    "tal_dorian_popa"
+   ],
+   "raw": [
+    "```json\n{\n  \"resultType\": \"people\",\n  \"roles\": [\n    \"host\"\n  ],\n  \"platforms\": [\n    \"youtube\"\n  ],\n  \"projectType\": \"video_series\",\n  \"notApplied\": [\n    \"de gătit\"\n  ],\n  \"unknownNames\": []\n}\n```"
+   ],
+   "notApplied": [
+    "de gătit"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "39.2",
+   "q": "și dacă e pe TikTok?",
+   "pass": true,
+   "route": "model",
+   "ms": 2098,
+   "result": "people:8",
+   "query": {
+    "resultType": "people",
+    "roles": [
+     "host"
+    ],
+    "platforms": [
+     "tiktok"
+    ],
+    "projectType": "video_series"
+   },
+   "warnings": [],
+   "n": 8,
+   "ids": [
+    "tal_selly",
+    "tal_bromania",
+    "tal_theo_zeciu",
+    "tal_xslayder",
+    "tal_smiley",
+    "tal_adrian_elicopter",
+    "tal_gami",
+    "tal_imogen"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"platforms\":[\"tiktok\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "40.1",
+   "q": "care 3 persoane s-ar potrivi pentru o serie nouă pe youtube de comedie",
+   "pass": true,
+   "route": "model",
+   "ms": 5759,
+   "result": "groups:10",
+   "query": {
+    "groupSize": 3,
+    "genreIds": [
+     "gen_comedy"
+    ],
+    "platforms": [
+     "youtube"
+    ],
+    "projectType": "video_series"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_ionut_rusu+tal_mihai_bobonete+tal_nelu_cortea",
+    "tal_george_tanase+tal_mihai_bobonete+tal_nelu_cortea",
+    "tal_dan_frinculescu+tal_ionut_rusu+tal_mihai_bobonete",
+    "tal_dan_frinculescu+tal_george_tanase+tal_mihai_bobonete",
+    "tal_george_tanase+tal_mihai_bendeac+tal_nelu_cortea",
+    "tal_dan_frinculescu+tal_george_tanase+tal_mihai_bendeac",
+    "tal_anca_dinicu+tal_george_tanase+tal_nelu_cortea",
+    "tal_anca_dinicu+tal_dan_frinculescu+tal_george_tanase",
+    "tal_dan_frinculescu+tal_doina_teodoru+tal_george_tanase",
+    "tal_dan_badea+tal_dan_frinculescu+tal_mihai_bobonete"
+   ],
+   "raw": [
+    "```json\n{\n  \"resultType\": \"groups\",\n  \"groupSize\": 3,\n  \"projectType\": \"video_series\",\n  \"platforms\": [\n    \"youtube\"\n  ],\n  \"genreIds\": [\n    \"gen_comedy\"\n  ],\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "41.1",
+   "q": "Un brand de bere vrea o campanie de vară cu doi artiști, pe cine propui?",
+   "pass": true,
+   "route": "model×2",
+   "ms": 12793,
+   "result": "refuz",
+   "query": {
+    "audienceSegmentIds": [
+     "seg_young_adults_party_events"
+    ]
+   },
+   "warnings": [
+    "unknown_start:brand de bere"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"segment\",\n  \"anchorId\": \"seg_young_adults_party_events\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"talentTypes\": [\n    \"singer\"\n  ],\n  \"notApplied\": [\n    \"brand de bere\",\n    \"de vară\"\n  ],\n  \"unknownNames\": [],\n  \"unknownStart\": \"brand de bere\"\n}\n```",
+    "{\"anchorType\":\"segment\",\"anchorId\":\"seg_young_adults_party_events\",\"resultType\":\"groups\",\"groupSize\":2,\"unknownNames\":[\"brand de bere\"],\"unknownStart\":\"brand de bere\",\"notApplied\":[\"de vară\"]}"
+   ],
+   "notApplied": [
+    "de vară"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "42.1",
+   "q": "Pentru o campanie de telefonie, e mai bun Selly sau Micutzu?",
+   "pass": true,
+   "route": "model",
+   "ms": 1624,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Pentru o campanie de telefonie, e mai bun Selly sau Micutzu?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:popularity"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"popularity\"}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "43.1",
+   "q": "Brief: campanie de toamnă pentru o rețea de fast-food, public 18-24, buget mic. Cine?",
+   "pass": true,
+   "route": "model",
+   "ms": 5642,
+   "result": "people:10",
+   "query": {
+    "anchorType": "segment",
+    "anchorId": "seg_genz_urban_festivals"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_mario_fresh",
+    "tal_rares",
+    "tal_eva_timush",
+    "tal_adi_istrate",
+    "tal_zodier",
+    "tal_bastien",
+    "tal_inna",
+    "tal_selly",
+    "tal_carlas_dreams",
+    "tal_minelli"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"segment\",\n  \"anchorId\": \"seg_genz_urban_festivals\",\n  \"notApplied\": [\n    \"campanie de toamnă\",\n    \"rețea de fast-food\",\n    \"buget mic\"\n  ],\n  \"unknownNames\": []\n}\n```"
+   ],
+   "notApplied": [
+    "campanie de toamnă",
+    "rețea de fast-food",
+    "buget mic"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "44.1",
+   "q": "Propune ceva pentru INNA și Selly, poate un vlog",
+   "pass": true,
+   "route": "model",
+   "ms": 6107,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "additionalTalentIds": [
+     "tal_selly"
+    ],
+    "resultType": "ideas",
+    "projectType": "video_series"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_inna+tal_selly"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_inna\",\n  \"additionalTalentIds\": [\n    \"tal_selly\"\n  ],\n  \"resultType\": \"ideas\",\n  \"projectType\": \"video_series\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "45.1",
+   "q": "O idee de podcast cu Bordea și cineva nou",
+   "pass": true,
+   "route": "model",
+   "ms": 6056,
+   "result": "ideas:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_catalin_bordea",
+    "resultType": "ideas",
+    "collaboration": "never_worked",
+    "projectType": "video_series"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_catalin_bordea+tal_tania_popa",
+    "tal_catalin_bordea+tal_laura_giurcanu",
+    "tal_andi_moisescu+tal_catalin_bordea",
+    "tal_catalin_bordea+tal_pavel_bartos",
+    "tal_bromania+tal_catalin_bordea",
+    "tal_catalin_bordea+tal_stefania",
+    "tal_alina_ceusan+tal_catalin_bordea",
+    "tal_carmen_grebenisan+tal_catalin_bordea",
+    "tal_catalin_bordea+tal_irina_deaconescu",
+    "tal_catalin_bordea+tal_speak"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"talent\",\n  \"anchorId\": \"tal_catalin_bordea\",\n  \"resultType\": \"ideas\",\n  \"projectType\": \"video_series\",\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "46.1",
+   "q": "Caut trei invitați pentru BigBro Podcast, unul să fie cântăreț și ceilalți comedianți, și să nu fi apărut împreună până acum",
+   "pass": true,
+   "route": "model",
+   "ms": 11901,
+   "result": "groups:10",
+   "query": {
+    "positions": [
+     {
+      "field": "talentTypes",
+      "value": "singer"
+     },
+     {
+      "field": "roles",
+      "value": "comedian"
+     },
+     {
+      "field": "roles",
+      "value": "comedian"
+     }
+    ],
+    "anchorType": "project",
+    "anchorId": "prj_bigbro_podcast",
+    "resultType": "groups",
+    "groupSize": 3,
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_anca_dinicu+tal_catalin_bordea+tal_erika_isac",
+    "tal_anca_dinicu+tal_antonia+tal_catalin_bordea",
+    "tal_anca_dinicu+tal_catalin_bordea+tal_mario_fresh",
+    "tal_adrian_nicolae+tal_catalin_bordea+tal_erika_isac",
+    "tal_dracea+tal_ionut_rusu+tal_mario_fresh",
+    "tal_dracea+tal_george_tanase+tal_mario_fresh",
+    "tal_adi_istrate+tal_dracea+tal_ionut_rusu",
+    "tal_adi_istrate+tal_dracea+tal_george_tanase",
+    "tal_adrian_nicolae+tal_catalin_bordea+tal_mario_fresh",
+    "tal_anca_dinicu+tal_catalin_bordea+tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_bigbro_podcast\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 3,\n  \"roles\": [\n    \"guest\"\n  ],\n  \"collaboration\": \"never_worked\",\n  \"positions\": [\n    {\n      \"field\": \"talentTypes\",\n      \"value\": \"singer\"\n    },\n    {\n      \"field\": \"roles\",\n      \"value\": \"comedian\"\n    },\n    {\n      \"field\": \"roles\",\n      \"value\": \"comedian\"\n    }\n  ],\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "47.1",
+   "q": "Care artist e liber în august pentru un concert?",
+   "pass": true,
+   "route": "model",
+   "ms": 3671,
+   "result": "people:10",
+   "query": {
+    "resultType": "people",
+    "periodStart": "2027-08-01",
+    "periodEnd": "2027-08-31",
+    "talentTypes": [
+     "singer"
+    ],
+    "projectType": "live_show"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_carlas_dreams",
+    "tal_irina_rimes",
+    "tal_antonia",
+    "tal_minelli",
+    "tal_the_motans",
+    "tal_mario_fresh",
+    "tal_alina_eremia",
+    "tal_babasha",
+    "tal_stefania"
+   ],
+   "raw": [
+    "{\"periodStart\":\"2027-08-01\",\"periodEnd\":\"2027-08-31\",\"projectType\":\"live_show\",\"talentTypes\":[\"singer\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "48.1",
+   "q": "ce artisti avem pe rap?",
+   "pass": true,
+   "route": "model",
+   "ms": 9859,
+   "result": "fapte:19",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "or": [
+      {
+       "field": "genreIds",
+       "value": "gen_hip_hop"
+      },
+      {
+       "field": "skillIds",
+       "value": "skl_freestyle_rap"
+      },
+      {
+       "field": "skillIds",
+       "value": "skl_live_rap"
+      }
+     ]
+    },
+    "resultType": "people",
+    "talentTypes": [
+     "singer"
+    ]
+   },
+   "warnings": [],
+   "n": 19,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alex_velea",
+    "tal_bvcovia",
+    "tal_cheloo",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_erika_isac",
+    "tal_ian",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_marko_glass",
+    "tal_nane",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rava",
+    "tal_smiley",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"or\": [\n      {\n        \"field\": \"genreIds\",\n        \"value\": \"gen_hip_hop\"\n      },\n      {\n        \"field\": \"skillIds\",\n        \"value\": \"skl_freestyle_rap\"\n      },\n      {\n        \"field\": \"skillIds\",\n        \"value\": \"skl_live_rap\"\n      }\n    ]\n  },\n  \"talentTypes\": [\n    \"singer\"\n  ],\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗ podcast",
+   "i": "49.1",
+   "q": "Cine dintre ai noștri n-a apărut niciodată într-un podcast?",
+   "pass": true,
+   "route": "model",
+   "ms": 5791,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree"
+        }
+       }
+      ]
+     }
+    },
+    "resultType": "people",
+    "includeExternal": false
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_alex_bogdan",
+    "tal_alexandru_ion",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_anamaria_trotea",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bastien",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_cezara_cristescu",
+    "tal_dan_badea",
+    "tal_david_ciente",
+    "tal_daviiidenko",
+    "tal_delia_degan",
+    "tal_domino",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_eva_timush",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_inna",
+    "tal_ionut_rusu",
+    "tal_irina_deaconescu",
+    "tal_iuliana_beregoi",
+    "tal_killa_fonic",
+    "tal_liviu_boca",
+    "tal_marcel_botezan",
+    "tal_mario_fresh",
+    "tal_minelli",
+    "tal_nicole_cherry",
+    "tal_noua_unspe",
+    "tal_olivia_addams",
+    "tal_rares",
+    "tal_ruxit",
+    "tal_sebastian_barac",
+    "tal_sickotoy",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_zodier"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"includeExternal\": false,\n  \"condition\": {\n    \"not\": {\n      \"history\": {\n        \"genreIds\": [\n          \"gen_podcast_interview\"\n        ]\n      }\n    }\n  }\n}\n```"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "50.1",
+   "q": "Un featuring pentru MIRA, dar nu trap",
+   "pass": true,
+   "route": "model",
+   "ms": 3139,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "field": "genreIds",
+      "value": "gen_trap"
+     }
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_mira",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_olivia_addams",
+    "tal_alex_velea",
+    "tal_ionut_rusu",
+    "tal_george_tanase",
+    "tal_laura_giurcanu",
+    "tal_nicole_cherry",
+    "tal_eva_timush",
+    "tal_erika_isac"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_mira\",\"resultType\":\"people\",\"projectType\":\"song\",\"excludeGenreIds\":[\"gen_trap\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "51.1",
+   "q": "Am nevoie de cineva pentru o campanie de vară",
+   "pass": true,
+   "route": "model",
+   "ms": 1378,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Am nevoie de cineva pentru o campanie de vară"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:campaign_brief"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"campaign_brief\"}"
+   ]
+  },
+  {
+   "g": "D ✗ gen",
+   "i": "52.1",
+   "q": "Am un brand de cosmetice, vreau două influencerițe pentru o campanie pe Instagram",
+   "pass": false,
+   "route": "model",
+   "ms": 10772,
+   "result": "refuz",
+   "query": {
+    "condition": {
+     "field": "gender",
+     "value": "female"
+    },
+    "audienceSegmentIds": [
+     "seg_teens_tiktok_gaming"
+    ],
+    "platforms": [
+     "instagram"
+    ]
+   },
+   "warnings": [
+    "unknown_start:brand de cosmetice"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"segment\",\n  \"anchorId\": \"seg_teens_tiktok_gaming\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"platforms\": [\n    \"instagram\"\n  ],\n  \"condition\": {\n    \"field\": \"gender\",\n    \"value\": \"female\"\n  },\n  \"genderWord\": \"influencerițe\",\n  \"unknownNames\": [\n    \"brand de cosmetice\"\n  ],\n  \"unknownStart\": \"brand de cosmetice\",\n  \"notApplied\": [\n    \"cosmetice\"\n  ]\n}\n```"
+   ],
+   "notApplied": [
+    "cosmetice"
+   ]
+  },
+  {
+   "g": "D ✗",
+   "i": "53.1",
+   "q": "Spune-mi cu cine a lucrat Smiley și propune-mi pe cineva nou pentru o piesă cu el",
+   "pass": true,
+   "route": "model",
+   "ms": 3854,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_smiley",
+    "collaboration": "never_worked",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_the_motans",
+    "tal_alina_eremia",
+    "tal_antonia",
+    "tal_andrei_banuta",
+    "tal_carlas_dreams",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_eva_timush",
+    "tal_bastien",
+    "tal_inna"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_smiley\",\"resultType\":\"people\",\"projectType\":\"song\",\"collaboration\":\"never_worked\",\"unknownNames\":[],\"notApplied\":[\"cu cine a lucrat Smiley\"]}"
+   ],
+   "notApplied": [
+    "cu cine a lucrat Smiley"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "54.1",
+   "q": "Cu cine a lucrat Alex Velea?",
+   "pass": true,
+   "route": "model×2",
+   "ms": 7896,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"kind\": \"relationship\"\n    }\n  },\n  \"unknownNames\": []\n}\n```",
+    "{\"intent\":\"facts\",\"condition\":{\"history\":{\"withTalentId\":\"tal_alex_velea\"}},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "54.2",
+   "q": "Ce au făcut împreună Smiley și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 5435,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "```json\n{\n  \"mode\": \"new\",\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_alex_velea\",\n    \"kind\": \"relationship\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "55.1",
+   "q": "cu cine a lucrat alex velea",
+   "pass": true,
+   "route": "model×2",
+   "ms": 7923,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"kind\": \"relationship\"\n    }\n  },\n  \"unknownNames\": []\n}\n```",
+    "{\"intent\":\"facts\",\"condition\":{\"history\":{\"withTalentId\":\"tal_alex_velea\"}},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "55.2",
+   "q": "Ce au făcut împreună Smiley și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 5435,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "```json\n{\n  \"mode\": \"new\",\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_alex_velea\",\n    \"kind\": \"relationship\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "56.1",
+   "q": "Cu cine a lucrat Alex Vela?",
+   "pass": true,
+   "route": "model",
+   "ms": 4145,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\"\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "56.2",
+   "q": "Ce au făcut împreună Smiley și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 5435,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "```json\n{\n  \"mode\": \"new\",\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_alex_velea\",\n    \"kind\": \"relationship\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "57.1",
+   "q": "cu cine a mai colaborat Alex Velea până acum?",
+   "pass": true,
+   "route": "model",
+   "ms": 4734,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\"\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "57.2",
+   "q": "Ce au făcut împreună Smiley și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 5435,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "```json\n{\n  \"mode\": \"new\",\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_alex_velea\",\n    \"kind\": \"relationship\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "58.1",
+   "q": "Who has Alex Velea worked with?",
+   "pass": true,
+   "route": "model×2",
+   "ms": 8185,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"kind\": \"relationship\"\n    }\n  },\n  \"unknownNames\": []\n}\n```",
+    "{\"intent\":\"facts\",\"condition\":{\"history\":{\"withTalentId\":\"tal_alex_velea\"}},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E1 memorie",
+   "i": "58.2",
+   "q": "Ce au făcut împreună Smiley și Alex Velea?",
+   "pass": true,
+   "route": "model",
+   "ms": 5435,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_alex_velea",
+     "kind": "relationship"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\"",
+    "{\"projectId\":\"prj_vacanta_all_inclusive\",\"type\":\"film\",\"startDate\":\"2026-11-06\","
+   ],
+   "raw": [
+    "```json\n{\n  \"mode\": \"new\",\n  \"projectFacts\": {\n    \"talentId\": \"tal_smiley\",\n    \"withTalentId\": \"tal_alex_velea\",\n    \"kind\": \"relationship\"\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "59.1",
+   "q": "Cine ar merge ca invitat la Testul Poligraf și de ce?",
+   "pass": true,
+   "route": "model",
+   "ms": 2396,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "59.2",
+   "q": "doar oameni care au mai fost invitați la podcasturi",
+   "pass": true,
+   "route": "model",
+   "ms": 3099,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_laura_giurcanu",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje",
+    "tal_nelu_cortea",
+    "tal_dan_frinculescu"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "60.1",
+   "q": "cine ar merge ca invitat la testul poligraf si de ce",
+   "pass": true,
+   "route": "model",
+   "ms": 2397,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "60.2",
+   "q": "doar oameni care au mai fost invitați la podcasturi",
+   "pass": true,
+   "route": "model",
+   "ms": 3099,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_laura_giurcanu",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje",
+    "tal_nelu_cortea",
+    "tal_dan_frinculescu"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "61.1",
+   "q": "Cine ar merge ca invtat la Testul Poligraf și de ce?",
+   "pass": true,
+   "route": "model",
+   "ms": 2450,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "61.2",
+   "q": "doar oameni care au mai fost invitați la podcasturi",
+   "pass": true,
+   "route": "model",
+   "ms": 3099,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_laura_giurcanu",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje",
+    "tal_nelu_cortea",
+    "tal_dan_frinculescu"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "62.1",
+   "q": "pe cine să chemăm la Testul Poligraf?",
+   "pass": true,
+   "route": "model",
+   "ms": 2401,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "62.2",
+   "q": "doar oameni care au mai fost invitați la podcasturi",
+   "pass": true,
+   "route": "model",
+   "ms": 3099,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_laura_giurcanu",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje",
+    "tal_nelu_cortea",
+    "tal_dan_frinculescu"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "63.1",
+   "q": "Who would be a good guest for Testul Poligraf and why?",
+   "pass": true,
+   "route": "model",
+   "ms": 2449,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E2 cine și de ce",
+   "i": "63.2",
+   "q": "doar oameni care au mai fost invitați la podcasturi",
+   "pass": true,
+   "route": "model",
+   "ms": 3099,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "or": [
+      {
+       "history": {
+        "projectId": "prj_a_fost_o_gluma",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_acasa_la_maruta",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bigbro_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_bt_talks",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_da_bravo_bobonete",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_fain_si_simplu",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_intre_showuri",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_matros_dimineata_2023",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_mcn_podcast",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_nefiltrat_relaunch",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      },
+      {
+       "history": {
+        "projectId": "prj_poligraf_iorga_adrian_elicopter",
+        "scope": "tree",
+        "roles": [
+         "guest"
+        ]
+       }
+      }
+     ]
+    },
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_catalin_bordea",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_laura_giurcanu",
+    "tal_andi_moisescu",
+    "tal_madalin_cirje",
+    "tal_nelu_cortea",
+    "tal_dan_frinculescu"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "64.1",
+   "q": "Vreau doi invitați care nu au mai lucrat împreună, pentru Testul Poligraf",
+   "pass": true,
+   "route": "model",
+   "ms": 6193,
+   "result": "groups:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_denis_matros+tal_iraffael",
+    "tal_adrian_pov+tal_iraffael",
+    "tal_irina_deaconescu+tal_sanziana_negru",
+    "tal_denis_matros+tal_sanziana_negru",
+    "tal_iraffael+tal_irina_deaconescu",
+    "tal_iraffael+tal_sanziana_negru",
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_denis_matros+tal_xslayder",
+    "tal_adrian_pov+tal_sanziana_negru",
+    "tal_catalin_bordea+tal_irina_deaconescu"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_testul_poligraf\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"roles\": [\n    \"guest\"\n  ],\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "64.2",
+   "q": "schimbă al doilea nume și păstrează restul",
+   "pass": true,
+   "route": "model",
+   "ms": 1309,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "schimbă al doilea nume și păstrează restul"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "65.1",
+   "q": "vreau doi invitati care nu au mai lucrat impreuna pentru testul poligraf",
+   "pass": true,
+   "route": "model",
+   "ms": 6247,
+   "result": "groups:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_denis_matros+tal_iraffael",
+    "tal_adrian_pov+tal_iraffael",
+    "tal_irina_deaconescu+tal_sanziana_negru",
+    "tal_denis_matros+tal_sanziana_negru",
+    "tal_iraffael+tal_irina_deaconescu",
+    "tal_iraffael+tal_sanziana_negru",
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_denis_matros+tal_xslayder",
+    "tal_adrian_pov+tal_sanziana_negru",
+    "tal_catalin_bordea+tal_irina_deaconescu"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_testul_poligraf\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"roles\": [\n    \"guest\"\n  ],\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "65.2",
+   "q": "schimba al doilea nume si pastreaza restul",
+   "pass": true,
+   "route": "model",
+   "ms": 1600,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "schimba al doilea nume si pastreaza restul"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "66.1",
+   "q": "Vreau doi invitați care nu au mai lucart împreună, pentru Testul Poligraf",
+   "pass": true,
+   "route": "model",
+   "ms": 6236,
+   "result": "groups:10",
+   "query": {
+    "simultaneous": true,
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_denis_matros+tal_iraffael",
+    "tal_adrian_pov+tal_iraffael",
+    "tal_irina_deaconescu+tal_sanziana_negru",
+    "tal_denis_matros+tal_sanziana_negru",
+    "tal_iraffael+tal_irina_deaconescu",
+    "tal_iraffael+tal_sanziana_negru",
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_denis_matros+tal_xslayder",
+    "tal_adrian_pov+tal_sanziana_negru",
+    "tal_catalin_bordea+tal_irina_deaconescu"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_testul_poligraf\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"roles\": [\n    \"guest\"\n  ],\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "66.2",
+   "q": "schimbă-l pe al doilea, restul rămân",
+   "pass": true,
+   "route": "model",
+   "ms": 1712,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "schimbă-l pe al doilea, restul rămân"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "67.1",
+   "q": "ne trebuie doi oameni la Poligraf, care n-au mai lucrat unul cu altul",
+   "pass": true,
+   "route": "model",
+   "ms": 6228,
+   "result": "groups:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_denis_matros+tal_iraffael",
+    "tal_adrian_pov+tal_iraffael",
+    "tal_irina_deaconescu+tal_sanziana_negru",
+    "tal_denis_matros+tal_sanziana_negru",
+    "tal_iraffael+tal_irina_deaconescu",
+    "tal_iraffael+tal_sanziana_negru",
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_denis_matros+tal_xslayder",
+    "tal_adrian_pov+tal_sanziana_negru",
+    "tal_catalin_bordea+tal_irina_deaconescu"
+   ],
+   "raw": [
+    "```json\n{\n  \"anchorType\": \"project\",\n  \"anchorId\": \"prj_testul_poligraf\",\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"roles\": [\n    \"guest\"\n  ],\n  \"collaboration\": \"never_worked\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "67.2",
+   "q": "al doilea nu-mi place, pune pe altcineva",
+   "pass": true,
+   "route": "model",
+   "ms": 1597,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "al doilea nu-mi place, pune pe altcineva"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "68.1",
+   "q": "I want two guests who have never worked together, for Testul Poligraf",
+   "pass": true,
+   "route": "model",
+   "ms": 3855,
+   "result": "groups:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "resultType": "groups",
+    "collaboration": "never_worked",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_denis_matros+tal_iraffael",
+    "tal_adrian_pov+tal_iraffael",
+    "tal_irina_deaconescu+tal_sanziana_negru",
+    "tal_denis_matros+tal_sanziana_negru",
+    "tal_iraffael+tal_irina_deaconescu",
+    "tal_iraffael+tal_sanziana_negru",
+    "tal_adrian_pov+tal_denis_matros",
+    "tal_denis_matros+tal_xslayder",
+    "tal_adrian_pov+tal_sanziana_negru",
+    "tal_catalin_bordea+tal_irina_deaconescu"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"resultType\":\"groups\",\"groupSize\":2,\"roles\":[\"guest\"],\"collaboration\":\"never_worked\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E3 schimbă unul",
+   "i": "68.2",
+   "q": "swap the second one and keep the rest",
+   "pass": true,
+   "route": "model",
+   "ms": 1368,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "swap the second one and keep the rest"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:selection"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"selection\"}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "69.1",
+   "q": "O idee de videoclip pentru Delia și The Motans",
+   "pass": true,
+   "route": "model",
+   "ms": 3708,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "69.2",
+   "q": "mai amuzant",
+   "pass": true,
+   "route": "model",
+   "ms": 1452,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "mai amuzant"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "70.1",
+   "q": "o idee de videoclip pentru delia si the motans",
+   "pass": true,
+   "route": "model",
+   "ms": 3845,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "70.2",
+   "q": "mai amuzant te rog",
+   "pass": true,
+   "route": "model",
+   "ms": 1444,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "mai amuzant te rog"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "71.1",
+   "q": "O ide de videoclip pentru Delia și The Motans",
+   "pass": true,
+   "route": "model",
+   "ms": 3297,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "71.2",
+   "q": "ceva mai amzant",
+   "pass": true,
+   "route": "model",
+   "ms": 1444,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "ceva mai amzant"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "72.1",
+   "q": "ce clip am putea face cu Delia și The Motans?",
+   "pass": true,
+   "route": "model",
+   "ms": 3832,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "```json\n{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "72.2",
+   "q": "fă-l mai haios",
+   "pass": true,
+   "route": "model",
+   "ms": 1478,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "fă-l mai haios"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "73.1",
+   "q": "A music video idea for Delia and The Motans",
+   "pass": true,
+   "route": "model",
+   "ms": 3542,
+   "result": "ideas:1",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_delia",
+    "additionalTalentIds": [
+     "tal_the_motans"
+    ],
+    "resultType": "ideas",
+    "projectType": "music_video"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_delia+tal_the_motans"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_delia\",\"additionalTalentIds\":[\"tal_the_motans\"],\"resultType\":\"ideas\",\"projectType\":\"music_video\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "E4 ideea",
+   "i": "73.2",
+   "q": "funnier",
+   "pass": true,
+   "route": "model",
+   "ms": 1629,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "funnier"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:idea_request"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"idea_request\"}"
+   ]
+  },
+  {
+   "g": "F",
+   "i": "74.1",
+   "q": "Cine a fost invitat la Testul Poligraf de mai multe ori?",
+   "pass": true,
+   "route": "model",
+   "ms": 6410,
+   "result": "fapte:10",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "projectId": "prj_testul_poligraf",
+      "scope": "descendants",
+      "roles": [
+       "guest"
+      ],
+      "min": 2
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_adrian_elicopter",
+    "tal_albert_nbn",
+    "tal_alex_velea",
+    "tal_antonia",
+    "tal_codin_maticiuc",
+    "tal_costi_max",
+    "tal_dracea",
+    "tal_gheboasa",
+    "tal_petre_stefan",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"projectId\": \"prj_testul_poligraf\",\n      \"scope\": \"descendants\",\n      \"roles\": [\n        \"guest\"\n      ],\n      \"min\": 2\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "F",
+   "i": "75.1",
+   "q": "cine e liber în februarie pentru Testul Poligraf?",
+   "pass": true,
+   "route": "model",
+   "ms": 4606,
+   "result": "people:10",
+   "query": {
+    "anchorType": "project",
+    "anchorId": "prj_testul_poligraf",
+    "periodStart": "2027-02-01",
+    "periodEnd": "2027-02-28",
+    "roles": [
+     "guest"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_iraffael",
+    "tal_adrian_pov",
+    "tal_sanziana_negru",
+    "tal_xslayder",
+    "tal_catalin_bordea",
+    "tal_irina_deaconescu",
+    "tal_denis_matros",
+    "tal_radu_bucalae",
+    "tal_anca_dinicu",
+    "tal_dan_badea"
+   ],
+   "raw": [
+    "{\"anchorType\":\"project\",\"anchorId\":\"prj_testul_poligraf\",\"periodStart\":\"2027-02-01\",\"periodEnd\":\"2027-02-28\",\"roles\":[\"guest\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "F preț",
+   "i": "76.1",
+   "q": "cat costa inna",
+   "pass": true,
+   "route": "model",
+   "ms": 1803,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "cat costa inna"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:price"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"price\"}"
+   ]
+  },
+  {
+   "g": "F preț",
+   "i": "77.1",
+   "q": "Cât cere Smiley pentru un concert?",
+   "pass": true,
+   "route": "model",
+   "ms": 1091,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Cât cere Smiley pentru un concert?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:price"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"price\"}"
+   ]
+  },
+  {
+   "g": "F preț",
+   "i": "78.1",
+   "q": "ce onorariu are Delia?",
+   "pass": true,
+   "route": "model",
+   "ms": 1159,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "ce onorariu are Delia?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:price"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"price\"}"
+   ]
+  },
+  {
+   "g": "F preț",
+   "i": "79.1",
+   "q": "How much does INNA charge?",
+   "pass": true,
+   "route": "model",
+   "ms": 1074,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "How much does INNA charge?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:price"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"price\"}"
+   ]
+  },
+  {
+   "g": "F preț",
+   "i": "80.1",
+   "q": "Cât costă un artist?",
+   "pass": true,
+   "route": "model",
+   "ms": 1065,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Cât costă un artist?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:price"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"price\"}"
+   ]
+  },
+  {
+   "g": "F plan",
+   "i": "81.1",
+   "q": "Fă-mi un plan de campanie.",
+   "pass": true,
+   "route": "model",
+   "ms": 1115,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Fă-mi un plan de campanie."
+    ]
+   },
+   "warnings": [
+    "out_of_scope:plan"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"plan\"}"
+   ]
+  },
+  {
+   "g": "F plan",
+   "i": "82.1",
+   "q": "scrie-mi o strategie de marketing pentru INNA",
+   "pass": true,
+   "route": "model",
+   "ms": 1037,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "scrie-mi o strategie de marketing pentru INNA"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:plan"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"plan\"}"
+   ]
+  },
+  {
+   "g": "F plan",
+   "i": "83.1",
+   "q": "Write a campaign plan.",
+   "pass": true,
+   "route": "model",
+   "ms": 1040,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Write a campaign plan."
+    ]
+   },
+   "warnings": [
+    "out_of_scope:plan"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"plan\"}"
+   ]
+  },
+  {
+   "g": "F plan",
+   "i": "84.1",
+   "q": "Fă-mi un plan de campanie pentru Brizzo Fizz.",
+   "pass": true,
+   "route": "model",
+   "ms": 1172,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Fă-mi un plan de campanie pentru Brizzo Fizz."
+    ]
+   },
+   "warnings": [
+    "out_of_scope:plan"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"plan\"}"
+   ]
+  },
+  {
+   "g": "F brief",
+   "i": "85.1",
+   "q": "Am nevoie de cineva pentru o campanie de vară",
+   "pass": true,
+   "route": "model",
+   "ms": 1378,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Am nevoie de cineva pentru o campanie de vară"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:campaign_brief"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"campaign_brief\"}"
+   ]
+  },
+  {
+   "g": "F brief",
+   "i": "86.1",
+   "q": "am nevoie de cineva pentru o campanie",
+   "pass": true,
+   "route": "model",
+   "ms": 1273,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "am nevoie de cineva pentru o campanie"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:campaign_brief"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"campaign_brief\"}"
+   ]
+  },
+  {
+   "g": "F brief",
+   "i": "87.1",
+   "q": "I need someone for a campaign",
+   "pass": true,
+   "route": "model",
+   "ms": 1257,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "I need someone for a campaign"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:campaign_brief"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"campaign_brief\"}"
+   ]
+  },
+  {
+   "g": "F chat",
+   "i": "88.1",
+   "q": "ce poți să faci?",
+   "pass": true,
+   "route": "model",
+   "ms": 1058,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "ce poți să faci?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:chat"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"chat\"}"
+   ]
+  },
+  {
+   "g": "F chat",
+   "i": "89.1",
+   "q": "Salut, ce poți să faci?",
+   "pass": true,
+   "route": "model",
+   "ms": 1080,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Salut, ce poți să faci?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:chat"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"chat\"}"
+   ]
+  },
+  {
+   "g": "F chat",
+   "i": "90.1",
+   "q": "salut",
+   "pass": true,
+   "route": "model",
+   "ms": 1063,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "salut"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:chat"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"chat\"}"
+   ]
+  },
+  {
+   "g": "F chat",
+   "i": "91.1",
+   "q": "Ce mai faci?",
+   "pass": true,
+   "route": "model",
+   "ms": 1026,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Ce mai faci?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:chat"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"chat\"}"
+   ]
+  },
+  {
+   "g": "F chat",
+   "i": "92.1",
+   "q": "what can you do?",
+   "pass": true,
+   "route": "model",
+   "ms": 1068,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "what can you do?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:chat"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"chat\"}"
+   ]
+  },
+  {
+   "g": "F popularitate",
+   "i": "93.1",
+   "q": "Cine e cel mai popular artist?",
+   "pass": true,
+   "route": "model",
+   "ms": 1082,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Cine e cel mai popular artist?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:popularity"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"popularity\"}"
+   ]
+  },
+  {
+   "g": "F popularitate",
+   "i": "94.1",
+   "q": "Cine e cel mai urmărit artist al nostru?",
+   "pass": true,
+   "route": "model",
+   "ms": 1116,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Cine e cel mai urmărit artist al nostru?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:popularity"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"popularity\"}"
+   ]
+  },
+  {
+   "g": "F popularitate",
+   "i": "95.1",
+   "q": "Cât de cunoscută e Antonia pe TikTok?",
+   "pass": true,
+   "route": "model",
+   "ms": 1052,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "Cât de cunoscută e Antonia pe TikTok?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:popularity"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"popularity\"}"
+   ]
+  },
+  {
+   "g": "F popularitate",
+   "i": "96.1",
+   "q": "who has the most followers?",
+   "pass": true,
+   "route": "model",
+   "ms": 1106,
+   "result": "refuz",
+   "query": {
+    "unverified": [
+     "who has the most followers?"
+    ]
+   },
+   "warnings": [
+    "out_of_scope:popularity"
+   ],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "{\"outOfScope\":\"popularity\"}"
+   ]
+  },
+  {
+   "g": "H gen nu",
+   "i": "97.1",
+   "q": "Recomandă-mi artiști pentru un concert",
+   "pass": true,
+   "route": "model",
+   "ms": 1907,
+   "result": "people:10",
+   "query": {
+    "resultType": "people",
+    "projectType": "live_show"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_selly",
+    "tal_carlas_dreams",
+    "tal_irina_rimes",
+    "tal_antonia",
+    "tal_george_tanase",
+    "tal_minelli",
+    "tal_the_motans",
+    "tal_mario_fresh",
+    "tal_alina_eremia"
+   ],
+   "raw": [
+    "{\"intent\":\"rank\",\"resultType\":\"people\",\"projectType\":\"live_show\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "H gen nu",
+   "i": "98.1",
+   "q": "Cu cine ar putea colabora INNA?",
+   "pass": true,
+   "route": "model",
+   "ms": 2119,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_nicole_cherry",
+    "tal_domino",
+    "tal_alina_eremia",
+    "tal_alex_velea",
+    "tal_rares",
+    "tal_zodier",
+    "tal_bastien",
+    "tal_david_ciente",
+    "tal_erika_isac",
+    "tal_babasha"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_inna\",\"resultType\":\"people\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "H gen nu",
+   "i": "99.1",
+   "q": "Recommend singers for a live show",
+   "pass": true,
+   "route": "model",
+   "ms": 2337,
+   "result": "people:10",
+   "query": {
+    "resultType": "people",
+    "talentTypes": [
+     "singer"
+    ],
+    "projectType": "live_show"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_carlas_dreams",
+    "tal_irina_rimes",
+    "tal_antonia",
+    "tal_minelli",
+    "tal_the_motans",
+    "tal_mario_fresh",
+    "tal_alina_eremia",
+    "tal_babasha",
+    "tal_stefania"
+   ],
+   "raw": [
+    "{\"intent\":\"rank\",\"resultType\":\"people\",\"talentTypes\":[\"singer\"],\"projectType\":\"live_show\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "H gen da",
+   "i": "100.1",
+   "q": "Recomandă-mi artiste pentru un concert",
+   "pass": true,
+   "route": "model",
+   "ms": 3440,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "field": "gender",
+     "value": "female"
+    },
+    "resultType": "people",
+    "projectType": "live_show"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_antonia",
+    "tal_minelli",
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_erika_isac",
+    "tal_holy_molly",
+    "tal_emaa",
+    "tal_eva_timush"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"rank\",\"resultType\":\"people\",\"projectType\":\"live_show\",\"condition\":{\"field\":\"gender\",\"value\":\"female\"},\"genderWord\":\"artiste\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "H gen da",
+   "i": "101.1",
+   "q": "Recommend female singers for a live show",
+   "pass": false,
+   "route": "model",
+   "ms": 3718,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "and": [
+      {
+       "field": "gender",
+       "value": "female"
+      }
+     ]
+    },
+    "resultType": "people",
+    "talentTypes": [
+     "singer"
+    ],
+    "projectType": "live_show"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_antonia",
+    "tal_minelli",
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_erika_isac",
+    "tal_holy_molly",
+    "tal_emaa",
+    "tal_eva_timush"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"rank\",\"resultType\":\"people\",\"talentTypes\":[\"singer\"],\"projectType\":\"live_show\",\"condition\":{\"and\":[{\"field\":\"gender\",\"value\":\"female\"}]},\"genderWord\":\"female\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "H gen da",
+   "i": "102.1",
+   "q": "Vreau doar femei pentru un live show",
+   "pass": true,
+   "route": "model",
+   "ms": 4568,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "field": "gender",
+     "value": "female"
+    },
+    "resultType": "people",
+    "projectType": "live_show"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_antonia",
+    "tal_minelli",
+    "tal_alina_eremia",
+    "tal_stefania",
+    "tal_erika_isac",
+    "tal_holy_molly",
+    "tal_emaa",
+    "tal_eva_timush"
+   ],
+   "raw": [
+    "```json\n{\n  \"projectType\": \"live_show\",\n  \"condition\": {\n    \"field\": \"gender\",\n    \"value\": \"female\"\n  },\n  \"genderWord\": \"femei\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J doar artiste",
+   "i": "103.1",
+   "q": "Cu cine ar putea face INNA o piesă?",
+   "pass": true,
+   "route": "model",
+   "ms": 2513,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_bastien"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_inna\",\"resultType\":\"people\",\"projectType\":\"song\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J doar artiste",
+   "i": "103.2",
+   "q": "doar artiste",
+   "pass": true,
+   "route": "model",
+   "ms": 2456,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "field": "gender",
+     "value": "female"
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_nicole_cherry",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_antonia",
+    "tal_theo_rose",
+    "tal_irina_rimes",
+    "tal_emaa",
+    "tal_holy_molly",
+    "tal_eva_timush",
+    "tal_minelli"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"condition\":{\"field\":\"gender\",\"value\":\"female\"},\"genderWord\":\"artiste\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J doar artiste",
+   "i": "103.3",
+   "q": "fără Delia",
+   "pass": true,
+   "route": "model",
+   "ms": 2252,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "field": "gender",
+     "value": "female"
+    },
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song",
+    "excludeTalentIds": [
+     "tal_delia"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_nicole_cherry",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_antonia",
+    "tal_theo_rose",
+    "tal_irina_rimes",
+    "tal_emaa",
+    "tal_holy_molly",
+    "tal_eva_timush",
+    "tal_minelli"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"excludeTalentIds\":[\"tal_delia\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fără X",
+   "i": "104.1",
+   "q": "Cu cine ar putea face INNA o piesă?",
+   "pass": true,
+   "route": "model",
+   "ms": 2513,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_bastien"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_inna\",\"resultType\":\"people\",\"projectType\":\"song\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fără X",
+   "i": "104.2",
+   "q": "fără Alex Velea",
+   "pass": true,
+   "route": "model",
+   "ms": 2325,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song",
+    "excludeTalentIds": [
+     "tal_alex_velea"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_bastien",
+    "tal_theo_rose"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"excludeTalentIds\":[\"tal_alex_velea\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fără X",
+   "i": "104.3",
+   "q": "fără Smiley și fără externi",
+   "pass": true,
+   "route": "model",
+   "ms": 2750,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "includeExternal": false,
+    "projectType": "song",
+    "excludeTalentIds": [
+     "tal_alex_velea",
+     "tal_smiley"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_bastien",
+    "tal_irina_rimes"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"excludeTalentIds\":[\"tal_alex_velea\",\"tal_smiley\"],\"includeExternal\":false,\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fără X",
+   "i": "105.1",
+   "q": "Cine a fost invitat la Testul Poligraf?",
+   "pass": true,
+   "route": "model",
+   "ms": 5518,
+   "result": "fapte:35",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "projectId": "prj_testul_poligraf",
+      "scope": "descendants",
+      "roles": [
+       "guest"
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 35,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_adrian_elicopter",
+    "tal_adrian_nicolae",
+    "tal_albert_nbn",
+    "tal_alex_velea",
+    "tal_alexia_eram",
+    "tal_anamaria_trotea",
+    "tal_andra_gogan",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_bromania",
+    "tal_cezara_cristescu",
+    "tal_codin_maticiuc",
+    "tal_connect_r",
+    "tal_costel_biju",
+    "tal_costi_max",
+    "tal_daviiidenko",
+    "tal_dracea",
+    "tal_erika_isac",
+    "tal_florin_salam",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_ionut_rusu",
+    "tal_iorga",
+    "tal_iuliana_beregoi",
+    "tal_jador",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_micutzu",
+    "tal_nicolae_guta",
+    "tal_petre_stefan",
+    "tal_smiley",
+    "tal_speak",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"projectId\": \"prj_testul_poligraf\",\n      \"scope\": \"descendants\",\n      \"roles\": [\n        \"guest\"\n      ]\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J fără X",
+   "i": "105.2",
+   "q": "fără Smiley",
+   "pass": true,
+   "route": "model",
+   "ms": 2331,
+   "result": "fapte:34",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "projectId": "prj_testul_poligraf",
+      "scope": "descendants",
+      "roles": [
+       "guest"
+      ]
+     }
+    },
+    "resultType": "people",
+    "excludeTalentIds": [
+     "tal_smiley"
+    ]
+   },
+   "warnings": [],
+   "n": 34,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_adrian_elicopter",
+    "tal_adrian_nicolae",
+    "tal_albert_nbn",
+    "tal_alex_velea",
+    "tal_alexia_eram",
+    "tal_anamaria_trotea",
+    "tal_andra_gogan",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_bromania",
+    "tal_cezara_cristescu",
+    "tal_codin_maticiuc",
+    "tal_connect_r",
+    "tal_costel_biju",
+    "tal_costi_max",
+    "tal_daviiidenko",
+    "tal_dracea",
+    "tal_erika_isac",
+    "tal_florin_salam",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_ionut_rusu",
+    "tal_iorga",
+    "tal_iuliana_beregoi",
+    "tal_jador",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_micutzu",
+    "tal_nicolae_guta",
+    "tal_petre_stefan",
+    "tal_speak",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"excludeTalentIds\":[\"tal_smiley\"],\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fără X",
+   "i": "105.3",
+   "q": "dintre ei, fără externi",
+   "pass": true,
+   "route": "model",
+   "ms": 1925,
+   "result": "fapte:17",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "projectId": "prj_testul_poligraf",
+      "scope": "descendants",
+      "roles": [
+       "guest"
+      ]
+     }
+    },
+    "resultType": "people",
+    "includeExternal": false,
+    "excludeTalentIds": [
+     "tal_smiley"
+    ]
+   },
+   "warnings": [],
+   "n": 17,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_alex_velea",
+    "tal_anamaria_trotea",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_bromania",
+    "tal_cezara_cristescu",
+    "tal_costi_max",
+    "tal_daviiidenko",
+    "tal_dracea",
+    "tal_erika_isac",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_ionut_rusu",
+    "tal_iuliana_beregoi",
+    "tal_mario_fresh",
+    "tal_micutzu"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"includeExternal\":false,\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fapte",
+   "i": "106.1",
+   "q": "Ce proiecte au făcut împreună Smiley și Connect-R?",
+   "pass": true,
+   "route": "model",
+   "ms": 2784,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par",
+    "{\"projectId\":\"prj_fs_292\",\"type\":\"episode\",\"startDate\":\"2026-03-12\",\"participant",
+    "{\"projectId\":\"prj_poligraf_smiley_velea_connectr\",\"type\":\"episode\",\"startDate\":\""
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"projects\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fapte",
+   "i": "106.2",
+   "q": "doar piese",
+   "pass": true,
+   "route": "model",
+   "ms": 3051,
+   "result": "proiecte:1",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "songs"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"songs\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fapte",
+   "i": "106.3",
+   "q": "doar din 2020",
+   "pass": true,
+   "route": "model",
+   "ms": 4129,
+   "result": "proiecte:1",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_smiley",
+     "withTalentId": "tal_connect_r",
+     "kind": "songs",
+     "from": "2020-01-01"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "{\"projectId\":\"prj_combinatia\",\"type\":\"music_video\",\"startDate\":\"2025-08-07\",\"par"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"projectFacts\":{\"talentId\":\"tal_smiley\",\"withTalentId\":\"tal_connect_r\",\"kind\":\"songs\",\"from\":\"2020-01-01\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fapte",
+   "i": "107.1",
+   "q": "În ce proiecte a apărut Antonia?",
+   "pass": true,
+   "route": "model",
+   "ms": 2102,
+   "result": "proiecte:15",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_antonia",
+     "kind": "projects"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 15,
+   "ids": [
+    "{\"projectId\":\"prj_antonia_iubirea_mea\",\"type\":\"music_video\",\"startDate\":\"2017-06",
+    "{\"projectId\":\"prj_antonia_late_night_feelings\",\"type\":\"music_video\",\"startDate\":",
+    "{\"projectId\":\"prj_bad_girls\",\"type\":\"music_video\",\"startDate\":\"2023-08-18\",\"part",
+    "{\"projectId\":\"prj_beach_please_2025\",\"type\":\"live_show\",\"startDate\":\"2025-07-09\"",
+    "{\"projectId\":\"prj_haita_de_actiune\",\"type\":\"film\",\"startDate\":\"2023-03-24\",\"part",
+    "{\"projectId\":\"prj_iubirea_mea_e_cu_tupeu\",\"type\":\"song\",\"startDate\":\"2023-12-27\"",
+    "{\"projectId\":\"prj_levitate\",\"type\":\"music_video\",\"startDate\":\"2026-05-11\",\"parti",
+    "{\"projectId\":\"prj_nibiru_artist_awards_2026\",\"type\":\"live_show\",\"startDate\":\"202",
+    "{\"projectId\":\"prj_nibiru_center_2026_07_20\",\"type\":\"live_show\",\"startDate\":\"2026",
+    "{\"projectId\":\"prj_nibiru_center_2026_08_03\",\"type\":\"live_show\",\"startDate\":\"2026",
+    "{\"projectId\":\"prj_nibiru_center_2026_08_10\",\"type\":\"live_show\",\"startDate\":\"2026",
+    "{\"projectId\":\"prj_nibiru_center_2026_08_23\",\"type\":\"live_show\",\"startDate\":\"2026",
+    "{\"projectId\":\"prj_nibiru_galaxia_2026\",\"type\":\"festival\",\"startDate\":\"2026-07-17",
+    "{\"projectId\":\"prj_poligraf_alex_velea_antonia\",\"type\":\"episode\",\"startDate\":\"202",
+    "{\"projectId\":\"prj_poligraf_tony_one_antonia\",\"type\":\"episode\",\"startDate\":\"2026-"
+   ],
+   "raw": [
+    "{\"projectFacts\":{\"talentId\":\"tal_antonia\",\"kind\":\"projects\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fapte",
+   "i": "107.2",
+   "q": "doar videoclipuri",
+   "pass": true,
+   "route": "model",
+   "ms": 2571,
+   "result": "proiecte:4",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_antonia",
+     "kind": "videos"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 4,
+   "ids": [
+    "{\"projectId\":\"prj_antonia_iubirea_mea\",\"type\":\"music_video\",\"startDate\":\"2017-06",
+    "{\"projectId\":\"prj_antonia_late_night_feelings\",\"type\":\"music_video\",\"startDate\":",
+    "{\"projectId\":\"prj_bad_girls\",\"type\":\"music_video\",\"startDate\":\"2023-08-18\",\"part",
+    "{\"projectId\":\"prj_levitate\",\"type\":\"music_video\",\"startDate\":\"2026-05-11\",\"parti"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"projectFacts\":{\"talentId\":\"tal_antonia\",\"kind\":\"videos\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J fapte",
+   "i": "107.3",
+   "q": "după 2022",
+   "pass": true,
+   "route": "model",
+   "ms": 3474,
+   "result": "proiecte:3",
+   "query": {
+    "projectFacts": {
+     "talentId": "tal_antonia",
+     "kind": "videos",
+     "from": "2023-01-01"
+    },
+    "intent": "facts",
+    "resultType": "projects",
+    "goal": "balanced"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "{\"projectId\":\"prj_antonia_late_night_feelings\",\"type\":\"music_video\",\"startDate\":",
+    "{\"projectId\":\"prj_bad_girls\",\"type\":\"music_video\",\"startDate\":\"2023-08-18\",\"part",
+    "{\"projectId\":\"prj_levitate\",\"type\":\"music_video\",\"startDate\":\"2026-05-11\",\"parti"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"projectFacts\":{\"talentId\":\"tal_antonia\",\"kind\":\"videos\",\"from\":\"2023-01-01\"},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J pereche",
+   "i": "108.1",
+   "q": "Caut doi artiști care au cântat împreună.",
+   "pass": null,
+   "route": "model",
+   "ms": 4659,
+   "result": "groups:10",
+   "query": {
+    "collaboration": "worked_before",
+    "talentTypes": [
+     "singer"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_carlas_dreams+tal_nicole_cherry",
+    "tal_alina_eremia+tal_the_motans",
+    "tal_antonia+tal_eva_timush",
+    "tal_alex_velea+tal_mario_fresh",
+    "tal_alina_eremia+tal_andrei_banuta",
+    "tal_andra+tal_connect_r",
+    "tal_albert_nbn+tal_nane",
+    "tal_alex_velea+tal_antonia",
+    "tal_albert_nbn+tal_bvcovia",
+    "tal_albert_nbn+tal_marko_glass"
+   ],
+   "raw": [
+    "```json\n{\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"talentTypes\": [\n    \"singer\"\n  ],\n  \"collaboration\": \"worked_before\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J pereche",
+   "i": "108.2",
+   "q": "Fără podcast împreună.",
+   "pass": null,
+   "route": "model",
+   "ms": 3704,
+   "result": "groups:10",
+   "query": {
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree"
+        }
+       }
+      ]
+     }
+    },
+    "collaboration": "worked_before",
+    "talentTypes": [
+     "singer"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_carlas_dreams+tal_nicole_cherry",
+    "tal_alina_eremia+tal_the_motans",
+    "tal_antonia+tal_eva_timush",
+    "tal_alina_eremia+tal_andrei_banuta",
+    "tal_albert_nbn+tal_nane",
+    "tal_albert_nbn+tal_bvcovia",
+    "tal_albert_nbn+tal_marko_glass",
+    "tal_loredana_groza+tal_mira",
+    "tal_alina_eremia+tal_mario_fresh",
+    "tal_killa_fonic+tal_noua_unspe"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"collaboration\":\"worked_before\",\"talentTypes\":[\"singer\"],\"condition\":{\"not\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"]}}}}\n```"
+   ]
+  },
+  {
+   "g": "J pereche",
+   "i": "109.1",
+   "q": "Find two singers who have sung together.",
+   "pass": null,
+   "route": "model",
+   "ms": 4593,
+   "result": "groups:10",
+   "query": {
+    "collaboration": "worked_before",
+    "talentTypes": [
+     "singer"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_carlas_dreams+tal_nicole_cherry",
+    "tal_alina_eremia+tal_the_motans",
+    "tal_antonia+tal_eva_timush",
+    "tal_alex_velea+tal_mario_fresh",
+    "tal_alina_eremia+tal_andrei_banuta",
+    "tal_andra+tal_connect_r",
+    "tal_albert_nbn+tal_nane",
+    "tal_alex_velea+tal_antonia",
+    "tal_albert_nbn+tal_bvcovia",
+    "tal_albert_nbn+tal_marko_glass"
+   ],
+   "raw": [
+    "```json\n{\n  \"resultType\": \"groups\",\n  \"groupSize\": 2,\n  \"talentTypes\": [\n    \"singer\"\n  ],\n  \"collaboration\": \"worked_before\",\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J pereche",
+   "i": "109.2",
+   "q": "Without a shared podcast.",
+   "pass": null,
+   "route": "model",
+   "ms": 3906,
+   "result": "groups:10",
+   "query": {
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree",
+         "roles": [
+          "guest"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "collaboration": "worked_before",
+    "talentTypes": [
+     "singer"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_carlas_dreams+tal_nicole_cherry",
+    "tal_alina_eremia+tal_the_motans",
+    "tal_antonia+tal_eva_timush",
+    "tal_alina_eremia+tal_andrei_banuta",
+    "tal_albert_nbn+tal_nane",
+    "tal_albert_nbn+tal_bvcovia",
+    "tal_albert_nbn+tal_marko_glass",
+    "tal_loredana_groza+tal_mira",
+    "tal_alina_eremia+tal_mario_fresh",
+    "tal_killa_fonic+tal_noua_unspe"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"collaboration\":\"worked_before\",\"talentTypes\":[\"singer\"],\"condition\":{\"not\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"guest\"]}}}}\n```"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "110.1",
+   "q": "Cu cine a cântat MIRA în videoclipuri?",
+   "pass": true,
+   "route": "model",
+   "ms": 8080,
+   "result": "fapte:3",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "types": [
+       "music_video"
+      ],
+      "roles": [
+       "lead",
+       "featured"
+      ],
+      "withTalentId": "tal_mira",
+      "withRoles": [
+       "lead",
+       "featured"
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "tal_bvcovia",
+    "tal_mario_fresh",
+    "tal_rares"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_mira\",\n      \"types\": [\n        \"music_video\"\n      ],\n      \"roles\": [\n        \"lead\",\n        \"featured\"\n      ],\n      \"withRoles\": [\n        \"lead\",\n        \"featured\"\n      ]\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "110.2",
+   "q": "Dintre ei, cu cine a lansat după 2023?",
+   "pass": true,
+   "route": "model",
+   "ms": 4879,
+   "result": "fapte:1",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "types": [
+       "music_video"
+      ],
+      "roles": [
+       "lead",
+       "featured"
+      ],
+      "withTalentId": "tal_mira",
+      "withRoles": [
+       "lead",
+       "featured"
+      ],
+      "from": "2024-01-01"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_rares"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"history\":{\"types\":[\"music_video\"],\"roles\":[\"lead\",\"featured\"],\"withTalentId\":\"tal_mira\",\"withRoles\":[\"lead\",\"featured\"],\"from\":\"2024-01-01\"}}}\n```"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "111.1",
+   "q": "Cu cine a lucrat Alex Velea?",
+   "pass": true,
+   "route": "model×2",
+   "ms": 7896,
+   "result": "fapte:43",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "withTalentId": "tal_alex_velea"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 43,
+   "ids": [
+    "tal_albert_nbn",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_connect_r",
+    "tal_deliric",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_inna",
+    "tal_irina_rimes",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_micutzu",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_oscar",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_rares",
+    "tal_rava",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_alex_velea\",\n      \"kind\": \"relationship\"\n    }\n  },\n  \"unknownNames\": []\n}\n```",
+    "{\"intent\":\"facts\",\"condition\":{\"history\":{\"withTalentId\":\"tal_alex_velea\"}},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "111.2",
+   "q": "doar dintre ei, cine e pe TikTok?",
+   "pass": true,
+   "route": "model",
+   "ms": 3792,
+   "result": "fapte:20",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "and": [
+      {
+       "history": {
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "field": "platforms",
+       "value": "tiktok"
+      }
+     ]
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 20,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_bvcovia",
+    "tal_connect_r",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_inna",
+    "tal_jador",
+    "tal_killa_fonic",
+    "tal_madatorricelli",
+    "tal_mario_fresh",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_the_motans",
+    "tal_tzanca_uraganu",
+    "tal_ursaru"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"condition\":{\"and\":[{\"history\":{\"withTalentId\":\"tal_alex_velea\"}},{\"field\":\"platforms\",\"value\":\"tiktok\"}]},\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "111.3",
+   "q": "doar dintre ei, cei din casă",
+   "pass": true,
+   "route": "model",
+   "ms": 1841,
+   "result": "fapte:13",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "and": [
+      {
+       "history": {
+        "withTalentId": "tal_alex_velea"
+       }
+      },
+      {
+       "field": "platforms",
+       "value": "tiktok"
+      }
+     ]
+    },
+    "resultType": "people",
+    "includeExternal": false
+   },
+   "warnings": [],
+   "n": 13,
+   "ids": [
+    "tal_alina_eremia",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_erika_isac",
+    "tal_gheboasa",
+    "tal_inna",
+    "tal_killa_fonic",
+    "tal_mario_fresh",
+    "tal_minelli",
+    "tal_noua_unspe",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_the_motans"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"includeExternal\":false,\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "112.1",
+   "q": "Who did MIRA sing with in music videos?",
+   "pass": true,
+   "route": "model",
+   "ms": 8030,
+   "result": "fapte:3",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "types": [
+       "music_video"
+      ],
+      "roles": [
+       "lead",
+       "featured"
+      ],
+      "withTalentId": "tal_mira",
+      "withRoles": [
+       "lead",
+       "featured"
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "tal_bvcovia",
+    "tal_mario_fresh",
+    "tal_rares"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_mira\",\n      \"types\": [\n        \"music_video\"\n      ],\n      \"roles\": [\n        \"lead\",\n        \"featured\"\n      ],\n      \"withRoles\": [\n        \"lead\",\n        \"featured\"\n      ]\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J subset",
+   "i": "112.2",
+   "q": "Among them, who released music after 2023?",
+   "pass": true,
+   "route": "model",
+   "ms": 5693,
+   "result": "fapte:1",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "types": [
+       "music_video"
+      ],
+      "roles": [
+       "lead",
+       "featured"
+      ],
+      "withTalentId": "tal_mira",
+      "withRoles": [
+       "lead",
+       "featured"
+      ],
+      "from": "2024-01-01"
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 1,
+   "ids": [
+    "tal_rares"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"and\":[{\"history\":{\"types\":[\"music_video\"],\"roles\":[\"lead\",\"featured\"],\"withTalentId\":\"tal_mira\",\"withRoles\":[\"lead\",\"featured\"]}},{\"history\":{\"types\":[\"song\",\"music_video\"],\"from\":\"2024-01-01\"}}]}}\n```"
+   ]
+  },
+  {
+   "g": "J subiect nou",
+   "i": "113.1",
+   "q": "Cu cine a cântat MIRA în videoclipuri?",
+   "pass": true,
+   "route": "model",
+   "ms": 8080,
+   "result": "fapte:3",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "types": [
+       "music_video"
+      ],
+      "roles": [
+       "lead",
+       "featured"
+      ],
+      "withTalentId": "tal_mira",
+      "withRoles": [
+       "lead",
+       "featured"
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "tal_bvcovia",
+    "tal_mario_fresh",
+    "tal_rares"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_mira\",\n      \"types\": [\n        \"music_video\"\n      ],\n      \"roles\": [\n        \"lead\",\n        \"featured\"\n      ],\n      \"withRoles\": [\n        \"lead\",\n        \"featured\"\n      ]\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J subiect nou",
+   "i": "113.2",
+   "q": "Acum cine are experiență în gaming și streaming?",
+   "pass": true,
+   "route": "model",
+   "ms": 4859,
+   "result": "fapte:2",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "and": [
+      {
+       "field": "skillIds",
+       "value": "skl_gaming_content"
+      },
+      {
+       "field": "skillIds",
+       "value": "skl_streaming_content"
+      }
+     ]
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 2,
+   "ids": [
+    "tal_theo_zeciu",
+    "tal_xslayder"
+   ],
+   "raw": [
+    "```json\n{\"mode\":\"new\",\"intent\":\"facts\",\"condition\":{\"and\":[{\"field\":\"skillIds\",\"value\":\"skl_gaming_content\"},{\"field\":\"skillIds\",\"value\":\"skl_streaming_content\"}]},\"resultType\":\"people\",\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "J subiect nou",
+   "i": "114.1",
+   "q": "Who did MIRA sing with in music videos?",
+   "pass": true,
+   "route": "model",
+   "ms": 8030,
+   "result": "fapte:3",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "types": [
+       "music_video"
+      ],
+      "roles": [
+       "lead",
+       "featured"
+      ],
+      "withTalentId": "tal_mira",
+      "withRoles": [
+       "lead",
+       "featured"
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 3,
+   "ids": [
+    "tal_bvcovia",
+    "tal_mario_fresh",
+    "tal_rares"
+   ],
+   "raw": [
+    "```json\n{\n  \"intent\": \"facts\",\n  \"condition\": {\n    \"history\": {\n      \"withTalentId\": \"tal_mira\",\n      \"types\": [\n        \"music_video\"\n      ],\n      \"roles\": [\n        \"lead\",\n        \"featured\"\n      ],\n      \"withRoles\": [\n        \"lead\",\n        \"featured\"\n      ]\n    }\n  },\n  \"unknownNames\": []\n}\n```"
+   ]
+  },
+  {
+   "g": "J subiect nou",
+   "i": "114.2",
+   "q": "Now who has gaming and streaming experience?",
+   "pass": false,
+   "route": "model",
+   "ms": 6409,
+   "result": "fapte:0",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "and": [
+      {
+       "history": {
+        "types": [
+         "music_video"
+        ],
+        "roles": [
+         "lead",
+         "featured"
+        ],
+        "withTalentId": "tal_mira",
+        "withRoles": [
+         "lead",
+         "featured"
+        ]
+       }
+      },
+      {
+       "field": "skillIds",
+       "value": "skl_gaming_content"
+      },
+      {
+       "field": "skillIds",
+       "value": "skl_streaming_content"
+      }
+     ]
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 0,
+   "ids": [],
+   "raw": [
+    "```json\n{\"mode\":\"refine\",\"condition\":{\"and\":[{\"history\":{\"types\":[\"music_video\"],\"roles\":[\"lead\",\"featured\"],\"withTalentId\":\"tal_mira\",\"withRoles\":[\"lead\",\"featured\"]}},{\"field\":\"skillIds\",\"value\":\"skl_gaming_content\"},{\"field\":\"skillIds\",\"value\":\"skl_streaming_content\"}]}}\n```"
+   ]
+  },
+  {
+   "g": "J preferință",
+   "i": "115.1",
+   "q": "Cu cine ar putea face INNA o piesă?",
+   "pass": true,
+   "route": "model",
+   "ms": 2513,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_bastien"
+   ],
+   "raw": [
+    "{\"anchorType\":\"talent\",\"anchorId\":\"tal_inna\",\"resultType\":\"people\",\"projectType\":\"song\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J preferință",
+   "i": "115.2",
+   "q": "prefer colaborări noi",
+   "pass": null,
+   "route": "model",
+   "ms": 2138,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "collaboration": "never_worked",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_bastien",
+    "tal_theo_rose",
+    "tal_irina_rimes"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"collaboration\":\"never_worked\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J preferință",
+   "i": "115.3",
+   "q": "acum prefer chimie demonstrată",
+   "pass": null,
+   "route": "model",
+   "ms": 1877,
+   "result": "people:9",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "collaboration": "worked_before",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 9,
+   "ids": [
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_the_motans",
+    "tal_eva_timush",
+    "tal_carlas_dreams",
+    "tal_sickotoy",
+    "tal_marcel_botezan",
+    "tal_sebastian_barac",
+    "tal_bogdan_paun"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"collaboration\":\"worked_before\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J preferință",
+   "i": "115.4",
+   "q": "revino la modul automat",
+   "pass": null,
+   "route": "model",
+   "ms": 1838,
+   "result": "people:10",
+   "query": {
+    "anchorType": "talent",
+    "anchorId": "tal_inna",
+    "projectType": "song"
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_domino",
+    "tal_alex_velea",
+    "tal_nicole_cherry",
+    "tal_rares",
+    "tal_zodier",
+    "tal_alina_eremia",
+    "tal_erika_isac",
+    "tal_david_ciente",
+    "tal_antonia",
+    "tal_bastien"
+   ],
+   "raw": [
+    "{\"mode\":\"refine\",\"collaboration\":\"any\",\"unknownNames\":[]}"
+   ]
+  },
+  {
+   "g": "J podcast",
+   "i": "116.1",
+   "q": "Cine nu a fost niciodată la un podcast?",
+   "pass": true,
+   "route": "model",
+   "ms": 2359,
+   "result": "fapte:82",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree"
+        }
+       }
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 82,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_adrian_nicolae",
+    "tal_albert_nbn",
+    "tal_alex_bogdan",
+    "tal_alexandru_ion",
+    "tal_alexia_eram",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_anamaria_trotea",
+    "tal_anca_dinicu",
+    "tal_andra_gogan",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bastien",
+    "tal_bie_adam",
+    "tal_bogdan_paun",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_cezara_cristescu",
+    "tal_cheloo",
+    "tal_codin_maticiuc",
+    "tal_costel_biju",
+    "tal_dan_badea",
+    "tal_david_ciente",
+    "tal_david_mogan",
+    "tal_daviiidenko",
+    "tal_delia",
+    "tal_delia_degan",
+    "tal_denis_ramniceanu",
+    "tal_doina_teodoru",
+    "tal_domino",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_eva_timush",
+    "tal_florin_salam",
+    "tal_gami",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_imogen",
+    "tal_inna",
+    "tal_ionut_rusu",
+    "tal_iraffael",
+    "tal_irina_deaconescu",
+    "tal_iuliana_beregoi",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_liviu_boca",
+    "tal_loredana_groza",
+    "tal_madatorricelli",
+    "tal_marcel_botezan",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_mihai_bendeac",
+    "tal_minelli",
+    "tal_mira",
+    "tal_nane",
+    "tal_nicolae_guta",
+    "tal_nicole_cherry",
+    "tal_noua_unspe",
+    "tal_olivia_addams",
+    "tal_oscar",
+    "tal_paul_iorga",
+    "tal_rares",
+    "tal_rava",
+    "tal_ruxit",
+    "tal_sebastian_barac",
+    "tal_sickotoy",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_theo_zeciu",
+    "tal_tzanca_uraganu",
+    "tal_ursaru",
+    "tal_xslayder",
+    "tal_zbir",
+    "tal_zodier"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"facts\",\"condition\":{\"not\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"]}}}}\n```"
+   ]
+  },
+  {
+   "g": "J podcast",
+   "i": "117.1",
+   "q": "cine n-a fost gazdă de podcast",
+   "pass": true,
+   "route": "model",
+   "ms": 2758,
+   "result": "fapte:106",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree",
+         "roles": [
+          "host",
+          "co_host"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 106,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_adrian_elicopter",
+    "tal_adrian_nicolae",
+    "tal_adrian_pov",
+    "tal_albert_nbn",
+    "tal_alex_bogdan",
+    "tal_alex_velea",
+    "tal_alexandru_ion",
+    "tal_alexia_eram",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_anamaria_trotea",
+    "tal_anca_dinicu",
+    "tal_andra",
+    "tal_andra_gogan",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bastien",
+    "tal_bie_adam",
+    "tal_bogdan_paun",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_cezara_cristescu",
+    "tal_cheloo",
+    "tal_codin_maticiuc",
+    "tal_connect_r",
+    "tal_costel_biju",
+    "tal_costi_max",
+    "tal_dan_badea",
+    "tal_dan_frinculescu",
+    "tal_david_ciente",
+    "tal_david_mogan",
+    "tal_daviiidenko",
+    "tal_delia",
+    "tal_delia_degan",
+    "tal_deliric",
+    "tal_denis_matros",
+    "tal_denis_ramniceanu",
+    "tal_doina_teodoru",
+    "tal_domino",
+    "tal_dorian_popa",
+    "tal_dracea",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_eva_timush",
+    "tal_feli",
+    "tal_florin_salam",
+    "tal_gami",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_imogen",
+    "tal_inna",
+    "tal_ionut_rusu",
+    "tal_iorga",
+    "tal_iraffael",
+    "tal_irina_deaconescu",
+    "tal_irina_rimes",
+    "tal_iuliana_beregoi",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_laura_giurcanu",
+    "tal_liviu_boca",
+    "tal_loredana_groza",
+    "tal_madalin_cirje",
+    "tal_madatorricelli",
+    "tal_marcel_botezan",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_mihai_bendeac",
+    "tal_minelli",
+    "tal_mira",
+    "tal_nane",
+    "tal_nelu_cortea",
+    "tal_nicolae_guta",
+    "tal_nicole_cherry",
+    "tal_noua_unspe",
+    "tal_olivia_addams",
+    "tal_oscar",
+    "tal_paul_iorga",
+    "tal_pavel_bartos",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_radu_bucalae",
+    "tal_rares",
+    "tal_rava",
+    "tal_ruxit",
+    "tal_sanziana_negru",
+    "tal_sebastian_barac",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_tania_popa",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_theo_zeciu",
+    "tal_tzanca_uraganu",
+    "tal_ursaru",
+    "tal_xslayder",
+    "tal_zbir",
+    "tal_zodier"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"facts\",\"condition\":{\"not\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"],\"roles\":[\"host\",\"co_host\"]}}}}\n```"
+   ]
+  },
+  {
+   "g": "J podcast",
+   "i": "118.1",
+   "q": "Who has never been on a podcast?",
+   "pass": true,
+   "route": "model",
+   "ms": 2309,
+   "result": "fapte:82",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree"
+        }
+       }
+      ]
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 82,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_adrian_nicolae",
+    "tal_albert_nbn",
+    "tal_alex_bogdan",
+    "tal_alexandru_ion",
+    "tal_alexia_eram",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_anamaria_trotea",
+    "tal_anca_dinicu",
+    "tal_andra_gogan",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bastien",
+    "tal_bie_adam",
+    "tal_bogdan_paun",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_cezara_cristescu",
+    "tal_cheloo",
+    "tal_codin_maticiuc",
+    "tal_costel_biju",
+    "tal_dan_badea",
+    "tal_david_ciente",
+    "tal_david_mogan",
+    "tal_daviiidenko",
+    "tal_delia",
+    "tal_delia_degan",
+    "tal_denis_ramniceanu",
+    "tal_doina_teodoru",
+    "tal_domino",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_eva_timush",
+    "tal_florin_salam",
+    "tal_gami",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_imogen",
+    "tal_inna",
+    "tal_ionut_rusu",
+    "tal_iraffael",
+    "tal_irina_deaconescu",
+    "tal_iuliana_beregoi",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_liviu_boca",
+    "tal_loredana_groza",
+    "tal_madatorricelli",
+    "tal_marcel_botezan",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_mihai_bendeac",
+    "tal_minelli",
+    "tal_mira",
+    "tal_nane",
+    "tal_nicolae_guta",
+    "tal_nicole_cherry",
+    "tal_noua_unspe",
+    "tal_olivia_addams",
+    "tal_oscar",
+    "tal_paul_iorga",
+    "tal_rares",
+    "tal_rava",
+    "tal_ruxit",
+    "tal_sebastian_barac",
+    "tal_sickotoy",
+    "tal_speak",
+    "tal_stefania",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_theo_zeciu",
+    "tal_tzanca_uraganu",
+    "tal_ursaru",
+    "tal_xslayder",
+    "tal_zbir",
+    "tal_zodier"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"facts\",\"condition\":{\"not\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"]}}}}\n```"
+   ]
+  },
+  {
+   "g": "J podcast",
+   "i": "119.1",
+   "q": "Recomandă-mi artiști care n-au apărut niciodată într-un podcast",
+   "pass": true,
+   "route": "model",
+   "ms": 3509,
+   "result": "people:10",
+   "query": {
+    "condition": {
+     "not": {
+      "or": [
+       {
+        "history": {
+         "projectId": "prj_a_fost_o_gluma",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_acasa_la_maruta",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bigbro_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_bt_talks",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_da_bravo_bobonete",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_fain_si_simplu",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_intre_showuri",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_matros_dimineata_2023",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_mcn_podcast",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_nefiltrat_relaunch",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_adrian_elicopter_petre_stefan",
+         "scope": "tree"
+        }
+       },
+       {
+        "history": {
+         "projectId": "prj_poligraf_iorga_adrian_elicopter",
+         "scope": "tree"
+        }
+       }
+      ]
+     }
+    },
+    "resultType": "people",
+    "talentTypes": [
+     "singer"
+    ]
+   },
+   "warnings": [],
+   "n": 10,
+   "ids": [
+    "tal_inna",
+    "tal_carlas_dreams",
+    "tal_antonia",
+    "tal_minelli",
+    "tal_the_motans",
+    "tal_mario_fresh",
+    "tal_alina_eremia",
+    "tal_babasha",
+    "tal_stefania",
+    "tal_killa_fonic"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"rank\",\"resultType\":\"people\",\"talentTypes\":[\"singer\"],\"condition\":{\"not\":{\"history\":{\"genreIds\":[\"gen_podcast_interview\"]}}},\"unknownNames\":[]}\n```"
+   ]
+  },
+  {
+   "g": "J podcast",
+   "i": "120.1",
+   "q": "Cine nu a fost niciodată la BigBro Podcast?",
+   "pass": true,
+   "route": "model",
+   "ms": 2542,
+   "result": "fapte:114",
+   "query": {
+    "intent": "facts",
+    "condition": {
+     "history": {
+      "projectId": "prj_bigbro_podcast",
+      "max": 0
+     }
+    },
+    "resultType": "people"
+   },
+   "warnings": [],
+   "n": 114,
+   "ids": [
+    "tal_adi_istrate",
+    "tal_adrian_elicopter",
+    "tal_adrian_nicolae",
+    "tal_adrian_pov",
+    "tal_albert_nbn",
+    "tal_alex_bogdan",
+    "tal_alex_velea",
+    "tal_alexandru_ion",
+    "tal_alexia_eram",
+    "tal_alina_ceusan",
+    "tal_alina_eremia",
+    "tal_anamaria_trotea",
+    "tal_anca_dinicu",
+    "tal_andi_moisescu",
+    "tal_andra",
+    "tal_andra_gogan",
+    "tal_andrei_banuta",
+    "tal_antonia",
+    "tal_babasha",
+    "tal_bastien",
+    "tal_bie_adam",
+    "tal_bogdan_paun",
+    "tal_bvcovia",
+    "tal_carlas_dreams",
+    "tal_carmen_grebenisan",
+    "tal_catalin_bordea",
+    "tal_catalin_maruta",
+    "tal_cezara_cristescu",
+    "tal_cheloo",
+    "tal_codin_maticiuc",
+    "tal_connect_r",
+    "tal_costel_biju",
+    "tal_costel_bojog",
+    "tal_dan_badea",
+    "tal_dan_frinculescu",
+    "tal_david_ciente",
+    "tal_david_mogan",
+    "tal_daviiidenko",
+    "tal_delia",
+    "tal_delia_degan",
+    "tal_deliric",
+    "tal_denis_matros",
+    "tal_denis_ramniceanu",
+    "tal_doina_teodoru",
+    "tal_domino",
+    "tal_dorian_popa",
+    "tal_dracea",
+    "tal_emaa",
+    "tal_erika_isac",
+    "tal_eva_timush",
+    "tal_feli",
+    "tal_florin_salam",
+    "tal_gami",
+    "tal_george_tanase",
+    "tal_gheboasa",
+    "tal_holy_molly",
+    "tal_ian",
+    "tal_imogen",
+    "tal_inna",
+    "tal_ionut_rusu",
+    "tal_iorga",
+    "tal_iraffael",
+    "tal_irina_deaconescu",
+    "tal_irina_rimes",
+    "tal_iuliana_beregoi",
+    "tal_jador",
+    "tal_khaled_mokhtar",
+    "tal_killa_fonic",
+    "tal_liviu_boca",
+    "tal_loredana_groza",
+    "tal_madalin_cirje",
+    "tal_madatorricelli",
+    "tal_marcel_botezan",
+    "tal_mariciu",
+    "tal_mario_fresh",
+    "tal_marko_glass",
+    "tal_mihai_bendeac",
+    "tal_mihai_bobonete",
+    "tal_mihai_morar",
+    "tal_minelli",
+    "tal_mira",
+    "tal_nane",
+    "tal_nelu_cortea",
+    "tal_nicolae_guta",
+    "tal_nicole_cherry",
+    "tal_noua_unspe",
+    "tal_olivia_addams",
+    "tal_oscar",
+    "tal_paul_iorga",
+    "tal_pavel_bartos",
+    "tal_petre_stefan",
+    "tal_puya",
+    "tal_radu_bucalae",
+    "tal_rares",
+    "tal_rava",
+    "tal_ruxit",
+    "tal_sanziana_negru",
+    "tal_sebastian_barac",
+    "tal_selly",
+    "tal_sickotoy",
+    "tal_smiley",
+    "tal_speak",
+    "tal_stefania",
+    "tal_tania_popa",
+    "tal_teo_teohari",
+    "tal_the_motans",
+    "tal_theo_rose",
+    "tal_theo_zeciu",
+    "tal_tzanca_uraganu",
+    "tal_ursaru",
+    "tal_vio_dragu",
+    "tal_xslayder",
+    "tal_zbir",
+    "tal_zodier"
+   ],
+   "raw": [
+    "```json\n{\"intent\":\"facts\",\"condition\":{\"history\":{\"projectId\":\"prj_bigbro_podcast\",\"max\":0}}}\n```"
+   ]
+  }
+ ]
+}
