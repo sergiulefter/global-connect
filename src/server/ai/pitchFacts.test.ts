@@ -270,7 +270,7 @@ describe("the Pitch facts: a pair for a Project Anchor", () => {
 
   it("says the members would join the Project, and gives the Fits Roles per member", () => {
     expect(pairFacts).toContain("Result type: groups (the members would join the Anchor project together)");
-    expect(pairFacts).toContain('Anchor: project "TESTUL POLIGRAF');
+    expect(pairFacts).toContain('Anchor: project "Testul Poligraf"');
     // Compared as text, never as a pattern: a name may hold "(" or ".".
     const perMember = pair.opportunity.memberFitsRoles ?? [];
     const told = perMember.map((item, i) => `${[first, second][i]}: ${item.roles.length > 0 ? "Invitat" : "none"}`);
@@ -405,7 +405,7 @@ it.each([["tal_albert_nbn", "tal_speak"], ["tal_alex_velea", "tal_bromania"]])(
     const text = pitchFacts(card, data, TODAY);
     expect(text).toContain("no documented direct work together");
     expect(text).not.toContain("Direct work together and credited roles:");
-    expect(text).not.toContain("TESTUL POLIGRAF BEST OF");
+    expect(text).not.toContain("Testul Poligraf · Best Of");
   },
 );
 

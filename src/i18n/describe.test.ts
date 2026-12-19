@@ -63,14 +63,14 @@ describe("describeQuery", () => {
       intent: "facts",
       condition: { history: { projectId: "prj_testul_poligraf", roles: ["guest"], min: 2 } },
     }, "ro");
-    expect(ro.text).toBe("Invitat la TESTUL POLIGRAF (Detectorul de Minciuni) de cel puțin 2 ori");
+    expect(ro.text).toBe("Invitat la Testul Poligraf de cel puțin 2 ori");
     expect(ro.covered.has("condition")).toBe(true);
 
     const en = run({
       intent: "facts",
       condition: { history: { projectId: "prj_testul_poligraf", roles: ["guest"], min: 2 } },
     }, "en");
-    expect(en.text).toBe("Guest on TESTUL POLIGRAF (Detectorul de Minciuni) at least 2 times");
+    expect(en.text).toBe("Guest on Testul Poligraf at least 2 times");
   });
 
   it("describes groups of 3 with projectType, genre and platform", () => {

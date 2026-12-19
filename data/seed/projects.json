@@ -1,7 +1,7 @@
 [
   {
     "id": "prj_testul_poligraf",
-    "title": "TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf",
     "type": "video_series",
     "parentId": null,
     "description": "Serie de divertisment de pe canalul YouTube Selly, în care invitați din muzică, comedie și online — adesea în perechi sau grupuri — răspund la întrebări incomode la detectorul de minciuni.",
@@ -46,7 +46,7 @@
   },
   {
     "id": "prj_poligraf_smiley_velea_connectr",
-    "title": "SMILEY vs. ALEX VELEA vs. CONNECT-R: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Smiley, Alex Velea, Connect-R",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -61,7 +61,7 @@
   },
   {
     "id": "prj_poligraf_tony_one_antonia",
-    "title": "TONY ONE vs. ANTONIA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Tony One, Antonia",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -76,7 +76,7 @@
   },
   {
     "id": "prj_poligraf_gheboasa_luiza_2",
-    "title": "GHEBOASA si LUIZA S-AU DESPARTIT: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Gheboasă, Luiza (2)",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -91,7 +91,7 @@
   },
   {
     "id": "prj_poligraf_andra_razvan_gogan",
-    "title": "Andra Gogan vs. Razvan Gogan: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Andra Gogan, Răzvan Gogan",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -106,7 +106,7 @@
   },
   {
     "id": "prj_poligraf_iuliana_ana_beregoi",
-    "title": "Iuliana Beregoi vs. Ana Beregoi: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Iuliana Beregoi, Ana Beregoi",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -121,7 +121,7 @@
   },
   {
     "id": "prj_poligraf_alex_velea_antonia",
-    "title": "ALEX VELEA vs. ANTONIA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Alex Velea, Antonia",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -136,7 +136,7 @@
   },
   {
     "id": "prj_poligraf_selly_davidenko",
-    "title": "SELLY vs. DAVIDENKO: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Selly, Daviiidenko",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -151,7 +151,7 @@
   },
   {
     "id": "prj_poligraf_costi_max_dracea",
-    "title": "COSTI MAX vs. DRACEA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Costi Max, Drăcea",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -166,7 +166,7 @@
   },
   {
     "id": "prj_poligraf_best_of_prieteni",
-    "title": "TESTUL POLIGRAF BEST OF: CEI MAI BUNI PRIETENI (Bogdan IBM, Gheboasa, BDLP, Speak, AlbertNBN)",
+    "title": "Testul Poligraf · Best Of: Cei mai buni prieteni",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -181,7 +181,7 @@
   },
   {
     "id": "prj_poligraf_andrei_banuta_matteo",
-    "title": "Andrei Banuta vs. Matteo: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Andrei Bănuță, Matteo",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -196,7 +196,7 @@
   },
   {
     "id": "prj_poligraf_selly_costi_max",
-    "title": "Selly vs. Costi Max: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Selly, Costi Max",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -211,7 +211,7 @@
   },
   {
     "id": "prj_poligraf_micutzu_adrian_nicolae",
-    "title": "MICUTZU vs. ADRIAN NICOLAE: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Micutzu, Adrian Nicolae",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -226,7 +226,7 @@
   },
   {
     "id": "prj_poligraf_bromania_codin_maticiuc",
-    "title": "BROMANIA vs. CODIN MATICIUC: TESTUL POLIGRAF - MIAMI BICI 2 Edition (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · BRomania, Codin Maticiuc",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -241,7 +241,7 @@
   },
   {
     "id": "prj_poligraf_gheboasa_luiza_1",
-    "title": "GHEBOASA vs. LUIZA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Gheboasă, Luiza",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -256,7 +256,7 @@
   },
   {
     "id": "prj_poligraf_dracea_crje",
-    "title": "DRACEA vs. CRJE: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Drăcea, Crje",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -271,7 +271,7 @@
   },
   {
     "id": "prj_poligraf_erika_isac_adi_istrate",
-    "title": "ERIKA ISAC vs ADI ISTRATE: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Erika Isac, Adi Istrate",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -286,7 +286,7 @@
   },
   {
     "id": "prj_poligraf_gheboasa_lil_cagula",
-    "title": "GHEBOASA vs. LIL CAGULA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Gheboasă, Lil Cagula",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -301,7 +301,7 @@
   },
   {
     "id": "prj_poligraf_ionut_rusu_george_tanase",
-    "title": "IONUT RUSU vs. GEORGE TANASE: DETECTORUL DE MINCIUNI (test POLIGRAF)",
+    "title": "Testul Poligraf · Ionuț Rusu, George Tănase",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -316,7 +316,7 @@
   },
   {
     "id": "prj_poligraf_codin_maticiuc_anghel_damian",
-    "title": "CODIN MATICIUC vs. ANGHEL DAMIAN: DETECTORUL DE MINCIUNI (test POLIGRAF)",
+    "title": "Testul Poligraf · Codin Maticiuc, Anghel Damian",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -436,7 +436,7 @@
   },
   {
     "id": "prj_poligraf_cezara_skarlet",
-    "title": "CEZARA vs. SKARLET: TESTUL POLIGRAF Buzz House Edition (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Cezara Cristescu, Skarlet",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -496,7 +496,7 @@
   },
   {
     "id": "prj_yesterday",
-    "title": "SICKOTOY x Minelli - Yesterday | Official Music Video",
+    "title": "SICKOTOY x Minelli · Yesterday",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al piesei SICKOTOY x Minelli, lansat de Global Records, cu producție semnată de Alex Cotoi și regie de Quba (Loops).",
@@ -511,7 +511,7 @@
   },
   {
     "id": "prj_i_did",
-    "title": "SICKOTOY x Minelli - I Did | Official Music Video",
+    "title": "SICKOTOY x Minelli · I Did",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al colaborării dintre SICKOTOY și Minelli (Global Records), produs de Alex Cotoi și regizat de Moza Kaliza.",
@@ -526,7 +526,7 @@
   },
   {
     "id": "prj_combinatia",
-    "title": "Alex Velea x Connect-R x Smiley - Combinatia | Official Video",
+    "title": "Alex Velea x Connect-R x Smiley · Combinația",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al piesei „Combinatia”, interpretată de Alex Velea, Connect-R și Smiley, cu producție de Alex Cotoi și regie de David Mogan.",
@@ -541,7 +541,7 @@
   },
   {
     "id": "prj_levitate",
-    "title": "Gran Error x ANTONIA - Levitate | Official Music Video",
+    "title": "Gran Error x ANTONIA · Levitate",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al colaborării Gran Error x ANTONIA, lansat de Global Records, produs de Loops și regizat de Ciolpan.",
@@ -556,7 +556,7 @@
   },
   {
     "id": "prj_besame_en_rio",
-    "title": "Gran Error x Elvana Gjata - Besame En Rio | Official Video",
+    "title": "Gran Error x Elvana Gjata · Besame En Rio",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial Gran Error x Elvana Gjata (Global Records), produs muzical de Marcel Botezan, Sebastian Barac și Alex Cotoi și regizat de Bogdan Păun.",
@@ -586,7 +586,7 @@
   },
   {
     "id": "prj_de_nu_mi_dai_iubirea_ta",
-    "title": "DOMINO x Alina Eremia - De nu-mi dai iubirea ta | Official Video",
+    "title": "DOMINO x Alina Eremia · De nu-mi dai iubirea ta",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al colaborării dintre DOMINO și Alina Eremia (Global Records), produs de Costel Dominteanu (DOMINO) și regizat de David Mogan.",
@@ -601,7 +601,7 @@
   },
   {
     "id": "prj_nu_ajung_acasa",
-    "title": "Theo Rose x DOMINO - Nu ajung acasă | Official Video",
+    "title": "Theo Rose x DOMINO · Nu ajung acasă",
     "type": "song",
     "parentId": null,
     "description": "Piesă lansată de Theo Rose și DOMINO prin Global Records / THR Music, cu muzica și producția semnate de Costel Dominteanu (DOMINO).",
@@ -616,7 +616,7 @@
   },
   {
     "id": "prj_hai_o_hai",
-    "title": "David Ciente - Hai o Hai (feat. Maria Chivu & Jianca) | Official Music Video",
+    "title": "David Ciente feat. Maria Chivu & Jianca · Hai o Hai",
     "type": "song",
     "parentId": null,
     "description": "Piesă electronică a lui David Ciente inspirată din basmele și mitologia românească (Făt-Frumos și Ileana Cosânzeana), alături de Maria Chivu și Jianca.",
@@ -631,7 +631,7 @@
   },
   {
     "id": "prj_party_cu_baba",
-    "title": "David Ciente feat. Theo Rose - Party cu baba | Official Video",
+    "title": "David Ciente feat. Theo Rose · Party cu baba",
     "type": "music_video",
     "parentId": null,
     "description": "Mini-film muzical realizat cu ajutorul AI pe scenariul și regia lui David Ciente, cu muzică, voce și producție audio David Ciente, îmbinând folclorul contemporan cu umorul românesc.",
@@ -691,7 +691,7 @@
   },
   {
     "id": "prj_ratat",
-    "title": "Delia x Erika Isac - Ratat | Official Music Video",
+    "title": "Delia x Erika Isac · Ratat",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al colaborării Delia x Erika Isac (Roka Records & Global Records), cu producție de Alex Cotoi și regie semnată de DCDG.",
@@ -721,7 +721,7 @@
   },
   {
     "id": "prj_nimeni_andrei_banuta",
-    "title": "Andrei Banuta x Alessandra - Nimeni | Official Video",
+    "title": "Andrei Bănuță x Alessandra · Nimeni",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al colaborării dintre Andrei Bănuță și Alessandra (Mattman Music / Global Records), regizat de Elphbro.",
@@ -736,7 +736,7 @@
   },
   {
     "id": "prj_the_boy_with_wings",
-    "title": "Killa Fonic - The Boy with Wings | Official Video",
+    "title": "Killa Fonic · The Boy with Wings",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip oficial al piesei „The Boy with Wings”, scrisă, compusă și regizată de Killa Fonic și lansată sub Global Records / KHK.",
@@ -751,7 +751,7 @@
   },
   {
     "id": "prj_da_ne_de_ale_tale",
-    "title": "GHEBOASA - Da-ne De Ale Tale | Official Video",
+    "title": "Gheboasă · Da-ne de ale tale",
     "type": "song",
     "parentId": null,
     "description": "Piesă lansată de Gheboasă sub Midiots, pe text scris împreună cu SHIFT și muzică/producție semnată de SHIFT și Dragomir Gabriel Iulian.",
@@ -766,7 +766,7 @@
   },
   {
     "id": "prj_tu_plus_eu",
-    "title": "Iuliana Beregoi - Tu + Eu | Official Music Video",
+    "title": "Iuliana Beregoi · Tu + Eu",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip muzical oficial al Iulianei Beregoi (Mixton Music & HaHaHa Production), în regia Isabellei Szanto.",
@@ -781,7 +781,7 @@
   },
   {
     "id": "prj_upside_down",
-    "title": "Upside Down - Andra Gogan | Official Music Video",
+    "title": "Andra Gogan · Upside Down",
     "type": "music_video",
     "parentId": null,
     "description": "Videoclip muzical oficial al Andrei Gogan, realizat în regia lui Connor Sher și produs de Which Which Production.",
@@ -1546,7 +1546,7 @@
   },
   {
     "id": "prj_poligraf_nana_s1ke",
-    "title": "NANA vs. S1KE: TESTUL POLIGRAF",
+    "title": "Testul Poligraf · Anamaria Trotea, S1ke",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": "Episod de divertisment cu NANA; S1KE nu este indexat în catalog.",
@@ -1741,7 +1741,7 @@
   },
   {
     "id": "prj_poligraf_mario_alexia",
-    "title": "Mario Fresh vs. Alexia Eram · Testul Poligraf",
+    "title": "Testul Poligraf · Mario Fresh, Alexia Eram",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": "Episod de divertisment cu Mario Fresh și Alexia Eram, pe canalul Selly.",
@@ -2056,7 +2056,7 @@
   },
   {
     "id": "prj_poligraf_adrian_elicopter_petre_stefan",
-    "title": "Adrian Elicopter vs. Petre Ștefan: Testul Poligraf",
+    "title": "Testul Poligraf · Adrian Elicopter, Petre Ștefan",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": "Ediție a seriei lui Selly cu Adrian Elicopter și Petre Ștefan.",
@@ -3856,7 +3856,7 @@
   },
   {
     "id": "prj_poligraf_iorga_adrian_elicopter",
-    "title": "IORGA vs. ADRIAN ELICOPTER: TESTUL POLIGRAF Buzz House Edition (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Iorga, Adrian Elicopter",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": "Iorga și Adrian Elicopter sunt invitații lui Selly în ediția Buzz House a emisiunii „Testul Poligraf”.",
@@ -4096,7 +4096,7 @@
   },
   {
     "id": "prj_poligraf_petre_stefan_ursaru",
-    "title": "PETRE STEFAN vs. URSARU: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Petre Ștefan, Ursaru",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -4111,7 +4111,7 @@
   },
   {
     "id": "prj_poligraf_tzanca_uraganu_costel_biju",
-    "title": "TZANCA URAGANU vs. COSTEL BIJU: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Tzancă Uraganu, Costel Biju",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -4126,7 +4126,7 @@
   },
   {
     "id": "prj_poligraf_florin_salam_betty",
-    "title": "FLORIN SALAM vs. BETTY: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Florin Salam, Betty",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -4141,7 +4141,7 @@
   },
   {
     "id": "prj_poligraf_ursaru_madatorricelli",
-    "title": "URSARU vs. MADATORRICELLI: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Ursaru, Madatorricelli",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -4156,7 +4156,7 @@
   },
   {
     "id": "prj_poligraf_jador_oana",
-    "title": "JADOR vs. OANA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Jador, Oana",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
@@ -4171,7 +4171,7 @@
   },
   {
     "id": "prj_poligraf_nicolae_guta_alberto_guta",
-    "title": "NICOLAE GUTA vs. ALBERTO GUTA: TESTUL POLIGRAF (Detectorul de Minciuni)",
+    "title": "Testul Poligraf · Nicolae Guță, Alberto Guță",
     "type": "episode",
     "parentId": "prj_testul_poligraf",
     "description": null,
