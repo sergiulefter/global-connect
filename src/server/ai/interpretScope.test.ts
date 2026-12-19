@@ -46,17 +46,6 @@ it("keeps casting with a campaign budget", async () => {
   expect(answer.warnings).toEqual([]);
 });
 
-it.each(["În ce proiecte a apărut Antonia?", "Care sunt proiectele la care a participat Micutzu?",
-  "Which projects has INNA worked on?", "What has Alex Velea been in?"])(
-  "does not substitute collaborators for titles in %s", async (text) => {
-    const model = fakeModel({ intent: "facts", condition: { history: { withTalentId: "tal_antonia" } } });
-    const reply = await interpret(text, data, today, model.callModel);
-    expect(reply.warnings).toEqual([]);
-    expect(reply.query).toMatchObject({ intent: "facts", resultType: "projects", projectFacts: { kind: "projects" } });
-    expect(model.sent).toHaveLength(0);
-  },
-);
-
 it("does not substitute one Talent for two, a guessed name or a list of partners for Projects", async () => {
   const subject = { anchorType: "talent", anchorId: "tal_antonia" };
   for (const [text, output] of [

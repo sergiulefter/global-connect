@@ -2,7 +2,6 @@ import { isDeepStrictEqual } from "node:util";
 import { filmCriteria } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
-import { projectFactQuestion } from "./interpretProjectFacts";
 import { splitPreference } from "./interpretPreference";
 import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
@@ -418,8 +417,6 @@ async function interpretCasting(
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
-  const history = projectFactQuestion(question, data, current?.projectFacts);
-  if (history) return history;
   const direct = outsideScope(question, data, today) ?? namedPlacement(question, data) ??
     episodeQuestion(question, data) ?? unsupportedRequest(question, data);
   if (direct) return direct;

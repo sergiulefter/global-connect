@@ -17,7 +17,7 @@ it.each(["Fără externi, SICKOTOY și Connect R", "Among them, exclude external
   });
 it("resolves aliases in relationship searches and asks for clarification on a collision", async () => {
   const text = "Who connects SICKOTOY and INNA?";
-  const ask = (snapshot: typeof data) => interpret(text, snapshot, TODAY, fakeModel().callModel);
+  const ask = (snapshot: typeof data) => interpret(text, snapshot, TODAY, fakeModel({ projectFacts: { talentId: "tal_sickotoy", withTalentId: "tal_inna" } }).callModel);
   expect((await ask(data)).query.projectFacts?.talentId).toBe("tal_sickotoy");
   const duplicate = { ...data.talents[0], id: "tal_another", name: "Another (SICKOTOY)" };
   expect((await ask({ ...data, talents: [duplicate, ...data.talents] })).query.unverified).toEqual([text]);
