@@ -215,21 +215,3 @@ it.each(["Cine se pricepe la beauty pentru o campanie?", "Who has the most exper
     const fields = { intent: "rank", skillIds: ["skl_beauty_content"] };
     expect(interpretedSchema(data, text).parse(fields).query.intent).toBe("rank");
   });
-
-it.each(["Now who has gaming and streaming experience?", "Acum cine are experiență în gaming și streaming?"])(
-  "leaves previous credits out of a fresh experience question for %s", async (text) => {
-    const model = fakeModel({ intent: "facts", skillIds: ["skl_gaming_content", "skl_streaming_content"] });
-    const answer = await interpret(text, data, today, model.callModel, undefined, mira);
-    expect(model.sent[0].user).toBe(text);
-    expect(answer.query.condition).toBeNull();
-    expect(runEngine(answer.query, data, today).facts?.map((row) => row.talentId).sort())
-      .toEqual(["tal_theo_zeciu", "tal_xslayder"]);
-  });
-
-it.each(["Now who has the same experience?", "Acum cine are experiență în gaming dintre ei?"])(
-  "keeps the previous history for a reference to it in %s", async (text) => {
-    const model = fakeModel({ mode: "refine", skillIds: ["skl_gaming_content"] });
-    const answer = await interpret(text, data, today, model.callModel, undefined, mira);
-    expect(model.sent[0].user).toContain("tal_mira");
-    expect(answer.query.condition).toEqual(mira.condition);
-  });

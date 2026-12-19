@@ -96,16 +96,6 @@ export function skillQuestion(text: string, fields: QueryInput) {
     criteria.every((c) => "field" in c && c.field === "skillIds");
 }
 
-// When the subject changes from historical credits to a new experience
-// question, the previous collaborator can leak into the model's conditions.
-export function newExperienceQuestion(question: string, current: Query) {
-  if (current.intent !== "facts" || !current.condition ||
-      !leaves(current.condition).some((c) => "history" in c)) return false;
-  const text = plain(question).replace(/[?.!]+$/, "");
-  if (!/^(?:acum cine are experienta (?:in|cu) .+|now who has .+ experience(?: (?:with|in) .+)?)$/.test(text)) return false;
-  return !/\b(?:also|too|else|their|them|these|those|this|that|there|among|same|list|still|both of|previous|dintre|lista|ei|ele|acest\w*|acel\w*|asta|acolo|mai|tot|impreuna|anterior\w*)\b/.test(text);
-}
-
 const podcastGenre = "gen_podcast_interview";
 
 /**

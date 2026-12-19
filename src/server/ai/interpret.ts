@@ -18,7 +18,7 @@ import {
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
-import { individualCasting, newExperienceQuestion, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
+import { individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -417,7 +417,6 @@ async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretResult> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
-  if (current && newExperienceQuestion(question, current)) current = undefined;
   const exclusion = current && excludeFromSearch(question, data, current);
   if (exclusion) return exclusion;
   const pair = pairQuestion(question, data, current);
