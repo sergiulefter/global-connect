@@ -174,8 +174,9 @@ export function podcastHistory(answer: unknown, data: ActiveData): unknown {
   return JSON.parse(JSON.stringify(answer ?? null), (_, node) => {
     const history = node?.history;
     if (!isDeepStrictEqual(history?.genreIds, [podcastGenre])) return node;
-    const { genreIds: _genre, types: _types, scope, min = 1, max, ...rest } = history;
-    if (rest.projectId) return { history: { ...history, genreIds: undefined } };
+    const { genreIds: _genre, ...written } = history;
+    if (written.projectId) return { history: written };
+    const { types: _types, scope: _scope, min = 1, max, ...rest } = written;
     const absent = max === 0;
     if (!podcasts.length || (!absent && (min !== 1 || max !== undefined))) return node;
     const any = { or: podcasts.map((projectId) => ({ history: { ...rest, projectId, scope: "tree" } })) };

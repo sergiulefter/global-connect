@@ -158,8 +158,6 @@ export function sameRequest(question: string, data: ActiveData) {
   };
 }
 
-const genderWords = /\b(?:artist[ae]|artistele|cantareat[ae]|cantarete(?:le)?|actrit[ae]|actritele|femei(?:e|le|a)?|fete(?:le)?|barbat(?:i|ii|ul)?|baieti(?:i)?|influencerit[ae]|prezentatoare(?:le)?|wom[ae]n|m[ae]n|females?|males?|girls?|boys?)\b/;
-
 /** The words of the question no field expresses, as the question has them. What pauses the search is in `unverified`. */
 function saidAndNotApplied(question: string, phrases: string[], unverified: string[]) {
   const text = plain(question);
@@ -264,12 +262,14 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (projectFacts) fields = factFields(fields, factRequest(projectFacts, data));
     const previous = mode === "refine" && !projectFacts ? current : undefined;
 
-    // A model guess must never introduce a personal attribute filter. The
-    // question asks for it in words, or the current search already has it.
+    // A model guess must never introduce a personal attribute filter. The model
+    // shows the word of the question that asks for it, outside any name, or the
+    // current search already has it.
     const gendered = (c: Condition) => leaves(c).some((leaf) => "field" in leaf && leaf.field === "gender");
-    if (!genderWords.test(text) && !(previous?.condition && gendered(previous.condition)) && queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
+    const said = genderWord && hasWords(text, plain(genderWord)) && hasWords(talentMentions(question, data).rest, plain(genderWord));
+    if (!said && !(previous?.condition && gendered(previous.condition)) && queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
       .some(gendered)) {
-      problem("gender: never infer a gender criterion");
+      problem("gender: never infer a gender criterion. Write it only with genderWord, the exact word of the question that asks for it");
       return z.NEVER;
     }
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") return refused();

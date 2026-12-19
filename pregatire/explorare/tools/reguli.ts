@@ -5,6 +5,7 @@
 //   --fara-reguli trimite întrebarea direct la model, fără regulile dinainte de model și fără checkScope/sameEpisodeLimit.
 //   --prepare încălzește întâi promptul (AGENTS.md regula 17). --only <text> rulează doar grupurile cu textul în nume.
 //
+// --date YYYY-MM-DD ține promptul unei zile trecute, ca să se potrivească răspunsurile din cache.
 // Cazul: {"g": grup, "t": [[întrebare, așteptat?], ...]}. Turele unui caz sunt aceeași conversație; un refuz nu schimbă căutarea de pe ecran.
 // Așteptat: {"r": ["price"]} refuz cu motiv ("*" = orice refuz sau pauză); {"q": {...}} câmpuri din Query (listele ca mulțimi);
 // {"pf": [id, id], "k": [kinduri]} fapte despre proiecte; {"ids": [...]} exact acești oameni; {"n": 3} câte rezultate. O listă = oricare dintre ele.
@@ -95,7 +96,7 @@ async function bare(question: string, data: ActiveData, date: string, system: st
 
 async function main() {
   const data = loadDataset("data/seed");
-  const date = today();
+  const date = opt("--date") ?? today();
   const system = interpretSystemMessage(data, date);
   if (args.includes("--prepare")) for (let i = 0; i < 100; i++) {
     const state = await client.prepareModel("interpret", system);
