@@ -3,7 +3,7 @@ import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
 import { leaves, type Condition } from "../../shared/condition";
-import type { Query, QueryInput } from "../../shared/query";
+import type { QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
 /** Interpret knows whether this is a casting request. The manual Query

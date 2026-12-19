@@ -104,24 +104,6 @@ export function namedPlacement(question: string, data: ActiveData): InterpretRes
   return { query: fillQueryDefaults({ resultType: "projects", anchorType: "talent", anchorId, additionalTalentIds, simultaneous }), warnings: [] };
 }
 
-/** Only unambiguous tasks skip the model. A casting budget remains valid. */
-export function outsideScope(question: string, data: ActiveData, today: string) {
-  const text = plain(question);
-  if (/^(?:vreau|caut|as vrea|i want|find me) (?:un proiect (?:cu|pentru)|a project (?:with|for)) [\p{L} '’-]+[.?!]*$/u.test(text)) {
-    return refusal(question, "one_talent");
-  }
-  const price = /\b(?:cat costa|cat cere|(?:cat|care) (?:e|este) (?:pretul|onorariul|tariful)|how much (?:does|would|is)|what(?:'s| is) (?:the )?price)\b/;
-  const plan = /\b(?:(?:campaign|marketing) plan|plan (?:de |pentru o )?(?:campanie|marketing))\b/;
-  const popularity = /\b(?:most popular|most followers|(?:cel|cea) mai popular[a]?|cei mai multi urmaritori)\b/;
-  const conversation = /^(?:(?:salut|buna|hello|hi|hey)[!,.? ]*)?(?:ce (?:mai faci|poti (?:sa )?faci)|what can you do|how are you)?[!,.? ]*$/;
-  const reason: ScopeReason | undefined = price.test(text) ? "price"
-    : plan.test(text) ? "plan"
-    : popularity.test(text) ? "popularity"
-    : conversation.test(text) && /[a-z]/.test(text) ? "chat"
-    : undefined;
-  if (reason) return refusal(question, reason, nearestQueries(question, reason, data, today));
-}
-
 /** Check the subject and direction independently of a well-formed model answer. */
 export function checkScope(question: string, query: Query, data: ActiveData, previous?: Query) {
   // Project facts look back; their Talents are checked with the answer.
