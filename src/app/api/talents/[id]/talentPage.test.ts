@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { indexData } from "@/engine/indexData";
+import { testData } from "@/engine/testData";
 import { readSeedFiles } from "@/server/db/seedFiles";
 import type { ActiveData } from "@/shared/activeData";
 import { talentPageSchema } from "@/shared/pages";
@@ -12,8 +13,7 @@ import { buildTalentPage } from "./talentPage";
 
 const data = readSeedFiles(join(process.cwd(), "data", "seed"));
 const page = (id: string, from: ActiveData = data, pending: Proposal[] = []) => buildTalentPage(id, from, pending)!;
-const STAMP = { source: "Demonstration value", updatedAt: "2026-12-01T00:00:00Z" };
-const SOFT_DRINKS = { id: "cat_soft_drinks", nameRo: "Băuturi răcoritoare", nameEn: "Soft drinks" };
+const STAMP = { source: "test", updatedAt: "2026-12-01T00:00:00Z" };
 
 /** A pending Proposal with only the fields that say whom it names. */
 const proposal = (id: string, part: Pick<Proposal, "action" | "entity" | "recordId" | "before" | "after">): Proposal => ({
@@ -59,8 +59,14 @@ describe("Talent page", () => {
     const selly = page("tal_selly");
     const dates = selly.projects.map((p) => p.startDate);
     expect(dates).toEqual([...dates].sort().reverse());
-    expect(selly.projects.find((p) => p.id === "prj_camp_brizzo_fizz")).toMatchObject({
-      role: "featured", brand: { id: "brd_brizzo_fizz", name: "Brizzo Fizz" }, otherTalents: [], endDate: "2025-08-31",
+
+    const withBrand = testData({
+      talents: [{ id: "tal_selly" }],
+      brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+      projects: [{ id: "prj_camp_brizzo_fizz", type: "brand_campaign", brandId: "brd_brizzo_fizz", startDate: "2025-05-01", talents: [["tal_selly", "featured"]] }],
+    });
+    expect(page("tal_selly", withBrand).projects.find((p) => p.id === "prj_camp_brizzo_fizz")).toMatchObject({
+      role: "featured", brand: { id: "brd_brizzo_fizz", name: "brd_brizzo_fizz" }, otherTalents: [],
     });
   });
 
@@ -86,17 +92,31 @@ describe("Talent page", () => {
 
   it("Brands worked with are counted from the Projects, largest count first", () => {
     expect(page("tal_george_tanase").brandsWorkedWith).toEqual([]);
-    expect(page("tal_selly").brandsWorkedWith).toEqual([
-      { id: "brd_brizzo_fizz", name: "Brizzo Fizz", categoryId: "cat_soft_drinks", category: SOFT_DRINKS, projectCount: 1 },
+    const brandFixture = testData({
+      talents: [{ id: "tal_selly" }, { id: "tal_killa_fonic" }],
+      brands: [
+        { id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" },
+        { id: "brd_kolvano", categoryId: "cat_soft_drinks" },
+      ],
+      projects: [
+        { id: "prj_camp_brizzo_fizz", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_selly", "featured"]] },
+        { id: "prj_camp_kolvano", type: "brand_campaign", brandId: "brd_kolvano", talents: [["tal_killa_fonic", "featured"]] },
+      ],
+    });
+    expect(page("tal_selly", brandFixture).brandsWorkedWith).toEqual([
+      {
+        id: "brd_brizzo_fizz", name: "brd_brizzo_fizz", categoryId: "cat_soft_drinks",
+        category: { id: "cat_soft_drinks", nameRo: "cat_soft_drinks", nameEn: "cat_soft_drinks" }, projectCount: 1,
+      },
     ]);
 
-    const second = { ...data.projects.find((p) => p.id === "prj_camp_kolvano")!, id: "prj_camp_kolvano_2" };
+    const second = { ...brandFixture.projects.find((p) => p.id === "prj_camp_kolvano")!, id: "prj_camp_kolvano_2" };
     const more: ActiveData = {
-      ...data,
-      projects: [...data.projects, second],
-      projectTalents: [...data.projectTalents, { projectId: second.id, talentId: "tal_selly", role: "featured" }, { projectId: "prj_camp_kolvano", talentId: "tal_selly", role: "featured" }],
+      ...brandFixture,
+      projects: [...brandFixture.projects, second],
+      projectTalents: [...brandFixture.projectTalents, { projectId: second.id, talentId: "tal_selly", role: "featured" }, { projectId: "prj_camp_kolvano", talentId: "tal_selly", role: "featured" }],
     };
-    expect(page("tal_selly", more).brandsWorkedWith.map((b) => `${b.name} ${b.projectCount}`)).toEqual(["Kolvano 2", "Brizzo Fizz 1"]);
+    expect(page("tal_selly", more).brandsWorkedWith.map((b) => `${b.name} ${b.projectCount}`)).toEqual(["brd_kolvano 2", "brd_brizzo_fizz 1"]);
     // Nothing is stored: the same change is seen in the collaborators.
     expect(page("tal_selly", more).collaborators.find((c) => c.id === "tal_killa_fonic")?.sharedProjectCount).toBe(1);
   });
@@ -112,24 +132,37 @@ describe("Talent page", () => {
   });
 
   it("Exclusivities and unavailability carry their source, earliest start first", () => {
-    const killa = page("tal_killa_fonic");
-    expect(killa.exclusivities).toEqual([
-      { id: "exc_killa_fonic_kolvano", brand: { id: "brd_kolvano", name: "Kolvano", categoryId: "cat_soft_drinks", category: SOFT_DRINKS }, startDate: "2026-09-01", endDate: "2027-08-31", ...STAMP },
-    ]);
-    expect(killa.unavailability).toEqual([{ id: "una_killa_fonic", startDate: "2027-02-01", endDate: "2027-02-14", reason: "Turneu", ...STAMP }]);
-
-    const more: ActiveData = {
-      ...data,
-      exclusivities: [...data.exclusivities, { id: "exc_a", talentId: "tal_killa_fonic", brandId: "brd_pufito", startDate: "2026-01-01", endDate: "2026-06-30", ...STAMP }],
-      unavailability: [...data.unavailability, { id: "una_a", talentId: "tal_killa_fonic", startDate: "2026-12-20", endDate: "2026-12-27", reason: null, ...STAMP }],
-    };
-    expect(page("tal_killa_fonic", more).exclusivities.map((e) => e.brand.name)).toEqual(["Pufito", "Kolvano"]);
+    const fixture = testData({
+      talents: [
+        {
+          id: "tal_killa_fonic",
+          exclusive: [
+            ["brd_kolvano", "2026-09-01", "2027-08-31"],
+            ["brd_pufito", "2026-01-01", "2026-06-30"],
+          ],
+          unavailable: [
+            ["2027-02-01", "2027-02-14"],
+            ["2026-12-20", "2026-12-27"],
+          ],
+        },
+      ],
+      brands: [
+        { id: "brd_kolvano", categoryId: "cat_soft_drinks" },
+        { id: "brd_pufito", categoryId: "cat_snacks" },
+      ],
+    });
+    const killa = page("tal_killa_fonic", fixture);
+    expect(killa.exclusivities.map((e) => e.brand.name)).toEqual(["brd_pufito", "brd_kolvano"]);
+    expect(killa.exclusivities[0]).toMatchObject({ startDate: "2026-01-01", endDate: "2026-06-30", source: "test" });
     // Each Brand comes with its own Brand Category, in both languages, so the page needs no second request.
-    for (const { brand } of page("tal_killa_fonic", more).exclusivities) {
-      expect(brand.category).toEqual(data.brandCategories.find((c) => c.id === data.brands.find((b) => b.id === brand.id)!.categoryId));
+    for (const { brand } of killa.exclusivities) {
+      expect(brand.category).toEqual(fixture.brandCategories.find((c) => c.id === fixture.brands.find((b) => b.id === brand.id)!.categoryId));
     }
-    expect(page("tal_killa_fonic", more).exclusivities[0].brand.category.id).not.toBe("cat_soft_drinks");
-    expect(page("tal_killa_fonic", more).unavailability.map((u) => u.id)).toEqual(["una_a", "una_killa_fonic"]);
+    expect(killa.exclusivities[0].brand.category.id).not.toBe("cat_soft_drinks");
+    expect(killa.unavailability.map((u) => [u.startDate, u.endDate, u.source])).toEqual([
+      ["2026-12-20", "2026-12-27", "test"],
+      ["2027-02-01", "2027-02-14", "test"],
+    ]);
   });
 
   it("a Restriction names the other Talent, whichever side this one is on", () => {

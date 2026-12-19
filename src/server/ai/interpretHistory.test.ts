@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
+import { testData } from "../../engine/testData";
 import type { HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
@@ -49,17 +50,27 @@ it("keeps the profile and Role slots while refining the casting period", () => {
 });
 
 it("keeps programme appearances separate from unrelated campaigns and future casting", async () => {
+  const withCampaigns = testData({
+    talents: [{ id: "tal_a", type: "singer" }, { id: "tal_b", type: "singer" }],
+    brands: [{ id: "brd_a", categoryId: "cat_a" }],
+    projects: [
+      { id: "prj_nibiru", type: "live_show", status: "active", startDate: "2025-07-29", talents: [["tal_a", "producer"]] },
+      { id: "prj_nibiru_show", type: "live_show", status: "finished", parentId: "prj_nibiru", startDate: "2026-07-20", talents: [["tal_a", "lead"], ["tal_b", "lead"]] },
+      { id: "prj_camp_a", type: "brand_campaign", status: "finished", brandId: "brd_a", startDate: "2025-06-01", talents: [["tal_a", "featured"]] },
+    ],
+  });
+  withCampaigns.projects[0].title = "NIBIRU";
   const condition = { and: [programme, { history: { types: ["brand_campaign"] } }] };
   const model = fakeModel({ intent: "facts", condition }, { intent: "facts", condition },
     { resultType: "people", talentTypes: ["singer"], condition: programme, projectType: "brand_campaign" });
   for (const question of ["Who appeared in NIBIRU programmes and has worked on any brand campaign?",
     "Cine a fost la NIBIRU și a făcut și o campanie pentru orice brand?"]) {
-    const { query } = await interpret(question, data, today, model.callModel);
-    expect(runEngine(query, data, today).facts).toHaveLength(6);
+    const { query } = await interpret(question, withCampaigns, today, model.callModel);
+    expect(runEngine(query, withCampaigns, today).facts?.map((f) => f.talentId)).toEqual(["tal_a"]);
   }
-  const { query } = await interpret("Recommend singers for a new campaign who appeared in NIBIRU programmes.", data, today, model.callModel);
+  const { query } = await interpret("Recommend singers for a new campaign who appeared in NIBIRU programmes.", withCampaigns, today, model.callModel);
   expect(query.intent).toBe("rank");
-  expect(runEngine(query, data, today).opportunities.length).toBeGreaterThan(0);
+  expect(runEngine(query, withCampaigns, today).opportunities.length).toBeGreaterThan(0);
   expect(model.sent).toHaveLength(3);
 });
 
@@ -101,8 +112,15 @@ it("removes a historical stand-in before a ranked search can resume", () => {
 it("respects newly documented campaign coverage in Active Data", async () => {
   const condition = { history: { projectId: "prj_nibiru", types: ["brand_campaign"] } };
   const model = fakeModel({ intent: "facts", condition });
-  const campaign = data.projects.find((p) => p.type === "brand_campaign")!;
-  const updated = { ...data, projects: data.projects.map((p) => p === campaign ? { ...p, parentId: "prj_nibiru" } : p) };
+  const updated = testData({
+    talents: [{ id: "tal_a" }],
+    brands: [{ id: "brd_a", categoryId: "cat_a" }],
+    projects: [
+      { id: "prj_nibiru", type: "live_show", status: "active", startDate: "2025-07-29", talents: [["tal_a", "producer"]] },
+      { id: "prj_camp_nibiru", type: "brand_campaign", status: "finished", parentId: "prj_nibiru", brandId: "brd_a", startDate: "2026-07-01", talents: [["tal_a", "featured"]] },
+    ],
+  });
+  updated.projects[0].title = "NIBIRU";
   const { query } = await interpret("Cine a făcut campanie NIBIRU?", updated, today, model.callModel);
   expect(query.unverified).toEqual([]);
   expect(runEngine(query, updated, today).facts).toHaveLength(1);

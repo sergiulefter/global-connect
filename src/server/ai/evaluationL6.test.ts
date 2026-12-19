@@ -25,7 +25,7 @@ describe("L6 handoff", () => {
     expect(l6Cases).toHaveLength(16);
     expect(l6Cases.filter((item) => item.set === "control").map((item) => item.id))
       .toEqual(["l6-ro-9", "l6-ro-10", "l6-ro-11", "l6-ro-12"]);
-    expect(l6Dataset(meta).projects).toHaveLength(369);
+    expect(l6Dataset(meta).projects).toHaveLength(354);
     expect(() => l6Dataset({ ...meta, projects: meta.projects.slice(1) })).toThrow("differs");
   });
 

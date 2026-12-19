@@ -54,9 +54,9 @@ function HistoryEditor({ h, update, labels }: {
       {h.projectId && <Choice label={t("history.scope")} value={h.scope ?? "tree"}
         items={(["tree", "self", "descendants"] as const).map((k) => [k, t(`history.${k}`)])}
         change={(scope) => update({ scope: scope as HistoryFilter["scope"] })} />}
-      <Choice label={t("history.brand")} value={h.brandId}
+      {(meta.brands.length > 0 || h.brandId) && <Choice label={t("history.brand")} value={h.brandId}
         items={[any, ...meta.brands.map((b): [string, string] => [b.id, b.name])]}
-        change={(v) => update({ brandId: v || undefined })} />
+        change={(v) => update({ brandId: v || undefined })} />}
       <Many label={t("filters.projectType")} values={projectTypeSchema.options} active={h.types}
         name={(v) => names.enumLabel("projectType", v)} onChange={(types) => update({ types })} />
       <Many label={t("history.role")} values={roleSchema.options} active={h.roles} name={role} onChange={(roles) => update({ roles })} />

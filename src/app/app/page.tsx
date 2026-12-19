@@ -586,7 +586,7 @@ export default function AskPage() {
           triggerClassName={`lg:max-xl:[&>span:first-child]:sr-only ${query?.anchorType ? "max-md:[&>span:first-child]:sr-only" : ""}`}
           label={t("ask.anchor")}
           placeholder={t("ask.anchorNone")}
-          searchPlaceholder={t(isLg ? "ask.anchorSearch" : "ask.anchorSearchShort")}
+          searchPlaceholder={t(isLg ? (meta?.brands.length ? "ask.anchorSearch" : "ask.anchorSearchNoBrand") : "ask.anchorSearchShort")}
           clearLabel={t("ask.anchorClear")}
           emptyLabel={t("ask.anchorEmpty")}
           items={anchorItems}

@@ -28,7 +28,8 @@ const englishTail = [
 ];
 
 function english(i: number, query: Query, meta: Meta) {
-  if (i >= 90) return englishTail[i - 90];
+  const tailStart = controls.length - englishTail.length;
+  if (i >= tailStart) return englishTail[i - tailStart];
   if (query.skillIds.length) {
     const name = meta.skills.find((s) => s.id === query.skillIds[0])!.nameEn;
     return query.includeExternal ? `Who has the profile skill “${name}”?` : `Who in our internal roster has the skill “${name}”?`;
@@ -112,7 +113,7 @@ function scenarios(n: number) {
         pairHistory: [{ kind: "performance", mode: "worked_before" }, { kind: "podcast", mode: "never_worked" }] }) },
     { kind: "facts", previousQuestion: mira[n], text: ["Acum cine are experiență în gaming și streaming?", "Now who has gaming and streaming experience?"][n],
       query: fillQueryDefaults({ intent: "facts", skillIds: ["skl_streaming_content", "skl_gaming_content"] }),
-      expected: [...controls[99].expected] },
+      expected: [...controls[controls.length - 1].expected] },
   ] satisfies Scenario[];
 }
 

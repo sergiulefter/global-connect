@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
+import { testData } from "../../engine/testData";
 import { fillQueryDefaults } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
@@ -49,8 +50,14 @@ it("pauses on a literal unknown Brand supplied as an id, without retrying or kee
 });
 
 it("still rejects invented references and known names in place of catalogue ids", () => {
+  const withBrand = testData({
+    talents: [{ id: "tal_a" }],
+    brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+    projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+  });
+  withBrand.brands[0].name = "Brizzo Fizz";
   for (const brandId of ["brd_invented", "NotMentioned", "Brizzo Fizz"]) {
-    const schema = interpretedSchema(data, "Who worked with Brizzo Fizz or brd_invented?");
+    const schema = interpretedSchema(withBrand, "Who worked with Brizzo Fizz or brd_invented?");
     expect(schema.safeParse({ intent: "facts", condition: { history: { brandId } } }).success).toBe(false);
   }
 });
@@ -73,13 +80,23 @@ it("one removal resumes the previous 44 Talents, including when a refinement rep
 });
 
 it("keeps a valid campaign and unrelated conditions when removing an unavailable history branch", async () => {
+  const withCampaign = testData({
+    talents: [{ id: "tal_a" }, { id: "tal_b" }],
+    brands: [{ id: "brd_a", categoryId: "cat_a" }],
+    projects: [
+      { id: "prj_nibiru", type: "live_show", status: "active", startDate: "2025-07-29", talents: [["tal_a", "producer"]] },
+      { id: "prj_nibiru_show", type: "live_show", status: "finished", parentId: "prj_nibiru", startDate: "2026-07-20", talents: [["tal_a", "lead"], ["tal_b", "lead"]] },
+      { id: "prj_camp_a", type: "brand_campaign", status: "finished", brandId: "brd_a", startDate: "2025-06-01", talents: [["tal_a", "featured"]] },
+    ],
+  });
+  withCampaign.projects[0].title = "NIBIRU";
   const campaign = { history: { types: ["brand_campaign"] } };
   const condition = { and: [programme, { or: [unavailable, campaign] }] };
   const { query } = await interpret("Who appeared in programmes and a campaign but never worked on a NIBIRU campaign?",
-    data, today, fakeModel({ intent: "facts", condition }).callModel);
+    withCampaign, today, fakeModel({ intent: "facts", condition }).callModel);
   expect(query.unverified).toHaveLength(1);
   expect(query.condition).toEqual({ and: [programme, campaign] });
-  expect(runEngine({ ...query, unverified: [] }, data, today).facts).toHaveLength(6);
+  expect(runEngine({ ...query, unverified: [] }, withCampaign, today).facts?.map((f) => f.talentId)).toEqual(["tal_a"]);
 });
 
 it("retains a real history test when an excluded name only causes a warning", () => {

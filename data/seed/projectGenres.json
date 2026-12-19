@@ -644,46 +644,6 @@
     "genreId": "gen_pop"
   },
   {
-    "projectId": "prj_prop_backstage",
-    "genreId": "gen_podcast_interview"
-  },
-  {
-    "projectId": "prj_prop_backstage",
-    "genreId": "gen_pop"
-  },
-  {
-    "projectId": "prj_prop_videoclip_pop",
-    "genreId": "gen_pop"
-  },
-  {
-    "projectId": "prj_prop_videoclip_pop",
-    "genreId": "gen_dance_electronic"
-  },
-  {
-    "projectId": "prj_prop_serial_comedie",
-    "genreId": "gen_comedy"
-  },
-  {
-    "projectId": "prj_prop_serial_comedie",
-    "genreId": "gen_entertainment_reality"
-  },
-  {
-    "projectId": "prj_prop_concert_primavara",
-    "genreId": "gen_pop"
-  },
-  {
-    "projectId": "prj_prop_concert_primavara",
-    "genreId": "gen_hip_hop"
-  },
-  {
-    "projectId": "prj_prop_film_scurt",
-    "genreId": "gen_film_fiction"
-  },
-  {
-    "projectId": "prj_prop_film_scurt",
-    "genreId": "gen_comedy"
-  },
-  {
     "projectId": "prj_afg_ep01",
     "genreId": "gen_comedy"
   },

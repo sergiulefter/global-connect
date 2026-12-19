@@ -38,7 +38,9 @@ it("returns Open Projects with distinct ids for one fixed Talent through the API
   for (const o of opportunities) {
     expect(o.project?.id).toBe(o.id);
     expect(o.members.map((m) => m.id)).toEqual([placement.anchorId]);
-    expect(data.projectTalents.some((r) => r.projectId === o.id && r.talentId === placement.anchorId)).toBe(false);
+    const project = data.projects.find((p) => p.id === o.id)!;
+    const returning = project.type === "video_series" && project.returningGuests;
+    expect(data.projectTalents.some((r) => r.projectId === o.id && r.talentId === placement.anchorId && (!returning || r.role !== "guest"))).toBe(false);
   }
 });
 

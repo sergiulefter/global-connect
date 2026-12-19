@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
+import { testData } from "../../engine/testData";
 import { interpretAnswerSchema } from "../../shared/api";
 import { fillQueryDefaults } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
@@ -29,7 +30,13 @@ it("accepts an explicit refusal or an empty answer without ranking anyone", asyn
 });
 
 it("keeps casting with a campaign budget", async () => {
-  const answer = await interpret("Who fits a Brizzo Fizz campaign for €5000?", data, today,
+  const withBrand = testData({
+    talents: [{ id: "tal_a" }],
+    brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+    projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+  });
+  withBrand.brands[0].name = "Brizzo Fizz";
+  const answer = await interpret("Who fits a Brizzo Fizz campaign for €5000?", withBrand, today,
     fakeModel({ ...brand, budget: 5000 }).callModel);
   expect(answer.query).toMatchObject({ ...brand, budget: 5000 });
   expect(answer.warnings).toEqual([]);

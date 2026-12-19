@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "@/engine/testData";
 import { readSeedFiles } from "@/server/db/seedFiles";
 import { metaSchema } from "@/shared/api";
 import { buildMeta } from "./meta";
@@ -31,7 +32,7 @@ describe("GET /api/meta", () => {
   });
 
   it("lists every Talent, Project and Brand with only the fields the selects and Globe need", () => {
-    expect([meta.talents.length, meta.projects.length, meta.brands.length]).toEqual([118, 369, 10]);
+    expect([meta.talents.length, meta.projects.length, meta.brands.length]).toEqual([118, 354, 0]);
     expect(meta.talents.find((t) => t.id === "tal_codin_maticiuc")).toEqual({
       id: "tal_codin_maticiuc",
       name: "Codin Maticiuc",
@@ -41,7 +42,16 @@ describe("GET /api/meta", () => {
       reach: data.talents.find((t) => t.id === "tal_codin_maticiuc")?.reach ?? null,
     });
     expect(Object.keys(meta.projects[0])).toEqual(["id", "title", "type", "parentId", "brandId", "talentIds"]);
-    expect(Object.keys(meta.brands[0])).toEqual(["id", "name", "categoryId"]);
+    const withBrand = buildMeta({
+      data: testData({
+        talents: [{ id: "tal_a" }],
+        brands: [{ id: "brd_a", categoryId: "cat_a" }],
+        projects: [{ id: "prj_a", type: "brand_campaign", brandId: "brd_a", talents: [["tal_a", "featured"]] }],
+      }),
+      dataVersion: 1,
+      pendingProposalCount: 0,
+    });
+    expect(Object.keys(withBrand.brands[0])).toEqual(["id", "name", "categoryId"]);
   });
 
   it("shows exactly the Project links in the current snapshot", () => {

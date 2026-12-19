@@ -65,7 +65,7 @@ describe("Pitch: the card must be the Engine's own", () => {
     const changes: ((card: typeof B) => void)[] = [
       (card) => (card.opportunity.score = 99),
       (card) => (card.opportunity.reasons[0].points = 25),
-      (card) => (card.opportunity.unknowns = []),
+      (card) => (card.opportunity.unknowns = [{ code: "fee_missing", params: { talentId: "tal_dracea" } }]),
       (card) => card.opportunity.fitsRoles.push("host"),
       (card) => (card.opportunity.id = "tal_nobody"),
     ];

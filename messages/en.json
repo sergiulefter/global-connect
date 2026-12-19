@@ -270,6 +270,7 @@
   "ask.anchorNone": "anyone",
   "ask.anchorSearchShort": "Search by name",
   "ask.anchorSearch": "Search a person, project, brand, genre or audience",
+  "ask.anchorSearchNoBrand": "Search a person, project, genre or audience",
   "ask.anchorClear": "Clear the starting point",
   "ask.anchorEmpty": "Nothing found",
   "ask.groupTalent": "People",

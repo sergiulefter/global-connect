@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import type { ActiveData } from "../../shared/activeData";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
@@ -122,8 +123,14 @@ describe("Interpret: a Brand Anchor and the Project Type", () => {
   });
 
   it("a song for a Brand is a Brand Anchor with projectType song", async () => {
+    const withBrand = testData({
+      talents: [{ id: "tal_a" }],
+      brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+      projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+    });
+    withBrand.brands[0].name = "Brizzo Fizz";
     const fields = { anchorType: "brand", anchorId: "brd_brizzo_fizz", projectType: "song" };
-    const answer = await interpret("Who should make a song for Brizzo Fizz?", data, TODAY, fakeModel(fields).callModel);
+    const answer = await interpret("Who should make a song for Brizzo Fizz?", withBrand, TODAY, fakeModel(fields).callModel);
     expect(answer.query).toMatchObject({ ...fields, resultType: "people" });
   });
 });

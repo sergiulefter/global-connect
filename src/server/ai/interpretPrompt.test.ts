@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import * as e from "../../shared/enums";
 import { readSeedFiles } from "../db/seedFiles";
+import { extractSystemMessage } from "./extractPrompt";
 import { INTERPRET_INSTRUCTIONS, interpretSystemMessage } from "./interpretPrompt";
 
 // What docs/01-architecture/ai.md says every prompt must contain, and the
@@ -75,9 +77,27 @@ describe("the Interpret prompt: what it contains", () => {
     }
   });
 
+  it("omits the Brands list when Active Data has no Brands, and includes it when Brands exist", () => {
+    expect(data.brands).toHaveLength(0);
+    expect(system).not.toContain("Brands (id | name):");
+    expect(extractSystemMessage(data, "2026-12-13")).not.toContain("Brands (id | name):");
+    const withBrand = testData({
+      talents: [{ id: "tal_a" }],
+      brands: [{ id: "brd_a", categoryId: "cat_a" }],
+      projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_a", talents: [["tal_a", "featured"]] }],
+    });
+    withBrand.brands[0].name = "Acme";
+    const promptWithBrand = interpretSystemMessage(withBrand, "2026-12-13");
+    expect(promptWithBrand).toContain("Brands (id | name):\nbrd_a | Acme");
+    expect(extractSystemMessage(withBrand, "2026-12-13")).toContain("Brands (id | name):\nbrd_a | Acme");
+  });
+
   it("only ids, names and Project types go to the model: no Fee, no bio", () => {
-    const withFee = data.talents.find((t) => t.fee !== null && t.bio !== null);
-    expect(system).not.toContain(String(withFee?.bio));
+    const withFee = testData({ talents: [{ id: "tal_a", fee: 2500 }] });
+    withFee.talents[0].bio = "Unique private biography";
+    const prompt = interpretSystemMessage(withFee, "2026-12-13");
+    expect(prompt).not.toContain("Unique private biography");
+    expect(prompt).not.toContain("2500");
     expect(system).not.toMatch(/\bfee\b/i);
   });
 });

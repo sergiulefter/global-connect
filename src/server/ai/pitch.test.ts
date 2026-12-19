@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import { pitchAnswerSchema, pitchBodySchema } from "../../shared/api";
 import { fakeModel } from "./fakeModel";
 import { AiError } from "./modelClient";
@@ -104,10 +105,10 @@ describe("Pitch: what is refused before the model is asked", () => {
 });
 
 describe("Pitch: what the model wrote is checked", () => {
-  const retried = async (bad: object, card = B, good = GOOD) => {
+  const retried = async (bad: object, card = B, good = GOOD, from = store) => {
     clearPitchCache();
     const model = fakeModel(bad, good);
-    expect((await pitch(card, store, TODAY, model.callModel)).pitch).toEqual(good);
+    expect((await pitch(card, from, TODAY, model.callModel)).pitch).toEqual(good);
     expect(model.sent).toHaveLength(2);
     return model.sent[1].user;
   };
@@ -148,9 +149,16 @@ describe("Pitch: what the model wrote is checked", () => {
     expect(await retried({ ...GOOD, text: "A strong fit at a fair fee. He brings a new audience." })).toContain("fee");
     expect(await retried({ ...GOOD, text: "Prețul este mic, costă puțin. Aduce un public nou." })).toContain("pretul");
     // The facts name the Risk "over budget"; the Pitch still may not.
-    const C = cardOf(STEP_1, 4);
+    const priced = testData({
+      talents: [
+        { id: "tal_host", roles: ["host"], platforms: ["youtube"] },
+        { id: "tal_guest", roles: ["guest"], platforms: ["youtube"], fee: 2500 },
+      ],
+      projects: [{ id: "prj_show", type: "video_series", status: "active", budget: 1500, openRoles: [["guest", 1]], platforms: ["youtube"], talents: [["tal_host", "host"]] }],
+    });
+    const C = cardOf({ anchorType: "project", anchorId: "prj_show", roles: ["guest"] }, 0, "ro", priced);
     expect(C.opportunity.risks.map((r) => r.code)).toContain("over_budget");
-    expect(await retried({ ...GOOD, text: "He fits the role. Check that he is within budget." }, C)).toContain("budget");
+    expect(await retried({ ...GOOD, text: "He fits the role. Check that he is within budget." }, C, GOOD, { data: priced, dataVersion: 1 })).toContain("budget");
   });
 
   it("a name is not a word about money: Costi Max stays", async () => {

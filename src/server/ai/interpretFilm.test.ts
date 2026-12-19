@@ -12,7 +12,9 @@ const film = { types: ["film"], roles: ["lead", "featured", "guest"] };
 const tag = { field: "skillIds", value: "skl_film_cast" };
 const ask = (text: string, fields: object) => interpretedSchema(data, text).parse(fields).query;
 
-it.each([controls[96].prompt, "Who in our group is on TikTok and has appeared in films?"])(
+const filmControl = controls[86];
+
+it.each([filmControl.prompt, "Who in our group is on TikTok and has appeared in films?"])(
   "requires actual cast evidence for %s", (text) => {
     const query = ask(text, { intent: "facts", skillIds: [tag.value], platforms: ["tiktok"], includeExternal: false });
     expect(query.condition).toEqual({ history: film });
@@ -23,7 +25,7 @@ it.each([controls[96].prompt, "Who in our group is on TikTok and has appeared in
     // Most film credits first, then the latest one.
     const ids = rows.map((r) => r.talentId);
     expect(ids).toEqual(["tal_bromania", "tal_selly", "tal_alex_velea", "tal_cezara_cristescu", "tal_erika_isac", "tal_antonia"]);
-    expect([...ids].sort()).toEqual(controls[96].expected);
+    expect([...ids].sort()).toEqual(filmControl.expected);
     for (const row of rows) {
       expect(row.credits.length).toBeGreaterThan(0);
       expect(row.credits.every((c) => film.roles.includes(c.role))).toBe(true);
@@ -37,6 +39,11 @@ it("distinguishes cast, crew, proposed work and an explicit request for a Skill"
   const id = "tal_selly";
   const films = new Set(sample.projects.filter((p) => p.type === "film").map((p) => p.id));
   for (const c of sample.projectTalents) if (films.has(c.projectId) && c.talentId === id) c.role = "director";
+  sample.projects.push({
+    id: "prj_prop_film_scurt", title: "Film scurt", type: "film", parentId: null, description: null,
+    status: "proposed", startDate: "2027-07-01", endDate: null, brandId: null, budget: null,
+    returningGuests: false, source: "test", updatedAt: "2026-12-01T00:00:00Z",
+  });
   sample.projectTalents.push({ talentId: id, projectId: "prj_prop_film_scurt", role: "lead" });
   const result = (question: string) => runEngine(ask(question, { intent: "facts", condition: tag }), sample, date)
     .facts!.some((r) => r.talentId === id);
@@ -90,11 +97,11 @@ it("keeps a film requirement narrower than general acting and preserves unrelate
 it("requires a real appearance even when the remaining predicates are valid", () => {
   const skill = { intent: "facts", skillIds: [tag.value] };
   expect(interpretedSchema(data, "Who never appeared in films?").safeParse(skill).success).toBe(false);
-  const schema = interpretedSchema(data, controls[96].prompt);
+  const schema = interpretedSchema(data, filmControl.prompt);
   const base = { intent: "facts", includeExternal: false };
   const platform = { field: "platforms", value: "tiktok" };
   expect(schema.safeParse({ ...base, condition: platform }).success).toBe(false);
   expect(schema.safeParse({ ...base, condition: { or: [platform, tag] } }).success).toBe(false);
   expect(schema.parse({ ...base, condition: { and: [platform, { history: { types: ["film"], min: 1 } }] } }).query.condition)
-    .toEqual(controls[96].query.condition);
+    .toEqual(filmControl.query.condition);
 });

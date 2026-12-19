@@ -8,6 +8,7 @@ import baseline from "./baseline.cases.json";
 import cases from "./catalogue.cases.json";
 import { runEngine } from "./engine";
 import { indexData } from "./indexData";
+import { testData } from "./testData";
 
 const data = loadDataset("data/seed");
 const today = "2026-12-13";
@@ -54,7 +55,10 @@ it("automatically selects Entertainment for the January demo and respects availa
     ["tal_dracea", 71], ["tal_bromania", 69], ["tal_madalin_cirje", 69],
     ["tal_codin_maticiuc", 69], ["tal_george_tanase", 67],
   ]);
-  const unavailable = { ...data.unavailability[0], talentId: "tal_dracea", startDate: "2027-01-01", endDate: "2027-02-28" };
+  const unavailable = {
+    id: "una_dracea_test", talentId: "tal_dracea", startDate: "2027-01-01", endDate: "2027-02-28",
+    reason: null, source: "test", updatedAt: "2026-12-13T00:00:00Z",
+  };
   const after = runEngine({ ...guest, includeExternal: false }, { ...data, unavailability: [...data.unavailability, unavailable] }, today);
   expect(after.opportunities[0].id).toBe("tal_bromania");
   expect(after.hidden.unavailable).toBe(1);
@@ -75,7 +79,7 @@ it("shows which live skill satisfies a trap OR condition, without duplicating Ta
     condition: { or: skillIds.map((value) => ({ field: "skillIds", value })) },
   });
   const result = runEngine(query, data, today);
-  const expected = new Set([...cases[92].expected, ...cases[93].expected]);
+  const expected = new Set([...cases[82].expected, ...cases[83].expected]);
   expect(result.facts?.map((row) => row.talentId)).toEqual([...expected].sort());
   for (const row of result.facts!) {
     expect(row.skillIds).toEqual(skillIds.filter((id) => index.skillsOf(row.talentId).has(id)));
@@ -99,20 +103,27 @@ it("retains all programme credits through negation and excludes evidence from fa
 });
 
 it("does not use a different year, status or Brand as evidence of campaign coverage", () => {
-  const sample = structuredClone(data);
+  const sample = testData({
+    talents: [{ id: "tal_a" }],
+    brands: [{ id: "brd_kolvano" }, { id: "brd_other" }],
+    projects: [
+      { id: "prj_nibiru", type: "live_show", status: "active", startDate: "2025-07-29", talents: [["tal_a", "producer"]] },
+      { id: "prj_camp_kolvano", type: "brand_campaign", status: "finished", parentId: "prj_nibiru", brandId: "brd_kolvano", startDate: "2025-09-01", talents: [["tal_a", "featured"]] },
+    ],
+  });
   const campaign = sample.projects.find((p) => p.id === "prj_camp_kolvano")!;
-  campaign.parentId = "prj_nibiru";
+  campaign.endDate = "2025-10-01";
   const history = { projectId: "prj_nibiru", types: [campaign.type], max: 0 };
   const search = (condition: Condition) => runEngine(fillQueryDefaults({ intent: "facts", condition }), sample, today);
   for (const condition of [
     { history: { ...history, from: "2026-01-01" } },
     { not: { history: { ...history, to: "2025-08-31" } } },
-    { history: { ...history, brandId: sample.brands.find((b) => b.id !== campaign.brandId)!.id } },
+    { history: { ...history, brandId: "brd_other" } },
     { history: { ...history, status: "active" as const } },
   ]) {
     const result = search(condition);
     expect(result.warnings).toEqual(["campaign_history_unavailable"]);
     expect(result.facts).toBeUndefined();
   }
-  expect(search({ history: { ...history, from: campaign.endDate! } }).warnings).toEqual([]);
+  expect(search({ history: { ...history, from: campaign.endDate } }).warnings).toEqual([]);
 });

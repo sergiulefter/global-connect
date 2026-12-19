@@ -270,6 +270,7 @@
   "ask.anchorNone": "oricine",
   "ask.anchorSearchShort": "Caută după nume",
   "ask.anchorSearch": "Caută un om, proiect, brand, gen sau public",
+  "ask.anchorSearchNoBrand": "Caută un om, proiect, gen sau public",
   "ask.anchorClear": "Șterge punctul de pornire",
   "ask.anchorEmpty": "Nimic găsit",
   "ask.groupTalent": "Oameni",

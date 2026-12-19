@@ -157,7 +157,7 @@ export function listsAndDates(data: ActiveData, today: string): string[] {
     "# Lists",
     list("Talents (id | name):", data.talents.map((t) => [t.id, t.name])),
     ...projectLists(data),
-    list("Brands (id | name):", data.brands.map((b) => [b.id, b.name])),
+    ...(data.brands.length > 0 ? [list("Brands (id | name):", data.brands.map((b) => [b.id, b.name]))] : []),
     list("Divisions (id | name):", data.divisions.map((d) => [d.id, d.name])),
     list("Genres (id | Romanian name | English name):", named(data.genres)),
     list("Audience Segments (id | Romanian name | English name):", named(data.audienceSegments)),

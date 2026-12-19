@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "@/engine/testData";
 import { readSeedFiles } from "@/server/db/seedFiles";
 import { answerSchema, type Answer } from "@/shared/api";
 import { answerQuery, readQuery, type Checked } from "./answer";
@@ -120,7 +121,16 @@ describe("POST /api/opportunities: the Anchor", () => {
       name: store.data.projects.find((p) => p.id === "prj_a_fost_o_gluma")?.title,
     });
     expect(anchorOf("talent", "tal_selly")).toEqual({ type: "talent", id: "tal_selly", name: "Selly" });
-    expect(anchorOf("brand", "brd_brizzo_fizz")).toEqual({ type: "brand", id: "brd_brizzo_fizz", name: "Brizzo Fizz" });
+    const withBrand = testData({
+      talents: [{ id: "tal_a" }],
+      brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+      projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+    });
+    const parsed = readQuery({ query: { anchorType: "brand", anchorId: "brd_brizzo_fizz" } });
+    if (!parsed.ok) throw new Error(parsed.message);
+    const brandResult = answerQuery(parsed.value, { data: withBrand, dataVersion: 1 }, TODAY);
+    if (!brandResult.ok) throw new Error(brandResult.message);
+    expect(brandResult.value.anchor).toEqual({ type: "brand", id: "brd_brizzo_fizz", name: "brd_brizzo_fizz" });
   });
 
   it("a Genre or an Audience Segment is named by nameRo", () => {
