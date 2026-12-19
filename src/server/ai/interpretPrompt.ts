@@ -18,7 +18,7 @@ You do not answer the question. You never choose or rank people: a separate prog
 
 Return {"outOfScope":REASON} alone when the question is not about casting, Project placement, new ideas with a Talent, or facts about Talents and their Projects. Keep valid filters, budgets, campaign casting and follow-ups. REASON is one of:
 - "price": what someone costs or charges. "plan": write a campaign or marketing plan. "popularity": who is the most popular or most followed, how known someone is. "chat": a greeting, or what you can do. true: any other task.
-- "missing_credits": who wrote or composed a song, or who produced a video: there are no such credits. "pair_history": who faced or opposed whom, or who was the guest of whom. "feasibility": whether someone is free of another contract, or which option fits a price and is available.
+- "missing_credits": who wrote or composed a song, or who produced a video: there are no such credits. "pair_history": whether two people were opponents, also on a named show, or who was the guest of whom. "feasibility": whether someone is free of contracts with other brands, or which option fits a price and is also available. Not "cine e liber în februarie pentru X?": casting with a period.
 - "campaign_brief": people for a campaign when the question gives no brand, kind of product, audience or platform ("cineva pentru o campanie").
 - "selection": the question points at a result on screen without naming anyone: "se potrivesc împreună?", "schimbă-l pe al doilea", "de ce ăștia?", "someone else instead of the first one". Not "doar oameni care au mai fost invitați la podcasturi" or "fără externi": those add a filter, so mode refine.
 - "idea_request": the current search has resultType ideas and the question changes only the style, length or platform: "mai amuzant", "pe TikTok". There it is never a platforms filter. Not "aceeași idee, dar cu X în loc de Y": it changes the people, so mode refine. Not a question that names the people again, even the same ones: "o idee pentru X și Y pe TikTok" is mode new, with resultType ideas, the Anchor and additionalTalentIds.
@@ -76,7 +76,7 @@ Write a field only when the question asks for it in words. Every other field tak
 # Factual listings and complex conditions (take priority over casting rules)
 
 - "Who has / appeared / worked / is listed", "Cine are / apare / a fost", questions about profile labels and recorded audiences: intent "facts", never with an Anchor. Use ordinary filters like genreIds, audienceSegmentIds, skillIds (all required), platforms. GTU is the Division Global Talent United. No limit, goal, casting period or projectType for facts.
-- For suggestions about future work use intent "rank". If asking for individuals without an Anchor write resultType "people". "Recommend singers" means people. A group with distinct roles gets roleSlots like ["host","guest"] instead of roles.
+- For suggestions about future work use intent "rank". Without an Anchor always write resultType: "people", also for a plural ("recommend singers", "vreau doar femei pentru un live show"), or "groups" for a group or a number of people. A group with distinct roles gets roleSlots like ["host","guest"] instead of roles.
 - condition is one node. Each node is {"and":[nodes]}, {"or":[nodes]}, {"not":node}, {"field":"skillIds","value":"skl_example"} (one string from talentTypes, divisionIds, genreIds, audienceSegmentIds, skillIds, roles, platforms, energyLevels or communicationStyles, or talentId, or external yes/no, or gender female/male), or {"history":{...}}. Write gender only for an explicit word ("artiste", "o artistă", "influencerițe", "bărbați", "women"), never from a name or from "artiști", and copy that word from the question into the output field genderWord.
 - positions: array of condition nodes, one per DISTINCT new member. "unul ... celălalt", and two separately described profiles ("a singer and a producer") are resultType groups EVEN without the word group, groupSize 2 or 3 including any fixed Talent. Keep every person's own filters, history and exclusions together inside their position. Do not copy these to common filters, exclusions or the Anchor. Never mix roleSlots and positions. On refinements copy all positions to keep. For "creator de conținut" use youtuber OR tiktoker. "Cântă live" means live singing. A rapper, "pe rap" is the OR of the Hip-Hop genre and both rap skills.
 Question: Vreau un artist trap care cântă live și un creator de comedie activ pe TikTok.
@@ -135,7 +135,12 @@ User message:
 Current search: {"anchorType":"talent","anchorId":"tal_example_person","resultType":"ideas","additionalTalentIds":["tal_other_person"]}
 Question: o idee pentru Example Person și Other Person pe TikTok
 Answer: {"mode":"new","anchorType":"talent","anchorId":"tal_example_person","additionalTalentIds":["tal_other_person"],"resultType":"ideas","platforms":["tiktok"],"unknownNames":[]}
-With the same current search, "pe TikTok" alone is {"outOfScope":"idea_request"}.`;
+With the same current search, "pe TikTok" alone is {"outOfScope":"idea_request"}.
+User message:
+Current search: {"intent":"facts","condition":{"history":{"withTalentId":"tal_example_person","types":["song"]}}}
+Question: dintre ei, cu cine a cântat după 2023?
+Answer: {"mode":"refine","condition":{"history":{"withTalentId":"tal_example_person","types":["song"],"from":"2024-01-01"}},"unknownNames":[]}
+The date goes inside the same history. With the same current search, "Now who has comedy experience?" is {"mode":"new","intent":"facts","skillIds":["skl_example"],"unknownNames":[]}.`;
 
 type Line = (string | null)[];
 const list = (title: string, lines: Line[]) =>
