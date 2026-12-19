@@ -1,6 +1,8 @@
 import { createShell } from "./globe-surface";
 import { highlights, rankMembers, type Hit } from "./globe-ranks";
-import { connectionEdges } from "./globe-paths";
+import { connectionEdges, globeFocus } from "./globe-paths";
+import type { Answer, Meta } from "@/shared/api";
+import { fillQueryDefaults } from "@/shared/query";
 
 import type { Opportunity } from "@/shared/opportunity";
 import { describe, expect, it } from "vitest";
@@ -131,5 +133,93 @@ describe("Globe camera and ranked Opportunities", () => {
     expect(rankMembers(list).get("b")?.rank).toBe(first.id);
     expect(rankMembers(list, second).size).toBe(3);
     expect(rankMembers(list, second).get("b")).toEqual({ rank: second.id, number: 2, on: true });
+  });
+
+  it("shifts projection horizontally when centerX is provided for background mode", () => {
+    const centred = projection(1440, 844, initialCamera(), false);
+    const shifted = projection(1440, 844, initialCamera(), false, 0.62);
+    expect(centred.cx).toBeCloseTo(720);
+    expect(shifted.cx).toBeCloseTo(1440 * 0.62);
+    expect(shifted.radius).toBe(centred.radius);
+  });
+
+  it("drives Globe glow, labels, dive and idle rotation from Ask state", () => {
+    const meta = {
+      dataVersion: 1,
+      divisions: [],
+      talents: [
+        { id: "tal_smiley", name: "Smiley", type: "singer", divisionId: "d1", isExternal: false, reach: 1000 },
+        { id: "tal_alex", name: "Alex Velea", type: "singer", divisionId: "d1", isExternal: false, reach: 1000 },
+      ],
+      projects: [
+        { id: "prj_duet", title: "Duet", type: "song", parentId: null, brandId: null, talentIds: ["tal_smiley", "tal_alex"] },
+        { id: "prj_solo", title: "Solo", type: "song", parentId: null, brandId: null, talentIds: ["tal_smiley"] },
+      ],
+      brands: [],
+      genres: [],
+      skills: [],
+      brandCategories: [],
+      audienceSegments: [],
+      pendingProposalCount: 0,
+    } as unknown as Meta;
+
+    // Explore rotates slowly with no glow.
+    const idle = globeFocus({ meta, query: null, data: null, answerKey: null, busy: false, visibleFacts: [], visibleOpportunities: [] });
+    expect(idle).toEqual({ dive: null, turning: true });
+
+    // Waiting on a brand-new question rotates without fake links.
+    const freshWait = globeFocus({ meta, query: null, data: null, answerKey: null, busy: true, visibleFacts: [], visibleOpportunities: [] });
+    expect(freshWait).toEqual({ dive: null, turning: true });
+
+    // Waiting on a follow-up lights real Anchor links.
+    const followWait = globeFocus({
+      meta,
+      query: fillQueryDefaults({ anchorType: "talent", anchorId: "tal_smiley" }),
+      data: null,
+      answerKey: null,
+      busy: true,
+      visibleFacts: [],
+      visibleOpportunities: [],
+    });
+    expect(followWait.turning).toBe(false);
+    expect(followWait.glow).toEqual([["prj_duet", "tal_smiley"], ["prj_solo", "tal_smiley"]]);
+    expect(followWait.named).toEqual(["tal_smiley"]);
+
+    // Project facts relationship lights both people and their shared projects.
+    const relQuery = fillQueryDefaults({
+      intent: "facts",
+      projectFacts: { kind: "relationship", talentId: "tal_smiley", withTalentId: "tal_alex" },
+    });
+    const relData = {
+      query: relQuery,
+      opportunities: [],
+      projectFacts: {
+        total: 1,
+        credits: [{ projectId: "prj_duet", title: "Duet", type: "song", startDate: "2024-01-01", roles: ["lead"], source: null }],
+        lineups: [],
+        archiveCount: 0,
+      },
+    } as unknown as Answer;
+    const rel = globeFocus({ meta, query: relQuery, data: relData, answerKey: "k1", busy: false, visibleFacts: [], visibleOpportunities: [] });
+    expect(rel.glow).toEqual([["prj_duet", "tal_smiley"], ["prj_duet", "tal_alex"]]);
+    expect(rel.named).toEqual(["tal_smiley", "tal_alex", "prj_duet"]);
+    expect(rel.dive).toEqual({ key: "k1", depth: 1.75, towards: ["tal_smiley", "tal_alex"] });
+
+    // Ranked results frame the top 3 cards.
+    const rankedData = { query: fillQueryDefaults({}), opportunities: [] } as unknown as Answer;
+    const ranked = globeFocus({
+      meta,
+      query: rankedData.query,
+      data: rankedData,
+      answerKey: "k2",
+      busy: false,
+      visibleFacts: [],
+      visibleOpportunities: [
+        { id: "o1", members: [{ id: "tal_smiley", name: "Smiley" }] },
+        { id: "o2", members: [{ id: "tal_alex", name: "Alex Velea" }] },
+      ],
+    });
+    expect(ranked.dive).toEqual({ key: "k2", depth: 1.55, towards: ["tal_smiley", "tal_alex"] });
+    expect(ranked.named).toEqual(["tal_smiley", "tal_alex"]);
   });
 });

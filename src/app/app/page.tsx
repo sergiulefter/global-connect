@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Globe2, History, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Columns2, Globe2, History, Maximize2, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { AnchorPreview } from "@/components/AnchorPreview";
@@ -17,6 +17,7 @@ import { CardActions, Comparison, SelectionActions } from "@/components/Selectio
 import { Composer } from "@/components/Composer";
 import { queryProgress, searchProgress } from "@/components/search-progress";
 import { seasonName } from "@/components/globe-map";
+import { globeFocus } from "@/components/globe-paths";
 import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
@@ -80,7 +81,7 @@ const subscribeLg = (cb: () => void) => {
 };
 
 export default function AskPage() {
-  const { t, lang, setLang, provider, aiOn, setAiOn, query, savedQuery, setQuery: commitQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const { t, lang, setLang, provider, aiOn, setAiOn, focusChat, setFocusChat, query, savedQuery, setQuery: commitQuery, restored, recentQuestions, addRecentQuestion } = useApp();
   const chat = useConversation();
   const [mapOpen, showMap] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -575,6 +576,15 @@ export default function AskPage() {
     ) : null;
 
   const exploring = restored && !queryKey;
+  const focusMode = isLg && focusChat;
+  const visibleFacts = useMemo(() => {
+    if (!data?.facts) return [];
+    return expanded ? data.facts.slice(page * factPageSize, (page + 1) * factPageSize) : data.facts.slice(0, previewCount);
+  }, [data, expanded, page]);
+  const focus = useMemo(
+    () => globeFocus({ meta, query, data, answerKey: answer?.key ?? null, busy, visibleFacts, visibleOpportunities: visible }),
+    [meta, query, data, answer?.key, busy, visibleFacts, visible],
+  );
   const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
 
   /* ---------- render ---------- */
@@ -789,7 +799,7 @@ export default function AskPage() {
     </>
   );
 
-  const detailInList = isLg && opened && data && meta && names;
+  const detailInList = isLg && !focusChat && opened && data && meta && names;
   const context = data && names && (pinned || picked.length) ? (
     <SelectionActions key={pinned?.id ?? picked.join("+")} data={{ ...data, opportunities: visible }} selected={pinned} picked={picked}
       t={t} names={names} busy={busy} change={applySelection} clear={() => {
@@ -826,7 +836,7 @@ export default function AskPage() {
 
       <main className="relative min-h-0 flex-1 lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:[--thread:clamp(420px,40vw,640px)]">
         {(isLg || mapOpen) && meta && names && (
-          <section aria-label={t("globe.label")} className="absolute inset-x-0 top-14 bottom-0 lg:top-0 lg:left-(--thread)">
+          <section aria-label={t("globe.label")} className={`absolute inset-x-0 top-14 bottom-0 lg:top-0 ${focusMode ? "lg:left-0" : "lg:left-(--thread)"}`}>
             <Globe
               meta={meta}
               names={names}
@@ -836,8 +846,13 @@ export default function AskPage() {
               anchorPreview={anchorPreview}
               hero={exploring}
               decorative={false}
+              background={focusMode}
+              turning={focus.turning}
+              glow={focus.glow}
+              named={focusMode && !opened ? undefined : focus.named}
+              dive={focus.dive}
               dock={false}
-              answer={globeAnswer}
+              answer={focusMode && !opened ? null : globeAnswer}
               detail={!!opened}
               activeId={active?.id ?? null}
               pinned={pinned?.id ?? null}
@@ -846,14 +861,18 @@ export default function AskPage() {
               onOpen={openDetail}
               onSelect={setAnchor}
             />
-            {exploring && <p className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
+            {exploring && !focusMode && <p className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
               {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length })}
             </p>}
           </section>
         )}
         <section aria-label={t("chat.thread")}
-          className={`absolute inset-0 flex flex-col lg:inset-y-4 lg:right-auto lg:left-4 lg:w-[calc(var(--thread)-1rem)] lg:rounded-composer lg:border lg:border-line ${mapOpen && !isLg ? "pointer-events-none" : "bg-glass"}`}>
-          <div className="pointer-events-auto flex min-h-14 shrink-0 items-center gap-1 border-b border-line px-3 md:gap-2 md:px-6">
+          className={`absolute inset-0 flex flex-col lg:inset-y-2 lg:rounded-composer lg:border lg:border-line ${
+            focusMode
+              ? "lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(var(--focus-width),calc(100%-2rem))] bg-stage/94"
+              : `lg:right-auto lg:left-4 lg:w-[calc(var(--thread)-1rem)] ${mapOpen && !isLg ? "pointer-events-none" : "bg-glass"}`
+          }`}>
+          <div className="pointer-events-auto flex min-h-12 shrink-0 items-center gap-1 border-b border-line px-3 md:gap-2 md:px-6 lg:min-h-11">
             <MessageSquare aria-hidden className="size-4 text-text-subtle" />
             <h2 className="flex-1 truncate text-base font-medium">{t(mapOpen && !isLg ? "globe.label" : "chat.thread")}</h2>
             {!!history.length && !opened && (!mapOpen || isLg) &&
@@ -864,6 +883,17 @@ export default function AskPage() {
             <Button className="lg:hidden" size="sm" variant="ghost" onClick={() => showMap(!mapOpen)} disabled={!meta}>
               <Globe2 className="size-4" aria-hidden />
               <span className={query || busy || chat.draft || mapOpen ? "sr-only" : ""}>{t(mapOpen ? "chat.thread" : "globe.browse")}</span>
+            </Button>
+            <Button
+              className="max-lg:hidden"
+              size="sm"
+              variant="ghost"
+              aria-pressed={focusChat}
+              aria-label={t(focusChat ? "layout.split" : "layout.focus")}
+              title={t(focusChat ? "layout.split" : "layout.focus")}
+              onClick={() => setFocusChat(!focusChat)}
+            >
+              {focusChat ? <Columns2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
             </Button>
             {(query || busy || chat.draft || chat.turns.length > 0) &&
               <Button variant="ghost" size="sm" aria-label={t("chat.new")} title={t("chat.new")} onClick={explore}>
@@ -926,7 +956,7 @@ export default function AskPage() {
                 ) : (
                   <motion.div
                     key="list"
-                    className="flex min-h-full shrink-0 flex-col p-4 md:p-6"
+                    className="flex min-h-full shrink-0 flex-col p-4 md:px-6 md:pt-3 md:pb-6"
                     initial={reduce ? false : { opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}
@@ -962,7 +992,7 @@ export default function AskPage() {
       </main>
       {comparison.length === 2 && names && <Comparison cards={comparison} close={closeComparison} names={names} t={t} />}
 
-      {!isLg && opened && data && meta && names && (
+      {(!isLg || focusChat) && opened && data && meta && names && (
         <Panel
           open={!!opened}
           onClose={closeDetail}

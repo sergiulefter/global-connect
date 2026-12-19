@@ -118,12 +118,12 @@ export type Camera = ReturnType<typeof initialCamera>;
 
 const roll = -0.34;
 
-export function projection(width: number, height: number, camera: Camera, hero: boolean) {
+export function projection(width: number, height: number, camera: Camera, hero: boolean, centerX = 0.5) {
   const { yaw, pitch, zoom } = camera;
   const [sy, cy, sp, cp, sr, cr] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
   const unit = Math.max(1, hero ? Math.min(width * 0.52, height * 0.46) : Math.min(width * 0.34, height * 0.424));
   const radius = unit * zoom;
-  const cx = width * 0.5 + camera.x * unit;
+  const cx = width * centerX + camera.x * unit;
   const cyScreen = height * (hero ? 0.5 : 0.51) + camera.y * unit;
   // Crossfade the dotted shell and Project links over the first two zoom steps.
   const t = clamp((zoom - 1) / 0.8, 0, 1);
