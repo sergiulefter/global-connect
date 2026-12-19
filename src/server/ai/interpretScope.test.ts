@@ -83,3 +83,12 @@ it("leaves an unspecified new format to the Engine and rejects a stale Talent on
   const next = await interpret("Ce proiect nou am putea face cu Antonia?", data, today, model.callModel, undefined, reply.query);
   expect(next.warnings[0]?.code).toBe("out_of_scope");
 });
+
+it("passes on the reason the model gives for a refusal", async () => {
+  for (const reason of ["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief"] as const) {
+    const answer = await interpret("Altceva decât atât", data, today, fakeModel({ outOfScope: reason }).callModel);
+    expect(interpretAnswerSchema.parse(answer)).toMatchObject({
+      warnings: [{ code: "out_of_scope", params: { reason } }], notApplied: [], nearest: [],
+    });
+  }
+});

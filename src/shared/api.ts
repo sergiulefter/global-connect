@@ -88,8 +88,12 @@ export const unknownNameWarningSchema = z.strictObject({
   params: z.strictObject({ name: z.string() }),
 });
 
-export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_episode", "missing_credits", "selection", "pair_history", "feasibility", "capacity"]);
+export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_episode", "missing_credits", "selection", "pair_history", "feasibility", "capacity", "price", "plan", "popularity", "chat", "campaign_brief", "idea_request"]);
 export type ScopeReason = z.infer<typeof scopeReasonSchema>;
+
+/** Most excerpts of `notApplied` and most Queries of `nearest` in one answer. */
+export const NOT_APPLIED_MAX = 5;
+export const NEAREST_MAX = 3;
 
 export const interpretAnswerSchema = z.strictObject({
   /** The complete Query, after defaults. */
@@ -99,8 +103,14 @@ export const interpretAnswerSchema = z.strictObject({
       name: z.never().optional(), reason: scopeReasonSchema.optional(),
     }),
   })])),
+  /** Exact words of the question that no Filter can express. The Query runs without them. */
+  notApplied: z.array(z.string().min(1)).max(NOT_APPLIED_MAX).default([]),
+  /** Complete Queries offered next to a refusal. */
+  nearest: z.array(querySchema).max(NEAREST_MAX).default([]),
 });
 export type InterpretAnswer = z.infer<typeof interpretAnswerSchema>;
+/** The same answer inside the server, before the endpoint fills the empty lists. */
+export type InterpretResult = Pick<InterpretAnswer, "query" | "warnings"> & Partial<InterpretAnswer>;
 
 /** The only model text the Interface shows (ai.md, Job 3). */
 /** The text of a Pitch is the idea: room for a format, how it works and who does what. */

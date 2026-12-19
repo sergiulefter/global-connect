@@ -1,6 +1,6 @@
 import { sameFactFilters } from "./evaluationFilters";
 import { isDeepStrictEqual } from "node:util";
-import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type InterpretAnswer } from "../../shared/api";
+import { answerSchema, interpretAnswerSchema, pitchAnswerSchema, type InterpretResult } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
 import { runEngine } from "../../engine/engine";
 import type { Facts } from "../../shared/opportunity";
@@ -68,7 +68,7 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
   }
   const ask = async (text: string, current?: Query) => interpretAnswerSchema.parse(await request("/api/ai/interpret",
     { text, language: item.language, ...(current && { current }) }));
-  const paused = (result: InterpretAnswer) => result.query.unverified.length > 0 || result.warnings.some((w) => w.code === "out_of_scope");
+  const paused = (result: InterpretResult) => result.query.unverified.length > 0 || result.warnings.some((w) => w.code === "out_of_scope");
   let query: Query;
   if (live) {
     const previous = item.previousQuestion && await ask(item.previousQuestion);

@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     // Local agent skills, not project code.
     ".agents/**",
     ".claude/**",
+    // Exploration notes and scripts, not project code.
+    "pregatire/**",
   ]),
 ]);
 

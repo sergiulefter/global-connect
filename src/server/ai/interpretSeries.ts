@@ -2,7 +2,7 @@ import { namedTalents } from "./interpretNames";
 import { projectTree } from "../../engine/history";
 import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer } from "../../shared/api";
+import type { InterpretResult } from "../../shared/api";
 import type { HistoryFilter } from "../../shared/condition";
 import { platformSchema } from "../../shared/enums";
 import { fillQueryDefaults } from "../../shared/query";
@@ -46,7 +46,7 @@ export function resolveShow(reference: string, data: ActiveData) {
 
 // Only complete two-show questions qualify. Leave additional requirements,
 // unknown names, alternatives and references to prior results to Interpret.
-export function twoShows(text: string, data: ActiveData, question: string): InterpretAnswer | undefined {
+export function twoShows(text: string, data: ActiveData, question: string): InterpretResult | undefined {
   const subject = /^(cine (?:a fost invitat|au fost invitati|a aparut|a participat|a fost)) (?:(?:si|atat) )?(?:la|in) (.+)$/.exec(text)
     ?? /^(ce invitati au avut in comun|ce invitati comuni au avut) (.+)$/.exec(text)
     ?? /^(who (?:was a guest|has been a guest|appeared as a guest|(?:has )?appeared|was)|which guests (?:have )?appeared) on (?:both )?(.+)$/.exec(text);

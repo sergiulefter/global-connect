@@ -2,7 +2,7 @@ import { filmProblem } from "./interpretFilm";
 import { numberedEpisode } from "./interpretEpisodes";
 import { groupCountProblems } from "./interpretGroups";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer } from "../../shared/api";
+import type { InterpretResult } from "../../shared/api";
 import { leaves, queryConditions, type Condition } from "../../shared/condition";
 import { fillQueryDefaults, type Query } from "../../shared/query";
 import { hasWords, plain, wordPattern } from "./interpretEvidence";
@@ -16,7 +16,7 @@ function titles(title: string, type: string) {
 }
 
 /** Direct lookup only for one unambiguous title and a complete crew question. */
-function crew(question: string, data: ActiveData): InterpretAnswer | undefined {
+function crew(question: string, data: ActiveData): InterpretResult | undefined {
   const text = plain(question).replace(/[?.!]+$/, "");
   const title = /^(?:cine a regizat (.+?) si cine a produs (?:piesa|melodia)|who directed (.+?) and who produced (?:the song|the track))$/.exec(text);
   if (!title) return;

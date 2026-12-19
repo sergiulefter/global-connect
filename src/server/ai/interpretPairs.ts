@@ -1,6 +1,6 @@
 import { namedTalents } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer } from "../../shared/api";
+import type { InterpretResult } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults, querySchema, supportsPairHistory, type PairHistory, type Query, type QueryInput } from "../../shared/query";
 import { refusal } from "./interpretScope";
@@ -11,7 +11,7 @@ const performed = { kind: "performance", mode: "worked_before" } as const;
 const noPodcast = { kind: "podcast", mode: "never_worked" } as const;
 const entertainment = { kind: "entertainment", mode: "worked_before" } as const;
 
-function answer(fields: QueryInput): InterpretAnswer {
+function answer(fields: QueryInput): InterpretResult {
   return { query: fillQueryDefaults(fields), warnings: [] };
 }
 
@@ -73,7 +73,7 @@ function groupRules(text: string): PairHistory | undefined {
       refinement(rest)?.[0].kind === "podcast") return [performed, noPodcast];
 }
 
-export function pairQuestion(question: string, data: ActiveData, current?: Query): InterpretAnswer | undefined {
+export function pairQuestion(question: string, data: ActiveData, current?: Query): InterpretResult | undefined {
   const text = words(question);
   const clarify = () => refusal(question, "clarify");
   const named = (name: string) => {

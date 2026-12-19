@@ -9,7 +9,7 @@ import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import { queryConditions, leaves, type Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer } from "../../shared/api";
+import { scopeReasonSchema, type InterpretResult, type ScopeReason } from "../../shared/api";
 import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
 import { individualCasting, narrowHistory, newExperienceQuestion, programmeRoster, separateHistory, skillQuestion, widensSubset } from "./interpretConditions";
@@ -27,6 +27,9 @@ import type { callModel } from "./modelClient";
 // out. The model only fills in fields; whether they make a Query is decided
 // here, and the Engine alone chooses Talents.
 
+/** The reasons the model may give for a question it cannot turn into a Query. The server finds the others. */
+const modelReasonSchema = scopeReasonSchema.extract(["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief"]);
+
 /**
  * What the model may write: any subset of the Query fields, the names it
  * could not match, the one of them the question starts from, and, with a
@@ -36,13 +39,13 @@ const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, projectFact
   // The model sometimes writes this shorthand instead of a negated criterion.
   // Never let it through to the Query or infer a type exclusion from a credit.
   excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
-  outOfScope: z.boolean().optional(),
+  outOfScope: z.union([z.boolean(), modelReasonSchema]).optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
 });
 
-export type Interpreted = { refinement?: boolean; outOfScope?: boolean; query: Query; unknownNames: string[]; unknownStart: string | null };
+export type Interpreted = { refinement?: boolean; outOfScope?: boolean; reason?: ScopeReason; query: Query; unknownNames: string[]; unknownStart: string | null };
 
 /** A request Interpret refuses before any model call: a current search that names a removed record. */
 export class InterpretRefusal extends Error {
@@ -123,7 +126,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
   return modelOutputSchema.transform((output, ctx): Interpreted => {
     const { outOfScope, excludeTalentTypes, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
     if (outOfScope || (mode !== "refine" && !reported.length && !unknownStart && !Object.keys(fields).length)) {
-      return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
+      return { outOfScope: true, ...(typeof outOfScope === "string" && { reason: outOfScope }), query: pausedQuery(question), unknownNames: [], unknownStart: null };
     }
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
     if (current !== undefined && mode === undefined) {
@@ -270,7 +273,7 @@ export async function interpret(
   call: typeof callModel,
   system = interpretSystemMessage(data, today),
   current?: Query,
-): Promise<InterpretAnswer> {
+): Promise<InterpretResult> {
   const split = splitPreference(question);
   if (!split.question && split.preference) {
     if (current?.intent !== "rank") return refusal(question);
@@ -285,7 +288,7 @@ export async function interpret(
 
 async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
-): Promise<InterpretAnswer> {
+): Promise<InterpretResult> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
   if (current && newExperienceQuestion(question, current)) current = undefined;
   const exclusion = current && excludeFromSearch(question, data, current);
@@ -305,7 +308,7 @@ async function interpretCasting(
   if (!current && missingCampaign && standaloneCampaign(question)) {
     return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
   }
-  const { outOfScope, refinement, query, unknownNames, unknownStart } = await call({
+  const { outOfScope, reason, refinement, query, unknownNames, unknownStart } = await call({
     job: "interpret",
     system,
     // Keep the preference in the cache key and in refinements. The model
@@ -313,12 +316,12 @@ async function interpretCasting(
     user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
     schema: interpretedSchema(data, question, current, missingCampaign, today),
   });
-  if (outOfScope) return refusal(question);
+  if (outOfScope) return refusal(question, reason);
   if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
-  const warnings: InterpretAnswer["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
+  const warnings: InterpretResult["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
   if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null ? "unknown_start" : "stand_in", params: { name: unknownStart } });
   return { query, warnings };
 }
@@ -341,7 +344,7 @@ export async function interpretFromStore(
   call: typeof callModel,
   cache: InterpretCache,
   current?: Query,
-): Promise<InterpretAnswer> {
+): Promise<InterpretResult> {
   let lists = await read();
   for (let asks = 1; asks <= MAX_ASKS; asks++) {
     const { data, dataVersion } = lists;

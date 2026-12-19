@@ -1,13 +1,13 @@
 import { namedTalents, talentMentions } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer, ScopeReason } from "../../shared/api";
+import type { InterpretResult, ScopeReason } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
 import { fillQueryDefaults, type Query, type QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
 export const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
 
-export function refusal(question: string, reason?: ScopeReason): InterpretAnswer {
+export function refusal(question: string, reason?: ScopeReason): InterpretResult {
   return { query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: reason ? { reason } : {} }] };
 }
 
@@ -17,7 +17,7 @@ export function mentionedTalents(text: string, data: ActiveData) {
 
 // Only a complete, bare list can skip the model. Leave periods, filters
 // and references to other collaborators to the full interpretation.
-export function namedPlacement(question: string, data: ActiveData): InterpretAnswer | undefined {
+export function namedPlacement(question: string, data: ActiveData): InterpretResult | undefined {
   const text = plain(question).replace(/[?!.]+$/, "").trim();
   const subject = /^(?:(?:in|pe) ce proiecte? (?:s-ar potrivi|ar merge|ar putea intra)|unde s-ar potrivi|(?:which|what) projects? (?:would|could) suit) (.+)$/.exec(text)?.[1]
     ?? /^(?:where would|(?:which|what) projects? (?:could|can|would)) (.+?) (?:fit|join)(?: together)?$/.exec(text)?.[1];

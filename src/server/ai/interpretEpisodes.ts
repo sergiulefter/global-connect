@@ -1,7 +1,7 @@
 import { namedTalents } from "./interpretNames";
 import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretAnswer } from "../../shared/api";
+import type { InterpretResult } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults, type QueryInput } from "../../shared/query";
 import { wordPattern } from "./interpretEvidence";
@@ -40,7 +40,7 @@ export function episodeGuestRole(text: string, fields: QueryInput) {
   if (fields.roles?.length === 1 && fields.roles[0] === "guest") fields.roles = [];
 }
 
-function facts(condition: Condition): InterpretAnswer {
+function facts(condition: Condition): InterpretResult {
   return { query: fillQueryDefaults({ intent: "facts", condition }), warnings: [] };
 }
 
@@ -74,7 +74,7 @@ function sharedEpisode(text: string, data: ActiveData, question: string) {
   return facts({ history });
 }
 
-export function episodeQuestion(question: string, data: ActiveData, hasContext = false): InterpretAnswer | undefined {
+export function episodeQuestion(question: string, data: ActiveData, hasContext = false): InterpretResult | undefined {
   const text = words(question);
   const episode = numberedEpisode(question, data);
   if (episode === null && /^(?:cine|who)\b/.test(text)) {
