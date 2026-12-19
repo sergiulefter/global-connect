@@ -1,5 +1,6 @@
 import { filmProblem } from "./interpretFilm";
 import { hasAskedNumber, numberedEpisode } from "./interpretEpisodes";
+import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretResult } from "../../shared/api";
 import { leaves, queryConditions, type Condition, type HistoryFilter } from "../../shared/condition";
@@ -198,7 +199,10 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
     const matches = kind === "brand"
       ? data.brands.filter((b) => hasWords(text, plain(b.name)))
       : data.projects.filter((p) => titles(p.title, p.type).some((t) => t.length >= 4 && text.includes(t) && hasWords(text, t)));
-    if (matches.length === 1 && !ids.includes(matches[0].id)) {
+    // "Best Of" is its own Project under the named series.
+    const bestOf = kind === "project" && matches.length === 1 &&
+      data.projects.some((p) => ids.includes(p.id) && p.parentId === matches[0].id && isCompilation(p));
+    if (matches.length === 1 && !ids.includes(matches[0].id) && !bestOf) {
       problems.push(`${kind}: use the explicitly named ${kind} ${matches[0].id}`);
     }
   }

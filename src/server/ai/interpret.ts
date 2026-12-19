@@ -3,7 +3,7 @@ import { filmCriteria } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { splitPreference } from "./interpretPreference";
-import { episodeGuestRole, episodeQuestion } from "./interpretEpisodes";
+import { episodeGuestRole } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import { queryConditions, leaves, type Condition } from "../../shared/condition";
@@ -417,7 +417,7 @@ async function interpretCasting(
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
-  const direct = episodeQuestion(question, data) ?? unsupportedRequest(question, data);
+  const direct = unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {

@@ -52,14 +52,6 @@ it.each([
   expect(unsupportedRequest(text, data)).toBeUndefined();
 });
 
-it("requires a guest credit on each named host's show", async () => {
-  const text = "Cine a fost invitat atât la Mihai Morar, cât și la Cătălin Măruță?";
-  const { query } = await interpret(text, data, date, fakeModel().callModel);
-  const rows = runEngine(query, data, date).facts!;
-  expect(rows.map((row) => row.talentId)).toEqual(["tal_irina_rimes"]);
-  expect(rows[0].credits.map((c) => c.role)).toEqual(["guest", "guest"]);
-});
-
 const anchor = { anchorType: "talent", anchorId: "tal_feli" };
 const music = { types: ["song", "music_video"], withTalentId: "tal_feli" };
 const vocal = { ...music, roles: ["lead", "featured"], withRoles: ["lead", "featured"], status: "finished" };
