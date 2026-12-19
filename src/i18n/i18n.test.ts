@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { scopeReasonSchema } from "@/shared/api";
 import en from "../../messages/en.json";
 import ro from "../../messages/ro.json";
 import { formatMoney, formatReach } from "./format";
@@ -28,7 +29,7 @@ const ENUMS: Record<string, string[]> = {
   collaboration: ["never_worked", "worked_before", "any"],
 };
 const ERROR_CODES = ["invalid_request", "not_found", "already_decided", "proposal_stale", "ai_unreachable", "ai_invalid_output", "ai_timeout", "internal"];
-const WARNING_CODES = ["anchor_unavailable", "unknown_name"];
+const WARNING_CODES = ["anchor_unavailable", "unknown_name", "stand_in", "unknown_start", "out_of_scope", ...scopeReasonSchema.options];
 const RISK_CODES = ["over_budget", "brand_category_conflict", "reach_gap", "recent_collaboration"];
 const UNKNOWN_CODES = ["audience_missing", "fee_missing", "availability_not_checked"];
 const COMPONENTS = ["audience", "connection", "skills", "roles", "genre", "experience", "platform", "home"];
@@ -56,6 +57,24 @@ describe("message files", () => {
     ];
     const missing = required.filter((key) => !(key in ro));
     expect(missing).toEqual([]);
+  });
+
+  it("uses no glossary jargon on Ask screens in either language", () => {
+    const skipPrefixes = ["edit.", "proposal.", "landing.", "pages."];
+    const skipKeys = new Set([
+      "ask.example1", // English verb "reach a new audience"
+      "results.dataVersion", // Not rendered on Ask
+    ]);
+    const forbidden = /\b(talent\w*|query|anchor|segment\w*|reach|punctaj\w*)\b/i;
+    for (const [lang, file] of [["ro", ro], ["en", en]] as const) {
+      const violations: string[] = [];
+      for (const [key, raw] of Object.entries(file)) {
+        if (skipPrefixes.some((p) => key.startsWith(p)) || skipKeys.has(key)) continue;
+        const visible = raw.replace(/\{[^}]+\}/g, "");
+        if (forbidden.test(visible)) violations.push(`${lang}:${key}=${raw}`);
+      }
+      expect(violations).toEqual([]);
+    }
   });
 });
 

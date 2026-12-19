@@ -66,9 +66,8 @@ export function ProjectFactList({ request, result, names, t }: Copy & { request:
     request.from && t("filters.from") + " " + formatDate(request.from, names.lang),
     request.to && t("filters.to") + " " + formatDate(request.to, names.lang)].filter(Boolean);
   return (
-    <div className="mt-4 grid min-w-0 gap-3">
+    <div className="mt-3 grid min-w-0 gap-3">
       {scope.length > 0 && <p className="text-sm">{scope.join(" · ")}</p>}
-      <p className="text-xs text-text-subtle">{t("history.recorded")}</p>
       {request.kind === "songs" && <p className="text-xs text-text-muted">{t("credits.recordings")}</p>}
       {via && <>
         <h2 className="font-semibold">{t("credits.via", { name: names.talent(via.talentId) })}</h2>

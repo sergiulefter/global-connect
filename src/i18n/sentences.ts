@@ -129,3 +129,57 @@ export function unknownSentence(unknown: Unknown, n: Names): string {
   if (unknown.code === "availability_not_checked") return translate(n.lang, "unknown.availability_not_checked");
   return translate(n.lang, `unknown.${unknown.code}`, { name: n.talent(unknown.params.talentId) });
 }
+
+/**
+ * One or two Project-grounded sentences for an Opportunity Card
+ * (docs/02-ui/screens/ask.md, "Why this one"): only from `connection`
+ * (Connection Path with Project titles) and `experience` (`examples`).
+ * Every sentence names a real Project; otherwise returns the fallback line.
+ */
+export function cardReasons(opportunity: Opportunity, n: Names): string[] {
+  const lines: string[] = [];
+
+  const directPath = opportunity.connectionPaths.find((p) => p.distance === 1 && p.projectIds.length > 0);
+  const viaPath = !directPath
+    ? opportunity.connectionPaths.find((p) => p.distance === 2 && p.viaTalentId && p.projectIds.length >= 2)
+    : undefined;
+  const path = directPath ?? viaPath;
+  if (path?.distance === 1) {
+    lines.push(
+      translate(n.lang, "card.pathDirect", {
+        a: n.talent(path.fromId),
+        b: n.talent(path.toId),
+        project: n.project(path.projectIds[0]),
+      }),
+    );
+  } else if (path?.distance === 2 && path.viaTalentId) {
+    lines.push(
+      translate(n.lang, "card.pathVia", {
+        a: n.talent(path.fromId),
+        b: n.talent(path.toId),
+        via: n.talent(path.viaTalentId),
+        projectA: n.project(path.projectIds[0]),
+        projectB: n.project(path.projectIds[1]),
+      }),
+    );
+  }
+
+  const exp = opportunity.reasons.find((r) => r.component === "experience");
+  if (exp?.component === "experience" && exp.applicable && exp.params.projectType && exp.params.examples?.length) {
+    const projectType = n.enumLabel("projectType", exp.params.projectType).toLowerCase();
+    const project =
+      opportunity.members.length === 1
+        ? n.project(exp.params.examples[0].projectId)
+        : n.list(
+            exp.params.examples.map((ex) =>
+              translate(n.lang, "card.expMember", {
+                name: n.talent(ex.talentId),
+                project: n.project(ex.projectId),
+              }),
+            ),
+          );
+    lines.push(translate(n.lang, "card.expPerson", { projectType, project }));
+  }
+
+  return lines.length > 0 ? lines : [translate(n.lang, "card.noProjectReason")];
+}

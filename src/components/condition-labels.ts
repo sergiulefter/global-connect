@@ -28,6 +28,7 @@ export function conditionLabel(c: Condition, labels: Labels): string {
   if ("not" in c) return t("history.not") + " (" + describe(c.not) + ")";
   if ("field" in c) {
     const label = options(c.field, labels).find(([v]) => v === c.value)?.[1];
+    if (c.field === "talentId") return label ?? c.value;
     return t(`filters.${c.field}`) + " · " + (label ?? c.value);
   }
   const h = c.history;

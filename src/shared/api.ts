@@ -55,6 +55,7 @@ export const answerSchema = z.strictObject({
   hidden: hiddenSchema,
   anchor: anchorSchema.nullable(),
   opportunities: z.array(opportunitySchema),
+  availabilityKnown: z.boolean().optional(),
   facts: factsSchema.optional(),
   projectFacts: projectFactsSchema.optional(),
   positionIssue: positionIssueSchema.optional(),

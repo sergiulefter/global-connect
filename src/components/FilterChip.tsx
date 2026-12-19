@@ -43,16 +43,18 @@ export interface ChipItem {
 }
 
 const GAP = 6;
+const MAX_VISIBLE = 2;
 
 /**
- * The Filter Chips on one row that never wraps. The chips that do not fit are
- * folded, from the last, into one "+{n}" chip that names them on hover and
- * opens the Filters panel. `end` ("Clear all") stays after the row.
+ * The Filter Chips on one row that never wraps. Shows at most 2 chips for
+ * fields not stated in the answer sentence; any remaining chips fold into
+ * "Applied filters (n)" which opens the Filters panel. `end` ("Clear all")
+ * stays after the row.
  */
-export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; end?: ReactNode; onMore: () => void; t: Translate }) {
+export function FilterChipRow({ items, totalCount, end, onMore, t }: { items: ChipItem[]; totalCount?: number; end?: ReactNode; onMore: () => void; t: Translate }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(items.length);
+  const [shown, setShown] = useState(Math.min(items.length, MAX_VISIBLE));
 
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -63,9 +65,10 @@ export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; en
       const widths = kids.slice(0, -1).map((k) => k.offsetWidth);
       const moreW = kids[kids.length - 1]?.offsetWidth ?? 0;
       const room = row.clientWidth;
+      const max = Math.min(widths.length, MAX_VISIBLE);
       let used = 0;
       let k = 0;
-      for (; k < widths.length; k++) {
+      for (; k < max; k++) {
         const next = used + (k > 0 ? GAP : 0) + widths[k];
         const rest = k + 1 < widths.length ? GAP + moreW : 0;
         if (next + rest > room) break;
@@ -78,9 +81,10 @@ export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; en
     ro.observe(row);
     ro.observe(mirror);
     return () => ro.disconnect();
-  }, [items]);
+  }, [items, totalCount]);
 
   const folded = items.slice(shown);
+  const badgeCount = totalCount ?? items.length;
   return (
     <div className="relative flex items-center gap-2">
       <div ref={rowRef} className="flex min-w-0 flex-1 items-center overflow-hidden" style={{ gap: GAP }}>
@@ -95,7 +99,7 @@ export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; en
             aria-label={t("results.moreChipsLabel", { n: folded.length, labels: folded.map((f) => f.label).join(", ") })}
             className="tabular min-h-11 shrink-0 rounded-full bg-raised px-3 text-xs font-medium text-text hover:bg-line-strong lg:min-h-7"
           >
-            {t("results.moreChips", { n: folded.length })}
+            {t("answer.filters", { n: badgeCount })}
           </button>
         )}
       </div>
@@ -109,7 +113,7 @@ export function FilterChipRow({ items, end, onMore, t }: { items: ChipItem[]; en
             </div>
           ))}
           <span className="tabular min-h-11 shrink-0 rounded-full px-3 text-xs font-medium lg:min-h-7">
-            {t("results.moreChips", { n: Math.max(items.length, 9) })}
+            {t("answer.filters", { n: Math.max(badgeCount, 9) })}
           </span>
         </div>
       </div>

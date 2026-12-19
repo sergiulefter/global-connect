@@ -20,7 +20,7 @@ export function CapacityNote({ report, query, empty, t, names }: {
     return <p className={style}>{t(query.simultaneous ? "capacity.unconfirmed" : "capacity.unknown")}</p>;
   }
   return <div className={style}>
-    <p>{t("capacity.openings", { roles: format(report.openings) })}{" "}
+    <p>{t("capacity.openings", { roles: format(report.openings) })} ({t("card.seatsEstimated")}){" "}
       {query.resultType === "people" && !empty && t("capacity.individuals")}</p>
     {!!report.missing.length && <p>{t("capacity.missing", { roles: format(report.missing) })}</p>}
   </div>;

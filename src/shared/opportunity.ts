@@ -61,6 +61,7 @@ export const reasonSchema = z.discriminatedUnion("component", [
       projectType: projectTypeSchema.nullable(),
       withExperience: count,
       total: count,
+      examples: z.array(z.strictObject({ talentId: idSchema, projectId: idSchema })).optional(),
     }),
   ),
   reason("platform", z.strictObject({ sharedPlatforms: z.array(platformSchema) })),

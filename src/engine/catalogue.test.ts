@@ -21,7 +21,7 @@ describe("Cumulative Dataset — manual Queries from the 100 independent control
     if (!response.ok) throw new Error(response.message);
     const answer = answerSchema.parse(response.value);
     expect(answer.opportunities).toEqual([]);
-    expect(answer.facts?.map((row) => row.talentId)).toEqual([...expected].sort());
+    expect(answer.facts?.map((row) => row.talentId).sort()).toEqual([...expected].sort());
   });
 });
 

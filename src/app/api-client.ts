@@ -2,7 +2,7 @@
   The browser side of the API (api.md). Every endpoint calls the Next.js
   routes under /api, backed by PostgreSQL, the Engine and the Model client.
 */
-import { decisionAnswerSchema, metaSchema, pitchAnswerSchema, proposalsAnswerSchema } from "@/shared/api";
+import { decisionAnswerSchema, interpretAnswerSchema, metaSchema, pitchAnswerSchema, proposalsAnswerSchema } from "@/shared/api";
 import type { Lang } from "@/i18n/messages";
 import type { Answer, DecisionAnswer, InterpretAnswer, Meta, PitchBody, ProposalListStatus } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
@@ -45,7 +45,8 @@ export async function getAnchorDetails(type: "talent" | "project", id: string, s
 
 /** `current`: the Query on screen, which the question may refine. */
 export async function interpret(text: string, language: Lang, current?: Query): Promise<InterpretAnswer> {
-  return post<InterpretAnswer>("/api/ai/interpret", { text, language, ...(current ? { current } : {}) });
+  const data = await post<unknown>("/api/ai/interpret", { text, language, ...(current ? { current } : {}) });
+  return interpretAnswerSchema.parse(data);
 }
 
 /** `revise`: the idea on screen and the request, for a new version of it. */

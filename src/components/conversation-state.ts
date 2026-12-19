@@ -12,6 +12,7 @@ const turnSchema = z.object({
   pinned: z.string().nullable(), picked: z.array(z.string()).max(3),
   expanded: z.boolean().default(false),
   replies: z.array(z.object({ text: z.string(), labels: z.array(z.string()) })).default([]),
+  notApplied: z.array(z.string()).default([]).optional(),
   page: z.int().nonnegative(), note: z.string().max(200).optional(),
 });
 // Keep complete cards in memory only. Resume revalidates the stored IDs.
