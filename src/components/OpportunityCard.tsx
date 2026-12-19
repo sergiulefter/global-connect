@@ -87,7 +87,6 @@ export function ProjectLine({ o, t, names }: { o: Opportunity; t: Translate; nam
         <span key={talentId}>{names.talent(talentId)} · {names.enumLabel("role", role)}</span>
       ))}
       {!o.assignments && <span>{o.fitsRoles.length ? t("card.fits", { roles: names.list(o.fitsRoles.map((role) => names.enumLabel("role", role))) }) : t("capacity.unknown")}</span>}
-      <span className="text-text-subtle">{t("history.resolved", { name: t(`history.${p.profile}`) })}</span>
     </div>
   );
 }

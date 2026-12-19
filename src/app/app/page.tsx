@@ -20,7 +20,6 @@ import { seasonName } from "@/components/globe-map";
 import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
-import { resolveProfile } from "@/engine/profiles";
 import { ProjectFactList } from "@/components/ProjectFactList";
 import { FactList, factPageSize } from "@/components/FactList";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
@@ -30,7 +29,7 @@ import { RankedCards } from "@/components/RankedCards";
 import { memberNames, divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
-import { canPitch, resolvedIdeaType } from "@/shared/opportunity";
+import { canPitch } from "@/shared/opportunity";
 import { IdeaFormats } from "@/components/IdeaFormats";
 import { CapacityNote } from "@/components/CapacityNote";
 import { PositionShortage } from "@/components/Positions";
@@ -38,11 +37,11 @@ import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Select, type SelectItem } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
-import { Switch } from "@/components/Switch";
+import { describeQuery } from "@/i18n/describe";
 import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
 import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/shared/api";
-import { fillQueryDefaults, anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
+import { fillQueryDefaults, anchorTypeSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "@/app/api-client";
 import { useApp } from "@/app/providers";
 
@@ -55,7 +54,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
-  "condition", "intent", "simultaneous", "profile", "connectionPreference", "roleSlots", "positions", "groupConditions", "unverified",
+  "condition", "intent", "simultaneous", "goal", "differentDivisions", "profile", "connectionPreference", "roleSlots", "positions", "groupConditions", "unverified",
   "period",
   "collaboration", "pairHistory",
   "includeExternal",
@@ -139,7 +138,10 @@ export default function AskPage() {
   const received = useEffectEvent((data: Answer) => {
     const selected = chat.record(data, typeof openId === "object" && !!openId);
     setPinnedId(selected);
-    if (!selected) setOpenId(null);
+    setOpenId((prev) => {
+      if (typeof prev === "object" && prev) return data.opportunities.length ? prev : null;
+      return typeof prev === "string" && data.opportunities.some((o) => o.id === prev) ? prev : null;
+    });
     if (meta && data.dataVersion !== meta.dataVersion) {
       getMeta().then(setMeta).catch(() => setMetaError("internal"));
     }
@@ -250,7 +252,6 @@ export default function AskPage() {
       return s?.status === "ready" ? { ...p, [k]: { ...s, reviseError: null, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
     });
   };
-  const { select: selectTurn } = chat;
   const openDetail = useCallback(
     (id: string) => {
       if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
@@ -263,11 +264,9 @@ export default function AskPage() {
         return next;
       });
       setOpenId(id);
-      setPinnedId(id);
-      selectTurn({ pinned: id });
       setHoverId(null);
     },
-    [openId, pitchKey, selectTurn],
+    [openId, pitchKey],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
   // Reset left-panel scroll when entering or switching detail; restore list scroll on return.
@@ -338,7 +337,7 @@ export default function AskPage() {
   }, [answer, message, replyCount]); // Keep manual scrolling and detail navigation independent.
 
   function setQuery(next: Query, question = "", options: {
-    restore?: Turn; note?: string; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
+    restore?: Turn; note?: string; notApplied?: string[]; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
   } = {}) {
     questionId.current++;
     setChecking(false);
@@ -358,7 +357,7 @@ export default function AskPage() {
   function restore(turn: Turn, cardId?: string) {
     chat.setDraft("");
     setSeason(null);
-    setQuery(turn.query, turn.question, { restore: cardId ? { ...turn, pinned: cardId } : turn });
+    setQuery(turn.query, turn.question, { restore: turn });
     if (cardId) setOpenId(cardId);
   }
 
@@ -460,7 +459,7 @@ export default function AskPage() {
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
-        setQuery(r.query, text, { warnings: r.warnings, idea: r.query.resultType === "ideas" });
+        setQuery(r.query, text, { warnings: r.warnings, notApplied: r.notApplied, idea: r.query.resultType === "ideas" });
       })
       .catch((e) => {
         if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
@@ -471,6 +470,8 @@ export default function AskPage() {
   const [filtersOpen, setFiltersOpen] = useState<boolean | null>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), [setFiltersOpen]);
   const chips = query && meta && names ? chipsFor(query, meta, names, t) : [];
+  const queryDescribed = query && meta && names ? describeQuery(query, names, meta, t) : null;
+  const visibleChips = chips.filter((c) => c.field !== "anchor" && !queryDescribed?.covered.has(c.field));
   const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
   const update = (patch: Partial<Query>) => setQuery({ ...(query ?? defaultQuery()), ...patch });
 
@@ -564,26 +565,15 @@ export default function AskPage() {
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
     : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
-  const effectiveType = data?.ideaFormats ? resolvedIdeaType(data.ideaFormats)
-    : data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
-    : data?.anchor?.type === "project" ? meta?.projects.find((p) => p.id === data.anchor?.id)?.type ?? null : null);
   const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
+  const paused = !!data && (data.query.unverified.length > 0 || !!missingCampaign);
+  const described = data && meta && names ? describeQuery(data.query, names, meta, t) : null;
   const answerLine = data
-    ? data.query.unverified.length || missingCampaign ? t("history.paused")
-    : request && data.projectFacts ? t("credits.heading", {
-        names: subjects, kind: request.withTalentId && (request.kind === "relationship" || request.kind === "projects")
-          ? t("credits.direct") : t(`credits.${request.kind}`), n: data.projectFacts.credits.length })
-    : data.facts ? t("history.total", { n: data.facts.length })
-    : data.query.resultType === "ideas"
-      ? t(list.length === 1 ? "results.ideaOne" : "results.ideas", { n: list.length, anchor: anchorName })
-    : data.query.resultType === "projects"
-      ? t(list.length === 1 ? "results.projectOne" : "results.projects", { n: list.length, anchor: anchorName })
-    : view === "filtered" ? t("history.filteredPeople", { n: list.length })
-    : !data.anchor && data.query.resultType === "people" ? t("history.people", { n: list.length })
-    : data.query.resultType === "people"
-      ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
-      : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
+    ? missingCampaign && !data.query.unverified.length ? t("history.paused")
+    : described?.text ?? ""
     : "";
+  const resultCount = data?.projectFacts ? data.projectFacts.credits.length : data?.facts ? data.facts.length : list.length;
+  const notApplied = chat.current?.notApplied ?? [];
   const anchorPreview = names && anchor && !placementGroup && anchor.id === query?.anchorId &&
     (anchor.type === "talent" || anchor.type === "project") ? (
       <AnchorPreview key={`${anchor.id}:${data.dataVersion}`} type={anchor.type} id={anchor.id}
@@ -636,21 +626,6 @@ export default function AskPage() {
       </>
     ) : null;
 
-  const dockRow = query && query.intent === "rank" && view === "results" && (
-    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <SegmentedControl
-        label={t("filters.goal")}
-        className="max-md:w-full max-md:[&_button]:flex-auto max-md:[&_button]:whitespace-normal max-md:[&_button]:px-1"
-        value={query.goal}
-        onChange={(goal) => update({ goal })}
-        options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
-      />
-      {(query.resultType === "groups" || query.resultType === "ideas") && (
-        <Switch checked={query.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
-      )}
-    </div>
-  );
-
   const askStatus =
     ask.status === "error" ? (
       <div className="mt-2">
@@ -701,17 +676,14 @@ export default function AskPage() {
       {data && meta && names && (
         <div className={`transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
           <h1 className="text-xl font-semibold text-balance">
-            {anchorName && answerLine.endsWith(anchorName) ? (
-              <>{answerLine.slice(0, -anchorName.length)}<span className="text-text-subtle">{anchorName}</span></>
-            ) : answerLine}
+            {answerLine}
           </h1>
           {!isLg && anchorPreview}
-          <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
-          {data.query.intent === "rank" && data.query.resultType !== "projects" && !data.query.unverified.length && !missingCampaign && (
-            <p className="mt-1 text-xs text-text-muted">
-              {view === "filtered" ? t("history.limited")
-                : t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
-            </p>
+          {notApplied.length > 0 && (
+            <p className="mt-1 text-xs text-text-muted">{t("answer.notApplied", { text: names.list(notApplied) })}</p>
+          )}
+          {data.query.intent === "rank" && data.query.resultType !== "projects" && !paused && view === "filtered" && (
+            <p className="mt-1 text-xs text-text-muted">{t("history.limited")}</p>
           )}
           {data.query.connectionPreference !== "auto" && list.length > 0 && (
             <p className="mt-1 text-xs text-text-muted">
@@ -734,13 +706,19 @@ export default function AskPage() {
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(data.query.resultType === "projects" ? "results.hiddenProjects" : hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
           )}
+          {!paused && (
+            <p className="mt-1 text-xs text-text-subtle">
+              {t(resultCount === 1 ? "chat.summaryOne" : "chat.summary", { n: resultCount })} · {t("answer.partial")}
+            </p>
+          )}
 
-          {chips.length > 0 && (
-            <div className="mt-4">
+          {visibleChips.length > 0 && (
+            <div className="mt-3">
               <FilterChipRow
                 t={t}
+                totalCount={Math.max(visibleChips.length, panelCount)}
                 onMore={() => setFiltersOpen(true)}
-                items={chips.map((c) => ({
+                items={visibleChips.map((c) => ({
                   key: c.field,
                   label: c.label,
                   chip: (
@@ -753,7 +731,7 @@ export default function AskPage() {
                   ),
                 }))}
                 end={
-                  chips.filter((c) => c.removable).length >= 2 && (
+                  visibleChips.filter((c) => c.removable).length >= 2 && (
                     <button
                       type="button"
                       onClick={explore}
@@ -766,11 +744,6 @@ export default function AskPage() {
               />
             </div>
           )}
-
-          {dockRow && <details className="mt-3 text-xs text-text-subtle">
-            <summary className="cursor-pointer hover:text-text">{t("filters.goal")} · {names.enumLabel("goal", data.query.goal)}</summary>
-            {dockRow}
-          </details>}
 
           {data.warnings.includes("anchor_unavailable") && (
             <div className="mt-4">
@@ -877,7 +850,7 @@ export default function AskPage() {
               onSelect={setAnchor}
             />
             {exploring && <p className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
-              {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length, brands: meta.brands.length })}
+              {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length })}
             </p>}
           </section>
         )}
@@ -965,8 +938,8 @@ export default function AskPage() {
                     {names && meta && <PriorTurns turns={history} t={t} meta={meta} names={names} restore={restore} expand={chat.expand} />}
                     <div ref={activeTurn}>
                       {!!message && <div className="mb-5"><Question text={message} /></div>}
-                      {!message && data && chat.current && names && meta &&
-                        <TurnHeading turn={chat.current} previous={history.at(-1)} labels={{ t, names, meta }} />}
+                      {!message && data && chat.current &&
+                        <TurnHeading turn={chat.current} />}
                       {ask.status !== "busy" && listContent}
                       {!message && data && names && chat.current &&
                         <Replies turn={chat.current} t={t} names={names} />}

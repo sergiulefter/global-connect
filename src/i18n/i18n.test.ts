@@ -57,6 +57,24 @@ describe("message files", () => {
     const missing = required.filter((key) => !(key in ro));
     expect(missing).toEqual([]);
   });
+
+  it("uses no glossary jargon on Ask screens in either language", () => {
+    const skipPrefixes = ["edit.", "proposal.", "landing.", "pages."];
+    const skipKeys = new Set([
+      "ask.example1", // English verb "reach a new audience"
+      "results.dataVersion", // Not rendered on Ask
+    ]);
+    const forbidden = /\b(talent\w*|query|anchor|segment\w*|reach|punctaj\w*)\b/i;
+    for (const [lang, file] of [["ro", ro], ["en", en]] as const) {
+      const violations: string[] = [];
+      for (const [key, raw] of Object.entries(file)) {
+        if (skipPrefixes.some((p) => key.startsWith(p)) || skipKeys.has(key)) continue;
+        const visible = raw.replace(/\{[^}]+\}/g, "");
+        if (forbidden.test(visible)) violations.push(`${lang}:${key}=${raw}`);
+      }
+      expect(violations).toEqual([]);
+    }
+  });
 });
 
 describe("translate", () => {

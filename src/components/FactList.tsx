@@ -75,9 +75,9 @@ export function FactList({ rows, meta, names, t, selection, display }: Labels & 
     start.current?.focus({ preventScroll: true });
   }
   return (
-    <div className="mt-4">
-      <div ref={start} tabIndex={-1} className="text-xs text-text-subtle">{t("history.recorded")}</div>
-      <ul className="mt-6 flex flex-col gap-1">
+    <div className="mt-3">
+      <div ref={start} tabIndex={-1} />
+      <ul className="flex flex-col gap-1">
         {rows.slice(page * factPageSize, collapsed ? previewCount : (page + 1) * factPageSize).map((fact) => {
           const talent = meta.talents.find((row) => row.id === fact.talentId);
           const name = names.talent(fact.talentId);

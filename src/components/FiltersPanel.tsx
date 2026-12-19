@@ -15,7 +15,7 @@ import {
 import { mergeConstraints } from "@/shared/pitchConstraints";
 import { constraintLabel } from "./PitchRequests";
 import { PositionEditor } from "./Positions";
-import { supportsPairHistory, collaborationSchema, connectionPreferenceSchema, fixedIdea, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
+import { supportsPairHistory, collaborationSchema, connectionPreferenceSchema, fixedIdea, goalSchema, outsideMusic, openPlaces, querySchema, type Query } from "@/shared/query";
 import { profileSchema } from "@/shared/condition";
 import { PairHistoryEditor } from "./PairHistory";
 import { ProjectFactFilters } from "./ProjectFactFilters";
@@ -181,6 +181,20 @@ export function FiltersPanel({
       {(draft.anchorType === "project" || draft.resultType === "projects") && (
         <Group title={t("filters.simultaneous")}>
           <Switch checked={draft.simultaneous} onChange={(simultaneous) => set({ simultaneous })} label={t("capacity.require")} />
+        </Group>
+      )}
+      <Group title={t("filters.goal")}>
+        <SegmentedControl
+          label={t("filters.goal")}
+          className="w-full [&_button]:flex-1 [&_button]:whitespace-normal"
+          value={draft.goal}
+          onChange={(goal) => set({ goal })}
+          options={goalSchema.options.map((g) => ({ value: g, label: names.enumLabel("goal", g) }))}
+        />
+      </Group>
+      {(draft.resultType === "groups" || draft.resultType === "ideas") && (
+        <Group title={t("filters.differentDivisions")}>
+          <Switch checked={draft.differentDivisions} onChange={(differentDivisions) => set({ differentDivisions })} label={t("filters.differentDivisions")} />
         </Group>
       )}
       <Group title={t("filters.profile")}>
