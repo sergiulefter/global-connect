@@ -551,7 +551,15 @@ A question about what two named Talents did together, how they are linked or
 whether they fit is `projectFacts` with both Talents and kind
 `relationship`. When it names a kind ("ce piese") or a date, use that kind,
 because `relationship` takes neither. A request for an idea or a placement
-with the same two stays `ideas` or `projects`.
+with the same two stays `ideas` or `projects`. When the model answers
+`selection` but the question names exactly two Talents by their catalogue
+names, the server gives their `relationship`.
+
+"Never appeared in a podcast" excludes every Role, the host included,
+unless the question names the Role. A podcast is a Project with the
+podcast/interview Genre, or a Project under one. The server writes this
+exclusion from the catalogue. When it cannot place it in the model's
+answer, it refuses with `clarify`.
 
 Check names against the ids resolved from the question, never against the
 words of a name list. A group count that differs from the question is not

@@ -157,3 +157,58 @@ export function newExperienceQuestion(question: string, current: Query) {
   if (!/^(?:acum cine are experienta (?:in|cu) .+|now who has .+ experience(?: (?:with|in) .+)?)$/.test(text)) return false;
   return !/\b(?:also|too|else|their|them|these|those|this|that|there|among|same|list|still|both of|previous|dintre|lista|ei|ele|acest\w*|acel\w*|asta|acolo|mai|tot|impreuna|anterior\w*)\b/.test(text);
 }
+
+const never = String.raw`(?:n-(?:a|au|am)|nu (?:a|au|apar|apare)|niciodata|never|(?:has|have) not|(?:has|have)n't)`;
+const sameClause = String.raw`(?:(?!\b(?:si|dar|and|but|care|cine|who|that)\b|[,.;!?]).)*`;
+const neverInPodcast = new RegExp(String.raw`\b${never}\b${sameClause}\bpodcast|\bpodcast\w*\b${sameClause}\b(?:niciodata|never)\b`);
+
+const podcastGenre = "gen_podcast_interview";
+const asksNeverInPodcast = (text: string) => neverInPodcast.test(text) && !/\b(?:impreuna|together)\b/.test(text);
+
+/** The model may write the podcast Genre inside the history test, which has no such field. `podcastAbsence` expresses it. */
+export function withoutPodcastGenre(question: string, answer: unknown): unknown {
+  if (!asksNeverInPodcast(plain(question))) return answer;
+  return JSON.parse(JSON.stringify(answer, (key, value) => {
+    if (key !== "history" || !isDeepStrictEqual(value?.genreIds, [podcastGenre])) return value;
+    return { ...value, genreIds: undefined };
+  }));
+}
+
+/**
+ * "Never in a podcast" (ai.md, checks before presenting a search): no credit
+ * of any Role on a podcast or under one. A history test has no Genre, so the
+ * podcasts of the catalogue are written out. Changes the conditions in place.
+ * @returns Whether the question asks for it, and whether an answer could hold it.
+ */
+export function podcastAbsence(question: string, fields: QueryInput, data: ActiveData): "none" | "applied" | "unclear" {
+  const text = plain(question);
+  if (!asksNeverInPodcast(text)) return "none";
+  const byId = new Map(data.projects.map((p) => [p.id, p]));
+  const tagged = new Set(data.projectGenres.filter((g) => g.genreId === podcastGenre).map((g) => g.projectId));
+  const underTagged = (id: string | null | undefined): boolean => !!id && (tagged.has(id) || underTagged(byId.get(id)?.parentId));
+  const podcasts = [...tagged].filter((id) => byId.has(id) && !underTagged(byId.get(id)!.parentId)).sort();
+  const askedRole = /\b(?:invitat\w*|guests?|gazd\w*|prezentat\w*|host\w*)\b/.test(text);
+  let applied = false;
+  let named = false;
+  function rewrite(node: Condition, negated: boolean): Condition {
+    if ("not" in node) return { not: rewrite(node.not, !negated) };
+    if ("and" in node) return { and: node.and.map((c) => rewrite(c, negated)) };
+    if ("or" in node) return { or: node.or.map((c) => rewrite(c, negated)) };
+    if (!("history" in node)) return node;
+    const { min, max, types, roles, ...rest } = node.history;
+    const absent = negated ? max === undefined && (min ?? 1) === 1 : max === 0;
+    if (!absent) return node;
+    // A named podcast already has its own Project.
+    if (rest.projectId && /podcast/.test(plain(byId.get(rest.projectId)?.title ?? ""))) named = true;
+    if (rest.projectId || rest.withTalentId || rest.brandId || !podcasts.length ||
+        types?.some((type) => type !== "episode" && type !== "video_series")) return node;
+    applied = true;
+    const any: Condition = { or: podcasts.map((projectId) => (
+      { history: { ...rest, projectId, scope: "tree", ...(askedRole && roles && { roles }) } })) };
+    return negated ? any : { not: any };
+  }
+  if (fields.condition) fields.condition = rewrite(fields.condition, false);
+  if (fields.positions) fields.positions = fields.positions.map((c) => rewrite(c, false));
+  if (fields.groupConditions) fields.groupConditions = fields.groupConditions.map((r) => ({ ...r, condition: rewrite(r.condition, false) }));
+  return applied ? "applied" : named ? "none" : "unclear";
+}

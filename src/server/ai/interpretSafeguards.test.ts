@@ -35,7 +35,7 @@ it.each(["Cine a regizat Rămâi și cine a produs piesa?", "Who directed Rămâ
     const result = await interpret(text, data, date, model.callModel);
     expect(model.sent).toHaveLength(0);
     expect(runEngine(result.query, data, date).facts?.map((row) => [row.talentId, row.credits[0].role]))
-      .toEqual([["tal_bogdan_paun", "director"], ["tal_sickotoy", "producer"]]);
+      .toEqual([["tal_sickotoy", "producer"], ["tal_bogdan_paun", "director"]]);
   },
 );
 

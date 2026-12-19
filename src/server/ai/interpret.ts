@@ -18,7 +18,7 @@ import {
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
-import { individualCasting, narrowHistory, newExperienceQuestion, programmeRoster, separateHistory, skillQuestion, widensSubset } from "./interpretConditions";
+import { individualCasting, narrowHistory, newExperienceQuestion, podcastAbsence, programmeRoster, separateHistory, skillQuestion, widensSubset, withoutPodcastGenre } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -229,7 +229,7 @@ export function interpretUserMessage(question: string, current?: Query): string 
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
   const text = plain(question);
   const partner = performancePartner(text, data);
-  return modelOutputSchema.transform((output, ctx): Interpreted => {
+  return z.preprocess((answer) => withoutPodcastGenre(question, answer), modelOutputSchema).transform((output, ctx): Interpreted => {
     const {
       outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, unknownNames: written = [], unknownStart, mode: writtenMode, ...rest
     } = output;
@@ -296,6 +296,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
+    const podcast = projectFacts ? "none" : podcastAbsence(question, fields, data);
+    if (podcast === "unclear") return refused("clarify");
     filmCriteria(text, fields, data);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
@@ -386,7 +388,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     // What became a direction for the Pitch of an idea is applied.
     const lost = saidAndNotApplied(question, notApplied, complete.data.unverified)
-      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length);
+      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length)
+      .filter((phrase) => podcast !== "applied" || !/podcast/i.test(phrase));
     // The same search again is no answer to a question that asked for a change.
     if (empty && !lost.length && previous && isDeepStrictEqual(complete.data, previous)) return refused("clarify");
     // A stand-in for an unknown historical subject must not survive when
@@ -457,7 +460,14 @@ async function interpretCasting(
   });
   if (!read) return refusal(question, "clarify");
   const { outOfScope, reason, refinement, query, unknownNames, unknownStart, standIn, notApplied } = read;
-  if (outOfScope) return refusal(question, reason);
+  if (outOfScope) {
+    // Two Talents named in the question are the subject, not a result on screen.
+    const [talentId, withTalentId, ...others] = reason === "selection" ? talentMentions(question, data).ids : [];
+    if (withTalentId && !others.length) {
+      return { query: fillQueryDefaults({ intent: "facts", resultType: "projects", projectFacts: { talentId, withTalentId, kind: "relationship" } }), warnings: [] };
+    }
+    return refusal(question, reason);
+  }
   if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;

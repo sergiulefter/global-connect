@@ -20,7 +20,10 @@ it.each([controls[96].prompt, "Who in our group is on TikTok and has appeared in
     const sample = structuredClone(data);
     sample.talentSkills = sample.talentSkills.filter((s) => s.skillId !== tag.value);
     const rows = runEngine(query, sample, date).facts!;
-    expect(rows.map((r) => r.talentId)).toEqual(controls[96].expected);
+    // Most film credits first, then the latest one.
+    const ids = rows.map((r) => r.talentId);
+    expect(ids).toEqual(["tal_bromania", "tal_selly", "tal_alex_velea", "tal_cezara_cristescu", "tal_erika_isac", "tal_antonia"]);
+    expect([...ids].sort()).toEqual(controls[96].expected);
     for (const row of rows) {
       expect(row.credits.length).toBeGreaterThan(0);
       expect(row.credits.every((c) => film.roles.includes(c.role))).toBe(true);

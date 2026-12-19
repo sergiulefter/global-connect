@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { runEngine } from "../../engine/engine";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { interpret, sameRequest } from "./interpret";
@@ -84,4 +85,70 @@ it("monthTable has the next and the last occurrence of each month", () => {
   expect(months).toHaveLength(12);
   expect(months[1]).toEqual({ name: "February", next: { start: "2027-02-01", end: "2027-02-28" }, last: { start: "2026-02-01", end: "2026-02-28" } });
   expect(months[11].next).toEqual(months[11].last);
+});
+
+describe("two Talents named in the question", () => {
+  it("are never a result on screen: selection becomes their relationship", async () => {
+    const { answer, sent } = await ask("se potrivesc Delia și Connect-R?", { outOfScope: "selection" });
+    expect(sent).toHaveLength(1);
+    expect(answer.warnings).toEqual([]);
+    expect(answer.query).toMatchObject({ intent: "facts", projectFacts: { kind: "relationship" } });
+    const { talentId, withTalentId } = answer.query.projectFacts!;
+    expect([talentId, withTalentId].sort()).toEqual(["tal_connect_r", "tal_delia"]);
+  });
+
+  it.each(["se potrivesc împreună?", "altcineva în locul lui Smiley", "se potrivesc Delia, Smiley și Connect-R?"])(
+    "selection stays for %s", async (question) => {
+      const { answer } = await ask(question, { outOfScope: "selection" });
+      expect(answer.warnings[0].params).toEqual({ reason: "selection" });
+    });
+
+  it("another reason stays", async () => {
+    const { answer } = await ask("E mai bun Selly sau Micutzu?", { outOfScope: "popularity" });
+    expect(answer.warnings[0].params).toEqual({ reason: "popularity" });
+  });
+});
+
+describe("never in a podcast", () => {
+  const question = "Cine dintre ai noștri n-a apărut niciodată într-un podcast?";
+  const genres = new Set(data.projectGenres.filter((g) => g.genreId === "gen_podcast_interview").map((g) => g.projectId));
+  const parents = new Map(data.projects.map((p) => [p.id, p.parentId]));
+  const isPodcast = (id: string | null | undefined): boolean => !!id && (genres.has(id) || isPodcast(parents.get(id)));
+  // Every Role counts, also a host credited only on the series.
+  const status = new Map(data.projects.map((p) => [p.id, p.status]));
+  const present = new Set(data.projectTalents.filter((c) => isPodcast(c.projectId) && status.get(c.projectId) !== "proposed").map((c) => c.talentId));
+  const expected = data.talents.filter((t) => !t.isExternal && !present.has(t.id)).map((t) => t.id).sort();
+
+  it.each([
+    { history: { types: ["episode"], roles: ["guest"], max: 0 } },
+    { not: { history: { types: ["episode"], roles: ["guest"] } } },
+    { history: { types: ["episode", "video_series"], max: 0 } },
+    { history: { types: ["episode"], genreIds: ["gen_podcast_interview"], max: 0 } },
+  ])("leaves out every Role, the host included, for %j", async (condition) => {
+    const { answer, sent } = await ask(question, { intent: "facts", includeExternal: false, condition, notApplied: ["podcast"] });
+    expect(sent).toHaveLength(1);
+    expect(answer.warnings).toEqual([]);
+    expect(answer.notApplied ?? []).toEqual([]);
+    const ids = runEngine(answer.query, data, TODAY).facts!.map((f) => f.talentId);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids.sort()).toEqual(expected);
+  });
+
+  it("keeps a Role the question names", async () => {
+    const { answer } = await ask("Cine n-a fost niciodată invitat într-un podcast?", { intent: "facts", condition: { history: { types: ["episode"], roles: ["guest"], max: 0 } } });
+    expect(JSON.stringify(answer.query.condition)).toContain('"roles":["guest"]');
+  });
+
+  it.each([{ includeExternal: false }, { condition: { history: { types: ["episode", "film"], max: 0 } } }])(
+    "asks for a clarification when the answer cannot hold it: %j", async (fields) => {
+      const { answer } = await ask(question, { intent: "facts", ...fields });
+      expect(answer.warnings[0].params).toEqual({ reason: "clarify" });
+    });
+
+  it("leaves a positive question and a named podcast alone", async () => {
+    const positive = { history: { types: ["episode"], roles: ["guest"] } };
+    expect((await ask("Cine a fost invitat în podcasturi?", { intent: "facts", condition: positive })).answer.query.condition).toEqual(positive);
+    const named = { history: { projectId: "prj_bigbro_podcast", scope: "descendants", max: 0 } };
+    expect((await ask("Cine n-a fost niciodată la BigBro Podcast?", { intent: "facts", condition: named })).answer.query.condition).toEqual(named);
+  });
 });

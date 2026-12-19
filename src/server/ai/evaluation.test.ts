@@ -21,8 +21,9 @@ it.each(["ro", "plain", "en"] as const)("builds all 120 independent controls and
     if (variant === "plain") expect(item.text).not.toMatch(/[ăâîșț]/i);
   }
   for (const item of extra) if (item.kind === "facts") {
+    // The cases list who qualifies; engine.test.ts covers the order.
     const actual = runEngine(item.query, data, "2026-12-17").facts!.map((f) => f.talentId);
-    expect(actual).toEqual([...item.expected].sort());
+    expect(actual.sort()).toEqual([...item.expected].sort());
   }
 });
 
