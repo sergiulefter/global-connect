@@ -21,7 +21,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { bareCampaignBrief, checkScope, historyIdentityProblems, namedPlacement, nearestQueries, normalizeCasting, projectParticipation, pausedQuery, refusal } from "./interpretScope";
+import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, projectParticipation, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -417,8 +417,7 @@ async function interpretCasting(
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
-  const direct = namedPlacement(question, data) ??
-    episodeQuestion(question, data) ?? unsupportedRequest(question, data);
+  const direct = episodeQuestion(question, data) ?? unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {

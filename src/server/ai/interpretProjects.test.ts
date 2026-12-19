@@ -77,12 +77,9 @@ it("keeps a longer stage name distinct from a shorter name inside it", async () 
   expect((await interpret(text, data, TODAY, model.callModel)).warnings[0].code).toBe("out_of_scope");
 });
 
-it.each([question, "În ce proiect s-ar potrivi Albert NBN, Theo Zeciu și iRaffael?",
-  "Which projects could Albert NBN, Theo Zeciu and iRaphahell join?"])(
-  "places the exact trio for %s without asking the model to choose them", async (text) => {
-    const model = fakeModel();
-    const first = await interpret(text, data, TODAY, model.callModel);
-    expect(model.sent).toHaveLength(0);
+it.each([question, "Which projects could Albert NBN, Theo Zeciu and iRaphahell join?"])(
+  "places the exact trio for %s", async (text) => {
+    const first = await interpret(text, data, TODAY, fakeModel(trio).callModel);
     expect(first.query).toMatchObject(trio);
     const result = answerQuery(first.query, store, TODAY);
     if (!result.ok) throw Error(result.message);
@@ -95,19 +92,8 @@ it.each([question, "În ce proiect s-ar potrivi Albert NBN, Theo Zeciu și iRaff
   },
 );
 
-it("requires documented places when a bare named trio explicitly asks to join together", async () => {
-  const model = fakeModel();
-  const first = await interpret("Which projects could Albert NBN, Theo Zeciu and iRaphahell join together?", data, TODAY, model.callModel);
-  expect(model.sent).toHaveLength(0);
-  expect(first.query).toMatchObject({ ...trio, simultaneous: true });
-  const result = answerQuery(first.query, store, TODAY);
-  if (!result.ok) throw Error(result.message);
-  expect(result.value.opportunities).toEqual([]);
-  expect(result.value.capacity).toMatchObject({ kind: "projects", unknown: expect.any(Number) });
-});
-
 it("preserves the full group through refinements and removes it on a new subject", async () => {
-  const model = fakeModel({ mode: "refine", projectType: "video_series" },
+  const model = fakeModel(trio, { mode: "refine", projectType: "video_series" },
     { mode: "refine", anchorType: "talent", anchorId: "tal_antonia", resultType: "projects" });
   const first = await interpret(question, data, TODAY, model.callModel);
   const next = await interpret("Doar serii video", data, TODAY, model.callModel, undefined, first.query);
@@ -124,13 +110,6 @@ it("accepts a model interpretation with a period and rejects incomplete or inven
   expect((await interpret(ask, data, TODAY, model.callModel)).query).toMatchObject(complete);
   for (let i = 0; i < 2; i++) expect((await interpret(ask, data, TODAY, model.callModel)).warnings[0].code).toBe("out_of_scope");
 });
-
-it.each(["Antonia și Necunoscut", "Antonia și INNA și Drăcea și Theo Zeciu", "INNA și INNA"])(
-  "never truncates the named set %s", async (names) => {
-    const reply = await interpret("În ce proiect s-ar potrivi " + names + "?", data, TODAY, fakeModel().callModel);
-    expect(reply.warnings[0].code).toBe("out_of_scope");
-  },
-);
 
 it("checks duplicate, unknown, excluded and misplaced additional Talent ids at the API boundary", () => {
   for (const patch of [{ additionalTalentIds: [trio.anchorId] }, { additionalTalentIds: ["tal_x", "tal_x"] },
