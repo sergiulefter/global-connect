@@ -15,7 +15,6 @@ import {
   type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields,
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
-import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
 import { individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
@@ -223,7 +222,6 @@ export function interpretUserMessage(question: string, current?: Query): string 
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, today?: string) {
   const text = plain(question);
-  const partner = performancePartner(text, data);
   return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
     const {
       outOfScope, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
@@ -278,7 +276,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (individualCasting(question, fields)) fields.resultType = "people";
       if (skillQuestion(text, fields)) fields.intent = "facts";
       normalizeCasting(question, fields);
-      historicalCredits(text, fields, partner);
       programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
@@ -349,7 +346,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
       ...(complete.data.projectFacts ? factProblems(question, complete.data.projectFacts, data, current) : []),
       ...constraintProblems(question, complete.data, data, previous),
-      ...(!previous && !complete.data.unverified.length ? historyProblems(text, complete.data, partner) : []),
       ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),
       ...unknownStartProblems(unknownStart, unknownNames, complete.data),
