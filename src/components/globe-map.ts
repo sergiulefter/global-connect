@@ -113,6 +113,8 @@ export function shell({ rows = 100, columns = 196, waveHeight = 0.075 } = {}) {
   return points;
 }
 
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+
 export const initialCamera = () => ({ yaw: -0.14, pitch: -0.32, zoom: 1, x: 0, y: 0 });
 export type Camera = ReturnType<typeof initialCamera>;
 

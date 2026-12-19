@@ -1,6 +1,6 @@
 import type { Answer, Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
-import type { Catalogue, GlobeEntry, Point, Projection } from "./globe-map";
+import { mix, type Catalogue, type GlobeEntry, type Point, type Projection } from "./globe-map";
 
 export type GlobeDive = { key: string; depth: number; towards?: string[] };
 
@@ -149,6 +149,8 @@ export function network(
   hover: string | undefined, active: GlobeEntry | undefined, detail: boolean,
   /** Project → Talent links lit from outside, as on the landing page. Even empty, the other links stay quiet. */
   glow?: [string, string][],
+  /** Strength of the answer over the catalogue. */
+  emphasis = 1,
 ) {
   const edges = connectionEdges(detail ? active : undefined);
   for (const [project, talent] of glow ?? []) edges.set(project, (edges.get(project) ?? new Set<string>()).add(talent));
@@ -172,7 +174,7 @@ export function network(
     const depth = (view.clarity(from.z) + view.clarity(to.z)) / 2;
     // Inside the Globe, separate in-focus branches from distant crossings.
     const focus = depth * (1 - 0.55 * interior * (1 - depth));
-    const intensity = lit ? 1 : detail ? 0.1 : hover || glow ? 0.24 : selected.has(b) ? 0.92 : active ? 0.48 : 0.78;
+    const intensity = lit ? 1 : detail ? 0.1 : hover || glow ? 0.24 : active ? mix(0.78, selected.has(b) ? 0.92 : 0.48, emphasis) : 0.78;
     return { from, to, lit, color: map.colors.get(b)!, strength: intensity * (0.12 + 0.88 * focus) };
   });
   for (const { from, to, color, strength, lit } of branches.sort((a, b) => a.strength - b.strength)) {

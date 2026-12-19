@@ -60,6 +60,7 @@ interface (data source, version links).
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Slight lift, tilt and soft reflection at the pointer | First Opportunity Card | The pointer is over the top result. Limit rotation to four degrees per axis and use the panel spring to follow the pointer and settle on exit. Disable for touch and reduced motion |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
+| Conversation column widening while the Globe recedes, and back | Ask from 1024 px, layout switch | Whether the conversation or the Globe has the stage |
 | Fast fade and chevron rotation | Anchor preview | Details open or close without moving the Globe title. Skip transitions with reduced motion |
 | Progress line and dotted Globe in the send button | Composer and Edit Box | Interpret or Extract is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Pitch skeleton and progress line | Landing Pitch replay | Use the Card detail loading state, then fade in the whole Pitch and revision controls at base duration. Reserve space so the card stays still. Skip loading and fading with reduced motion |
@@ -144,6 +145,12 @@ on hover.
   panels, rows), path .6, count .6, stagger between rows .04. Ease-out
   `cubic-bezier(.22, 1, .36, 1)`. Panels and sliding highlights use one
   spring (stiffness 260, damping 32, mass .9).
+- Switching the Ask layout is one movement on the panel spring. One progress
+  value drives the column's edges and surface and the Globe's position, size
+  and mask. The Globe's title and controls fade with it. Switching again
+  midway continues from the current position. Text rewraps as the column
+  changes width, while the first visible item keeps its place on screen.
+  With reduced motion the switch is immediate.
 - Ambient cycles: Backdrop speed .18.
 - On screens with a Globe, keep the same motion and reduce the resolution
   of the background mesh if repeated missed frames put 60 FPS out of reach.
@@ -162,6 +169,10 @@ on hover.
   on the left holds the current answer and the Composer at its foot.
   The conversation scrolls independently. The Globe occupies the remaining
   stage from entry through results.
+- **Full-screen conversation, from 1024 px:** a button in the conversation
+  header switches to a centred column, at most 720 px wide, on `stage` at
+  94 % without blur. The Globe fills the stage behind it. The choice is
+  remembered.
 - **The card detail** takes the place of the result list in the left
   panel from 1024 px (`screens/card-detail.md`).
 - **Side panels** ("Filters"; the card detail below 1024 px) slide in from the right

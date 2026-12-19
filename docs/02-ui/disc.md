@@ -19,6 +19,11 @@ The Globe follows the active Opportunity on Ask.
   the camera, labels, hover and Anchor selection without a Query.
   Reset returns to the masked homepage. Search and Edit have interactive
   Globes from 1024 px and keep their own reset behaviour.
+- Behind the full-screen conversation the Globe is decorative: masked,
+  centred at 65 % of the width, at 1× zoom, turning slowly, without title,
+  controls or clicks. Switching layouts keeps its orientation and never
+  interrupts its rotation. On return, frame the current answer again, then
+  ease the rotation to rest where results need a still Globe.
 - A dotted shell encloses the catalogue. Each Division occupies a longitude
   band. Distribute Talents throughout its volume at reproducible depths.
   Distribute Projects through the interior, offset towards their participants.
