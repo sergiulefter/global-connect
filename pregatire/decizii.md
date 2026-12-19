@@ -18,6 +18,7 @@ poate face până atunci.
 | D6. Docs care se contrazic | schimbă `AGENTS.md` | vezi lista | textele de docs din F3, F5 |
 | D7. Modul cu chat pe tot ecranul | nu | întâi animațiile în layout-ul actual, apoi modul nou | F7 |
 | D8. Întrebări mici | nu | vezi lista | nimic |
+| D9. Câmpurile pe care modelul nu are voie să le scrie | **da** | le deschidem modelului (a) | ștergerea `interpretPairs.ts` și `interpretPreference.ts` |
 
 **Costurile** sunt în ore de sesiune de agent, fără așteptarea aprobărilor tale și fără pauzele de
 limită de utilizare. Sunt estimări, nu măsurători.
@@ -260,3 +261,30 @@ Dacă nu spui altceva, planurile merg pe recomandare.
 9. Scripturile din `pregatire/explorare/tools/` importă cod care va fi șters. **Se exclud din `tsconfig.json` și
    `eslint.config.mjs` la B1 și se șterg la B10**; până atunci `trace.ts` e util ambelor sesiuni.
 10. Versiunea pentru demo se îngheață cu 2 zile înainte: fără importuri, fără schimbări de prompt. **Da.**
+
+---
+
+## D9. Câmpurile pe care modelul nu are voie să le scrie — Importantă
+
+Adăugată pe 19 dec. 2026 de sesiunea `v2-reguli` (curățarea regulilor pe text).
+
+**Întrebarea.** `pairHistory` („au cântat împreună, dar n-au fost la același podcast”) și `connectionPreference`
+(„prefer chimie demonstrată”) le scrie azi doar serverul, din regulile pe text `interpretPairs.ts` (181 de linii) și
+`interpretPreference.ts` (55). Le deschidem modelului sau păstrăm regulile?
+
+**De ce nu o decid eu.** `plan-minim.md` punctul 1 și `ai.md` Job 1 spun că modelul nu le scrie. Sarcina `v2-reguli`
+cere să dispară regulile care ocolesc modelul. Nu pot respecta ambele.
+
+**Măsurat** (model cald, `data/seed`, `tools/reguli-baza-3*.json`): fără reguli, modelul dă același rezultat la 8 din 25 de
+formulări de perechi și la 2 din 10 de preferință. Restul nu sunt greșeli de înțelegere: nu are câmpul, așa că scrie
+altceva („au cântat împreună” devine „au mai lucrat împreună”, „niciodată la același podcast” devine „niciodată la BigBro”).
+
+| | a) Deschidem ambele câmpuri (recomandat) | b) Păstrăm regulile |
+|---|---|---|
+| Ce se schimbă | câmpurile intră în schema modelului și în prompt, cu exemplu și contraexemplu; regulile se șterg doar dacă formulările trec | nimic |
+| Câștig | ~236 de linii mai puțin; merg și formulările pe care regulile nu le prind | niciun risc nou |
+| Risc | promptul crește; modelul poate pune preferința unde se cere un filtru | regulile taie bucăți din întrebare: „acum prefer chimie demonstrată” adaugă azi perioada decembrie 2026 |
+
+**Niciunul dintre cele 4 scenarii nu depinde de ele.**
+
+**Ce se blochează.** Doar ștergerea celor două fișiere. Restul curățeniei merge înainte.
