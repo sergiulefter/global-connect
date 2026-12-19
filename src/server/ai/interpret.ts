@@ -18,7 +18,7 @@ import {
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
-import { individualCasting, narrowHistory, newExperienceQuestion, podcastHistory, programmeRoster, separateHistory, skillQuestion, widensSubset } from "./interpretConditions";
+import { individualCasting, newExperienceQuestion, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
@@ -231,7 +231,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
   const partner = performancePartner(text, data);
   return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
     const {
-      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode: writtenMode, ...rest
+      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
     } = output;
     // A name with a typing slip is not unknown when the answer already uses its Talent.
     const used = [rest.anchorId, ...(rest.additionalTalentIds ?? []), ...(rest.excludeTalentIds ?? []), projectFacts?.talentId, projectFacts?.withTalentId,
@@ -241,13 +241,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const refused = (reason?: ScopeReason): Interpreted => (
       { outOfScope: true, ...(reason && { reason }), query: pausedQuery(question), unknownNames: [], unknownStart: null });
     const empty = !reported.length && !unknownStart && !Object.keys(fields).length && !excludeGenreIds.length && !projectFacts;
-    if (outOfScope || (writtenMode !== "refine" && empty)) {
+    if (outOfScope || (mode !== "refine" && empty)) {
       // Only an idea on screen has a box for its style.
       if (outOfScope === "idea_request" && current?.resultType !== "ideas") return refused("clarify");
       return refused(typeof outOfScope === "string" ? outOfScope : undefined);
     }
-    const subset = current?.intent === "facts" && !current.projectFacts && /^(?:doar dintre|din lista (?:asta|aceasta)|from (?:this|that) list|only among them|dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
-    const mode = subset ? "refine" : writtenMode;
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
     if (current !== undefined && !current.projectFacts && mode === undefined) {
       problem("mode: the message gives a current search; write mode new or refine");
@@ -323,15 +321,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const unknownNames = [...new Set([...reported, ...recovered])];
     if (history) fields.condition = history.condition ?? previous?.condition ?? null;
-    if (subset && previous?.condition && !history?.campaign && !recovered.length) {
-      if (fields.condition === null) {
-        problem("condition: keep the current search when narrowing the results");
-        return z.NEVER;
-      }
-      if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
-    }
     // The model cannot repeat a gender filter when adding another condition.
-    if (!subset && previous?.condition && fields.condition && gendered(previous.condition) && !gendered(fields.condition)) {
+    if (previous?.condition && fields.condition && gendered(previous.condition) && !gendered(fields.condition)) {
       fields.condition = { and: [previous.condition, fields.condition] };
     }
     projectParticipation(question, fields, previous);
@@ -367,10 +358,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
-      return z.NEVER;
-    }
-    if (subset && previous && widensSubset(previous, complete.data)) {
-      problem("mode: a subset must preserve all existing filters and exclusions. Write only fields that narrow the results.");
       return z.NEVER;
     }
     const problems = [

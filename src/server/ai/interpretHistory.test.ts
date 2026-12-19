@@ -138,21 +138,8 @@ it("retries a valid but unrelated collaborator id, including inside a nested con
   expect(interpretedSchema(data, "Who worked with Andra Gogan?").safeParse(wrong).success).toBe(false);
 });
 
-it.each(["Dintre ei, cu cine a lansat după 2023?", "Among them, who released music after 2023?"])(
-  "keeps both vocal roles and applies the date to the same collaboration in %s", async (question) => {
-    const condition = { history: { from: "2024-01-01", types: ["music_video"] } };
-    const model = fakeModel({ mode: "new", condition }, { mode: "refine", condition });
-    const answer = await interpret(question, data, today, model.callModel, undefined, mira);
-    expect(answer.query).toEqual({ ...mira, condition: { history: { ...vocal, from: "2024-01-01" } } });
-  },
-);
-
-it("preserves nested conditions when adding another criterion, and allows an independent new search", () => {
+it("allows an independent new search", () => {
   const before = fillQueryDefaults({ intent: "facts", condition: { not: mira.condition! } });
-  const condition = { field: "external", value: "no" };
-  const subset = interpretedSchema(data, "Among them, which are internal?", before);
-  expect(subset.parse({ mode: "refine", condition }).query.condition).toEqual({ and: [before.condition, condition] });
-  expect(subset.safeParse({ mode: "refine", condition: null }).success).toBe(false);
   const fresh = interpretedSchema(data, "Who has collaborated with Andra?", before);
   const other = { history: { withTalentId: "tal_andra" } };
   expect(fresh.parse({ mode: "new", intent: "facts", condition: other }).query.condition).toEqual(other);
@@ -187,40 +174,10 @@ it("does not accept an unrelated list of music credits after losing the named pa
   expect(schema.safeParse({ intent: "facts", condition: { history: { types: ["music_video"] } } }).success).toBe(false);
 });
 
-it("rejects broadening a factual subset by dropping filters outside the history condition", () => {
-  const before = fillQueryDefaults({ ...mira, includeExternal: false, excludeTalentIds: ["tal_delia"],
-    platforms: ["youtube", "tiktok"], skillIds: ["skl_live_singing"] });
-  const schema = interpretedSchema(data, "Dintre ei, doar cei de pe YouTube.", before);
-  for (const patch of [{ includeExternal: true }, { excludeTalentIds: [] }, { skillIds: [] },
-    { platforms: [] }, { platforms: ["youtube", "instagram"] }]) {
-    expect(schema.safeParse({ mode: "refine", ...patch }).success).toBe(false);
-  }
-  expect(schema.parse({ mode: "refine", platforms: ["youtube"] }).query).toEqual({ ...before, platforms: ["youtube"] });
-});
-
 it("keeps the negation on an absence of featured credits", () => {
   const { query } = interpretedSchema(data, "Cine nu a avut credit featured pe o piesă?")
     .parse({ intent: "facts", skillIds: ["skl_music_feature_credit"] });
   expect(query.condition).toEqual({ not: { history: { types: ["song"], roles: ["featured"] } } });
-});
-
-it("narrows overlapping media and roles even when the model repeats the previous clause", () => {
-  const added = { history: { from: "2024-01-01", types: ["song", "music_video"], status: "finished",
-    roles: ["lead", "featured", "director"], withTalentId: "tal_mira", withRoles: ["featured", "lead", "producer"] } };
-  const schema = interpretedSchema(data, "Among them, who released music after 2023?", mira);
-  for (const condition of [added, { and: [mira.condition, added] }]) {
-    const { query } = schema.parse({ mode: "refine", condition });
-    expect(query.condition).toEqual({ history: { ...vocal, from: "2024-01-01", status: "finished" } });
-    expect(runEngine(query, data, today).facts?.map((row) => row.talentId)).toEqual(["tal_rares"]);
-  }
-});
-
-it("keeps a separately requested later release independent from the original video", () => {
-  const condition = { history: { from: "2024-01-01", types: ["song", "music_video"] } };
-  const schema = interpretedSchema(data, "Among them, who also released other music after 2023?", mira);
-  const { query } = schema.parse({ mode: "refine", condition });
-  expect(query.condition).toEqual({ and: [mira.condition, condition] });
-  expect(runEngine(query, data, today).facts?.map((row) => row.talentId)).toContain("tal_bvcovia");
 });
 
 it.each(["Cine apare în programele NIBIRU?", "Who participated in the NIBIRU programmes?"])(

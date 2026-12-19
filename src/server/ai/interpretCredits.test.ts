@@ -76,16 +76,6 @@ it("rejects a recommendation that retained only general collaboration or allowed
   }
 });
 
-it("keeps the minimum count on a date refinement of the same collaboration", () => {
-  const previous = interpretedSchema(data, "Cu cine a cântat Feli pe cel puțin două piese?").parse({
-    intent: "facts", condition: { history: { ...music, min: 2 } },
-  }).query;
-  const { query } = interpretedSchema(data, "Dintre ei, cu cine a cântat după 2020?", previous).parse({
-    mode: "refine", condition: { history: { ...music, min: 1, from: "2021-01-01" } },
-  });
-  expect(query.condition).toMatchObject({ history: { min: 2, from: "2021-01-01", withRoles: ["lead","featured"] } });
-});
-
 it("distinguishes the suggested partner from the past collaborator", () => {
   const question = "For Feli, suggest artists who performed a song with Smiley.";
   const schema = interpretedSchema(data, question);

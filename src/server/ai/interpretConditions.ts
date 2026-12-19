@@ -68,58 +68,6 @@ export function separateHistory(
   return { condition: omit(condition, blocked), names: [...names], campaign };
 }
 
-/** Explicit subsets may further restrict an OR filter but never clear it.
- * Skills and exclusions are cumulative, so every old item must remain. */
-export function widensSubset(before: Query, after: Query) {
-  if (after.intent !== "facts" || (!before.includeExternal && after.includeExternal)) return true;
-  for (const key of ["excludeTalentIds", "skillIds", "unverified"] as const) {
-    if (before[key].some((id) => !after[key].includes(id))) return true;
-  }
-  for (const key of ["talentTypes", "divisionIds", "genreIds", "audienceSegmentIds",
-    "roles", "platforms", "energyLevels", "communicationStyles"] as const) {
-    const allowed = new Set<string>(before[key]);
-    if (allowed.size && (!after[key].length || after[key].some((id) => !allowed.has(id)))) return true;
-  }
-  return false;
-}
-
-function intersection<T>(previous: T[], next: T[]) {
-  return previous.filter((item) => next.includes(item));
-}
-
-/** "Among them" restricts the previous result. A period on a single credit
- * must qualify that same credit, not a second, unrelated collaboration. */
-export function narrowHistory(question: string, before: Condition, after: Condition): Condition {
-  const repeats = (part: Condition) => isDeepStrictEqual(part, before);
-  if (repeats(after)) return after;
-  const repeated = "and" in after && after.and.some(repeats);
-  const added = repeated && after.and.length === 2 ? after.and.find((part) => !repeats(part)) : after;
-  const text = plain(question);
-  if ("history" in before && added && "history" in added &&
-      (added.history.from || added.history.to) &&
-      /\b(?:dupa|inainte|incepand|din|intre|after|before|since|between|from|in)\b/.test(text) &&
-      !/\b(?:also|another|other|separately|independently|separat|alta|alte|alt|a mai|a lansat si)\b/.test(text)) {
-    const old = before.history;
-    const next = added.history;
-    const compatible = Object.entries(next).every(([key, value]) => {
-      if (key === "from" || key === "to" || key === "min" || Array.isArray(value)) return true;
-      const prior = old[key as keyof typeof old];
-      return prior === undefined || value === prior;
-    });
-    if (compatible && old.max === undefined && next.max === undefined && next.min !== 0) {
-      const history = { ...old, ...next };
-      if (old.min !== undefined && next.min !== undefined) history.min = Math.max(old.min, next.min);
-      if (old.types && next.types) history.types = intersection(old.types, next.types);
-      if (old.roles && next.roles) history.roles = intersection(old.roles, next.roles);
-      if (old.withRoles && next.withRoles) history.withRoles = intersection(old.withRoles, next.withRoles);
-      if (old.from && next.from && next.from < old.from) history.from = old.from;
-      if (old.to && next.to && next.to > old.to) history.to = old.to;
-      if (![history.types, history.roles, history.withRoles].some((list) => list?.length === 0)) return { history };
-    }
-  }
-  return repeated ? after : { and: [before, after] };
-}
-
 // An example about internal programmes can leak an internal-only filter
 // into an unrestricted roster. Only normalize a complete, bare title so
 // explicit qualifiers and inherited filters cannot be lost.
@@ -174,9 +122,11 @@ export function podcastHistory(answer: unknown, data: ActiveData): unknown {
   return JSON.parse(JSON.stringify(answer ?? null), (_, node) => {
     const history = node?.history;
     if (!isDeepStrictEqual(history?.genreIds, [podcastGenre])) return node;
-    const { genreIds: _genre, ...written } = history;
-    if (written.projectId) return { history: written };
-    const { types: _types, scope: _scope, min = 1, max, ...rest } = written;
+    const rest = { ...history };
+    delete rest.genreIds;
+    if (rest.projectId) return { history: rest };
+    const { min = 1, max } = rest;
+    for (const key of ["types", "scope", "min", "max"]) delete rest[key];
     const absent = max === 0;
     if (!podcasts.length || (!absent && (min !== 1 || max !== undefined))) return node;
     const any = { or: podcasts.map((projectId) => ({ history: { ...rest, projectId, scope: "tree" } })) };
