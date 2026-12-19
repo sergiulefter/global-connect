@@ -23,7 +23,7 @@ import {
 } from "./interpretEvidence";
 import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, projectParticipation, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
-import { constraintProblems, sameEpisodeLimit, titles, unsupportedRequest } from "./interpretSafeguards";
+import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
 import { AiError, type callModel } from "./modelClient";
 import { jsonTextOf } from "./modelOutput";
@@ -417,8 +417,6 @@ async function interpretCasting(
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
-  const direct = unsupportedRequest(question, data);
-  if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
     return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };

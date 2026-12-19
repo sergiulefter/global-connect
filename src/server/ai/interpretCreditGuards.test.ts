@@ -1,56 +1,8 @@
 import { expect, it } from "vitest";
-import { runEngine } from "../../engine/engine";
 import { loadDataset } from "../db/seedFiles";
-import { fakeModel } from "./fakeModel";
-import { interpret, interpretedSchema } from "./interpret";
-import { unsupportedRequest } from "./interpretSafeguards";
+import { interpretedSchema } from "./interpret";
 
 const data = loadDataset("data/seed");
-const date = "2026-12-17";
-
-it.each([
-  "Cu cine s-a înfruntat Albert NBN la Testul Poligraf?",
-  "Who faced Albert NBN on Testul Poligraf?",
-  "Albert NBN și Speak s-au confruntat la Testul Poligraf?",
-  "La Testul Poligraf, Albert NBN și Speak au fost adversari?",
-  "S-a confruntat Speak cu Albert NBN?",
-  "On Testul Poligraf, did Albert NBN face Speak?",
-  "Did Speak go up against Albert NBN?",
-  "Were Speak and Albert NBN in the same episode of Testul Poligraf?",
-  "Au fost Speak și Albert NBN în același episod din Testul Poligraf?",
-])("never substitutes a mutual contact for a pair comparison in %s", async (text) => {
-  const model = fakeModel();
-  const result = await interpret(text, data, date, model.callModel);
-  expect(model.sent).toHaveLength(0);
-  expect(result.warnings[0]?.params).toEqual({ reason: "pair_history" });
-  expect(result.query.unverified).toEqual([text]);
-});
-
-it.each([
-  "Pentru Doar vina ta, cine a produs piesa și videoclipul?",
-  "Cine s-a ocupat de producția muzicală și de producția video?",
-  "Care e producătorul piesei și al videoclipului?",
-  "Who produced both the track and the video for Doar vina ta?",
-  "Who was the music video producer?",
-  "Who produced the song and its video?",
-])("requires separate video production evidence for %s", async (text) => {
-  const model = fakeModel();
-  const result = await interpret(text, data, date, model.callModel);
-  expect(model.sent).toHaveLength(0);
-  expect(result.warnings[0]?.params).toEqual({ reason: "missing_credits" });
-  expect(result.query.unverified).toEqual([text]);
-});
-
-it.each([
-  "Cine a produs piesa și cine a regizat videoclipul?",
-  "Who produced the track and directed the video?",
-  "Who could produce the music video?",
-  "Ar putea fi Albert NBN și Speak adversari la Testul Poligraf?",
-  "Would Speak and Albert NBN make good opponents?",
-  "Who appeared with both Speak and Albert NBN?",
-])("keeps the distinct request available for %s", (text) => {
-  expect(unsupportedRequest(text, data)).toBeUndefined();
-});
 
 const anchor = { anchorType: "talent", anchorId: "tal_feli" };
 const music = { types: ["song", "music_video"], withTalentId: "tal_feli" };

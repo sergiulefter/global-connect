@@ -2,9 +2,8 @@ import { filmProblem } from "./interpretFilm";
 import { hasAskedNumber, numberedEpisode } from "./interpretEpisodes";
 import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretResult } from "../../shared/api";
 import { leaves, queryConditions, type Condition, type HistoryFilter } from "../../shared/condition";
-import { fillQueryDefaults, type Query } from "../../shared/query";
+import type { Query } from "../../shared/query";
 import { hasWords, plain, wordPattern } from "./interpretEvidence";
 import { mentionedTalents, refusal } from "./interpretScope";
 
@@ -13,66 +12,6 @@ export function titles(title: string, type: string) {
   if (type === "music_video" || type === "song") return [full, full.split(" · ").at(-1)!];
   if (type === "video_series") return [full, full.split(/ \(| cu | podcast$/)[0]];
   return [full];
-}
-
-/** Direct lookup only for one unambiguous title and a complete crew question. */
-function crew(question: string, data: ActiveData): InterpretResult | undefined {
-  const text = plain(question).replace(/[?.!]+$/, "");
-  const title = /^(?:cine a regizat (.+?) si cine a produs (?:piesa|melodia)|who directed (.+?) and who produced (?:the song|the track))$/.exec(text);
-  if (!title) return;
-  const name = (title[1] ?? title[2]).replace(/^["„“]|["”]$/g, "");
-  const candidates = data.projects.filter((p) => p.type === "music_video" && titles(p.title, p.type).includes(name));
-  if (candidates.length !== 1) return refusal(question, "clarify");
-  const projectId = candidates[0].id;
-  if (!["director", "producer"].every((role) => data.projectTalents.some((r) => r.projectId === projectId && r.role === role))) {
-    return refusal(question, "missing_credits");
-  }
-  return { query: fillQueryDefaults({ intent: "facts", condition: { history: { projectId, roles: ["director", "producer"] } } }), warnings: [] };
-}
-
-// Credits on a compilation or a common contact do not prove a direct encounter.
-// Keep casting requests and searches for other people who worked with both.
-function pairComparison(text: string, data: ActiveData) {
-  if (/\b(?:ar putea|s-ar|could|would|should|might|will|propun\w*|recomand\w*|suggest)\b/.test(text)) return false;
-  const encounter = /\b(?:s-au? (?:confruntat|infruntat)|adversar\w*|opponents?|faced|went up against|competed against)\b/.test(text) ||
-    /\bdid\b.+\b(?:face|go up against|compete against)\b/.test(text);
-  const sameEpisode = /\b(?:acelasi episod|same episode)\b/.test(text) &&
-    /\b(?:au fost|au aparut|were|did|appeared)\b/.test(text);
-  if (encounter && /\b(?:s-au? (?:confruntat|infruntat)|were|was|did|au fost|a fost|faced|went up against|competed against)\b/.test(text)) {
-    return mentionedTalents(text, data).size > 0;
-  }
-  return sameEpisode && !/\b(?:cine|who|which guests)\b/.test(text) && mentionedTalents(text, data).size >= 2;
-}
-
-// Song production and video direction have separate credits. Neither
-// establishes who produced a video, even when both works share a title.
-function videoProduction(text: string) {
-  if (!/\b(?:cine|who|care|which)\b/.test(text) || /\b(?:ar putea|could|would|should)\b/.test(text)) return false;
-  if (/\b(?:produc(?:ator|tia)\w* (?:video|videoclipului|clipului)|(?:music )?video produc(?:er|tion))\b/.test(text)) return true;
-  return /\b(?:a produs|producatorul|produced|producer of) (?:both |si )?(?:the )?(?:music )?(?:video(?:clipul)?|clipul)\b/.test(text) ||
-    /\b(?:a produs|producatorul|produced|producer of)\b[^?.!]*?\b(?:si|and) (?:al |the |its )?(?:music )?(?:videoclipul(?:ui)?|clipul(?:ui)?|video)\b/.test(text);
-}
-
-/** Do not silently substitute a related search for a requirement with no
- * representation in the Query or the catalogue. Keep the prior list visible. */
-export function unsupportedRequest(question: string, data: ActiveData) {
-  const text = plain(question);
-  if (/\b(?:pastreaza|schimba|inlocuieste|keep|replace|swap)\b.*\b(?:primul|prima|al doilea|a doua|first|second|third)\b/.test(text)) {
-    return refusal(question, "selection");
-  }
-  if (/\b(?:a scris|a compus|co-wrote|write it|wrote (?:it|the (?:song|lyrics)))\b/.test(text) &&
-      /\b(?:cantat|piesa|melodia|sing|song|lyrics|music)\b/.test(text)) {
-    return refusal(question, "missing_credits");
-  }
-  if (pairComparison(text, data)) return refusal(question, "pair_history");
-  if (videoProduction(text)) return refusal(question, "missing_credits");
-  if (/\b(?:invitatul cui|who featured on whose|who was whose guest|(?:doar|numai) .{0,30}festivaluri|only .{0,30}festivals?)\b/.test(text) &&
-      mentionedTalents(text, data).size >= 2) return refusal(question, "pair_history");
-  if (/\b(?:este libera?|is .+ free|available)\b.*\b(?:alta companie|alt brand|another (?:airline|brand|company))\b/.test(text) ||
-      /\b(?:incape in|fits?|within)\b.*(?:euro|€|eur|\$).*\b(?:disponibil\w*|available)\b/.test(text)) {
-    return refusal(question, "feasibility");
-  }
-  return crew(question, data);
 }
 
 export function sameEpisodeLimit(question: string, query: Query, data: ActiveData) {
