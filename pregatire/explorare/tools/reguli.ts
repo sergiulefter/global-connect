@@ -84,7 +84,7 @@ function ok(e: Expect, row: Row, query: Query): boolean {
 async function bare(question: string, data: ActiveData, date: string, system: string, current?: Query): Promise<InterpretResult> {
   const read = await client.callModel({ job: "interpret", system, sameRequest: sameRequest(question, data),
     user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
-    schema: interpretedSchema(data, question, current, false, date) }).catch((e: unknown) => {
+    schema: interpretedSchema(data, question, current, date) }).catch((e: unknown) => {
     if (e instanceof AiError && e.code === "ai_invalid_output") return null;
     throw e;
   });

@@ -39,7 +39,7 @@ it("distinguishes credits from members and guards identities in counted history"
 
 it("pauses without leaving a broad campaign condition to resume", () => {
   const text = "Find a pair with at most one member with a NIBIRU campaign.";
-  const query = interpretedSchema(data, text, undefined, false, date).parse({ resultType: "groups",
+  const query = interpretedSchema(data, text, undefined, date).parse({ resultType: "groups",
     groupConditions: [{ operator: "at_most", count: 1, condition: { history: {
       projectId: "prj_nibiru", types: ["brand_campaign"],
     } } }] }).query;

@@ -71,7 +71,7 @@ it("drops a placeholder EXISTS for the unresolved collaborator", () => {
 
 it("one removal resumes the previous 44 Talents, including when a refinement replaces the condition", async () => {
   const text = "And who never worked on a NIBIRU campaign?";
-  for (const condition of [{ and: [programme, unavailable] }, unavailable, { or: [programme, unavailable] }, null]) {
+  for (const condition of [{ and: [programme, unavailable] }, unavailable, { or: [programme, unavailable] }]) {
     const model = fakeModel({ mode: "refine", condition });
     const { query } = await interpret(text, data, today, model.callModel, undefined, current);
     expect(query).toEqual({ ...current, unverified: [text] });

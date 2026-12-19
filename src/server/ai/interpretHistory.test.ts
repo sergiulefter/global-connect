@@ -23,13 +23,13 @@ it("validates a nested condition and retains it when refining a factual answer",
 });
 
 it("distinguishes an undocumented campaign from absence in documented programmes", async () => {
-  const model = fakeModel({});
+  const campaign = { intent: "facts", condition: { not: { history: { projectId: "prj_nibiru", types: ["brand_campaign"] } } } };
+  const model = fakeModel(campaign, campaign);
   for (const text of ["Cine nu a făcut campanie NIBIRU?", "Who has never worked on a NIBIRU campaign?"]) {
     const { query } = await interpret(text, data, today, model.callModel);
     expect(query.unverified).toEqual([text]);
     expect(runEngine(query, data, today).opportunities).toEqual([]);
   }
-  expect(model.sent).toEqual([]);
 });
 
 it("rejects invented evidence, unknown nested ids and a stand-in for factual history", () => {
@@ -77,7 +77,7 @@ it("keeps programme appearances separate from unrelated campaigns and future cas
 it("keeps existing filters while pausing an unverifiable follow-up", async () => {
   const current = fillQueryDefaults({ intent: "facts", condition: { history: { projectId: "prj_nibiru", scope: "descendants" } },
     platforms: ["tiktok"], divisionIds: ["div_global_talent_united"] });
-  const model = fakeModel({ mode: "refine" });
+  const model = fakeModel({ mode: "refine", condition: { history: { projectId: "prj_nibiru", types: ["brand_campaign"], max: 0 } } });
   const text = "And who never worked on a NIBIRU campaign?";
   const { query } = await interpret(text, data, today, model.callModel, undefined, current);
   expect(query).toEqual({ ...current, unverified: [text] });

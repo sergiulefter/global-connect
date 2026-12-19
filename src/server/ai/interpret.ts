@@ -19,7 +19,7 @@ import { historicalCredits, historyProblems, performancePartner } from "./interp
 import { individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
-  hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
+  hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
 import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, projectParticipation, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
@@ -224,7 +224,7 @@ export function interpretUserMessage(question: string, current?: Query): string 
  * question" are part of it, so an answer that breaks one goes back to the
  * model once, with the rule that failed.
  */
-export function interpretedSchema(data: ActiveData, question: string, current?: Query, missingCampaign = false, today?: string) {
+export function interpretedSchema(data: ActiveData, question: string, current?: Query, today?: string) {
   const text = plain(question);
   const partner = performancePartner(text, data);
   return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
@@ -341,7 +341,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     for (const name of missing) {
       if (![...paused].some((phrase) => hasWords(plain(phrase), plain(name)))) paused.add(name);
     }
-    if (missingCampaign && ![...paused].some((phrase) => /nibiru/i.test(phrase))) paused.add(question);
     if ((history?.campaign || unavailable.some((check) => check.campaign)) && !paused.size) paused.add(question);
     if (paused.size) asked.unverified = [...paused];
     // An unresolved name occasionally becomes a bare EXISTS. Do not retain
@@ -417,10 +416,6 @@ async function interpretCasting(
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
   const pair = pairQuestion(question, data, current);
   if (pair) return pair;
-  const missingCampaign = missingNibiruCampaign(question, data, today);
-  if (!current && missingCampaign && standaloneCampaign(question)) {
-    return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
-  }
   const read = await call({
     job: "interpret",
     system,
@@ -428,7 +423,7 @@ async function interpretCasting(
     // Keep the preference in the cache key and in refinements. The model
     // sees only the fields it can write.
     user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
-    schema: interpretedSchema(data, question, current, missingCampaign, today),
+    schema: interpretedSchema(data, question, current, today),
   }).catch((error: unknown) => {
     // Two answers that cannot be used mean the question was not understood.
     if (error instanceof AiError && error.code === "ai_invalid_output") return null;
