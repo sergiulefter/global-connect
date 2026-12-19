@@ -1,14 +1,80 @@
+import { runEngine } from "../../engine/engine";
 import { namedTalents, talentMentions, talentReferences } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
-import type { InterpretResult, ScopeReason } from "../../shared/api";
+import { NEAREST_MAX, type InterpretResult, type ScopeReason } from "../../shared/api";
 import { leaves, queryConditions } from "../../shared/condition";
-import { fillQueryDefaults, type Query, type QueryInput } from "../../shared/query";
+import { fillQueryDefaults, findUnknownQueryIds, querySchema, type Query, type QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
 export const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
 
-export function refusal(question: string, reason?: ScopeReason): InterpretResult {
-  return { query: pausedQuery(question), warnings: [{ code: "out_of_scope", params: reason ? { reason } : {} }] };
+export function refusal(question: string, reason?: ScopeReason, nearest: Query[] = []): InterpretResult {
+  return {
+    query: pausedQuery(question),
+    warnings: [{ code: "out_of_scope", params: reason ? { reason } : {} }],
+    ...(nearest.length > 0 && { nearest }),
+  };
+}
+
+const DEMO_NEAREST: QueryInput[] = [
+  { intent: "facts", resultType: "projects", projectFacts: { kind: "relationship", talentId: "tal_smiley", withTalentId: "tal_alex_velea" } },
+  { anchorType: "project", anchorId: "prj_testul_poligraf", roles: ["guest"] },
+  { anchorType: "talent", anchorId: "tal_delia", additionalTalentIds: ["tal_the_motans"], resultType: "ideas" },
+];
+
+function validNearest(inputs: QueryInput[], data: ActiveData, today: string): Query[] {
+  const kept: Query[] = [];
+  for (const input of inputs) {
+    const parsed = querySchema.safeParse(fillQueryDefaults(input));
+    if (!parsed.success || findUnknownQueryIds(parsed.data, data).length > 0) continue;
+    const answer = runEngine(parsed.data, data, today);
+    const count = answer.opportunities.length + (answer.facts?.length ?? 0) + (answer.projectFacts?.credits.length ?? 0);
+    if (count > 0) kept.push(parsed.data);
+    if (kept.length >= NEAREST_MAX) break;
+  }
+  return kept;
+}
+
+/** Fixed valid fallback Queries with results for supported refusal reasons (`ai.md`, Out of scope). */
+export function nearestQueries(question: string, reason: ScopeReason | undefined, data: ActiveData, today: string): Query[] {
+  if (reason === "chat") return validNearest(DEMO_NEAREST, data, today);
+  if (reason === "price") {
+    const ids = [...talentMentions(question, data).ids];
+    if (ids.length !== 1) return [];
+    const [talentId] = ids;
+    return validNearest([
+      { intent: "facts", condition: { history: { withTalentId: talentId } } },
+      { intent: "facts", resultType: "projects", projectFacts: { kind: "songs", talentId } },
+    ], data, today);
+  }
+  return [];
+}
+
+/** A new campaign casting request without brand, audience, platform, budget or other filter asks for one. */
+export function bareCampaignBrief(query: Query, unknownNames: string[], unknownStart: string | null): boolean {
+  return query.intent === "rank" &&
+    query.projectType === "brand_campaign" &&
+    query.anchorType === null &&
+    query.audienceSegmentIds.length === 0 &&
+    query.platforms.length === 0 &&
+    query.budget === null &&
+    query.genreIds.length === 0 &&
+    query.skillIds.length === 0 &&
+    query.divisionIds.length === 0 &&
+    query.talentTypes.length === 0 &&
+    query.roles.length === 0 &&
+    query.energyLevels.length === 0 &&
+    query.communicationStyles.length === 0 &&
+    query.excludeTalentIds.length === 0 &&
+    query.condition === null &&
+    query.positions.length === 0 &&
+    query.groupConditions.length === 0 &&
+    query.roleSlots.length === 0 &&
+    query.unverified.length === 0 &&
+    query.includeExternal &&
+    !query.differentDivisions &&
+    unknownNames.length === 0 &&
+    unknownStart === null;
 }
 
 export function mentionedTalents(text: string, data: ActiveData) {
@@ -39,7 +105,7 @@ export function namedPlacement(question: string, data: ActiveData): InterpretRes
 }
 
 /** Only unambiguous tasks skip the model. A casting budget remains valid. */
-export function outsideScope(question: string) {
+export function outsideScope(question: string, data: ActiveData, today: string) {
   const text = plain(question);
   if (/^(?:vreau|caut|as vrea|i want|find me) (?:un proiect (?:cu|pentru)|a project (?:with|for)) [\p{L} '’-]+[.?!]*$/u.test(text)) {
     return refusal(question, "one_talent");
@@ -48,7 +114,12 @@ export function outsideScope(question: string) {
   const plan = /\b(?:(?:campaign|marketing) plan|plan (?:de |pentru o )?(?:campanie|marketing))\b/;
   const popularity = /\b(?:most popular|most followers|(?:cel|cea) mai popular[a]?|cei mai multi urmaritori)\b/;
   const conversation = /^(?:(?:salut|buna|hello|hi|hey)[!,.? ]*)?(?:ce (?:mai faci|poti (?:sa )?faci)|what can you do|how are you)?[!,.? ]*$/;
-  if (price.test(text) || plan.test(text) || popularity.test(text) || (conversation.test(text) && /[a-z]/.test(text))) return refusal(question);
+  const reason: ScopeReason | undefined = price.test(text) ? "price"
+    : plan.test(text) ? "plan"
+    : popularity.test(text) ? "popularity"
+    : conversation.test(text) && /[a-z]/.test(text) ? "chat"
+    : undefined;
+  if (reason) return refusal(question, reason, nearestQueries(question, reason, data, today));
 }
 
 /** Check the subject and direction independently of a well-formed model answer. */

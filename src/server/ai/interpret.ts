@@ -23,7 +23,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, missingNibiruCampaign, plain, requiredNames, standaloneCampaign, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, projectParticipation, outsideScope, pausedQuery, refusal } from "./interpretScope";
+import { bareCampaignBrief, checkScope, historyIdentityProblems, namedPlacement, nearestQueries, normalizeCasting, projectParticipation, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -438,7 +438,7 @@ async function interpretCasting(
   if (pair) return pair;
   const history = projectFactQuestion(question, data, current?.projectFacts);
   if (history) return history;
-  const direct = outsideScope(question) ?? namedPlacement(question, data) ??
+  const direct = outsideScope(question, data, today) ?? namedPlacement(question, data) ??
     episodeQuestion(question, data) ?? unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
@@ -466,8 +466,9 @@ async function interpretCasting(
     if (withTalentId && !others.length) {
       return { query: fillQueryDefaults({ intent: "facts", resultType: "projects", projectFacts: { talentId, withTalentId, kind: "relationship" } }), warnings: [] };
     }
-    return refusal(question, reason);
+    return refusal(question, reason, nearestQueries(question, reason, data, today));
   }
+  if (!refinement && bareCampaignBrief(query, unknownNames, unknownStart)) return refusal(question, "campaign_brief");
   if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
