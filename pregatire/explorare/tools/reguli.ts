@@ -134,7 +134,7 @@ async function main() {
       } catch (e) {
         row.result = `EROARE ${e instanceof Error ? e.message.slice(0, 200) : e}`;
         row.pass = false;
-        if (/unreachable|timeout/.test(row.result)) { console.log(row.result); writeFileSync(opt("--out") ?? "reguli-partial.json", JSON.stringify(rows, null, 1)); process.exit(2); }
+        if (/reached|unreachable|timeout|status \d|No answer|restarted/.test(row.result)) { console.log(row.result); writeFileSync(opt("--out") ?? "reguli-partial.json", JSON.stringify(rows, null, 1)); process.exit(2); }
       }
       row.route = calls.length === 0 ? "regulă" : calls.length === 1 ? "model" : "model×2";
       row.ms = calls.reduce((s, x) => s + x.ms, 0);

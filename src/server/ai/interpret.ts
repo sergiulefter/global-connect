@@ -50,9 +50,6 @@ const modelFactsSchema = projectFactFields.extend({
  * whether the question refines it.
  */
 const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
-  // The model sometimes writes this shorthand instead of a negated criterion.
-  // Never let it through to the Query or infer a type exclusion from a credit.
-  excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
   projectFacts: modelFactsSchema.optional(),
   excludeGenreIds: z.array(idSchema).optional(),
   notApplied: z.array(z.string().trim().min(1)).optional(),
@@ -229,7 +226,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
   const partner = performancePartner(text, data);
   return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
     const {
-      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
+      outOfScope, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
     } = output;
     // A name with a typing slip is not unknown when the answer already uses its Talent.
     const used = [rest.anchorId, ...(rest.additionalTalentIds ?? []), ...(rest.excludeTalentIds ?? []), projectFacts?.talentId, projectFacts?.withTalentId,
@@ -269,15 +266,6 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       return z.NEVER;
     }
     if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") return refused();
-    if (excludeTalentTypes) {
-      if (!/\b(?:(?:exclude|excluding|without) producers|(?:fara|exclude) producatori(?:i)?)\b/.test(text)) {
-        problem("excludeTalentTypes: use a negated talentTypes condition only for an explicitly excluded Talent type");
-        return z.NEVER;
-      }
-      const excluded: Condition = { not: { field: "talentTypes", value: excludeTalentTypes[0] } };
-      const kept = fields.condition === undefined ? previous?.condition : fields.condition;
-      fields.condition = kept ? { and: [excluded, kept] } : excluded;
-    }
     // One described person is a filter, not a position of a group.
     if (fields.resultType === "people" && fields.positions?.length === 1) {
       fields.condition = fields.condition ? { and: [fields.condition, fields.positions[0]] } : fields.positions[0];
