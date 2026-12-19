@@ -1,7 +1,6 @@
 import { namedTalents } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import { fillQueryDefaults, type ProjectFactRequest as Request } from "../../shared/query";
-import { refusal } from "./interpretScope";
 import { resolveShow, words } from "./interpretSeries";
 
 const kinds = {
@@ -50,25 +49,25 @@ function answer(request: Request) {
 }
 
 // Require a complete reading. Leftover text may be an unknown participant,
-// a missing constraint or a placement request for future work.
+// a missing constraint or a placement request for future work: the model reads those.
 export function projectFactQuestion(question: string, data: ActiveData, previous?: Request) {
   const original = words(question);
   const relationship = /^(?:ce (?:legatura|relatie) (?:(?:exista |este |e )?intre|au)|(?:prin cine|cum) se cunosc|cine (?:ii|le) (?:leaga|conecteaza)|care (?:este|e) (?:legatura|relatia) dintre|what(?: s| is) the (?:connection|relationship) between|who connects|how (?:are|is)) (.+?)(?: connected| related)?$/.exec(original);
   if (relationship && (!original.startsWith("how ") || / (?:connected|related)$/.test(original))) {
     const ids = subjects(relationship[1], data);
-    return ids?.withTalentId ? answer({ ...ids, kind: "relationship" }) : refusal(question, "clarify");
+    return ids?.withTalentId ? answer({ ...ids, kind: "relationship" }) : undefined;
   }
 
   const { text, dates } = period(original);
   const invalid = dates.from && dates.to && dates.from > dates.to;
   if (previous && /^(?:doar|numai|only|just|si|and|dar|but|)$/.test(text) && Object.keys(dates).length) {
-    if (invalid || previous.kind === "relationship") return refusal(question, "clarify");
+    if (invalid || previous.kind === "relationship") return;
     const { talentId, withTalentId, projectId, kind, guestOnly, castOnly } = previous;
     return answer({ talentId, withTalentId, projectId, kind, guestOnly, castOnly, ...dates });
   }
   const only = previous && terms.find(({ name }) => ["doar", "numai", "only", "just"].some((w) => text === w + " " + name));
   if (only && previous) {
-    if (invalid || (previous.guestOnly && only.kind !== "episodes") || (previous.castOnly && only.kind !== "films")) return refusal(question, "clarify");
+    if (invalid || (previous.guestOnly && only.kind !== "episodes") || (previous.castOnly && only.kind !== "films")) return;
     const { talentId, withTalentId, projectId, guestOnly, castOnly, from, to } = previous;
     return answer({ talentId, withTalentId, projectId, guestOnly, castOnly, kind: only.kind,
       ...(Object.keys(dates).length ? dates : { from, to }) });
@@ -78,7 +77,7 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
     ?? /^(?:have|has|did) (.+?) (?:worked together|work together|collaborated|collaborate)(?: before)?$/.exec(text);
   if (joint) {
     const ids = subjects(joint[1], data);
-    return !invalid && ids?.withTalentId ? answer({ ...ids, kind: "projects", ...dates }) : refusal(question, "clarify");
+    return !invalid && ids?.withTalentId ? answer({ ...ids, kind: "projects", ...dates }) : undefined;
   }
 
   const count = /^(?:de cate ori|how many times) (.+)$/.exec(text);
@@ -89,7 +88,7 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
   let kind: Request["kind"] = term?.kind ?? "projects";
   let rest = count?.[1] ?? general?.[1] ?? list.slice(term!.name.length).trim();
   if (/\b(?:potrivi|merge|ar putea|putem|poate|pot|recomanzi|recomanda|nou|noi|would|could|can|should|suit|fit|new|open)\b/.test(rest)) return;
-  if (invalid) return refusal(question, "clarify");
+  if (invalid) return;
   if (count && /\b(?:cantat|sung|sang|sing)\b/.test(rest)) kind = "songs";
   const castOnly = kind === "films" && /\b(?:aparut|apare|apar|jucat|interpretat|appear(?:ed)?|act(?:ed)?|star(?:red)?|been)\b/.test(rest);
   const guest = /\b(?:ca invitat[ai]?|invitat[ai]?|as (?:a )?guests?)\b/.test(rest);
@@ -112,17 +111,17 @@ export function projectFactQuestion(question: string, data: ActiveData, previous
   if (scope && !projectId) {
     const shows = show(scope[2], data);
     const festival = data.projects.filter((p) => (p.type === "festival" || p.type === "live_show") && words(p.title) === scope[2]);
-    if (kind !== "projects" && kind !== "episodes") return refusal(question, "clarify");
+    if (kind !== "projects" && kind !== "episodes") return;
     if (shows.length === 1 && !festival.length) {
       projectId = shows[0];
       kind = "episodes";
     } else if (festival.length === 1 && !shows.length && kind === "projects") {
       projectId = festival[0].id;
-    } else return refusal(question, "clarify");
+    } else return;
     rest = scope[1];
   }
   rest = rest.replace(/ (?:au? |has |have )?(?:colaborat|cantat|lucrat|aparut|worked|sung|sang|sing|collaborated) (cu|with) /, " $1 ");
   const ids = subjects(rest, data);
-  if (!ids || (count && !projectId && !ids.withTalentId) || (guest && kind !== "episodes")) return refusal(question, "clarify");
+  if (!ids || (count && !projectId && !ids.withTalentId) || (guest && kind !== "episodes")) return;
   return answer({ ...ids, kind, projectId, ...dates, ...(guest && { guestOnly: true }), ...(castOnly && { castOnly: true }) });
 }

@@ -42,7 +42,7 @@ const pairHistorySchema = z.array(z.strictObject({
 export type PairHistory = z.infer<typeof pairHistorySchema>;
 
 export const projectFactKind = z.enum(["projects", "songs", "videos", "episodes", "films", "festivals", "relationship"]);
-const projectFactRequest = z.strictObject({
+export const projectFactFields = z.strictObject({
   talentId: idSchema,
   withTalentId: idSchema.optional(),
   kind: projectFactKind,
@@ -51,7 +51,8 @@ const projectFactRequest = z.strictObject({
   castOnly: z.literal(true).optional(),
   from: dateSchema.optional(),
   to: dateSchema.optional(),
-}).refine((r) => r.talentId !== r.withTalentId && (!r.from || !r.to || r.from <= r.to) &&
+});
+const projectFactRequest = projectFactFields.refine((r) => r.talentId !== r.withTalentId && (!r.from || !r.to || r.from <= r.to) &&
   (!r.guestOnly || r.kind === "episodes") &&
   (!r.castOnly || r.kind === "films") &&
   (r.kind !== "relationship" || (r.withTalentId && !r.projectId && !r.from && !r.to)),

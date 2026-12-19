@@ -32,10 +32,18 @@ it.each([
 });
 
 it.each(["Who appeared in episode 9 of M.C.N. Podcast?", "Cine a fost în episodul 999 din Fain & Simplu?",
-  "Who hosted episode 292?", "Who appeared on BigBro #292?"])("does not guess for %s", async (question) => {
+  "Who appeared on BigBro #292?"])("does not guess for %s", async (question) => {
   const result = await interpret(question, data, date, fakeModel().callModel);
   expect(result.query.unverified).toEqual([question]);
   expect(result.warnings[0].params).toEqual({ reason: "clarify" });
+});
+
+it("lets the model resolve a series it knows, but never another episode number", () => {
+  const answer = (projectId: string) => ({ intent: "facts", condition: { history: { projectId, roles: ["host"] } } });
+  const schema = interpretedSchema(data, "Who hosted episode 292?");
+  expect(schema.safeParse(answer("prj_fs_292")).success).toBe(true);
+  expect(schema.safeParse(answer("prj_fs_299")).success).toBe(false);
+  expect(schema.safeParse(answer("prj_fain_si_simplu")).success).toBe(false);
 });
 
 it("validates the episode id without discarding other criteria or accepting another episode", async () => {

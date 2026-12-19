@@ -5,7 +5,6 @@ import { fillQueryDefaults } from "../../shared/query";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { currentSearchFields, interpret } from "./interpret";
-import { AiError } from "./modelClient";
 
 // ai.md, Interpret: a name the data does not have, and refining the search
 // on screen. The model is a list of answers; the real model is tried by hand.
@@ -43,7 +42,7 @@ describe("Interpret: a question that starts from a name the data does not have",
 
   it("an unknownStart that is not in unknownNames, or with a Brand Anchor, goes back to the model", async () => {
     const wrong = { unknownNames: [], unknownStart: "Solara Fest" };
-    await expect(ask("campanie Solara Fest", [wrong, wrong]).answer).rejects.toBeInstanceOf(AiError);
+    expect((await ask("campanie Solara Fest", [wrong, wrong]).answer).warnings[0].params).toEqual({ reason: "clarify" });
     const asBrand = { anchorType: "brand", anchorId: "brd_brizzo_fizz", unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" };
     const { answer, sent } = ask("campanie Solara Fest", [asBrand, { unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" }]);
     expect((await answer).warnings[0].code).toBe("unknown_start");

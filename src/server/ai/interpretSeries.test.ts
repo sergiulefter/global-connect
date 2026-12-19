@@ -58,10 +58,8 @@ it("preserves platform filters and applies a common date to both episodes", asyn
 it.each([
   "Cine a fost invitat la Micutzu și la Mihai Morar?",
   "Who was a guest on both Fain & Simplu and Mihai Morar's podcast?",
-])("asks for the show title when hosts or series cannot identify two distinct shows in %s", async (text) => {
-  const answer = await interpret(text, data, date, fakeModel().callModel);
-  expect(answer.warnings[0]?.params).toEqual({ reason: "clarify" });
-  expect(answer.query.unverified).toEqual([text]);
+])("leaves hosts or series that cannot identify two distinct shows to the model in %s", (text) => {
+  expect(episodeQuestion(text, data)).toBeUndefined();
 });
 
 it.each([

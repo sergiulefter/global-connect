@@ -68,7 +68,7 @@ export function twoShows(text: string, data: ActiveData, question: string): Inte
     if (!left.length) continue;
     const right = resolveShow(pair.slice(join.index + join[0].length), data);
     if (!right.length) continue;
-    if (shows.length || left.length !== 1 || right.length !== 1 || left[0] === right[0]) return refusal(question, "clarify");
+    if (shows.length || left.length !== 1 || right.length !== 1 || left[0] === right[0]) return;
     shows.push(left[0], right[0]);
   }
   if (!shows.length) return;

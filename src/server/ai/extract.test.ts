@@ -37,7 +37,9 @@ describe("Extract: the prompt", () => {
 
   it("starts with the part that never changes, then the lists and dates of Interpret; the text is last in the user message", async () => {
     expect(system.startsWith(EXTRACT_INSTRUCTIONS)).toBe(true);
-    const shared = interpretSystemMessage(data, TODAY).slice(interpretSystemMessage(data, TODAY).indexOf("# Lists"));
+    const interpret = interpretSystemMessage(data, TODAY);
+    // The month table at the end is for Interpret alone.
+    const shared = interpret.slice(interpret.indexOf("# Lists"), interpret.indexOf("\n\n# Month table"));
     expect(system.endsWith(shared)).toBe(true);
     expect(system).toContain("next 2 months | 2026-12-13 | 2027-02-13");
     const { model } = await run([]);

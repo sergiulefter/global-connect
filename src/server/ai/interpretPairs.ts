@@ -3,7 +3,6 @@ import type { ActiveData } from "../../shared/activeData";
 import type { InterpretResult } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults, querySchema, supportsPairHistory, type PairHistory, type Query, type QueryInput } from "../../shared/query";
-import { refusal } from "./interpretScope";
 import { words } from "./interpretSeries";
 
 const newPerformance = { kind: "performance", mode: "never_worked" } as const;
@@ -73,28 +72,28 @@ function groupRules(text: string): PairHistory | undefined {
       refinement(rest)?.[0].kind === "podcast") return [performed, noPodcast];
 }
 
+/** Only a complete reading answers here. The model reads everything else. */
 export function pairQuestion(question: string, data: ActiveData, current?: Query): InterpretResult | undefined {
   const text = words(question);
-  const clarify = () => refusal(question, "clarify");
   const named = (name: string) => {
     const rows = namedTalents(name, data);
     return rows.length === 1 ? rows[0].id : undefined;
   };
   const only = /^(?:doar|numai|only|just) (artiste|cantarete|femei|barbati|(?:female|male) (?:singers|artists))$/.exec(text);
   if (only && current) {
-    if (current.projectFacts) return clarify();
+    if (current.projectFacts) return;
     const { talentTypes, condition } = casting(only[1]);
-    if (!condition || (talentTypes && current.talentTypes.length && !current.talentTypes.includes("singer"))) return clarify();
+    if (!condition || (talentTypes && current.talentTypes.length && !current.talentTypes.includes("singer"))) return;
     const prior = current.condition;
     const keep = prior && "and" in prior ? prior.and : prior ? [prior] : [];
     const others = keep.filter((c) => !("field" in c && c.field === "gender"));
     const next = others.length ? { and: [...others, condition] } : condition;
     const parsed = querySchema.safeParse({ ...current, talentTypes: talentTypes ?? current.talentTypes, condition: next });
-    return parsed.success ? answer(parsed.data) : clarify();
+    return parsed.success ? answer(parsed.data) : undefined;
   }
   const change = refinement(text);
   if (change && current) {
-    if (!supportsPairHistory(current)) return clarify();
+    if (!supportsPairHistory(current)) return;
     const keep = current.pairHistory?.filter((r) => r.kind !== change[0].kind) ?? [];
     return answer({ ...current, pairHistory: [...keep, ...change] });
   }
@@ -102,7 +101,7 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
   const crew = /^(cine a produs (?:muzica|piese) pentru|who (?:has )?produced (?:music|songs) for|cine a regizat videoclipuri pentru|who directed music videos for) (.+?)(?: (fara sa cante (?:alaturi de|cu) (?:ea|el)|without (?:ever )?singing (?:alongside|with) (?:her|him|them)))?$/.exec(text);
   if (crew) {
     const id = named(crew[2]);
-    if (!id) return clarify();
+    if (!id) return;
     const credit = musicHistory(id, /regizat|directed/.test(crew[1]) ? "director" : "producer");
     return answer({ intent: "facts", condition: crew[3] ? { and: [credit, musicHistory(id, "performer", true)] } : credit });
   }
@@ -110,7 +109,7 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
   const first = firstSong(text);
   if (first) {
     const anchorId = named(first.name);
-    if (!anchorId) return clarify();
+    if (!anchorId) return;
     return answer({ ...casting(first.profile), anchorType: "talent", anchorId, projectType: "song", pairHistory: [newPerformance] });
   }
 
@@ -123,17 +122,17 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     const reference = name ?? (subject.condition && forTalent?.[1]);
     if (reference) {
       const anchorId = named(reference);
-      if (!anchorId) return clarify();
+      if (!anchorId) return;
       return answer({ ...subject, anchorType: "talent", anchorId,
         ...(name && { projectType: "song", pairHistory: [newPerformance] }) });
     }
-    if (/\b(?:nu a|n a|never|hasn t)\b/.test(partner[2]) && /\b(?:piesa|melodie|song|track|cantat|sung)\b/.test(partner[2])) return clarify();
+    if (/\b(?:nu a|n a|never|hasn t)\b/.test(partner[2]) && /\b(?:piesa|melodie|song|track|cantat|sung)\b/.test(partner[2])) return;
   }
 
   const absent = /^(?:cine (?:nu a|n a) (?:mai )?cantat (?:niciodata )?(?:cu|alaturi de)|who has never (?:sung|recorded a song) with) (.+)$/.exec(text);
   if (absent) {
     const id = named(absent[1]);
-    return id ? answer({ intent: "facts", condition: musicHistory(id, "performer", true) }) : clarify();
+    return id ? answer({ intent: "facts", condition: musicHistory(id, "performer", true) }) : undefined;
   }
 
   const team = /^(?:(?:un|a) )?(duo|trio) (.+)$/.exec(brief);
@@ -141,7 +140,7 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     const groupSize = team[1] === "trio" ? 3 : 2;
     const pairHistory = groupRules(team[2]);
     if (pairHistory) return answer({ resultType: "groups", groupSize, pairHistory });
-    if (sharedPerformance.test(team[2])) return clarify();
+    if (sharedPerformance.test(team[2])) return;
     // Only take a bare casting request. Two fixed names or a format
     // description still need the creative brief and placement logic.
     const withName = /^(?:cu|with) (.+)$/.exec(team[2]);
@@ -156,7 +155,7 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
       ...casting(group[2]),
       groupSize: /^(?:trei|three|3)$/.test(group[1]) ? 3 : 2, pairHistory: rules,
     });
-    if (group[3] && sharedPerformance.test(group[3])) return clarify();
+    if (group[3] && sharedPerformance.test(group[3])) return;
   }
 
   const fresh = /^(?:o (?:colaborare muzicala noua|noua colaborare muzicala)|a new (?:music|musical) collaboration)\b/.exec(brief);
@@ -166,10 +165,10 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     const withTalent = /^(?:cu|with) (.+)$/.exec(rest);
     if (withTalent) {
       const anchorId = named(withTalent[1]);
-      if (!anchorId) return clarify();
+      if (!anchorId) return;
       return answer({ anchorType: "talent", anchorId, projectType: "song", talentTypes: ["singer"], pairHistory: [newPerformance] });
     }
-    if (rest && !together) return clarify();
+    if (rest && !together) return;
     return answer({ talentTypes: ["singer"], projectType: "song", pairHistory: together ? [newPerformance, entertainment] : [newPerformance] });
   }
 
@@ -179,6 +178,4 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
   if (/^(?:o artista|o cantareata|a (?:female|male) (?:artist|singer))$/.test(brief) && text !== brief) {
     return answer({ ...casting(brief), resultType: "people" });
   }
-  // Pause if a more complex brief would silently lose its casting criterion.
-  if (/\b(?:(?:o|ce|care) (?:artista|cantareata)|doua artiste|trei artiste|(?:female|male) (?:singers?|artists?))\b/.test(brief)) return clarify();
 }

@@ -1,14 +1,13 @@
 import { filmProblem } from "./interpretFilm";
-import { numberedEpisode } from "./interpretEpisodes";
-import { groupCountProblems } from "./interpretGroups";
+import { hasAskedNumber, numberedEpisode } from "./interpretEpisodes";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretResult } from "../../shared/api";
-import { leaves, queryConditions, type Condition } from "../../shared/condition";
+import { leaves, queryConditions, type Condition, type HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults, type Query } from "../../shared/query";
 import { hasWords, plain, wordPattern } from "./interpretEvidence";
 import { mentionedTalents, refusal } from "./interpretScope";
 
-function titles(title: string, type: string) {
+export function titles(title: string, type: string) {
   const full = plain(title);
   if (type === "music_video" || type === "song") return [full, full.split(" · ").at(-1)!];
   if (type === "video_series") return [full, full.split(/ \(| cu | podcast$/)[0]];
@@ -129,8 +128,11 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
   if (q.unverified.length) return [];
   const text = plain(question);
   const conditions = queryConditions(q).flatMap(leaves);
-  const histories = conditions.flatMap((c) => "history" in c ? [c.history] : []);
-  const problems = groupCountProblems(text, q, previous);
+  // A fact request carries the same dates and Project as a history condition.
+  const { from, to, projectId } = q.projectFacts ?? {};
+  const histories: HistoryFilter[] = [...conditions.flatMap((c) => "history" in c ? [c.history] : []),
+    ...(q.projectFacts ? [{ from, to, projectId }] : [])];
+  const problems: string[] = [];
   // An explicitly fixed Talent takes a place outside the partner pools.
   // Placing that Talent in a position would let them satisfy other rules.
   const fixed = /\b(?:trio|duo|duet|pereche|pair) (?:cu|with) (.+)/.exec(text);
@@ -184,6 +186,11 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
       const episode = numberedEpisode(question, data);
       if (episode) {
         if (!ids.includes(episode.id)) problems.push(`project: use the numbered episode ${episode.id}`);
+        continue;
+      }
+      // The number is in the question but its series was not resolved: the model may, never with another number.
+      if (episode === null && ids.length && !ids.some((id) => hasAskedNumber(question, data.projects.find((p) => p.id === id)))) {
+        problems.push("project: use the id of the episode with the requested number, or copy the words into unverified");
         continue;
       }
     }

@@ -198,8 +198,13 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
     );
   }
 
-  /** The one function every job uses. Returns what the schema of the job accepts, or throws an AiError. */
-  async function callModel<T>(request: { job: Job; system: string; user: string; schema: z.ZodType<T> }): Promise<T> {
+  /**
+   * The one function every job uses. Returns what the schema of the job accepts, or throws an AiError.
+   * `sameRequest` compares the rejected text with its valid correction: a correction may not turn into another request.
+   */
+  async function callModel<T>(request: {
+    job: Job; system: string; user: string; schema: z.ZodType<T>; sameRequest?: (rejected: string, corrected: string) => boolean;
+  }): Promise<T> {
     const started = performance.now();
     let target: Target | null = null;
     let outcome = "ok";
@@ -208,15 +213,20 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
       const settings = readSettings(deps.env, providers.get());
       target = targetOf(request.job, settings);
       let user = request.user;
+      let rejected: string | undefined;
       for (let attempt = 1; ; attempt++) {
         const text = await chat(target, request.system, user, TEMPERATURE[request.job], settings.AI_TIMEOUT_MS, request.job);
         const answer = readAnswer(text, request.schema);
+        if (answer.ok && rejected !== undefined && request.sameRequest?.(rejected, text) === false) {
+          throw new AiError("ai_invalid_output", "The model's correction changed the request");
+        }
         if (answer.ok) return answer.data;
         if (request.job === "pitch") validation += ` attempt${attempt}=${answer.rules.join(",")}`;
         if (attempt === 2) {
           throw new AiError("ai_invalid_output", `The model's answer failed validation twice:\n${answer.problems}`);
         }
         // Step 5: once more, with what was wrong.
+        rejected = text;
         user = `${request.user}\n\nYour previous answer was rejected. Correct these errors and answer again with one JSON object only:\n${answer.problems}`;
       }
     } catch (error) {

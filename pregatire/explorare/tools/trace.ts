@@ -76,10 +76,9 @@ function preModelRoute(question: string, data: ActiveData, current: Query | unde
   if (cur && excludeFromSearch(q, data, cur)) return "excludeFromSearch";
   if (pairQuestion(q, data, cur)) return "pairQuestion";
   if (projectFactQuestion(q, data, cur?.projectFacts)) return "projectFactQuestion";
-  if (cur?.projectFacts && /^(?:doar|numai|fara|dintre|only|just|without|among)\b/.test(q.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())) return "projectFacts follow-up -> refusal(clarify)";
   if (outsideScope(q)) return "outsideScope";
   if (namedPlacement(q, data)) return "namedPlacement";
-  if (episodeQuestion(q, data, !!cur)) return "episodeQuestion";
+  if (episodeQuestion(q, data)) return "episodeQuestion";
   if (unsupportedRequest(q, data)) return "unsupportedRequest";
   if (!cur && missingNibiruCampaign(q, data, date) && standaloneCampaign(q)) return "missingNibiruCampaign+standalone";
   return null;
@@ -150,13 +149,15 @@ async function main() {
         out.ms = Math.round(performance.now() - t);
         out.modelCalls = raw.map((r) => ({ ms: r.ms, status: r.status, output: r.text.slice(0, 1500) }));
         out.warnings = answer.warnings;
+        if (answer.notApplied?.length) out.notApplied = answer.notApplied;
         const refused = answer.warnings.some((w) => w.code === "out_of_scope");
         if (model && refused) {
-          const m = model as { outOfScope?: boolean; query: Query; refinement?: boolean };
-          out.refusedBy = m.outOfScope ? "model outOfScope / schema transform" :
+          const m = model as { outOfScope?: boolean; reason?: string; query: Query; refinement?: boolean };
+          out.refusedBy = m.outOfScope ? `model outOfScope${m.reason ? ` (${m.reason})` : ""} / schema transform` :
             sameEpisodeLimit(question, m.query, data) ? "sameEpisodeLimit" :
             checkScope(question, m.query, data, m.refinement ? current : undefined) ? "checkScope" : "after-model (ideas+unknownNames or other)";
         }
+        if (!model && raw.length > 1) out.refusedBy = "două răspunsuri greșite sau retry care schimbă cererea -> clarify";
         out.query = flag("--full") ? answer.query : currentSearchFields(answer.query);
         if (!refused && !answer.warnings.some((w) => w.code === "unknown_start" && !answer.query.unverified.length)) {
           const res = answerQuery(answer.query, { data, dataVersion }, date);

@@ -16,7 +16,7 @@ export function individualCasting(question: string, fields: QueryInput) {
   if (/\b(?:two|three|doi|doua|trei|2|3) (?:people|singers|guests|persoane|oameni|interpreti|invitati)\b/.test(text)) return false;
   if (fields.resultType === "groups" && !fields.talentTypes?.length) return false;
   return fields.intent === "rank" || !!fields.talentTypes?.length || !!fields.condition ||
-    /\b(?:recommend|recomanda|recomanzi|find|gaseste|who|cine)\b/.test(text);
+    /\b(?:recommend|recomanda|recomanzi|find|gaseste|who|cine|cineva|someone|somebody)\b/.test(text);
 }
 
 /** Removing a blocked test must also remove empty groups and their negations.

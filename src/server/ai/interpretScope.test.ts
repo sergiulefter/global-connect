@@ -75,7 +75,7 @@ it("normalizes a single casting criterion, preserving facts", async () => {
 });
 
 it("leaves an unspecified new format to the Engine and rejects a stale Talent on a new question", async () => {
-  const idea = { anchorType: "talent", anchorId: "tal_inna", resultType: "ideas", projectType: "film" };
+  const idea = { anchorType: "talent", anchorId: "tal_inna", resultType: "ideas" };
   const model = fakeModel(idea, { ...idea, mode: "new" });
   const reply = await interpret("Ce proiect nou am putea face cu INNA?", data, today, model.callModel);
   expect(reply.query.projectType).toBeNull();
@@ -85,8 +85,9 @@ it("leaves an unspecified new format to the Engine and rejects a stale Talent on
 });
 
 it("passes on the reason the model gives for a refusal", async () => {
+  const current = fillQueryDefaults({ anchorType: "talent", anchorId: "tal_delia", additionalTalentIds: ["tal_the_motans"], resultType: "ideas" });
   for (const reason of ["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief"] as const) {
-    const answer = await interpret("Altceva decât atât", data, today, fakeModel({ outOfScope: reason }).callModel);
+    const answer = await interpret("Altceva decât atât", data, today, fakeModel({ outOfScope: reason }).callModel, undefined, current);
     expect(interpretAnswerSchema.parse(answer)).toMatchObject({
       warnings: [{ code: "out_of_scope", params: { reason } }], notApplied: [], nearest: [],
     });

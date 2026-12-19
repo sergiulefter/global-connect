@@ -256,7 +256,8 @@ the current Query with the next question. The model writes `mode`:
     pentru Delia și The Motans pe TikTok" is `new`.
   When a refine changes the Anchor, `roleSlots` clears and `resultType`
   and `goal` return to their defaults unless the model wrote them
-  (`query-spec.md` rule 9).
+  (`query-spec.md` rule 9). An idea or a placement with another cast keeps
+  its `resultType`.
 
 The result is validated like any Query. The Filter Chips show the new
 Query; a filter changed by hand is part of the current search of the next
@@ -565,9 +566,9 @@ the corresponding list filter when it has no other value. Group size alone
 does not limit the number of groups. A separate number of options still
 sets the limit. No normalization of complex conditions or manual Queries.
 
-Reject a format invented by Interpret on an idea without a requested type
-by clearing it before ranking. Reject a model-selected Talent when the
-name was not supplied by the user or inherited from a refinement.
+Interpret writes the type of an idea only when the question asks for one.
+Reject a model-selected Talent when the name was not supplied by the user
+or inherited from a refinement.
 
 ### Role-specific collaborations
 

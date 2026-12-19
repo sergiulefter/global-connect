@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { runEngine } from "../../engine/engine";
 import { fillQueryDefaults } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
@@ -11,23 +10,11 @@ const rule = { operator: "at_least", count: 1, condition: { field: "skillIds", v
 const guests = { resultType: "groups", anchorType: "project", anchorId: "prj_testul_poligraf", roles: ["guest"] } as const;
 const current = fillQueryDefaults({ ...guests, roles: ["guest"], groupConditions: [rule] });
 
-it.each(["Caut doi invitați noi pentru Testul Poligraf. Unul să improvizeze bine.",
-  "Caut doi invitati pentru Testul Poligraf. Cel putin unul sa improvizeze bine.",
-  "Find two new Testul Poligraf guests. At least one must be good at improvisation.",
-  "I want two guests. One must improvise."])("retries a common skill filter for %s", async (text) => {
-  const model = fakeModel({ ...guests, skillIds: ["skl_improvisation"] }, { ...guests, groupConditions: [rule] });
-  const result = await interpret(text, data, date, model.callModel);
-  expect(model.sent[1].user).toContain("groupConditions");
-  expect(result.query).toEqual(current);
-  expect(runEngine(result.query, data, date).opportunities).toHaveLength(10);
-});
-
-it("checks exact counts and rejects repeating the condition on everyone", () => {
-  const schema = interpretedSchema(data, "Find a trio. Exactly two must improvise.");
-  const answer = { resultType: "groups", groupSize: 3, groupConditions: [{ ...rule, operator: "exactly", count: 2 }] };
-  expect(schema.safeParse(answer).success).toBe(true);
-  expect(schema.safeParse({ ...answer, groupConditions: [rule] }).success).toBe(false);
-  expect(schema.safeParse({ ...answer, skillIds: ["skl_improvisation"] }).success).toBe(false);
+it("keeps the reading of the model when its member count differs from the question", async () => {
+  const model = fakeModel({ ...guests, skillIds: ["skl_improvisation"] });
+  const { query } = await interpret("Caut doi invitați noi pentru Testul Poligraf. Unul să improvizeze bine.", data, date, model.callModel);
+  expect(model.sent).toHaveLength(1);
+  expect(query.skillIds).toEqual(["skl_improvisation"]);
 });
 
 it("keeps unchanged rules, supports a replacement and clears group requirements on a mode change", () => {
@@ -69,16 +56,4 @@ it("counts actual external status and preserves explicit division requests", () 
   }
   expect(interpretedSchema(data, "A trio with exactly one from the external division.").parse(members).query.groupConditions)
     .toEqual(members.groupConditions);
-});
-
-it("checks multiple counts without confusing the number of people with the number of credits", () => {
-  const schema = interpretedSchema(data, "Find a trio. Exactly two on TikTok, at most one with at least two credits.");
-  const counted = [
-    { operator: "exactly", count: 2, condition: { field: "platforms", value: "tiktok" } },
-    { operator: "at_most", count: 1, condition: { history: { min: 2 } } },
-  ];
-  const parse = (groupConditions: typeof counted) => schema.safeParse({ resultType: "groups", groupSize: 3, groupConditions });
-  expect(parse(counted).success).toBe(true);
-  expect(parse(counted.slice(0, 1)).success).toBe(false);
-  expect(parse([{ ...counted[0], count: 1 }, counted[1]]).success).toBe(false);
 });

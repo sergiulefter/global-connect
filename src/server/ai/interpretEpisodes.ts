@@ -11,6 +11,14 @@ import { refusal } from "./interpretScope";
 // Read catalogue titles, never numbers inside an id, a date or a guest's name.
 const number = /(?:\b(?:(?:s|season |sezonul )(\d+)\s*)?(?:episod(?:ul|ului|e)?|ep)\s*(?:nr |number )?#?\s*|#\s*)(\d+)\b/;
 
+/** The number an episode title or a question gives, when it gives one. */
+const episodeNumber = (text: string) => number.exec(words(text))?.[2];
+
+/** Whether a Project is an episode with the number the question asks for. */
+export function hasAskedNumber(question: string, project: { type: string; title: string } | undefined) {
+  return project?.type === "episode" && episodeNumber(project.title) === episodeNumber(question);
+}
+
 export function numberedEpisode(question: string, data: ActiveData) {
   const text = words(question);
   const marker = number.exec(text);
@@ -46,7 +54,7 @@ function facts(condition: Condition): InterpretResult {
 
 // Only resolve an explicitly requested compilation with one exact series
 // reference. Never use a compilation as a substitute for an episode.
-function compilationQuestion(text: string, data: ActiveData, question: string) {
+function compilationQuestion(text: string, data: ActiveData) {
   const request = /^(?:cine (?:apare|a aparut|a fost) in|who (?:appears|appeared|was) in) (?:the )?(?:compilatia |compilation )?(.+)$/.exec(text);
   if (!request) return;
   const title = request[1].replace(/^best of(?: ul)? (?:din |de la |of )?/, "").replace(/ best of$/, "");
@@ -54,7 +62,7 @@ function compilationQuestion(text: string, data: ActiveData, question: string) {
   const series = seriesIn(title, data).filter((s) => s.alias === title);
   if (series.length !== 1) return;
   const records = data.projects.filter((p) => p.parentId === series[0].id && isCompilation(p));
-  if (records.length !== 1) return refusal(question, "clarify");
+  if (records.length !== 1) return;
   return facts({ history: { projectId: records[0].id, scope: "self" } });
 }
 
@@ -74,11 +82,11 @@ function sharedEpisode(text: string, data: ActiveData, question: string) {
   return facts({ history });
 }
 
-export function episodeQuestion(question: string, data: ActiveData, hasContext = false): InterpretResult | undefined {
+export function episodeQuestion(question: string, data: ActiveData): InterpretResult | undefined {
   const text = words(question);
   const episode = numberedEpisode(question, data);
-  if (episode === null && /^(?:cine|who)\b/.test(text)) {
-    if (hasContext && !seriesIn(text, data).length) return;
+  // A known series without exactly one such episode. Any other unresolved number goes to the model.
+  if (episode === null && /^(?:cine|who)\b/.test(text) && seriesIn(text, data).length === 1) {
     return refusal(question, "clarify");
   }
   if (episode) {
@@ -90,5 +98,5 @@ export function episodeQuestion(question: string, data: ActiveData, hasContext =
       return facts({ history: { projectId: episode.id } });
     }
   }
-  return compilationQuestion(text, data, question) ?? twoShows(text, data, question) ?? sharedEpisode(text, data, question);
+  return compilationQuestion(text, data) ?? twoShows(text, data, question) ?? sharedEpisode(text, data, question);
 }

@@ -4,7 +4,6 @@ import { interpretAnswerSchema } from "../../shared/api";
 import { readSeedFiles } from "../db/seedFiles";
 import { interpret, interpretedSchema } from "./interpret";
 import { fakeModel } from "./fakeModel";
-import { AiError } from "./modelClient";
 
 // Interpret without the network: the model is a list of answers. The real
 // model is tried by hand, with the questions of ai.md and test-set.md.
@@ -112,11 +111,9 @@ describe("Interpret: an answer that is not a valid Query goes back to the model 
     expect(await retried({ answer: ["tal_antonia", "tal_smiley"] })).toContain("answer");
   });
 
-  it("a second bad answer is ai_invalid_output", async () => {
+  it("a second bad answer asks for a clarification", async () => {
     const model = modelSaying({ anchorId: "tal_none" }, { anchorId: "tal_none" });
-    const error = await model.ask("Who?").catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(AiError);
-    expect((error as AiError).code).toBe("ai_invalid_output");
+    expect((await model.ask("Who?")).warnings).toEqual([{ code: "out_of_scope", params: { reason: "clarify" } }]);
     expect(model.sent).toHaveLength(2);
   });
 });

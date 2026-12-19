@@ -21,7 +21,7 @@ describe("the Interpret prompt: what it contains", () => {
       ...["anchorType", "anchorId", "resultType", "groupSize", "simultaneous", "positions", "groupConditions", "at_least", "at_most", "exactly", "periodStart", "periodEnd", "goal", "collaboration"],
       ...["differentDivisions", "includeExternal", "talentTypes", "divisionIds", "genreIds", "audienceSegmentIds"],
       ...["skillIds", "roles", "platforms", "energyLevels", "communicationStyles", "projectType", "budget"],
-      ...["additionalTalentIds", "excludeTalentIds", "limit", "unknownNames"],
+      ...["additionalTalentIds", "excludeTalentIds", "excludeGenreIds", "limit", "unknownNames", "notApplied", "projectFacts"],
     ];
     for (const field of fields) expect(INTERPRET_INSTRUCTIONS).toContain(field);
     const lists = [e.talentTypeSchema, e.projectTypeSchema, e.roleSchema, e.platformSchema, e.energyLevelSchema, e.communicationStyleSchema];
@@ -65,6 +65,14 @@ describe("the Interpret prompt: what it contains", () => {
     expect(system).toContain("# Today\n2026-12-13");
     expect(system).toContain("next month | 2027-01-01 | 2027-01-31");
     expect(system).toContain("next 2 months | 2026-12-13 | 2027-02-13");
+    expect(system).toContain("February | 2027-02-01 | 2027-02-28 | 2026-02-01 | 2026-02-28");
+    expect(system).toContain("December | 2026-12-01 | 2026-12-31 | 2026-12-01 | 2026-12-31");
+  });
+
+  it("every reason the model may give for a refusal", () => {
+    for (const reason of ["price", "plan", "popularity", "chat", "campaign_brief", "selection", "idea_request"]) {
+      expect(INTERPRET_INSTRUCTIONS).toContain(`"${reason}"`);
+    }
   });
 
   it("only ids, names and Project types go to the model: no Fee, no bio", () => {

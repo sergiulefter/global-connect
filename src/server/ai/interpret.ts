@@ -1,6 +1,7 @@
+import { isDeepStrictEqual } from "node:util";
 import { filmCriteria } from "./interpretFilm";
 import { excludeFromSearch } from "./interpretExclusions";
-import { talentMentions } from "./interpretNames";
+import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { projectFactQuestion } from "./interpretProjectFacts";
 import { splitPreference } from "./interpretPreference";
@@ -9,8 +10,13 @@ import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
 import { queryConditions, leaves, type Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
-import { scopeReasonSchema, type InterpretResult, type ScopeReason } from "../../shared/api";
-import { type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, queryInputSchema, querySchema, type Query } from "../../shared/query";
+import { mergeConstraints } from "../../shared/pitchConstraints";
+import { NOT_APPLIED_MAX, scopeReasonSchema, type InterpretResult, type ScopeReason } from "../../shared/api";
+import { idSchema } from "../../shared/enums";
+import {
+  type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields,
+  queryInputSchema, querySchema, type Query,
+} from "../../shared/query";
 import { historicalCredits, historyProblems, performancePartner } from "./interpretCredits";
 import { individualCasting, narrowHistory, newExperienceQuestion, programmeRoster, separateHistory, skillQuestion, widensSubset } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
@@ -19,9 +25,10 @@ import {
 } from "./interpretEvidence";
 import { checkScope, historyIdentityProblems, namedPlacement, normalizeCasting, projectParticipation, outsideScope, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
-import { constraintProblems, sameEpisodeLimit, unsupportedRequest } from "./interpretSafeguards";
+import { constraintProblems, sameEpisodeLimit, titles, unsupportedRequest } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
-import type { callModel } from "./modelClient";
+import { AiError, type callModel } from "./modelClient";
+import { jsonTextOf } from "./modelOutput";
 
 // Job 1, Interpret (docs/01-architecture/ai.md): a question in, one Query
 // out. The model only fills in fields; whether they make a Query is decided
@@ -30,22 +37,38 @@ import type { callModel } from "./modelClient";
 /** The reasons the model may give for a question it cannot turn into a Query. The server finds the others. */
 const modelReasonSchema = scopeReasonSchema.extract(["selection", "idea_request", "price", "plan", "popularity", "chat", "campaign_brief"]);
 
+/** A fact request as the model writes it. `factRequest` settles the combinations its kind does not take. */
+const modelFactsSchema = projectFactFields.extend({
+  kind: projectFactFields.shape.kind.optional(),
+  guestOnly: z.boolean().optional(),
+  castOnly: z.boolean().optional(),
+});
+
 /**
- * What the model may write: any subset of the Query fields, the names it
- * could not match, the one of them the question starts from, and, with a
- * current search, whether the question refines it.
+ * What the model may write: any subset of the Query fields, the Genres to
+ * exclude, the words no field can express, the names it could not match,
+ * the one of them the question starts from, and, with a current search,
+ * whether the question refines it.
  */
-const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, projectFacts: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
+const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
   // The model sometimes writes this shorthand instead of a negated criterion.
   // Never let it through to the Query or infer a type exclusion from a credit.
   excludeTalentTypes: z.tuple([z.literal("producer")]).optional(),
+  projectFacts: modelFactsSchema.optional(),
+  excludeGenreIds: z.array(idSchema).optional(),
+  notApplied: z.array(z.string().trim().min(1)).optional(),
   outOfScope: z.union([z.boolean(), modelReasonSchema]).optional(),
   unknownNames: z.array(z.string().trim().min(1)).optional(),
   unknownStart: z.string().trim().min(1).optional(),
   mode: z.enum(["new", "refine"]).optional(),
 });
 
-export type Interpreted = { refinement?: boolean; outOfScope?: boolean; reason?: ScopeReason; query: Query; unknownNames: string[]; unknownStart: string | null };
+export type Interpreted = {
+  refinement?: boolean; outOfScope?: boolean; reason?: ScopeReason; query: Query; unknownNames: string[]; unknownStart: string | null;
+  /** The Anchor that stood in for `unknownStart` became a filter. */
+  standIn?: boolean;
+  notApplied?: string[];
+};
 
 /** A request Interpret refuses before any model call: a current search that names a removed record. */
 export class InterpretRefusal extends Error {
@@ -61,6 +84,88 @@ function withoutRepeatedAnchor(fields: QueryFields): QueryFields {
   return fields;
 }
 
+/** query-spec.md rule 3: groups cannot start from a Genre or a Segment, so that Anchor becomes the matching filter. */
+function groupsWithoutAnchor(asked: QueryFields, goal: QueryFields["goal"]): boolean {
+  const { anchorType, anchorId } = asked;
+  if (asked.resultType !== "groups" || !anchorId || (anchorType !== "genre" && anchorType !== "segment")) return false;
+  const key = anchorType === "genre" ? "genreIds" : "audienceSegmentIds";
+  Object.assign(asked, { [key]: [...new Set([...(asked[key] ?? []), anchorId])], anchorType: null, anchorId: null, goal });
+  return true;
+}
+
+/** Excluded Genres join the conditions already there, each as its own negated test. */
+function withoutGenres(condition: Condition | null, genreIds: string[]): Condition {
+  const excluded = [...new Set(genreIds)].map((value): Condition => ({ not: { field: "genreIds", value } }));
+  const kept = condition === null ? [] : "and" in condition ? condition.and : [condition];
+  const all = [...kept, ...excluded.filter((c) => !kept.some((k) => isDeepStrictEqual(k, c)))];
+  return all.length === 1 ? all[0] : { and: all };
+}
+
+/** `relationship` takes two Talents and no date or Project; with one of those the question is about their Projects. */
+function factRequest(written: z.infer<typeof modelFactsSchema>, data: ActiveData): ProjectFactRequest {
+  const { guestOnly, castOnly, ...rest } = written;
+  let kind = written.kind ?? (written.withTalentId ? "relationship" : "projects");
+  if (kind === "relationship" && (!rest.withTalentId || rest.projectId || rest.from || rest.to)) kind = "projects";
+  const series = data.projects.some((p) => p.id === rest.projectId && p.type === "video_series");
+  if (kind === "projects" && (guestOnly || series)) kind = "episodes";
+  return { ...rest, kind, ...(guestOnly && kind === "episodes" && { guestOnly: true as const }),
+    ...(castOnly && kind === "films" && { castOnly: true as const }) };
+}
+
+/** Both Talents of a fact request come from the question, and no Talent named there is left out. */
+function factProblems(question: string, facts: ProjectFactRequest, data: ActiveData, current?: Query): string[] {
+  const asked = [facts.talentId, ...(facts.withTalentId ? [facts.withTalentId] : [])];
+  const known = talentReferences(question, data);
+  const before = current?.projectFacts;
+  for (const id of [before?.talentId, before?.withTalentId, current?.anchorType === "talent" ? current.anchorId : null]) {
+    if (id) known.add(id);
+  }
+  return [
+    ...asked.filter((id) => !known.has(id)).map((id) => `projectFacts: ${id} is not named in the question. Use the exact ids from the lists, or write the name in unknownNames.`),
+    ...[...talentMentions(question, data).ids].filter((id) => !asked.includes(id)).map((id) => `projectFacts: ${id} is named in the question and missing here`),
+  ];
+}
+
+/** What a fact request already says. Any other filter next to it fails the rules of the Query. */
+function factFields(fields: QueryFields, facts: ProjectFactRequest): QueryFields {
+  const { condition, ...others } = fields;
+  const rest = { ...others };
+  for (const key of ["anchorType", "anchorId", "additionalTalentIds", "resultType", "goal", "projectType", "limit", "groupSize"] as const) delete rest[key];
+  const repeated = !condition || leaves(condition).every((leaf) => "history" in leaf || leaf.field === "talentId");
+  return { ...rest, ...(!repeated && { condition }), intent: "facts", projectFacts: facts };
+}
+
+/**
+ * A correction may not become another request (ai.md, client step 5): it
+ * keeps the Talents and Projects the question names, and the mode.
+ */
+export function sameRequest(question: string, data: ActiveData) {
+  const text = plain(question);
+  const talents = talentReferences(question, data);
+  const read = (answer: string) => {
+    const json = jsonTextOf(answer) ?? "";
+    return { ids: new Set(json.match(/\b(?:tal|prj)_[a-z0-9_]+/g)), mode: /"mode"\s*:\s*"(new|refine)"/.exec(json)?.[1] };
+  };
+  const named = (id: string) => talents.has(id) ||
+    data.projects.some((p) => p.id === id && titles(p.title, p.type).some((title) => title.length >= 4 && hasWords(text, title)));
+  // "Episode 292 of X" may name the series first and its episode after the correction.
+  const parent = new Map(data.projects.map((p) => [p.id, p.parentId]));
+  return (rejected: string, corrected: string) => {
+    const [before, after] = [read(rejected), read(corrected)];
+    return [...before.ids].every((id) => after.ids.has(id) || !named(id) || [...after.ids].some((other) => parent.get(other) === id)) && (!before.mode || before.mode === after.mode);
+  };
+}
+
+const genderWords = /\b(?:artist[ae]|artistele|cantareat[ae]|cantarete(?:le)?|actrit[ae]|actritele|femei(?:e|le|a)?|fete(?:le)?|barbat(?:i|ii|ul)?|baieti(?:i)?|influencerit[ae]|prezentatoare(?:le)?|wom[ae]n|m[ae]n|females?|males?|girls?|boys?)\b/;
+
+/** The words of the question no field expresses, as the question has them. What pauses the search is in `unverified`. */
+function saidAndNotApplied(question: string, phrases: string[], unverified: string[]) {
+  const text = plain(question);
+  const kept = phrases.map((p) => p.replace(/[.?!,;]+$/, "")).filter((p) => p && hasWords(text, plain(p)) &&
+    !unverified.some((u) => hasWords(plain(u), plain(p))));
+  return [...new Set(kept)].slice(0, NOT_APPLIED_MAX);
+}
+
 /**
  * ai.md, refining: the changes the model wrote, on top of the current
  * search. A field written replaces the current one, a list the whole list.
@@ -73,7 +178,8 @@ function refined(current: Query, changes: QueryFields): QueryFields {
   const anchorId = changes.anchorId === undefined ? current.anchorId : changes.anchorId;
   if (anchorType !== current.anchorType || anchorId !== current.anchorId) {
     delete base.pairHistory;
-    delete base.resultType;
+    // Additional Talents with the new Anchor are another cast for the same idea or placement.
+    if (!changes.additionalTalentIds?.length || current.resultType === "people" || current.resultType === "groups") delete base.resultType;
     delete base.simultaneous;
     delete base.goal;
     delete base.roleSlots;
@@ -124,38 +230,63 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
   const text = plain(question);
   const partner = performancePartner(text, data);
   return modelOutputSchema.transform((output, ctx): Interpreted => {
-    const { outOfScope, excludeTalentTypes, unknownNames: reported = [], unknownStart, mode, ...fields } = output;
-    if (outOfScope || (mode !== "refine" && !reported.length && !unknownStart && !Object.keys(fields).length)) {
-      return { outOfScope: true, ...(typeof outOfScope === "string" && { reason: outOfScope }), query: pausedQuery(question), unknownNames: [], unknownStart: null };
+    const {
+      outOfScope, excludeTalentTypes, excludeGenreIds = [], notApplied = [], projectFacts, unknownNames: written = [], unknownStart, mode: writtenMode, ...rest
+    } = output;
+    // A name with a typing slip is not unknown when the answer already uses its Talent.
+    const used = [rest.anchorId, ...(rest.additionalTalentIds ?? []), ...(rest.excludeTalentIds ?? []), projectFacts?.talentId, projectFacts?.withTalentId,
+      ...(rest.condition ? leaves(rest.condition).map((leaf) => "history" in leaf ? leaf.history.withTalentId : leaf.value) : [])];
+    const reported = written.filter((name) => !used.some((id) => id && misspells(name, id, data)));
+    let fields: QueryFields = rest;
+    const refused = (reason?: ScopeReason): Interpreted => (
+      { outOfScope: true, ...(reason && { reason }), query: pausedQuery(question), unknownNames: [], unknownStart: null });
+    const empty = !reported.length && !unknownStart && !Object.keys(fields).length && !excludeGenreIds.length && !projectFacts;
+    if (outOfScope || (writtenMode !== "refine" && empty)) {
+      // Only an idea on screen has a box for its style.
+      if (outOfScope === "idea_request" && current?.resultType !== "ideas") return refused("clarify");
+      return refused(typeof outOfScope === "string" ? outOfScope : undefined);
     }
+    const subset = current?.intent === "facts" && !current.projectFacts && /^(?:doar dintre|din lista (?:asta|aceasta)|from (?:this|that) list|only among them|dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
+    const mode = subset ? "refine" : writtenMode;
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
-    if (current !== undefined && mode === undefined) {
+    if (current !== undefined && !current.projectFacts && mode === undefined) {
       problem("mode: the message gives a current search; write mode new or refine");
       return z.NEVER;
     }
+    // A list of Projects has no people to filter: a change to it is another fact request.
+    if (current?.projectFacts && mode === "refine" && !projectFacts) return refused("clarify");
+    // An idea on screen takes its style in its own box. The cast and the kind of project stay searches.
+    const styles = ["platforms", "energyLevels", "communicationStyles"];
+    if (current && fixedIdea(current) && mode === "refine" && !projectFacts && !excludeGenreIds.length && !reported.length &&
+        Object.keys(fields).every((key) => styles.includes(key))) return refused("idea_request");
+    if (projectFacts) fields = factFields(fields, factRequest(projectFacts, data));
+    const previous = mode === "refine" && !projectFacts ? current : undefined;
 
-    // A model guess must never introduce a personal attribute filter.
-    if (queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
-      .some((c) => leaves(c).some((leaf) => "field" in leaf && leaf.field === "gender"))) {
+    // A model guess must never introduce a personal attribute filter. The
+    // question asks for it in words, or the current search already has it.
+    const gendered = (c: Condition) => leaves(c).some((leaf) => "field" in leaf && leaf.field === "gender");
+    if (!genderWords.test(text) && !(previous?.condition && gendered(previous.condition)) && queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
+      .some(gendered)) {
       problem("gender: never infer a gender criterion");
       return z.NEVER;
     }
-    const subset = current?.intent === "facts" && /^(?:doar dintre|din lista (?:asta|aceasta)|from (?:this|that) list|only among them|dintre (?:ei|ele|acestia|acestea)|din acestia|among (?:them|those)|of (?:them|those)|out of (?:them|those))\b/.test(plain(question));
-    if (subset && mode !== "refine") {
-      problem("mode: a subset of the current results requires refine");
-      return z.NEVER;
-    }
-    const previous = mode === "refine" ? current : undefined;
-    if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") {
-      return { outOfScope: true, query: pausedQuery(question), unknownNames: [], unknownStart: null };
-    }
+    if ((fields.resultType === "projects" || fields.resultType === "ideas") && (fields.anchorType ?? previous?.anchorType) !== "talent") return refused();
     if (excludeTalentTypes) {
-      if (previous || !partner || !/\b(?:(?:exclude|excluding|without) producers|(?:fara|exclude) producatori(?:i)?)\b/.test(text)) {
+      if (!/\b(?:(?:exclude|excluding|without) producers|(?:fara|exclude) producatori(?:i)?)\b/.test(text)) {
         problem("excludeTalentTypes: use a negated talentTypes condition only for an explicitly excluded Talent type");
         return z.NEVER;
       }
       const excluded: Condition = { not: { field: "talentTypes", value: excludeTalentTypes[0] } };
-      fields.condition = fields.condition ? { and: [excluded, fields.condition] } : excluded;
+      const kept = fields.condition === undefined ? previous?.condition : fields.condition;
+      fields.condition = kept ? { and: [excluded, kept] } : excluded;
+    }
+    // One described person is a filter, not a position of a group.
+    if (fields.resultType === "people" && fields.positions?.length === 1) {
+      fields.condition = fields.condition ? { and: [fields.condition, fields.positions[0]] } : fields.positions[0];
+      delete fields.positions;
+    }
+    if (excludeGenreIds.length) {
+      fields.condition = withoutGenres(fields.condition === undefined ? previous?.condition ?? null : fields.condition, excludeGenreIds);
     }
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
@@ -198,8 +329,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (fields.condition) fields.condition = narrowHistory(question, previous.condition, fields.condition);
     }
     // The model cannot repeat a gender filter when adding another condition.
-    if (!subset && previous?.condition && fields.condition &&
-        leaves(previous.condition).some((c) => "field" in c && c.field === "gender")) {
+    if (!subset && previous?.condition && fields.condition && gendered(previous.condition) && !gendered(fields.condition)) {
       fields.condition = { and: [previous.condition, fields.condition] };
     }
     projectParticipation(question, fields, previous);
@@ -231,6 +361,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     if (paused.size && fields.condition === null && previous) asked.condition = previous.condition;
     applyIdeaBrief(question, asked, fields, previous);
+    const standIn = groupsWithoutAnchor(asked, fields.goal);
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
@@ -242,6 +373,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
+      ...(complete.data.projectFacts ? factProblems(question, complete.data.projectFacts, data, current) : []),
       ...constraintProblems(question, complete.data, data, previous),
       ...(!previous && !complete.data.unverified.length ? historyProblems(text, complete.data, partner) : []),
       ...historyIdentityProblems(question, complete.data, data, previous),
@@ -252,13 +384,19 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       problems.forEach(problem);
       return z.NEVER;
     }
+    // What became a direction for the Pitch of an idea is applied.
+    const lost = saidAndNotApplied(question, notApplied, complete.data.unverified)
+      .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length);
+    // The same search again is no answer to a question that asked for a change.
+    if (empty && !lost.length && previous && isDeepStrictEqual(complete.data, previous)) return refused("clarify");
     // A stand-in for an unknown historical subject must not survive when
     // the user removes that requirement from a paused ranking.
     if (unknownStart && missing.some((name) => plain(name) === plain(unknownStart))) {
       const query = { ...complete.data, anchorType: null, anchorId: null, goal: asked.goal ?? "balanced" as const };
-      return { query, unknownNames, unknownStart: null };
+      return { query, unknownNames, unknownStart: null, notApplied: lost };
     }
-    return { query: complete.data, unknownNames, unknownStart: unknownStart ?? null, ...(previous && { refinement: true }) };
+    return { query: complete.data, unknownNames, unknownStart: unknownStart ?? null, notApplied: lost,
+      ...(standIn && { standIn }), ...(previous && { refinement: true }) };
   });
 }
 
@@ -297,33 +435,36 @@ async function interpretCasting(
   if (pair) return pair;
   const history = projectFactQuestion(question, data, current?.projectFacts);
   if (history) return history;
-  if (current?.projectFacts) {
-    if (/^(?:doar|numai|fara|dintre|only|just|without|among)\b/.test(plain(question))) return refusal(question, "clarify");
-    current = undefined;
-  }
   const direct = outsideScope(question) ?? namedPlacement(question, data) ??
-    episodeQuestion(question, data, !!current) ?? unsupportedRequest(question, data);
+    episodeQuestion(question, data) ?? unsupportedRequest(question, data);
   if (direct) return direct;
   const missingCampaign = missingNibiruCampaign(question, data, today);
   if (!current && missingCampaign && standaloneCampaign(question)) {
     return { query: fillQueryDefaults({ intent: "facts", unverified: [question] }), warnings: [] };
   }
-  const { outOfScope, reason, refinement, query, unknownNames, unknownStart } = await call({
+  const read = await call({
     job: "interpret",
     system,
+    sameRequest: sameRequest(question, data),
     // Keep the preference in the cache key and in refinements. The model
     // sees only the fields it can write.
     user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
     schema: interpretedSchema(data, question, current, missingCampaign, today),
+  }).catch((error: unknown) => {
+    // Two answers that cannot be used mean the question was not understood.
+    if (error instanceof AiError && error.code === "ai_invalid_output") return null;
+    throw error;
   });
+  if (!read) return refusal(question, "clarify");
+  const { outOfScope, reason, refinement, query, unknownNames, unknownStart, standIn, notApplied } = read;
   if (outOfScope) return refusal(question, reason);
   if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
   const warnings: InterpretResult["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
-  if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null ? "unknown_start" : "stand_in", params: { name: unknownStart } });
-  return { query, warnings };
+  if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null && !standIn ? "unknown_start" : "stand_in", params: { name: unknownStart } });
+  return { query, warnings, ...(notApplied?.length && { notApplied }) };
 }
 
 type Lists = { data: ActiveData; dataVersion: number };
