@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { scopeReasonSchema } from "@/shared/api";
 import en from "../../messages/en.json";
 import ro from "../../messages/ro.json";
 import { formatMoney, formatReach } from "./format";
@@ -28,7 +29,7 @@ const ENUMS: Record<string, string[]> = {
   collaboration: ["never_worked", "worked_before", "any"],
 };
 const ERROR_CODES = ["invalid_request", "not_found", "already_decided", "proposal_stale", "ai_unreachable", "ai_invalid_output", "ai_timeout", "internal"];
-const WARNING_CODES = ["anchor_unavailable", "unknown_name"];
+const WARNING_CODES = ["anchor_unavailable", "unknown_name", "stand_in", "unknown_start", "out_of_scope", ...scopeReasonSchema.options];
 const RISK_CODES = ["over_budget", "brand_category_conflict", "reach_gap", "recent_collaboration"];
 const UNKNOWN_CODES = ["audience_missing", "fee_missing", "availability_not_checked"];
 const COMPONENTS = ["audience", "connection", "skills", "roles", "genre", "experience", "platform", "home"];

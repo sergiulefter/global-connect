@@ -12,10 +12,10 @@ import type { PitchState } from "@/components/CardDetail";
 import { useConversation } from "@/components/useConversation";
 import { followUp } from "@/components/followUp";
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
-import { PriorTurns, Question, Replies, TurnHeading, Welcome } from "@/components/Conversation";
+import { AskStatus, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
 import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
 import { Composer } from "@/components/Composer";
-import { queryProgress, searchProgress, type SearchProgress } from "@/components/search-progress";
+import { queryProgress, searchProgress } from "@/components/search-progress";
 import { seasonName } from "@/components/globe-map";
 import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
@@ -40,7 +40,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { describeQuery } from "@/i18n/describe";
 import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
-import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/shared/api";
+import { defaultQuery, type Answer, type Meta } from "@/shared/api";
 import { fillQueryDefaults, anchorTypeSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "@/app/api-client";
 import { useApp } from "@/app/providers";
@@ -78,12 +78,6 @@ const subscribeLg = (cb: () => void) => {
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
 };
-
-type AskWarning = InterpretAnswer["warnings"][number];
-type AskState =
-  | { status: "idle"; warnings: AskWarning[]; submitted?: Query }
-  | { status: "busy"; progress: SearchProgress }
-  | { status: "error"; code: string };
 
 export default function AskPage() {
   const { t, lang, setLang, provider, aiOn, setAiOn, query, savedQuery, setQuery: commitQuery, restored, recentQuestions, addRecentQuestion } = useApp();
@@ -452,8 +446,8 @@ export default function AskPage() {
     interpret(text, lang, query ?? undefined)
       .then((r) => {
         if (id !== questionId.current) return;
-        if (r.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !r.query.unverified.length))) {
-          setAsk({ status: "idle", warnings: r.warnings });
+        if (isRefusal(r)) {
+          setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest });
           return;
         }
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
@@ -626,23 +620,20 @@ export default function AskPage() {
       </>
     ) : null;
 
-  const askStatus =
-    ask.status === "error" ? (
-      <div className="mt-2">
-        <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
-      </div>
-    ) : ask.status === "idle" && ask.warnings.length > 0 ? (
-      <div className="mt-2 flex flex-col gap-1">
-        {ask.warnings.map((w) => (
-          <Notice key={`${w.code}|${w.params.name}`} kind="info">
-            {w.code === "out_of_scope"
-              ? <>{query && <span>{t("warnings.outOfScopePrevious")} </span>}
-                {t(w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope")}</>
-              : t(`warnings.${w.code}`, { name: w.params.name })}
-          </Notice>
-        ))}
-      </div>
-    ) : null;
+  const hasAskStatus = ask.status === "error" || (ask.status === "idle" && ask.warnings.length > 0);
+  const askStatus = hasAskStatus ? (
+    <AskStatus
+      ask={ask}
+      meta={meta}
+      names={names}
+      t={t}
+      onChooseNearest={(next) => {
+        chat.setDraft("");
+        setSeason(null);
+        setQuery(next, "", { idea: next.resultType === "ideas" });
+      }}
+    />
+  ) : null;
 
   const resume = exploring && !query && savedQuery && (
     <Button size="sm" onClick={() => {

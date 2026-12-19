@@ -1,14 +1,20 @@
 import { ArrowUpRight, AudioLines, CornerDownRight, Orbit, UsersRound, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Translate } from "@/app/providers";
-import type { Meta } from "@/shared/api";
+import type { MessageKey } from "@/i18n/messages";
+import type { Names } from "@/i18n/sentences";
+import type { InterpretAnswer, Meta } from "@/shared/api";
+import type { Query } from "@/shared/query";
 import { querySentence } from "@/i18n/describe";
 import { previewCount, type Turn } from "./conversation-state";
+import { Button } from "./Button";
+import { Notice } from "./Notice";
 import { RankedCards } from "./RankedCards";
 import { ResultToggle } from "./ResultToggle";
 import { FactList } from "./FactList";
 import { ProjectFactList } from "./ProjectFactList";
 import type { Labels } from "./condition-labels";
+import type { SearchProgress } from "./search-progress";
 
 export function Welcome({ t, aiOn, resume, fill, filters, meta }: {
   t: Translate; aiOn: boolean; resume: ReactNode; fill: (text: string) => void; filters: () => void; meta: Meta | null;
@@ -104,4 +110,70 @@ export function TurnHeading({ turn }: { turn: Turn }) {
   return <div className="mb-4">
     <Question text={turn.question} note={turn.note} />
   </div>;
+}
+
+export type AskWarning = InterpretAnswer["warnings"][number];
+export type AskState =
+  | { status: "idle"; warnings: AskWarning[]; nearest?: Query[]; submitted?: Query }
+  | { status: "busy"; progress: SearchProgress }
+  | { status: "error"; code: string };
+
+/** True when Interpret refused or could not start from an unknown name: keep current filters and skip search. */
+export function isRefusal(result: InterpretAnswer): boolean {
+  return result.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !result.query.unverified.length));
+}
+
+export function AskStatus({
+  ask,
+  meta,
+  names,
+  t,
+  onChooseNearest,
+}: {
+  ask: AskState;
+  meta: Meta | null;
+  names: Names | null;
+  t: Translate;
+  onChooseNearest: (query: Query) => void;
+}) {
+  if (ask.status === "error") {
+    return (
+      <div className="mt-2">
+        <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
+      </div>
+    );
+  }
+  if (ask.status !== "idle" || ask.warnings.length === 0) return null;
+  const nearest = ask.nearest ?? [];
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
+        {ask.warnings.map((w, i) => (
+          <Notice key={`${w.code}|${w.params.name ?? ("reason" in w.params ? w.params.reason : "")}|${i}`} kind="info">
+            {w.code === "out_of_scope"
+              ? t((w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope") as MessageKey)
+              : t(`warnings.${w.code}`, { name: w.params.name })}
+          </Notice>
+        ))}
+      </div>
+      {nearest.length > 0 && meta && names && (
+        <div className="flex flex-wrap gap-1.5">
+          {nearest.map((q, i) => {
+            const label = querySentence(q, names, meta, t);
+            return (
+              <Button
+                key={i}
+                variant="secondary"
+                size="sm"
+                className="h-auto min-h-11 py-1.5 text-left whitespace-normal lg:min-h-8"
+                onClick={() => onChooseNearest(q)}
+              >
+                {label}
+              </Button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
