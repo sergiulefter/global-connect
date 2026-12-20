@@ -96,7 +96,6 @@
   --header-height: 56px;
   --list-width: 380px;
   --panel-max: 576px;
-  --focus-width: 720px;
   --content-max: 1120px;
   --label-size: 13px;
   --globe-caption: 11px;
@@ -170,15 +169,36 @@
   border: 1px solid var(--color-line-strong);
 }
 
-/* The Ask conversation from 1024 px, between its two layouts. */
+/* The Ask conversation from 1024 px, between its two layouts. Full screen it
+   is twice as wide, so a card keeps its width in one column or two. */
 @utility chat-column {
-  --full-width: min(var(--focus-width), 100% - 2rem);
+  --column: calc(var(--thread) - 1rem);
   right: auto;
-  left: calc(1rem + var(--full-chat) * ((100% - var(--full-width)) / 2 - 1rem));
-  width: calc(var(--thread) - 1rem + var(--full-chat) * (var(--full-width) - var(--thread) + 1rem));
+  left: calc(1rem + var(--full-chat) * (50% - var(--column) - 1rem));
+  width: calc(var(--column) * (1 + var(--full-chat)));
   background-color: color-mix(in srgb,
-    color-mix(in srgb, var(--color-stage) 94%, transparent) clamp(0%, var(--full-chat) * 100%, 100%),
+    color-mix(in srgb, var(--color-stage) 92%, transparent) clamp(0%, var(--full-chat) * 100%, 100%),
     var(--color-glass));
+}
+
+/* The results of an answer. Two columns only in a wide list: the gap is what
+   the padding and the scrollbar take from one column. */
+@utility answer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.25rem;
+
+  [data-columns="2"] & {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(3rem + 12px);
+  }
+}
+
+/* Sentences keep the width of one column. */
+@utility answer-text {
+  [data-columns="2"] & {
+    max-width: calc(var(--column) - 3rem - 12px);
+  }
 }
 
 /* Keep the scrolling text hidden under the buttons, then reveal it through glass. */

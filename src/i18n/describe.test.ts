@@ -18,11 +18,11 @@ function run(input: Parameters<typeof fillQueryDefaults>[0], lang: "ro" | "en") 
 describe("describeQuery", () => {
   it("describes a Talent Anchor search with projectType and collaboration", () => {
     const ro = run({ anchorType: "talent", anchorId: "tal_inna", projectType: "song", collaboration: "never_worked" }, "ro");
-    expect(ro.text).toBe("Persoane pentru INNA, pentru o piesă, cu care nu a mai lucrat");
+    expect(ro.text).toBe("Parteneri pentru o piesă cu INNA, cu care nu a mai lucrat");
     expect([...ro.covered]).toEqual(expect.arrayContaining(["anchor", "resultType", "projectType", "collaboration"]));
 
     const en = run({ anchorType: "talent", anchorId: "tal_inna", projectType: "song", collaboration: "never_worked" }, "en");
-    expect(en.text).toBe("People for INNA, for a song, who have not worked together");
+    expect(en.text).toBe("Partners for a song with INNA, who have not worked together");
   });
 
   it("describes two-person relationship projectFacts", () => {

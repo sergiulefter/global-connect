@@ -33,8 +33,7 @@ it.each(["ro", "en"] as const)("labels confirmed, absent and unknown members and
   expect(editor).toContain(t("groupRules.exactly"));
   expect(editor).toContain(t("groupRules.addHistory"));
   const chip = chipsFor(query, meta, names, t).find((c) => c.field === "groupConditions");
-  expect(chip?.value).toContain(t("groupRules.at_least"));
-  expect(chip?.value).toContain(t("groupRules.at_most"));
+  expect(chip?.value).toBe("2");
   expect(resetField(query, "groupConditions")).toEqual({ ...query, groupConditions: [] });
 });
 
