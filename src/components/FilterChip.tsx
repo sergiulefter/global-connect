@@ -17,9 +17,10 @@ export function FilterChip({
   removeLabel: string;
 }) {
   return (
-    <span className="inline-flex min-h-11 max-w-64 shrink-0 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-xs whitespace-nowrap lg:min-h-7">
-      <span className="text-text-subtle">{label}</span>
-      <span title={value} className="truncate font-medium text-text">{value}</span>
+    <span className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-raised pr-1 pl-3 text-xs whitespace-nowrap lg:min-h-7">
+      {/* "Energie scăzută" already says "Energie". */}
+      {!value.toLowerCase().startsWith(label.toLowerCase()) && <span className="text-text-subtle">{label}</span>}
+      <span className="font-medium text-text">{value}</span>
       {onRemove ? (
         <button
           type="button"

@@ -79,7 +79,7 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
     }
     markers.push({
       ...point,
-      kind: "project", id: p.id, name: p.title, color: white, size: 3.6,
+      kind: "project", id: p.id, name: names.title(p.id).short, color: white, size: 3.6,
       type: names.enumLabel("projectType", p.type),
     });
     for (const id of p.talentIds) links.push([p.id, id]);

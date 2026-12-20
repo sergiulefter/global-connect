@@ -2,6 +2,7 @@ import { ArrowUpRight, AudioLines, CornerDownRight, Orbit, UsersRound, Waypoints
 import type { ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import type { MessageKey } from "@/i18n/messages";
+import { countOf } from "@/i18n/cardText";
 import type { Names } from "@/i18n/sentences";
 import type { InterpretAnswer, Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
@@ -20,7 +21,7 @@ export function Welcome({ t, aiOn, resume, fill, filters, meta }: {
   t: Translate; aiOn: boolean; resume: ReactNode; fill: (text: string) => void; filters: () => void; meta: Meta | null;
 }) {
   return (
-    <div className="my-auto py-6 md:px-3">
+    <div data-flow="" className="answer-text m-auto w-full py-6 md:px-3">
       <Orbit className="mb-6 size-10 text-text-muted" strokeWidth={1.3} aria-hidden />
       <h1 className="text-xl font-semibold text-balance lg:text-2xl">{t("ask.greeting")}</h1>
       <p className="mt-3 max-w-sm text-base text-pretty text-text-subtle">{t(aiOn ? "chat.intro" : "chat.manual")}</p>
@@ -42,7 +43,7 @@ export function Welcome({ t, aiOn, resume, fill, filters, meta }: {
 }
 
 export function Question({ text, note }: { text: string; note?: string }) {
-  return <div className="ml-auto w-fit max-w-[94%] rounded-panel bg-raised px-4 py-3 text-base whitespace-pre-wrap [overflow-wrap:anywhere]">
+  return <div data-flow="" className="ml-auto w-fit answer-text max-w-[94%] rounded-panel bg-raised px-4 py-3 text-base whitespace-pre-wrap [overflow-wrap:anywhere]">
     {text}
     {note && <p className="mt-1 text-xs text-text-subtle">{note}</p>}
   </div>;
@@ -70,12 +71,12 @@ export function PriorTurns({ turns, restore, expand, ...labels }: PriorProps) {
       const selection = row ? row.slice(1) : turn.picked;
       const n = turn.order.length;
       const heading = turn.paused ? t("history.paused") : querySentence(turn.query, names, meta, t);
-      const countText = turn.paused ? "" : t(n === 1 ? "chat.summaryOne" : "chat.summary", { n });
+      const countText = turn.paused || !n ? "" : t(n === 1 ? "chat.summaryOne" : "chat.summary", { n: countOf(n, names) });
       const display = { expanded: turn.expanded, change: (value: boolean) => expand(turn, value) };
       const data = turn.answer;
       return <li key={i} className="min-w-0 border-b border-line pb-4">
         <TurnHeading turn={turn} />
-        <p className="text-base font-medium">{heading}</p>
+        <p className="answer-text text-base font-medium">{heading}</p>
         {turn.notApplied && turn.notApplied.length > 0 && (
           <p className="mt-1 text-xs text-text-muted">{t("answer.notApplied", { text: names.list(turn.notApplied) })}</p>
         )}

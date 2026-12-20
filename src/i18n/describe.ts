@@ -30,7 +30,11 @@ function describeSimpleHistory(condition: Condition, names: Names, t: Translate)
   if (!("history" in condition)) return null;
   const h = condition.history;
   // Keep complex history filters with brand, withRoles, status, link or date range in the chip row.
-  if (h.brandId || h.withRoles?.length || h.status || h.link || h.from || h.to || h.types?.length) return null;
+  if (h.brandId || h.status || h.link || h.from || h.to || (h.types?.length ?? 0) > 1) return null;
+  const on = h.types?.length ? " " + t(`describe.on.${h.types[0]}`) : "";
+  // Interpret asks for both performing Roles on each side when the question says "sang with".
+  const singing = (roles?: readonly string[]) => roles?.length === 2 && roles.includes("lead") && roles.includes("featured");
+  if (h.withRoles?.length && !(singing(h.withRoles) && singing(h.roles))) return null;
   const min = h.min;
   const max = h.max;
   const countPart =
@@ -47,8 +51,8 @@ function describeSimpleHistory(condition: Condition, names: Names, t: Translate)
             : null;
   if (min !== undefined && max !== undefined && min !== max) return null;
 
-  if (h.projectId && !h.withTalentId) {
-    const project = names.project(h.projectId);
+  if (h.projectId && !h.withTalentId && !on) {
+    const project = names.title(h.projectId).short;
     if (max === 0 && !h.roles?.length) return t("describe.factsNotAtProject", { project });
     if (max === 0) return null;
     const base = h.roles?.length
@@ -57,14 +61,25 @@ function describeSimpleHistory(condition: Condition, names: Names, t: Translate)
     return countPart ? `${base} ${countPart}` : base;
   }
 
-  if (h.withTalentId && !h.projectId && !h.roles?.length) {
+  if (h.withTalentId && !h.projectId && (!h.roles?.length || singing(h.roles))) {
     const name = names.talent(h.withTalentId);
-    if (max === 0) return t("describe.factsNotWorkedWith", { name });
-    const base = t("describe.factsWorkedWith", { name });
+    if (max === 0) return h.roles?.length ? null : t("describe.factsNotWorkedWith", { name }) + on;
+    const base = t(h.roles?.length ? "describe.factsSangWith" : "describe.factsWorkedWith", { name }) + on;
     return countPart ? `${base} ${countPart}` : base;
   }
 
   return null;
+}
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "decembrie 2026" when the period is exactly one calendar month. */
+function wholeMonth(start: string, end: string, lang: Names["lang"]): string | null {
+  const [year, month] = start.split("-").map(Number);
+  const last = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+  if (!start.endsWith("-01") || end !== last) return null;
+  return new Intl.DateTimeFormat(lang === "ro" ? "ro-RO" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${start}T00:00:00Z`));
 }
 
 export function describeQuery(query: Query, names: Names, meta: Meta, t: Translate): DescribedQuery {
@@ -84,10 +99,12 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
         ? t("describe.factsTogether", { names: subjects })
         : t("describe.factsKindWith", { kind: t(`credits.${pf.kind}` as MessageKey), names: subjects }),
     ];
-    if (pf.projectId) parts.push(t("describe.factsAtProject", { project: names.project(pf.projectId) }));
+    if (pf.projectId) parts.push(t("describe.factsAtProject", { project: names.title(pf.projectId).short }));
     if (pf.castOnly) parts.push(t("describe.castOnly"));
     if (pf.guestOnly) parts.push(t("describe.guestsOnly"));
     if (pf.from && pf.to) parts.push(t("describe.period", { start: formatDate(pf.from, names.lang), end: formatDate(pf.to, names.lang) }));
+    else if (pf.from) parts.push(t("describe.since", { start: formatDate(pf.from, names.lang) }));
+    else if (pf.to) parts.push(t("describe.until", { end: formatDate(pf.to, names.lang) }));
     return { text: parts.join(", "), covered };
   }
 
@@ -107,11 +124,12 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
       head = historyHead;
       covered.add("condition");
     } else {
-      head = t("describe.people");
+      head = t(query.condition ? "describe.peopleConditions" : "describe.people");
     }
   } else {
     covered.add("resultType");
-    const anchor = query.anchorType ? anchorLabel(query, meta, names) : "";
+    const anchor = query.anchorType === "project" ? names.title(query.anchorId ?? "").short
+      : query.anchorType ? anchorLabel(query, meta, names) : "";
     const allNames = anchor
       ? names.list([anchor, ...query.additionalTalentIds.map(names.talent)])
       : "";
@@ -121,9 +139,19 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
     if (query.resultType === "ideas") {
       head = query.additionalTalentIds.length > 0
         ? t("describe.ideaFixed", { names: allNames })
-        : t("describe.ideasFor", { n: query.groupSize, anchor });
+        : query.anchorType === "talent"
+          ? t(query.groupSize === 2 ? "describe.ideasWithOne" : "describe.ideasWithTwo", { anchor })
+          : t("describe.ideasFor", { n: query.groupSize, anchor });
     } else if (query.resultType === "projects") {
       head = t("describe.projectsFor", { anchor: allNames });
+    } else if (query.resultType === "groups" && query.roleSlots.length) {
+      covered.add("roleSlots");
+      const roles = names.list([...new Set(query.roleSlots)].map((r) => {
+        const places = query.roleSlots.filter((other) => other === r).length;
+        return (places > 1 ? `${places} × ` : "") + names.enumLabel("role", r).toLowerCase();
+      }));
+      head = t(!query.anchorType ? "describe.teamOf" : query.anchorType === "talent" ? "describe.teamWith" : "describe.teamFor",
+        { n: query.groupSize, anchor, roles });
     } else if (query.resultType === "groups") {
       if (!query.anchorType) {
         head = t("describe.groups", { n: query.groupSize });
@@ -132,12 +160,24 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
       } else {
         head = t("describe.groupsFor", { n: query.groupSize, anchor });
       }
+    } else if (query.talentTypes.length > 0 && query.talentTypes.length <= 2) {
+      // "Cântăreți pentru …", not "Persoane pentru …, cântăreț".
+      const types = capital(names.list(query.talentTypes.map((v) => t(`describe.types.${v}` as MessageKey).toLowerCase())));
+      head = query.anchorType ? t("describe.typesFor", { types, anchor }) : types;
+      covered.add("talentTypes");
+    } else if (query.anchorType === "talent" && query.projectType) {
+      head = t("describe.partnersFor", { anchor, projectType: t(`describe.projectType.${query.projectType}` as MessageKey) });
+      covered.add("projectType");
     } else {
       head = query.anchorType ? t("describe.peopleFor", { anchor }) : t("describe.people");
     }
   }
 
-  if (query.projectType) {
+  if (query.resultType !== "people" && (query.positions.length || query.groupConditions.length)) {
+    // The conditions themselves stay in their chip.
+    qualifiers.push(t("describe.onConditions"));
+  }
+  if (query.projectType && !covered.has("projectType")) {
     addQualifier(
       "projectType",
       t("describe.forProjectType", { projectType: t(`describe.projectType.${query.projectType}` as MessageKey) }),
@@ -149,7 +189,7 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
   if (query.roles.length > 0 && query.roles.length <= 2) {
     addQualifier("roles", t("describe.asRoles", { roles: names.list(query.roles.map((r) => names.enumLabel("role", r).toLowerCase())) }));
   }
-  if (query.talentTypes.length > 0 && query.talentTypes.length <= 2) {
+  if (query.talentTypes.length > 0 && query.talentTypes.length <= 2 && !covered.has("talentTypes")) {
     addQualifier("talentTypes", names.list(query.talentTypes.map((v) => names.enumLabel("talentType", v).toLowerCase())));
   }
   if (query.genreIds.length > 0 && query.genreIds.length <= 2) {
@@ -173,7 +213,8 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
     addQualifier("includeExternal", t("describe.inHouseOnly"));
   }
   if (query.periodStart && query.periodEnd) {
-    addQualifier("period", t("describe.period", {
+    const month = wholeMonth(query.periodStart, query.periodEnd, names.lang);
+    addQualifier("period", month ? t("describe.inMonth", { month }) : t("describe.period", {
       start: formatDate(query.periodStart, names.lang),
       end: formatDate(query.periodEnd, names.lang),
     }));

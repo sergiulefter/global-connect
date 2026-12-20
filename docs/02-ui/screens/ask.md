@@ -30,11 +30,14 @@ Regions and widths are in `design-system.md`, "Layout".
        Talent has no Fee;
      - "The catalogue is partial: only credits with a public source."
    - **Filter Chips.** Only for fields the sentence does not say, at most 2.
-     The rest fold into "Applied filters ({n})", which opens the "Filters"
-     panel. No chip for the Anchor while the Anchor select shows it.
+     The sentence says the Roles of a group and a simple history ("People who
+     worked with Smiley on music videos"). The rest fold into "Applied
+     filters ({n})", which opens the "Filters" panel. No chip for the Anchor while the Anchor select shows it.
      Removing a chip resets that field. "Clear all" appears with 2 or more.
    - **Opportunity Cards** start with the first three results. When more
-     are available, a button reveals the rest. Preserve the full ranking
+     are available, a button reveals the rest. The full-screen conversation
+     shows them all from the start, in two columns, and going back to the
+     Globe keeps them open. Preserve the full ranking
      for comparisons. Factual lists show the first three entries before
      exposing the existing pagination. Keep totals visible.
 3. **Stage** (right) shows the Globe (`../disc.md`). The title uses the localized Anchor or a group
@@ -116,30 +119,47 @@ learns where to look and the card can be read aloud:
 Reason appear only in the detail panel. All cards have the same size and
 show no rank. Their order is the Engine's.
 
+All text follows `design-system.md`, "Text of an answer".
+
 1. **Who.** One unit per member, in this order: a dot in its Division
    colour (the same as the portrait rim on the Globe), the name in
-   `md` (`base` on rows), its Talent type in `xs` muted, and the External
-   badge for an External Talent. A unit never breaks inside; when the units
-   do not fit on one line, a whole unit moves to the next line. There is no
-   separator between units, no second line of types and no name shown
-   twice. Then, on its own line, the total Reach (with its Trend for one
-   member). No Fee. Then the Fits Roles: "Fits as
-   {roles}". For a group with a Project Anchor whose members do not fit
-   the same Roles, the line names who fits: "Fits as {roles}: {names}",
-   once per different list of Roles; a member who can play none is not
-   named.
-2. **Why this one.** One or two sentences, without points, only from the
-   `connection` Reason (its Connection Path, with the Project titles) and
-   the `experience` Reason (its `examples`). Each sentence names a real
-   Project. When neither has one: "No documented Project for this request."
-   Audience, Genre, Skills, Platform and home are editorial labels and
-   stay in the detail panel.
-3. **What to check.** The first Risk as a sentence, then "+{n}" for the
-   others, except `reach_gap`, which is never on a card. One line, cut with
-   "…", the full text on hover. No count of Unknowns.
+   `base` 600, one word in `xs` muted, and the External badge for an
+   External Talent. The word is the Role the member has in this answer when
+   the question asked for Roles ("George Tănase, Comedian"), otherwise its
+   Talent type. Members with a Role come in the order of the question. A
+   unit never breaks inside; when the units do not fit on one line, a whole
+   unit moves to the next line. There is no separator between units and no
+   name shown twice. Then, on its own line, the total Reach ("in
+   total" for a group; with an
+   arrow for one member whose Trend rises or falls) and the Fits Roles:
+   "Possible role: {roles}", unless every card has the same. For a group
+   whose members do not fit the same Roles, only those who fit are named.
+   No Fee.
+2. **Why this one.** One sentence, without points, with one real Project by
+   its short name and "+{n}" for the other Projects behind the same reason.
+   The first of these that has a Project:
+   - the members, or the person and the Anchor, worked together;
+   - they have done the kind of Project asked for (`experience`);
+   - they share a collaborator (`connection`, distance 2). The sentence says
+     both steps and names the Project of the second one: "{member} worked
+     with {via}, who worked with {name} on “{project}”".
+   On a Project card the link to the people already in it comes first, and
+   what the members did together comes last.
+   For one person with a Talent Anchor the shared collaborator comes before
+   the experience: it is what sets that person apart. A sentence that an
+   earlier card already says gives way to the next one the card has.
+   When a card has no Project to name, it says the shared Audience or Genre
+   with its count, else "No documented Project for this request." When no
+   card of the answer has one, that is written once above the list. Skills,
+   Platform and home are editorial labels and stay in the detail panel.
+3. **What to check.** One line: places that do not fit the group, else the
+   first Risk, then "+{n}" for the others, except `reach_gap`, which is
+   never on a card. It does not name a Project. No count of Unknowns.
 
-When the answer uses an Open Role count, show once: "format of the show,
-estimated".
+When the question sets a condition per person or a team rule, each card shows
+who meets it, one line per condition, before "Why this one": "Ștefania: at
+“NIBIRU”". The detail has the evidence. When the answer uses an Open Role count,
+show once that it is estimated from the format of the show.
 
 Each ranked Opportunity Card has one button covering
 the whole card. Hover or keyboard focus makes its Opportunity active on
@@ -177,6 +197,8 @@ other questions, Interpret receives only the current Query and new text.
 - Explore is the default in both AI Switch states. It has no Query, result
   list, selected Opportunity or highlighted rank. Show the greeting and
   examples in the conversation panel. Resume is available for a saved Query.
+- Paused on a criterion: the answer line names it, the Notice under it says
+  that there is no data about it and what to do.
 - Explore is always available beside the Result Type options. It is an
   interface state, never a Result Type sent to the Engine. Selecting a
   group size explicitly runs a Query. Clearing the last Anchor with no
@@ -190,7 +212,8 @@ other questions, Interpret receives only the current Query and new text.
 4. With the AI Switch off there is no Composer and no request to
    `/api/ai/*`.
 5. No text written by the model appears on this screen.
-6. Every sentence of "why this one" names a real Project. At 1440 px the
+6. Every sentence of "why this one" names one real Project and no card breaks
+   the limits of "Text of an answer". At 1440 px the
    first result starts in the top quarter of the screen. The answer line,
    the cards and the detail use no glossary term (Talent, Query, Anchor,
    segment, reach) in either language.
@@ -209,7 +232,7 @@ the results and in a removable chip. Explain when the Team is empty and the
 preference has no effect. Removing the chip restores Automatic. Switching to
 facts clears the preference.
 
-Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the total and dated supporting credits, without Pitch or Score. Explain limited ranking evidence when no Anchor supplies a Target.
+Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the number of supporting credits and the latest one, without Pitch or Score. All dated credits are in the detail. Explain limited ranking evidence when no Anchor supplies a Target.
 
 On `out_of_scope` show the text of its Scope Reason and one button per
 Nearest Query, named by its sentence. A button runs the Query without a
@@ -229,8 +252,9 @@ one" and the first Risk. Keep the Project search when clearing other filters.
 
 With a Talent Anchor include Project Ideas for two or three members.
 Show the resolved type and group on the answer.
-For automatic selection show the supporting credit and count. Offer the
-second format when available, with its own evidence. Choosing it sets the
+For automatic selection show one line with the count and the latest
+supporting credit. Offer the second format when available. "Why this format?"
+opens the rule and the evidence of both, one line per Talent. Choosing it sets the
 Project Type and ranks again with the same constraints. Clearing the type
 restores automatic selection. Label lineup evidence and the no-credit fallback.
 A Composer request for an idea opens the first card to show the concept.
@@ -249,7 +273,9 @@ example distinguishing existing Projects from new ideas.
 ### Project facts
 
 Show both names for a relationship. Give the documented total and a paged
-list of Project titles, dates, credited Roles and available source links.
+list of Projects: the short name, then type and date, then what the name
+leaves out, the credited Roles and the available source links. People with
+the same Role share one line.
 Label archive, shared billing and indirect evidence separately from direct
 work. Keep the catalogue limitation visible even with no results.
 Offer the same requests through Filters with a Talent, optional second

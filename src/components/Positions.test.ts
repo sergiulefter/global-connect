@@ -31,14 +31,14 @@ it.each(["ro", "en"] as const)("shows who fills each position, limits additions 
   expect(evidence.indexOf("Delia")).toBeGreaterThan(evidence.indexOf("MIRA"));
   expect(evidence).toContain(names.skill("skl_live_singing"));
   expect(evidence).toContain("NIBIRU");
-  expect(evidence).toContain("≥ 3");
+  expect(evidence).toContain(lang === "ro" ? "cel puțin 3" : "at least 3");
   const shortage = renderToStaticMarkup(createElement(PositionShortage, { labels, query, edit() {},
     issue: { counts: [35, 0], blocked: [1], reason: "empty", suggestion: { position: 1, criterion: 0 } } }));
   expect(shortage).toContain(t("positions.empty"));
   expect(shortage).toContain(t("positions.count", { count: 0 }));
-  expect(shortage).toContain(t("positions.relax", { n: 2, criterion: t("filters.platforms") + " · TikTok" }));
+  expect(shortage).toContain(t("positions.relax", { n: 2, criterion: t("filters.platforms") + ": TikTok" }));
   const chip = chipsFor(query, meta, names, t).find((c) => c.field === "positions");
-  expect(chip?.value).toContain(t("positions.label", { n: 2 }));
+  expect(chip?.value).toBe("2");
   expect(resetField(query, "positions")).toEqual({ ...query, positions: [] });
 });
 

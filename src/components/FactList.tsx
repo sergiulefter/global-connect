@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Check } from "lucide-react";
+import { factLine, shortList } from "@/i18n/cardText";
 import { formatDate, formatReach } from "@/i18n/format";
 import type { Facts } from "@/shared/opportunity";
 import type { Labels } from "./condition-labels";
@@ -18,15 +20,18 @@ export const factPageSize = 10;
 export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "names" | "t"> & { fact: Facts[number]; compact?: boolean }) {
   const { credits, skillIds, audienceSegmentIds } = fact;
   if (!credits.length && !skillIds.length && !audienceSegmentIds.length) return null;
+  const values = [[t("filters.skillIds"), skillIds.map(names.skill)], [t("filters.audienceSegmentIds"), audienceSegmentIds.map(names.segment)]] as const;
+  if (compact) return (
+    <div className="mt-2 grid gap-1 text-xs text-text-muted">
+      {credits.length > 0 && <p className="text-pretty">{factLine(fact, names)}</p>}
+      {values.map(([label, items]) => items.length > 0 && <p key={label}>{label} · {shortList(items, names)}</p>)}
+    </div>
+  );
   return (
-    <div className={compact ? "mt-2 grid gap-1 text-xs text-text-muted" : "mt-4 grid gap-2 border-t border-line pt-4 text-sm"}>
-      {skillIds.length > 0 && <p>{t("filters.skillIds")} · {names.list(skillIds.map(names.skill))}</p>}
-      {audienceSegmentIds.length > 0 && <p>{t("filters.audienceSegmentIds")} · {names.list(audienceSegmentIds.map(names.segment))}</p>}
+    <div className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
+      {values.map(([label, items]) => items.length > 0 && <p key={label}>{label} · {names.list([...items])}</p>)}
       {credits.length > 0 && <p className="font-medium">{t("history.credits", { n: credits.length })}</p>}
-      {compact && credits.length > 0 && (
-        <p className="truncate">{names.project(credits[0].projectId)} · {names.enumLabel("role", credits[0].role)} · {credits[0].startDate.slice(0, 4)}</p>
-      )}
-      {!compact && credits.map((credit) => (
+      {credits.map((credit) => (
         <article className="grid min-w-0 gap-1 border-l-2 border-line-strong py-1 pl-3" key={credit.projectId}>
           <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-text-subtle">
             <time dateTime={credit.startDate}>{formatDate(credit.startDate, names.lang)}</time>
@@ -58,7 +63,17 @@ export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "name
   );
 }
 
-export function FactList({ rows, meta, names, t, selection, display }: Labels & {
+/** The whole evidence of one factual Talent. */
+export function FactDetail({ fact, names, t }: Pick<Labels, "names" | "t"> & { fact: Facts[number] }) {
+  return <>
+    <TalentSummary key={fact.talentId} id={fact.talentId} names={names} t={t} />
+    <Evidence fact={fact} names={names} t={t} />
+  </>;
+}
+
+export function FactList({ rows, meta, names, t, selection, display, open, openId }: Labels & {
+  /** Opens the detail beside the list; without it the detail is a Panel. */
+  open?: (id: string) => void; openId?: string;
   rows: Facts; display?: ResultDisplay; selection?: { picked: string[]; page: number; show: (page: number) => void; toggle: (id: string) => void };
 }) {
   const [localPage, setPage] = useState(0);
@@ -77,28 +92,28 @@ export function FactList({ rows, meta, names, t, selection, display }: Labels & 
   return (
     <div className="mt-3">
       <div ref={start} tabIndex={-1} />
-      <ul className="flex flex-col gap-1">
+      <ul className="answer-grid">
         {rows.slice(page * factPageSize, collapsed ? previewCount : (page + 1) * factPageSize).map((fact) => {
           const talent = meta.talents.find((row) => row.id === fact.talentId);
           const name = names.talent(fact.talentId);
-          const division = meta.divisions.find((row) => row.id === talent?.divisionId);
           return (
-            <li key={fact.talentId}>
-              <ResultRow label={t("ask.aboutAnchor", { name })} onOpen={() => setSelected(fact)}>
+            <li key={fact.talentId} data-flow={fact.talentId}>
+              <ResultRow label={t("ask.aboutAnchor", { name })} active={openId === fact.talentId}
+                onOpen={() => open ? open(fact.talentId) : setSelected(fact)}>
                 <h2 className="flex items-baseline text-base font-semibold">
                   {talent ? <TalentUnit talent={talent} meta={meta} names={names} t={t} /> : name}
                 </h2>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-subtle">
                   {talent?.reach != null && <span className="tabular">{t("card.reach", { reach: formatReach(talent.reach, names.lang) })}</span>}
-                  <span>{division?.name}</span>
                 </div>
                 <Evidence fact={fact} names={names} t={t} compact />
               </ResultRow>
               {selection && <button type="button" aria-pressed={selection.picked.includes(fact.talentId)}
                 disabled={selection.picked.length >= 3 && !selection.picked.includes(fact.talentId)}
                 onClick={() => selection.toggle(fact.talentId)}
-                className="mb-1 min-h-11 rounded-control px-3 text-xs text-text-subtle hover:bg-raised aria-pressed:bg-raised aria-pressed:text-text disabled:opacity-40 lg:min-h-8">
-                {t(selection.picked.includes(fact.talentId) ? "chat.removeName" : "chat.pickName", { name })}
+                aria-label={t(selection.picked.includes(fact.talentId) ? "chat.removeName" : "chat.pickName", { name })}
+                className="my-1 ml-2 flex min-h-11 items-center gap-1.5 rounded-control px-2 text-xs text-text-subtle hover:bg-raised hover:text-text aria-pressed:text-text disabled:opacity-40 lg:min-h-8">
+                <Check aria-hidden className="size-3.5" />{t(selection.picked.includes(fact.talentId) ? "chat.selected" : "chat.use")}
               </button>}
             </li>
           );
@@ -109,14 +124,13 @@ export function FactList({ rows, meta, names, t, selection, display }: Labels & 
         <span aria-live="polite" className="text-xs">{t("history.page", { page: page + 1, total: pages })}</span>
         <Button size="sm" disabled={page + 1 === pages} onClick={() => show(page + 1)}>{t("history.next")}</Button>
       </div>}
-      {display && <ResultToggle t={t} count={rows.length} expanded={display.expanded}
+      {display && <ResultToggle t={t} count={rows.length} expanded={display.expanded} all={display.all}
         change={(expanded) => { setPage(0); display.change(expanded); }} />}
       {/* Keep the panel outside the scrolling result list. Only the opened Talent needs a profile request. */}
       {selected && createPortal(
         <Panel open onClose={close} closeLabel={t("card.close")}
           title={<h2 className="text-xl font-semibold">{names.talent(selected.talentId)}</h2>}>
-          <TalentSummary key={selected.talentId} id={selected.talentId} names={names} t={t} />
-          <Evidence fact={selected} names={names} t={t} />
+          <FactDetail fact={selected} names={names} t={t} />
         </Panel>,
         document.body,
       )}

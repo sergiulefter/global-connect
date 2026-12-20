@@ -5,7 +5,8 @@ import { buildMeta } from "@/app/api/meta/meta";
 import { answerQuery } from "@/app/api/opportunities/answer";
 import type { Translate } from "@/app/providers";
 import { testData } from "@/engine/testData";
-import { cardReasons, makeNames } from "@/i18n/sentences";
+import { answerText } from "@/i18n/cardText";
+import { makeNames } from "@/i18n/sentences";
 import { translate } from "@/i18n/translate";
 import { loadDataset } from "@/server/db/seedFiles";
 import { fillQueryDefaults } from "@/shared/query";
@@ -25,23 +26,18 @@ describe("OpportunityCard (Point 3)", () => {
       "2026-12-19",
     );
     if (!res.ok) throw new Error(res.message);
-    const projectTitles = realData.projects.map((p) => p.title);
+    const shortTitles = realData.projects.map((p) => names.title(p.id).short);
+    const text = answerText(res.value.opportunities, res.value.query, { names, t, meta: realMeta });
 
-    for (const o of res.value.opportunities) {
-      const reasons = cardReasons(o, names);
-      expect(reasons.length).toBeGreaterThanOrEqual(1);
-      expect(reasons.length).toBeLessThanOrEqual(2);
-      for (const line of reasons) {
-        const namesRealProject = projectTitles.some((title) => line.includes(title));
-        const isFallback = line === t("card.noProjectReason");
-        expect(namesRealProject || isFallback, line).toBe(true);
-      }
+    for (const [i, o] of res.value.opportunities.entries()) {
+      const { why } = text.cards[i];
+      const namesRealProject = shortTitles.some((title) => why?.includes(title));
+      expect(namesRealProject, String(why)).toBe(true);
 
       const html = renderToStaticMarkup(
         createElement(OpportunityRow, {
           o,
-          positions: [],
-          rules: [],
+          ...text.cards[i],
           meta: realMeta,
           t,
           names,
@@ -60,7 +56,7 @@ describe("OpportunityCard (Point 3)", () => {
     }
   });
 
-  it("shows the fallback sentence when neither connection nor experience has a Project and filters reach_gap", () => {
+  it("shows what else fits when neither connection nor experience has a Project and filters reach_gap", () => {
     const data = testData({
       talents: [
         { id: "tal_anchor", reach: 5_000_000, genres: ["pop"] },
@@ -75,12 +71,12 @@ describe("OpportunityCard (Point 3)", () => {
     if (!res.ok) throw new Error(res.message);
     const [o] = res.value.opportunities;
     expect(o.risks.some((r) => r.code === "reach_gap")).toBe(true);
-    expect(cardReasons(o, names)).toEqual([t("card.noProjectReason")]);
+    const text = answerText([o], res.value.query, { names, t, meta });
+    expect(text.cards).toEqual([{ fits: null, met: [], why: t("reason.genre.text", { sharedCount: 1 }), check: null }]);
     const html = renderToStaticMarkup(
       createElement(OpportunityRow, {
         o,
-        positions: [],
-        rules: [],
+        ...text.cards[0],
         meta,
         t,
         names,
@@ -90,7 +86,7 @@ describe("OpportunityCard (Point 3)", () => {
         onOpen: () => {},
       }),
     );
-    expect(html).toContain(t("card.noProjectReason"));
+    expect(html).toContain(t("reason.genre.text", { sharedCount: 1 }));
     expect(html).not.toContain("urmăritori între");
     expect(html).not.toContain("4.000");
   });

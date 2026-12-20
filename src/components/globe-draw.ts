@@ -80,6 +80,10 @@ export function draw(
   // Reserve the hovered name before laying out lower-priority markers.
   const hot = visible.find((m) => m.id === hover && !pendingPortrait(m));
   if (hot) labels.place(hot, true);
+  // The portraits of the people the answer names keep their place: a Project name goes around them.
+  for (const m of visible) {
+    if (m.kind === "talent" && named.has(m.id) && !hits.some((b) => b.marker?.id !== m.id && overlaps(b, m.box, 0))) hits.push(m.box);
+  }
   for (const m of visible) if (named.has(m.id) && m !== hot && !pendingPortrait(m)) labels.place(m, true);
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;

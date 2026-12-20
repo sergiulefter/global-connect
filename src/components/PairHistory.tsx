@@ -35,7 +35,7 @@ export function PairEvidence({ evidence, names, t }: Pick<Labels, "t" | "names">
   return <div className="mt-2 grid gap-3">
     {evidence.map(({ kind, credits }) => <div key={kind} className="grid gap-2">
       <p className="text-sm font-medium">{t(`pair.${kind}`)}</p>
-      {credits.length ? <CreditList rows={credits} names={names} t={t} />
+      {credits.length ? <CreditList full rows={credits} names={names} t={t} />
         : <p className="text-xs text-text-muted">{t("pair.absent")}</p>}
     </div>)}
     <p className="text-xs text-text-subtle">{t("pair.score")}</p>

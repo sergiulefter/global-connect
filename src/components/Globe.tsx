@@ -3,6 +3,7 @@
 import { Minus, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
+import { opportunityName } from "@/i18n/cardText";
 import type { Names } from "@/i18n/sentences";
 import type { Translate } from "@/app/providers";
 import type { Meta } from "@/shared/api";
@@ -163,7 +164,7 @@ export function Globe({ meta, names, t, title, pinned, caption, anchorPreview, d
       )}
       {!detail && selected && (
         <motion.div {...fading} className="mx-6 mt-2 flex shrink-0 items-center justify-center gap-3 text-xs">
-          <span className="truncate text-text-muted">{selected.project?.title ?? selected.members.map((m) => m.name).join(" · ")}</span>
+          <span className="truncate text-text-muted">{opportunityName(selected, names)}</span>
           {pinned === selected.id && <button className="shrink-0 py-2 text-text-muted" onClick={() => onPin(selected.id)}>{t("card.release")}</button>}
           <button className="shrink-0 rounded-full border border-line-strong bg-panel px-4 py-2 hover:bg-raised" onClick={() => onOpen(selected.id)}>
             {t("card.openDetail")}

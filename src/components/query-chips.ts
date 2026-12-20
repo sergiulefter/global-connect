@@ -4,9 +4,10 @@
   show when an Anchor is set. Removing a chip resets that field.
 */
 import { constraintLabel } from "./PitchRequests";
-import { conditionLabel, groupConditionLabel } from "./condition-labels";
+import { conditionCount, conditionLabel, metLabel } from "./condition-labels";
 import type { Translate } from "@/app/providers";
 import { formatDate, formatMoney } from "@/i18n/format";
+import { shortList } from "@/i18n/cardText";
 import type { Names } from "@/i18n/sentences";
 import { defaultQuery, type Meta } from "@/shared/api";
 import type { Query } from "@/shared/query";
@@ -33,6 +34,9 @@ export type ChipField =
   | "projectType"
   | "budget"
   | "excludeTalentIds";
+
+/** A single condition is written out on its chip when it fits. */
+const CHIP_MAX = 40;
 
 export interface Chip {
   field: ChipField;
@@ -73,7 +77,7 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
   const chips: Chip[] = [];
   const add = (field: ChipField, value: string, removable = true) =>
     chips.push({ field, label: t(`filters.${field}`), value, removable });
-  const list = (values: string[], label: (v: string) => string) => names.list(values.map(label));
+  const list = (values: string[], label: (v: string) => string) => shortList(values.map(label), names);
   const local = (rows: { id: string; nameRo: string; nameEn: string }[]) => (id: string) => {
     const r = rows.find((x) => x.id === id);
     return r ? (names.lang === "ro" ? r.nameRo : r.nameEn) : id;
@@ -83,22 +87,24 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
     add("intent", t(`credits.${query.projectFacts.kind}`));
     return chips;
   }
+  const phrase = (text: string, count: number) => count === 1 && text.length <= CHIP_MAX ? text : String(count);
   if (query.intent === "facts") add("intent", t("history.facts"));
-  if (query.condition) add("condition", conditionLabel(query.condition, { t, names, meta }));
-  if (query.unverified.length) add("unverified", names.list(query.unverified));
-  if (query.positions.length) add("positions", query.positions.map((c, i) =>
-    t("positions.label", { n: i + 1 }) + " · " + conditionLabel(c, { t, names, meta })).join(" · "));
-  if (query.groupConditions.length) add("groupConditions",
-    query.groupConditions.map((rule) => groupConditionLabel(rule, { t, names, meta })).join(" · "));
+  if (query.condition) add("condition", phrase(conditionLabel(query.condition, { t, names, meta }), conditionCount(query.condition)));
+  if (query.unverified.length) add("unverified", shortList(query.unverified, names));
+  if (query.positions.length) add("positions", phrase(conditionLabel(query.positions[0], { t, names, meta }), query.positions.length));
+  if (query.groupConditions.length) {
+    const [rule] = query.groupConditions;
+    add("groupConditions", phrase(`${t(`groupRules.${rule.operator}`).toLowerCase()} ${rule.count} ${metLabel(rule.condition, { t, names, meta })}`,
+      query.groupConditions.length));
+  }
   if (query.simultaneous) add("simultaneous", t("filters.yes"));
   if (query.roleSlots.length) add("roleSlots", list(query.roleSlots, (v) => names.enumLabel("role", v)));
-  if (query.pairHistory) add("pairHistory", query.pairHistory
-    .map(({ kind, mode }) => t(`pair.${kind}`) + " · " + t(`pair.${mode}`)).join(" / "));
+  if (query.pairHistory) add("pairHistory", String(query.pairHistory.length));
   if (query.connectionPreference !== "auto") add("connectionPreference", t(`preference.${query.connectionPreference}`));
   if (query.profile !== "auto") add("profile", t(`history.${query.profile}`));
   if (query.anchorType) add("anchor", anchorLabel(query, meta, names));
   if (query.nonMusic) add("nonMusic", t("filters.yes"));
-  if (query.ideaConstraints?.length) add("ideaConstraints", query.ideaConstraints.map((c) => constraintLabel(c, t)).join(" · "));
+  if (query.ideaConstraints?.length) add("ideaConstraints", shortList(query.ideaConstraints.map((c) => constraintLabel(c, t)), names));
   if (query.additionalTalentIds.length) add("additionalTalentIds", list(query.additionalTalentIds, names.talent));
   if (query.intent === "rank" && (query.anchorType || query.resultType !== d.resultType || query.groupSize !== d.groupSize))
     add("resultType", resultTypeLabel(query, t), query.resultType !== d.resultType || query.groupSize !== d.groupSize);
