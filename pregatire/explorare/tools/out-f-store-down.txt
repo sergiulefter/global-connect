@@ -1,3 +1,0 @@
-POST /api/ai/interpret 500 {"error":{"code":"internal","message":"The question could not be interpreted"}} 59 ms
-POST /api/ai/prepare (manager off) 200 {"state":"disabled"} 2 ms
-GET /api/meta 500 {"error":{"code":"internal","message":"The lists could not be read from the Store"}} 16 ms

@@ -1,8 +1,0 @@
-[
- {"name":"D1. Idee Smiley + Micutzu, fără muzică","query":{"anchorType":"talent","anchorId":"tal_smiley","additionalTalentIds":["tal_micutzu"],"resultType":"ideas","nonMusic":true}},
- {"name":"D2. Idee de podcast Cătălin Bordea + Micutzu","query":{"anchorType":"talent","anchorId":"tal_catalin_bordea","additionalTalentIds":["tal_micutzu"],"resultType":"ideas","projectType":"video_series"}},
- {"name":"D3. Piesă Alex Velea + Carla's Dreams","query":{"anchorType":"talent","anchorId":"tal_alex_velea","additionalTalentIds":["tal_carlas_dreams"],"resultType":"ideas","projectType":"song"}},
- {"name":"D4. Idee TikTok 30 s Delia + The Motans (constrângeri inițiale)","query":{"anchorType":"talent","anchorId":"tal_delia","additionalTalentIds":["tal_the_motans"],"resultType":"ideas","projectType":"music_video","ideaConstraints":[{"kind":"platform","name":"TikTok","exclude":false},{"kind":"duration","amount":30,"unit":"seconds","limit":"exact"}]}},
- {"name":"E1. EN Delia + The Motans","language":"en","query":{"anchorType":"talent","anchorId":"tal_delia","additionalTalentIds":["tal_the_motans"],"resultType":"ideas","projectType":"music_video"}},
- {"name":"E2. EN Testul Poligraf","language":"en","query":{"anchorType":"project","anchorId":"prj_testul_poligraf","roles":["guest"],"condition":{"history":{"projectId":"prj_testul_poligraf","max":0}}}}
-]

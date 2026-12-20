@@ -290,7 +290,7 @@ appearances…”, „Role-specific collaborations” se scurtează la regulile 
 
 ## B9. Fiabilitatea modelului (K9, D3)
 
-**Docs:** `ai.md` „The model client”, `models.md` (timeout-urile, secțiunea „Before the jury” → „Ziua demo-ului”), `risks.md`.
+**Docs:** `ai.md` „The model client”, `models.md` (timeout-urile, secțiunea pentru ziua prezentării → „Ziua demo-ului”), `risks.md`.
 
 1. Timeout total pe întrebare: 25 s, retry inclus. La 202 (`preparing`) serverul nu mai așteaptă până la 240 s
    (`modelClient.ts:155-165`): întoarce imediat `ai_warming`. Codul nou intră în `src/shared/errors.ts`.
