@@ -54,7 +54,7 @@ On **Ask**, rotate the Globe and zoom through the catalogue before running a sea
 On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
 
 > [!IMPORTANT]
-> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 369 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 354 Projects and 855 participation credits. The current Dataset removes fictional Brands, fees and budgets.
 
 ## How a search works
 
@@ -200,6 +200,8 @@ The two pause checks require the correct reason and the original question marked
 Try “Altă idee” and “Another idea” on a card, then request just a platform change. A new idea should change the premise and title while keeping the participants and constraints. A platform edit may keep the premise. The app retries a reused title, substantial text overlap, some language errors and unsupported popularity claims once. Read the resulting text for natural phrasing, implied claims and repeated concepts that use different words.
 
 ### Maintain the Store
+
+**Switching to the corrected v2 Dataset.** The previous Store contains retired records. An additive import would keep them. The owner should provision a separate empty Neon Store using the steps above, then point the runtime connection at that candidate and run `npm run db:verify-seed` before enabling writes. This read-only check compares every Active Data row, including corrections and links. Stop on any difference. Once verified, switch the app and Worker to the same candidate and refresh metadata. Keep the previous Store and its Proposals for rollback. See the [Neon procedure](docs/01-architecture/stack.md#neon).
 
 Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
 

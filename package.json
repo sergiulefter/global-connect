@@ -18,6 +18,7 @@
     "db:import": "tsx src/server/db/import.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/server/db/seed.ts",
+    "db:verify-seed": "tsx src/server/db/verifySeed.ts",
     "db:reset": "tsx src/server/db/reset.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
