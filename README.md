@@ -147,6 +147,12 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
 
+### Offline scale checks
+
+Run `PROFILE_TRIOS=1 npm test -- src/server/ai/scaleProfile.test.ts` on a quiet machine. The opt-in profile compares unrestricted trios for 1,000 synthetic candidates with an independent traversal of all 166,167,000 triples. It checks the top ten, ties, full cards and an experimental upper bound that leaves equal scores in contention. The Engine still uses its existing ranking path. Compare the two scan times separately from shared setup and end-to-end Engine time.
+
+The same command measures individual and pair ranking, the number of profiles with no history, and the change in Interpret prompt size in UTF-8 bytes. The identity checks exercise the name resolver and simulate model output for an alias collision. They make no model calls and do not write to the Store.
+
 ### Independent question families
 
 `npm run test:catalogue -- --suite=briefs` checks the structured references from the [100 new scenarios](src/server/ai/evaluationBriefs.ts). The default diagnostic set covers 70 questions. Keep the 30 questions in `--set=control` for independent verification after tuning. Each family belongs to one set. The suite uses each question's original language. Use `--cases=1,8` to select permanent IDs within a set.
