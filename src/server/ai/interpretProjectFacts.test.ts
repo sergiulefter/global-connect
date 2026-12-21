@@ -84,3 +84,19 @@ it("does not turn a new placement request into a factual search", async () => {
   expect(reply.query).toMatchObject({ intent: "rank", resultType: "projects", anchorId: "tal_inna" });
   expect(reply.query.projectFacts).toBeUndefined();
 });
+
+it("keeps a separately written historical window and rejects incompatible filters", async () => {
+  const projectFacts = { talentId: "tal_delia", kind: "songs" };
+  const window = { from: "2024-01-01", to: "2024-12-31" };
+  const question = "Ce piese are Delia din 2024?";
+  const model = fakeModel({ projectFacts, condition: { history: window } });
+  const reply = await interpret(question, data, today, model.callModel);
+  expect(reply.query.projectFacts).toEqual({ ...projectFacts, ...window });
+  expect(runEngine(reply.query, data, today).projectFacts?.credits).toHaveLength(1);
+  for (const condition of [{ not: { history: window } }, { history: { ...window, roles: ["guest"] } },
+    { history: { from: "2020-01-01" } }]) {
+    const bad = { projectFacts: { ...projectFacts, ...window }, condition };
+    const refusal = await interpret(question, data, today, fakeModel(bad, bad).callModel);
+    expect(refusal.query.unverified).toEqual([question]);
+  }
+});

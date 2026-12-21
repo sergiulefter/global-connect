@@ -127,8 +127,17 @@ function factFields(fields: QueryFields, facts: ProjectFactRequest): QueryFields
   const { condition, ...others } = fields;
   const rest = { ...others };
   for (const key of ["anchorType", "anchorId", "additionalTalentIds", "resultType", "goal", "projectType", "limit", "groupSize"] as const) delete rest[key];
-  const repeated = !condition || leaves(condition).every((leaf) => "history" in leaf || leaf.field === "talentId");
-  return { ...rest, ...(!repeated && { condition }), intent: "facts", projectFacts: facts };
+  // Some answers put the date window beside projectFacts. Only fold a
+  // positive, compatible window into the request. Leave every other
+  // condition for Query validation to reject rather than lose a filter.
+  if (condition && "history" in condition) {
+    const { from, to, ...other } = condition.history;
+    if (!Object.keys(other).length && (from || to) &&
+        (!from || !facts.from || facts.from === from) && (!to || !facts.to || facts.to === to)) {
+      return { ...rest, intent: "facts", projectFacts: { ...facts, ...(from && { from }), ...(to && { to }) } };
+    }
+  }
+  return { ...rest, condition, intent: "facts", projectFacts: facts };
 }
 
 /**
