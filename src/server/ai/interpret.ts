@@ -113,6 +113,12 @@ function factProblems(question: string, facts: ProjectFactRequest, data: ActiveD
   const asked = [facts.talentId, ...(facts.withTalentId ? [facts.withTalentId] : [])];
   const known = talentReferences(question, data);
   const before = current?.projectFacts;
+  const prior = before ? [before.talentId, ...(before.withTalentId ? [before.withTalentId] : [])] : [];
+  // A refinement without a named recast must retain every original subject.
+  const recast = asked.every((id) => known.has(id)) && talentMentions(question, data).ids.size > 0;
+  if (!recast && prior.some((id) => !asked.includes(id))) {
+    return ["projectFacts: keep both participants when changing the kind or date of their shared work"];
+  }
   for (const id of [before?.talentId, before?.withTalentId, current?.anchorType === "talent" ? current.anchorId : null]) {
     if (id) known.add(id);
   }
@@ -353,7 +359,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     const problems = [
       ...findUnknownQueryIds(complete.data, data).map((id) => `rule 7: ${id} is not an id of the lists; copy ids from the lists only`),
-      ...(complete.data.projectFacts ? factProblems(question, complete.data.projectFacts, data, current) : []),
+      ...(complete.data.projectFacts ? factProblems(question, complete.data.projectFacts, data, mode === "refine" ? current : undefined) : []),
       ...constraintProblems(question, complete.data, data, previous),
       ...historyIdentityProblems(question, complete.data, data, previous),
       ...unknownNameProblems(unknownNames, question, complete.data, data),

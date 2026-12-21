@@ -11,7 +11,7 @@ import { interpret } from "./interpret";
 const data = loadDataset("data/seed");
 const today = "2026-12-18";
 async function ask(text: string, projectFacts: object, current?: Query) {
-  const model = fakeModel({ ...(current && { mode: "new" }), projectFacts });
+  const model = fakeModel({ ...(current && { mode: "refine" }), projectFacts });
   const reply = interpretAnswerSchema.parse(await interpret(text, data, today, model.callModel, undefined, current));
   expect(model.sent).toHaveLength(1);
   expect(reply.warnings).toEqual([]);
@@ -99,4 +99,22 @@ it("keeps a separately written historical window and rejects incompatible filter
     const refusal = await interpret(question, data, today, fakeModel(bad, bad).callModel);
     expect(refusal.query.unverified).toEqual([question]);
   }
+});
+
+it("does not lose a partner on refinement or import one into a fresh question", async () => {
+  const pair = { talentId: "tal_smiley", withTalentId: "tal_alex_velea" };
+  const { query } = await ask("Ce au făcut Smiley și Alex Velea?", { ...pair, kind: "relationship" });
+  const refine = fakeModel(
+    { mode: "refine", projectFacts: { talentId: pair.talentId, kind: "songs" } },
+    { mode: "refine", projectFacts: { ...pair, kind: "songs" } });
+  const songs = await interpret("Acum doar piesele", data, today, refine.callModel, undefined, query);
+  expect(songs.query.projectFacts).toEqual({ ...pair, kind: "songs" });
+  expect(refine.sent).toHaveLength(2);
+  const delia = { talentId: "tal_delia", kind: "songs" };
+  const fresh = fakeModel(
+    { mode: "new", projectFacts: { ...delia, withTalentId: pair.talentId } },
+    { mode: "new", projectFacts: delia });
+  const next = await interpret("Ce piese are Delia?", data, today, fresh.callModel, undefined, query);
+  expect(fresh.sent).toHaveLength(2);
+  expect(next.query.projectFacts).toEqual(delia);
 });
