@@ -21,6 +21,8 @@ export function CreditList({ rows, names, t, full = false, all = false }: Copy &
   const start = useRef<HTMLUListElement>(null);
   const pages = Math.ceil(rows.length / size);
   function show(next: number) {
+    // Keep the selected page visible when returning from full-screen mode.
+    setExpanded(true);
     setPage(next);
     start.current?.focus({ preventScroll: true });
     start.current?.scrollIntoView({ block: "nearest" });

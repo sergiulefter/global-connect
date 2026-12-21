@@ -305,7 +305,7 @@ export default function AskPage() {
   const [checking, setChecking] = useState(false);
   const busy = checking || ask.status === "busy" || loading;
   const picked = chat.current?.picked ?? [];
-  const page = chat.current?.page ?? 0;
+  const page = expanded ? chat.current?.page ?? 0 : 0;
   const { compare } = chat;
   const closeComparison = useCallback(() => compare([]), [compare]);
   const comparison = chat.comparing.flatMap((id) => list.filter((o) => o.id === id));
