@@ -9,6 +9,7 @@ type Prompt = {
 export type EvaluationCase = Prompt & { id: string; language: Language } & Expectation;
 type Expectation = (
   | { kind: "facts"; query: Query; expected: string[] }
+  | { kind: "projects"; query: Query; direct: string[]; lineups: string[] }
   | { kind: "groups"; query: Query }
   | { kind: "pause"; reason: string }
   | { kind: "revision"; forbidden: RegExp; required: RegExp[]; previous: string }
@@ -69,11 +70,22 @@ function scenarios(n: number) {
     { kind: "facts", text: mira[n], query: facts(vocal), expected: ["tal_bvcovia", "tal_mario_fresh", "tal_rares"] },
     { kind: "facts", text: ["Dintre ei, cu cine a lansat după 2023?", "Among them, who released music after 2023?"][n],
       previousQuestion: mira[n], query: facts({ ...vocal, from: "2024-01-01" }), expected: ["tal_rares"] },
-    pause("Cine a fost invitatul cui între Delia și The Motans?", "Between Delia and The Motans, who featured on whose release?", "pair chronology"),
+    { kind: "projects", text: ["Cine a fost invitatul cui între Delia și The Motans?",
+      "Between Delia and The Motans, who featured on whose release?"][n],
+      query: fillQueryDefaults({ intent: "facts", projectFacts: {
+        talentId: "tal_delia", withTalentId: "tal_the_motans", kind: "songs",
+      } }),
+      direct: ["prj_delia_ramai", "prj_the_motans_weekend"], lineups: [] },
     { kind: "facts", text: ["Cine a regizat Rămâi și cine a produs piesa?", "Who directed Rămâi and who produced the song?"][n],
       query: facts({ projectId: "prj_delia_ramai", roles: ["director", "producer"] }), expected: ["tal_bogdan_paun", "tal_sickotoy"] },
     pause("A cântat Irina Rimes pe Nota de plată sau a scris la piesă?", "Did Irina Rimes sing on Nota de plată or write it?", "writing credits"),
-    pause("Petre Ștefan și Albert NBN au doar apariții la festivaluri împreună?", "Have Petre Ștefan and Albert NBN only shared festival lineups?", "pair verification"),
+    { kind: "projects", text: ["Petre Ștefan și Albert NBN au doar apariții la festivaluri împreună?",
+      "Have Petre Ștefan and Albert NBN only shared festival lineups?"][n],
+      query: fillQueryDefaults({ intent: "facts", projectFacts: {
+        talentId: "tal_petre_stefan", withTalentId: "tal_albert_nbn", kind: "relationship",
+      } }),
+      direct: ["prj_petre_stefan_penthouse", "prj_petre_stefan_rockstar"],
+      lineups: ["prj_nibiru_beraria_2026_09_01", "prj_nibiru_arena_2026_08_13", "prj_beach_please_2025"] },
     pause("Cine nu a făcut campanie pentru NIBIRU?", "Who has never worked on a NIBIRU campaign?", "campaign coverage"),
     { kind: "groups", text: casting[n], query: fillQueryDefaults({
       anchorType: "project", anchorId: "prj_testul_poligraf", resultType: "groups", roles: ["guest"],

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { creditText } from "@/i18n/cardText";
+import { creditText, pairSummary } from "@/i18n/cardText";
 import { formatDate } from "@/i18n/format";
 import type { ProjectFactRequest } from "@/shared/query";
 import type { ProjectCredit, ProjectFacts } from "@/shared/opportunity";
@@ -65,14 +65,17 @@ export function CreditList({ rows, names, t, full = false, all = false }: Copy &
 
 export function ProjectFactList({ request, result, names, t, all }: Copy & { all?: boolean; request: ProjectFactRequest; result: ProjectFacts }) {
   const { credits, via, lineups, archive } = result;
+  const summary = pairSummary(request, result, names);
   return (
     <div className="mt-3 grid min-w-0 gap-3">
+      {summary && <p className="text-sm font-medium text-pretty">{summary}</p>}
       {request.kind === "songs" && <p className="text-xs text-text-muted">{t("credits.recordings")}</p>}
       {via && <>
         <h2 className="font-semibold">{t("credits.via", { name: names.talent(via.talentId) })}</h2>
         <CreditList rows={via.credits} names={names} t={t} all={all} />
       </>}
-      {!(credits.length || via) && <p className="text-sm">{t(request.kind === "relationship" ? "credits.noLink" : request.withTalentId ? "credits.noDirect" : "credits.empty")}</p>}
+      {!(credits.length || via || summary) && <p className="text-sm">{t(request.kind === "relationship" ? "credits.noLink" : request.withTalentId ? "credits.noDirect" : "credits.empty")}</p>}
+      {!!credits.length && !!lineups.length && <h2 className="font-semibold">{t("credits.direct", { n: credits.length })}</h2>}
       <CreditList rows={credits} names={names} t={t} all={all} />
       {(["lineups", "archive"] as const).map((field) => {
         const rows = field === "archive" ? archive : lineups;

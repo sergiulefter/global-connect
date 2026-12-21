@@ -157,3 +157,23 @@ it("reports equivalent profile predicates separately without relaxing the refere
   expect(asCondition({ not: skills[0] }).sameFilters).toBe(false);
   expect(asCondition({ history: { types: ["film"] } }).sameFilters).toBe(false);
 });
+
+it.each(["ro", "plain", "en"] as const)("checks dated pair evidence in scenarios 3 and 6 in %s", async variant => {
+  const cases = evaluationCases(meta, variant, "scenarios", [3, 6]);
+  expect(cases).toHaveLength(2);
+  for (const item of cases) {
+    if (item.kind !== "projects") throw Error("Expected pair evidence");
+    const date = "2026-12-21";
+    const result = runEngine(item.query, data, date);
+    const answer = { ...result, anchor: null, dataVersion: 6, query: item.query };
+    const run = () => measure(item, async path => path === "/api/ai/interpret"
+      ? { query: item.query, warnings: [] } : answer, 6, true, { data, date });
+    expect(await run()).toMatchObject({ pass: true, exactQuery: true, results: true, evidence: true });
+    const credit = result.projectFacts!.credits[0];
+    const [first, second] = credit.participants;
+    [first.role, second.role] = [second.role, first.role];
+    expect(await run()).toMatchObject({ pass: false, results: true, evidence: false });
+    result.projectFacts!.credits.pop();
+    expect(await run()).toMatchObject({ pass: false, results: false });
+  }
+});
