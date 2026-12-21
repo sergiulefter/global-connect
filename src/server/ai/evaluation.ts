@@ -10,7 +10,7 @@ import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 
 export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
 export type Measurement = {
-  id: string; kind: EvaluationCase["kind"] | "strict" | "worked"; pass: boolean; ms: number;
+  id: string; kind: EvaluationCase["kind"] | "strict" | "worked" | "brief"; family?: string; pass: boolean; ms: number;
   intent?: boolean; identities?: boolean; history?: boolean; sameFilters?: boolean; exactQuery?: boolean;
   falseRefusal?: boolean;
   results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
@@ -132,7 +132,7 @@ export function responseError(error: unknown) {
 
 export function summarize(rows: Measurement[]) {
   const times = rows.filter((r) => !r.error).map((r) => r.ms).sort((a,b) => a - b);
-  const metrics = rows.some((r) => r.set)
+  const metrics = rows.some((r) => r.id.startsWith("l6-"))
     ? ["intent", "identities", "exactQuery", "results", "order", "scores", "evidence", "pitchEvidence", "paused"] as const
     : ["intent", "identities", "history", "sameFilters", "exactQuery", "results", "evidence", "refinement", "paused", "revisionCheck"] as const;
   return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,

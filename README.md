@@ -147,6 +147,12 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
 
+### Independent question families
+
+`npm run test:catalogue -- --suite=briefs` checks the structured references from the [100 new scenarios](src/server/ai/evaluationBriefs.ts). The default diagnostic set covers 70 questions. Keep the 30 questions in `--set=control` for independent verification after tuning. Each family belongs to one set. The suite uses each question's original language. Use `--cases=1,8` to select permanent IDs within a set.
+
+Structured runs skip the 15 expected refusals across both sets. After the [local model checks](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review), add `--live` for Interpret, follow-ups and creative Pitches. Save a private report with `--report=/tmp/briefs.json`. Check the generated text against the brief by hand. Filter equivalence and refusal counts are diagnostics. They cannot turn a failed Query or evidence check into a pass.
+
 ### L6 evaluation
 
 Run `npm run test:catalogue -- --suite=l6` against the app on the L6 catalogue. It checks 12 rankings and two episode searches without inference. For shared episodes, case 13 includes the host and all other credited participants unless the question explicitly asks for guests. The December 17, 2026 rankings are fixed in the [handoff cases](src/engine/l6.cases.json). On other dates the runner recomputes them from the seed using the reference Queries.
