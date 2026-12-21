@@ -104,6 +104,8 @@ describe("Interpret: connection preferences", () => {
   it.each([
     ["Prefer colaborări noi", "discovery"],
     ["Prefer chimie demonstrată", "proven"],
+    ["Acum prefer chimie demonstrată", "proven"],
+    ["Now, I prefer new collaborators", "discovery"],
     ["Use balanced connections", "balanced"],
     ["Revino la modul automat", "auto"],
   ])("changes only the preference for %s", async (text, connectionPreference) => {
