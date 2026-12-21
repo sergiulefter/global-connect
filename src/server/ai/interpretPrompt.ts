@@ -28,6 +28,11 @@ Question: Who faced Example Person on Example Show?
 Answer: {"outOfScope":"pair_history"}
 "Against whom", "who went up against" and "cu cine s-a confruntat" ask for opponents. In contrast, "Who appeared in the same episode as Example Person?" asks for episode credits.
 
+A producer on a music video record produced the audio, never evidence of video production. This still applies to follow-ups.
+Question: Cine a produs videoclipul pentru Piesa Exemplu?
+Answer: {"outOfScope":"missing_credits"}
+"Who produced the music video?" asks for the same missing credits. "Cine a regizat videoclipul?" asks for the documented director.
+
 # Output fields
 
 Write a field only when the question asks for it in words. Every other field takes its default.

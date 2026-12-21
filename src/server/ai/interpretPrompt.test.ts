@@ -127,3 +127,7 @@ describe("the Interpret prompt: the order", () => {
 it("distinguishes opponents from shared episodes", () => {
   expect(INTERPRET_INSTRUCTIONS).toContain('Who faced Example Person on Example Show?\nAnswer: {"outOfScope":"pair_history"}');
 });
+
+it("keeps music video production separate from direction and audio production", () => {
+  expect(INTERPRET_INSTRUCTIONS).toContain('Cine a produs videoclipul pentru Piesa Exemplu?\nAnswer: {"outOfScope":"missing_credits"}');
+});
