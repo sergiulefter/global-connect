@@ -6,12 +6,19 @@ import { seriesIn, words } from "./interpretSeries";
 // Read catalogue titles, never numbers inside an id, a date or a guest's name.
 const number = /(?:\b(?:(?:s|season |sezonul )(\d+)\s*)?(?:episod(?:ul|ului|e)?|ep)\s*(?:nr |number )?#?\s*|#\s*)(\d+)\b/;
 
-/** The number an episode title or a question gives, when it gives one. */
-const episodeNumber = (text: string) => number.exec(words(text))?.[2];
-
-/** Whether a Project is an episode with the number the question asks for. */
-export function hasAskedNumber(question: string, project: { type: string; title: string } | undefined) {
-  return project?.type === "episode" && episodeNumber(project.title) === episodeNumber(question);
+/** If the catalogue cannot resolve an episode, only accept a matching
+ * number, season and show. A bare series or all episodes is not evidence. */
+export function hasAskedNumber(question: string, project: ActiveData["projects"][number] | undefined, data: ActiveData) {
+  if (!project || project.type !== "episode" || isCompilation(project)) return false;
+  const text = words(question);
+  const marker = number.exec(text);
+  const candidate = number.exec(words(project.title));
+  if (!marker || !candidate || Number(candidate[2]) !== Number(marker[2])) return false;
+  if (marker[1] && Number(marker[1]) !== Number(candidate[1])) return false;
+  const remaining = text.replace(marker[0], " ");
+  const shows = seriesIn(remaining, data);
+  // A known show with no unique matching episode is ambiguous.
+  return !number.test(remaining) && shows.length === 0;
 }
 
 export function numberedEpisode(question: string, data: ActiveData) {

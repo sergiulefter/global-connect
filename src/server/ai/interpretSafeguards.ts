@@ -129,7 +129,7 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
         continue;
       }
       // The number is in the question but its series was not resolved: the model may, never with another number.
-      if (episode === null && ids.length && !ids.some((id) => hasAskedNumber(question, data.projects.find((p) => p.id === id)))) {
+      if (episode === null && !ids.some((id) => hasAskedNumber(question, data.projects.find((p) => p.id === id), data))) {
         problems.push("project: use the id of the episode with the requested number, or copy the words into unverified");
         continue;
       }

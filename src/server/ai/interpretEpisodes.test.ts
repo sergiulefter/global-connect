@@ -72,3 +72,14 @@ it("counts a guest Role on the episode even if the model supplied a profile Role
   expect(result.query.roles).toEqual([]);
   expect(result.query.condition).toMatchObject({ history: { roles: ["guest"], min: 2 } });
 });
+
+it("never broadens a missing numbered episode into all episodes or all guests", async () => {
+  const question = "Cine a participat la episodul 999 din Testul Poligraf?";
+  const schema = interpretedSchema(data, question);
+  for (const payload of [facts({ types: ["episode"] }), { intent: "facts", roles: ["guest"] }]) {
+    expect(schema.safeParse(payload).success).toBe(false);
+  }
+  expect(schema.safeParse({ intent: "facts", unverified: [question] }).success).toBe(true);
+  expect(interpretedSchema(data, "Who hosted episode 292 of Testul Poligraf?")
+    .safeParse(facts({ projectId: "prj_fs_292" })).success).toBe(false);
+});
