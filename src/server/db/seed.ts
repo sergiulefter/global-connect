@@ -18,7 +18,7 @@ async function main(): Promise<void> {
     }
     await db.transaction((tx) => fillStore(tx, data));
     const counts = await rowCounts(db);
-    console.log(`Seeded: ${counts.talents} Talents, ${counts.projects} Projects, ${counts.brands} Brands; Data Version 1.`);
+    console.log(`Seeded: ${counts.talents} Talents, ${counts.projects} Projects, ${counts.brands ?? 0} Brands; Data Version 1.`);
   } finally {
     await close();
   }
