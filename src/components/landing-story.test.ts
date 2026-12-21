@@ -1,3 +1,4 @@
+import { landingMeta } from "../server/db/landingMeta";
 import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
 import { pitchOutputSchema } from "../server/ai/pitch";
@@ -105,7 +106,8 @@ it("refreshes the public catalogue while keeping the exclusions of the landing s
   const ids = new Set(meta.projects.map(p => p.id));
   expect(visible.size).toBe(115);
   expect([...visible].some(id => hidden.has(id))).toBe(false);
-  expect(ids.size).toBe(348);
+  expect(meta).toEqual(landingMeta());
+  expect(meta.brands).toEqual([]);
   expect(ids.size).toBe(meta.projects.length);
   expect(meta.projects.every(p => (!p.parentId || ids.has(p.parentId)) &&
     p.talentIds.every(id => visible.has(id)))).toBe(true);
