@@ -12,6 +12,7 @@ export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
 export type Measurement = {
   id: string; kind: EvaluationCase["kind"] | "strict" | "worked"; pass: boolean; ms: number;
   intent?: boolean; identities?: boolean; history?: boolean; sameFilters?: boolean; exactQuery?: boolean;
+  falseRefusal?: boolean;
   results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
   set?: "diagnostic" | "control"; limitation?: string; warnings?: string[]; cached?: boolean;
   order?: boolean; scores?: boolean; evidence?: boolean; pitchEvidence?: boolean;
@@ -75,7 +76,7 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     // The composer never installs a refused Query. A selection request
     // without an active list still needs to fail safely on its own.
     if (previous && paused(previous) && item.kind !== "pause") {
-      return finish({ pass: false, error: "Previous request paused", refinement: false });
+      return finish({ pass: false, error: "Previous request paused", refinement: false, falseRefusal: true });
     }
     const result = await ask(item.text, previous && !paused(previous) ? previous.query : undefined);
     query = result.query;
@@ -83,6 +84,8 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
       const pass = paused(result);
       return finish({ pass, paused: pass, ...(!pass && { actual: query }) });
     }
+    if (paused(result)) return finish({ pass: false, falseRefusal: true, actual: query,
+      results: false, warnings: result.warnings.map(w => w.code) });
   } else {
     if (item.kind !== "facts" && item.kind !== "projects") throw Error("Expected factual control");
     query = item.query;
@@ -133,6 +136,9 @@ export function summarize(rows: Measurement[]) {
     ? ["intent", "identities", "exactQuery", "results", "order", "scores", "evidence", "pitchEvidence", "paused"] as const
     : ["intent", "identities", "history", "sameFilters", "exactQuery", "results", "evidence", "refinement", "paused", "revisionCheck"] as const;
   return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,
+    refusals: { unexpected: rows.filter(r => r.falseRefusal).length,
+      justified: rows.filter(r => r.kind === "pause" && r.pass).length,
+      missedOrWrongReason: rows.filter(r => r.kind === "pause" && !r.pass && !r.error).length },
     medianMs: times[Math.floor(times.length / 2)] ?? null, p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
     metrics: Object.fromEntries(metrics.map((key) => [key, { passed: rows.filter((r) => r[key]).length,
       checked: rows.filter((r) => r[key] !== undefined).length }])) };

@@ -63,7 +63,7 @@ export async function measureL6(item: L6Case, request: RequestApp, run: Run): Pr
   const intent = query.intent === item.query.intent;
   const clean = !parsed?.warnings.length && !paused;
   const common = { intent, exactQuery, actual: query, warnings };
-  if (paused) return finish({ ...common, pass: false, results: false, error: "unexpected pause" });
+  if (paused) return finish({ ...common, pass: false, results: false, falseRefusal: true });
   const answer = await search(query);
   const valid = clean && intent && !answer.warnings.length && equal(query, answer.query);
 
