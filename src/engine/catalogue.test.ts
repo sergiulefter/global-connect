@@ -127,3 +127,16 @@ it("does not use a different year, status or Brand as evidence of campaign cover
   }
   expect(search({ history: { ...history, from: campaign.endDate } }).warnings).toEqual([]);
 });
+
+it("pauses campaign filters without a Project when the catalogue has no campaigns", () => {
+  const absent: Condition = { history: { types: ["brand_campaign"], max: 0 } };
+  const credit: Condition = { history: { types: ["brand_campaign"] } };
+  for (const condition of [absent, credit, { not: credit }]) {
+    const result = runEngine(fillQueryDefaults({ intent: "facts", condition }), data, today);
+    expect(result.warnings).toEqual(["campaign_history_unavailable"]);
+    expect(result.facts).toBeUndefined();
+  }
+  const group = runEngine(fillQueryDefaults({ resultType: "groups", positions: [absent] }), data, today);
+  expect(group.warnings).toEqual(["campaign_history_unavailable"]);
+  expect(group.opportunities).toEqual([]);
+});

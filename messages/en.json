@@ -719,7 +719,7 @@
   "history.filteredPeople": "{n} people",
   "history.paused": "Cannot verify this criterion",
   "history.unverified": "We have no data about “{text}”. Ask something else or change the criterion in Filters.",
-  "history.noCoverage": "This Project has no documented campaign history. Change the history filter to continue.",
+  "history.noCoverage": "We have no documented campaigns for this search. Change the history filter to continue.",
   "history.missingCampaign": "NIBIRU campaign history is unavailable. Programme credits cannot establish campaign participation.",
   "history.limited": "Without a starting point I cannot rank by fit; showing Global people first, then by followers.",
   "history.source": "Source · {host}",

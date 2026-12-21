@@ -719,7 +719,7 @@
   "history.filteredPeople": "{n} persoane",
   "history.paused": "Nu pot verifica acest criteriu",
   "history.unverified": "Nu avem date despre „{text}”. Pune altă întrebare sau schimbă criteriul din Filtre.",
-  "history.noCoverage": "Acest proiect nu are un istoric documentat al campaniilor. Modifică filtrul de istoric pentru a continua.",
+  "history.noCoverage": "Nu avem campanii documentate pentru această căutare. Modifică filtrul de istoric pentru a continua.",
   "history.missingCampaign": "Istoricul campaniilor NIBIRU nu este disponibil. Prezența într-un program nu dovedește participarea la campanii.",
   "history.limited": "Fără un punct de pornire nu pot ordona după potrivire; arăt întâi persoanele din Global, apoi după numărul de urmăritori.",
   "history.source": "Sursă · {host}",

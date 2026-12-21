@@ -57,7 +57,7 @@ export function separateHistory(
       }
     }
     if (blocked.has(leaf)) continue;
-    if (today && h.projectId && (h.brandId || h.types?.includes("brand_campaign"))) {
+    if (today && (h.brandId || h.types?.includes("brand_campaign"))) {
       index ??= indexData(data, today);
       if (missingCampaignHistory(leaf, index)) {
         campaign = true;
