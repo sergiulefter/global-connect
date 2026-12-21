@@ -5,11 +5,12 @@
   Project, by its short name, and "+n" stands for the rest. Full titles are
   in the detail panel.
 */
+import { pairEvidence } from "@/engine/pairEvidence";
 import { displayedMembers } from "@/components/displayedMembers";
-import type { Facts, IdeaFormat, Opportunity, ProjectCredit, Reason } from "@/shared/opportunity";
+import type { Facts, IdeaFormat, Opportunity, ProjectCredit, ProjectFacts, Reason } from "@/shared/opportunity";
 import { metLabel, type Labels } from "@/components/condition-labels";
 import type { Condition } from "@/shared/condition";
-import type { Query } from "@/shared/query";
+import type { ProjectFactRequest, Query } from "@/shared/query";
 import type { MessageKey } from "./messages";
 import { reasonSentence, riskSentence, type Names } from "./sentences";
 import { cutTitle } from "./titles";
@@ -261,6 +262,15 @@ export function factLine(fact: Facts[number], n: Names): string | null {
   return fact.credits.length === 1
     ? write(n, "history.one", { ...params, role: capital(params.role) })
     : write(n, "history.several", { ...params, n: countOf(fact.credits.length, n) });
+}
+
+export function pairSummary(request: ProjectFactRequest, facts: ProjectFacts, n: Names) {
+  const evidence = pairEvidence(request, facts);
+  if (!evidence) return null;
+  if (evidence.kind === "feature") {
+    return write(n, "credits.pair.feature", { lead: n.talent(evidence.lead), featured: n.talent(evidence.featured) });
+  }
+  return write(n, `credits.pair.${evidence.kind}`);
 }
 
 /** A Role as a credit: "Artist principal" on a song, "Rol principal" in a film. */

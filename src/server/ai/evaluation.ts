@@ -84,8 +84,20 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
       return finish({ pass, paused: pass, ...(!pass && { actual: query }) });
     }
   } else {
-    if (item.kind !== "facts") throw Error("Expected factual control");
+    if (item.kind !== "facts" && item.kind !== "projects") throw Error("Expected factual control");
     query = item.query;
+  }
+  if (item.kind === "projects") {
+    const actual = (await answer(query)).projectFacts;
+    const expected = reference ? runEngine(item.query, reference.data, reference.date).projectFacts
+      : (await answer(item.query)).projectFacts;
+    const exactQuery = isDeepStrictEqual(query, item.query);
+    const results = !!actual && isDeepStrictEqual(actual.credits.map(c => c.projectId), item.direct) &&
+      isDeepStrictEqual(actual.lineups.map(c => c.projectId), item.lineups);
+    // Compare full credits as well. Swapped Roles can leave every title unchanged.
+    const evidence = !!actual && isDeepStrictEqual(actual, expected);
+    return finish({ exactQuery, results, evidence, pass: exactQuery && results && evidence,
+      ...(!exactQuery && { actual: query }) });
   }
   if (item.kind === "groups") {
     const actual = (await answer(query)).opportunities;
