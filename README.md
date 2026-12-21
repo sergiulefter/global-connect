@@ -147,6 +147,16 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
 
+### Full regression on one revision
+
+From a clean checkout with Git history and the runtime Neon connection, run `npm run test:regression -- --report=/tmp/gc-structured.jsonl`. Choose a new private report path outside the repository each time. The runner reads the Store, verifies it against the seed, invokes the application functions directly and checks the commit, date and Data Version throughout. The final line must say `complete: true`. Inspect failures separately.
+
+By default, the runner uses reference Queries without inference. It checks catalogue controls, applicable scenarios, L6 and the diagnostic briefs. Historical outputs from [the handoff](https://github.com/sergiulefter/global-connect/tree/2f471728cd2e57a74c7e7d524c38d20be3c252da/pregatire/explorare/tools) are replayed separately. The 158 and 202 entries overlap on six exact questions, giving 354 distinct prompts. All 360 entries retain their original file and position.
+
+For a separate live report, first [prepare and verify Interpret and Pitch in RAM and on SSD](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review) for this exact revision, run the warm local `npm run ai:check`, then add `--live` with a different report path. This mode requires managed Local models. It bypasses completed Interpret answers and clears the process-local Pitch cache before each call. It includes all three catalogue and scenario variants, all L6 cases, diagnostic briefs, conversation probes, two six-edit Pitch chains, nine demo conversations and the handoff prompts. The new holdout families remain separate.
+
+Read the private traces for lost constraints, unnecessary refusals, evidence, and creative quality. Demo and archive outputs need human review and stay outside the pass rate. Historical model output can itself be wrong. Leave the production prompts warm and verify them last. Never commit a report.
+
 ### Offline scale checks
 
 Run `PROFILE_TRIOS=1 npm test -- src/server/ai/scaleProfile.test.ts` on a quiet machine. The opt-in profile compares unrestricted trios for 1,000 synthetic candidates with an independent traversal of all 166,167,000 triples. It checks the top ten, ties, full cards and an experimental upper bound that leaves equal scores in contention. The Engine still uses its existing ranking path. Compare the two scan times separately from shared setup and end-to-end Engine time.

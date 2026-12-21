@@ -10,7 +10,7 @@ import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 
 export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
 export type Measurement = {
-  id: string; kind: EvaluationCase["kind"] | "strict" | "worked" | "brief"; family?: string; pass: boolean; ms: number;
+  id: string; kind: EvaluationCase["kind"] | "strict" | "worked" | "probe" | "brief"; family?: string; pass: boolean; ms: number;
   intent?: boolean; identities?: boolean; history?: boolean; sameFilters?: boolean; exactQuery?: boolean;
   falseRefusal?: boolean;
   results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
@@ -87,7 +87,7 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     if (paused(result)) return finish({ pass: false, falseRefusal: true, actual: query,
       results: false, warnings: result.warnings.map(w => w.code) });
   } else {
-    if (item.kind !== "facts" && item.kind !== "projects") throw Error("Expected factual control");
+    if (item.kind !== "facts" && item.kind !== "projects" && item.kind !== "groups") throw Error("Expected factual control");
     query = item.query;
   }
   if (item.kind === "projects") {
@@ -104,7 +104,7 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
   }
   if (item.kind === "groups") {
     const actual = (await answer(query)).opportunities;
-    const expected = (await answer(item.query)).opportunities;
+    const expected = reference ? runEngine(item.query, reference.data, reference.date).opportunities : (await answer(item.query)).opportunities;
     const results = expected.length > 0 && isDeepStrictEqual(actual, expected);
     const exactQuery = isDeepStrictEqual(canonical(query), canonical(item.query));
     return finish({ results, exactQuery, pass: results && exactQuery,
