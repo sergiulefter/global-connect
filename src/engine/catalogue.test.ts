@@ -14,8 +14,8 @@ const data = loadDataset("data/seed");
 const today = "2026-12-13";
 const index = indexData(data, today);
 
-describe("Cumulative Dataset — manual Queries from the 100 independent controls", () => {
-  it.each(cases)("$prompt", ({ query, expected }) => {
+describe("Cumulative Dataset — manual Queries from the active controls", () => {
+  it.each(cases)("#$number $prompt", ({ query, expected }) => {
     const input = readQuery({ query });
     if (!input.ok) throw new Error(input.message);
     const response = answerQuery(input.value, { data, dataVersion: 2 }, today);

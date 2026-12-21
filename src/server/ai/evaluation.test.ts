@@ -15,6 +15,13 @@ it.each(["ro", "plain", "en"] as const)("builds all 110 independent controls and
   const extra = evaluationCases(meta, variant, "scenarios");
   expect(catalogue).toHaveLength(90);
   expect(extra).toHaveLength(20);
+  expect(new Set(catalogue.map(item => item.id)).size).toBe(90);
+  expect(evaluationCases(meta, variant, "catalogue", [76, 85])).toEqual([]);
+  const [film, streaming] = evaluationCases(meta, variant, "catalogue", [97, 100]);
+  expect(film.id).toBe(`catalogue-${variant}-97`);
+  expect(film.text).toContain("film");
+  expect(streaming.id).toBe(`catalogue-${variant}-100`);
+  expect(streaming.text).toContain("streaming");
   for (const item of [...catalogue, ...extra]) {
     expect(item.text.length).toBeGreaterThan(5);
     expect(item.text).not.toContain("undefined");
@@ -116,7 +123,7 @@ it("requires the actual ranked guest pairs and rejects a common skill filter", a
 });
 
 it("accepts reversed Skills on case 85 without ignoring missing evidence", async () => {
-  const item = evaluationCases(meta, "ro", "catalogue")[84];
+  const item = evaluationCases(meta, "ro", "catalogue", [95])[0];
   if (item.kind !== "facts") throw Error();
   const query = { ...item.query, skillIds: [...item.query.skillIds].reverse() };
   const date = "2026-12-17";
@@ -140,7 +147,7 @@ it("fails an otherwise correct answer with a changed credit role", async () => {
 });
 
 it("reports equivalent profile predicates separately without relaxing the reference", () => {
-  const item = evaluationCases(meta, "ro", "catalogue")[84];
+  const item = evaluationCases(meta, "ro", "catalogue", [95])[0];
   if (item.kind !== "facts") throw Error();
   const skills = item.query.skillIds.map((value) => ({ field: "skillIds" as const, value }));
   const asCondition = (condition: typeof item.query.condition) => compareFacts(item,

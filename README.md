@@ -152,7 +152,7 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | --- | --- |
 | `npm run typecheck` | Generate Next.js route types and run TypeScript in strict mode |
 | `npm run lint` | Check the code with ESLint |
-| `npm test` | Run the Vitest suite, including [100 catalogue cases](src/engine/catalogue.cases.json) |
+| `npm test` | Run the Vitest suite, including [90 catalogue cases](src/engine/catalogue.cases.json) |
 | `npm run build` | Build the production Next.js app |
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |

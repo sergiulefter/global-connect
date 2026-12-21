@@ -12,7 +12,7 @@ const film = { types: ["film"], roles: ["lead", "featured", "guest"] };
 const tag = { field: "skillIds", value: "skl_film_cast" };
 const ask = (text: string, fields: object) => interpretedSchema(data, text).parse(fields).query;
 
-const filmControl = controls[86];
+const filmControl = controls.find(c => c.number === 97)!;
 
 it.each([filmControl.prompt, "Who in our group is on TikTok and has appeared in films?"])(
   "requires actual cast evidence for %s", (text) => {
