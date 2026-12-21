@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import * as e from "../../shared/enums";
 import { readSeedFiles } from "../db/seedFiles";
+import { extractSystemMessage } from "./extractPrompt";
 import { INTERPRET_INSTRUCTIONS, interpretSystemMessage } from "./interpretPrompt";
 
 // What docs/01-architecture/ai.md says every prompt must contain, and the
@@ -21,7 +23,7 @@ describe("the Interpret prompt: what it contains", () => {
       ...["anchorType", "anchorId", "resultType", "groupSize", "simultaneous", "positions", "groupConditions", "at_least", "at_most", "exactly", "periodStart", "periodEnd", "goal", "collaboration"],
       ...["differentDivisions", "includeExternal", "talentTypes", "divisionIds", "genreIds", "audienceSegmentIds"],
       ...["skillIds", "roles", "platforms", "energyLevels", "communicationStyles", "projectType", "budget"],
-      ...["additionalTalentIds", "excludeTalentIds", "limit", "unknownNames"],
+      ...["additionalTalentIds", "excludeTalentIds", "excludeGenreIds", "limit", "unknownNames", "notApplied", "projectFacts"],
     ];
     for (const field of fields) expect(INTERPRET_INSTRUCTIONS).toContain(field);
     const lists = [e.talentTypeSchema, e.projectTypeSchema, e.roleSchema, e.platformSchema, e.energyLevelSchema, e.communicationStyleSchema];
@@ -65,11 +67,37 @@ describe("the Interpret prompt: what it contains", () => {
     expect(system).toContain("# Today\n2026-12-13");
     expect(system).toContain("next month | 2027-01-01 | 2027-01-31");
     expect(system).toContain("next 2 months | 2026-12-13 | 2027-02-13");
+    expect(system).toContain("February | 2027-02-01 | 2027-02-28 | 2026-02-01 | 2026-02-28");
+    expect(system).toContain("December | 2026-12-01 | 2026-12-31 | 2026-12-01 | 2026-12-31");
+  });
+
+  it("every reason the model may give for a refusal", () => {
+    for (const reason of ["price", "plan", "popularity", "chat", "campaign_brief", "selection", "idea_request"]) {
+      expect(INTERPRET_INSTRUCTIONS).toContain(`"${reason}"`);
+    }
+  });
+
+  it("omits the Brands list when Active Data has no Brands, and includes it when Brands exist", () => {
+    expect(data.brands).toHaveLength(0);
+    expect(system).not.toContain("Brands (id | name):");
+    expect(extractSystemMessage(data, "2026-12-13")).not.toContain("Brands (id | name):");
+    const withBrand = testData({
+      talents: [{ id: "tal_a" }],
+      brands: [{ id: "brd_a", categoryId: "cat_a" }],
+      projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_a", talents: [["tal_a", "featured"]] }],
+    });
+    withBrand.brands[0].name = "Acme";
+    const promptWithBrand = interpretSystemMessage(withBrand, "2026-12-13");
+    expect(promptWithBrand).toContain("Brands (id | name):\nbrd_a | Acme");
+    expect(extractSystemMessage(withBrand, "2026-12-13")).toContain("Brands (id | name):\nbrd_a | Acme");
   });
 
   it("only ids, names and Project types go to the model: no Fee, no bio", () => {
-    const withFee = data.talents.find((t) => t.fee !== null && t.bio !== null);
-    expect(system).not.toContain(String(withFee?.bio));
+    const withFee = testData({ talents: [{ id: "tal_a", fee: 2500 }] });
+    withFee.talents[0].bio = "Unique private biography";
+    const prompt = interpretSystemMessage(withFee, "2026-12-13");
+    expect(prompt).not.toContain("Unique private biography");
+    expect(prompt).not.toContain("2500");
     expect(system).not.toMatch(/\bfee\b/i);
   });
 });
@@ -94,4 +122,16 @@ describe("the Interpret prompt: the order", () => {
     expect(tomorrow.startsWith(shared)).toBe(true);
     expect(tomorrow).not.toBe(system);
   });
+});
+
+it("distinguishes opponents from shared episodes", () => {
+  expect(INTERPRET_INSTRUCTIONS).toContain('Who faced Example Person on Example Show?\nAnswer: {"outOfScope":"pair_history"}');
+});
+
+it("keeps music video production separate from direction and audio production", () => {
+  expect(INTERPRET_INSTRUCTIONS).toContain('Cine a produs videoclipul pentru Piesa Exemplu?\nAnswer: {"outOfScope":"missing_credits"}');
+});
+
+it("keeps singer and internal filters with the telecom experience Skill", () => {
+  expect(INTERPRET_INSTRUCTIONS).toContain('"talentTypes":["singer"],"includeExternal":false,"skillIds":["skl_example_telecom"]');
 });

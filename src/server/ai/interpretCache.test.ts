@@ -58,14 +58,12 @@ describe("Interpret with response caching enabled", () => {
     expect(model.sent).toHaveLength(2);
   });
 
-  it("shares a failed call but lets a later request try again", async () => {
-    const { ask, model } = setup("bad", "bad again", fields);
-    const results = await Promise.allSettled([ask(), ask()]);
-    for (const result of results) {
-      expect(result).toMatchObject({ status: "rejected", reason: { code: "ai_invalid_output" } });
+  it("shares a failed call and keeps its clarification", async () => {
+    const { ask, model } = setup("bad", "bad again");
+    for (const result of await Promise.all([ask(), ask(), ask()])) {
+      expect(result.warnings).toEqual([{ code: "out_of_scope", params: { reason: "clarify" } }]);
     }
-    expect((await ask()).query.anchorId).toBe(fields.anchorId);
-    expect(model.sent).toHaveLength(3);
+    expect(model.sent).toHaveLength(2);
   });
 
   it("never keeps a timeout", async () => {

@@ -2,10 +2,13 @@
 
 On the Ask screen. No route of its own. Feature: F5.
 
-From 1024 px the detail takes the place of the result list, in the same
+The detail is where full Project titles, every Project behind a "+{n}" and
+all evidence live (`design-system.md`, "Text of an answer").
+
+From 1024 px the detail covers the result list, in the same
 left panel, so the Globe stays in view with this Opportunity active and its
 Connection Paths drawn. A
-"Back to the list" control and previous/next controls (`{n} / {total}`) at
+"Back to the list" control and previous/next controls (`{n} / {total}`, over the whole ranking) at
 the top return to the list or step directly to an adjacent Opportunity.
 Keep this row pinned to the top of the panel. Scrolling text stays hidden
 behind the controls and comes into focus through a blur below them.
@@ -13,17 +16,25 @@ At the top of the scroll, the title starts below the blur.
 Scroll the title and detail beneath it and leave room for
 keyboard focus to remain visible. Below 1024 px keep the close and
 previous/next controls in the fixed header of the full-screen sheet (`Panel`).
+In the full-screen conversation the detail takes the place of the second
+column, beside the list, with a close button. The list stays usable: another
+card replaces the detail. Switching layouts keeps it open: it slides from
+over the list to beside it, and back. The detail of a factual Talent card
+opens in the same places. Cards of an earlier answer open a side `Panel`.
 
 ## Content, top to bottom
 
 1. **Members.** One unit per member, as on the Opportunity Card (`ask.md`,
    "Who"): Division dot, name in `xl` (`lg` for a group), then its Talent
    type and Division in `xs` muted, External badge. Units wrap whole, with
-   no separator and no name shown twice; when a unit is wider than the
-   panel, the Division is cut with "…" first, never the name. Each name links to its page. With an Anchor, one line
+   no separator and no name shown twice. The word beside the name is the one
+   on the card. An External Talent shows the badge without the Division. In a
+   narrow panel the unit wraps under its name; nothing is cut. Each name links to its page. With an Anchor, one line
    above: "For {anchor name}", linking to the Anchor's page when it has one.
-2. **ScoreMark** in `2xl`, counting up when the panel opens, with the label
-   "Potrivire cu criteriile tale" / "Fit with your criteria".
+   Below the names, the same sentences as on the card ("Why this one", and
+   who meets each condition), so the detail starts where the list left off.
+2. **ScoreMark**, small (`base`), without counting up, with the label
+   "Potrivire cu criteriile tale" / "Fit with your criteria" and "/ 100".
 3. **How they are connected**, drawn as a metro line: one vertical line
    per Connection Path, with a station per Talent. No boxes and no circles
    with initials.
@@ -61,9 +72,10 @@ previous/next controls in the fixed header of the full-screen sheet (`Panel`).
    - With more than one version: previous/next controls and "{n} din
      {total}" beside the badge. A new version is shown when it arrives.
 5. **Why this score. The eight Reasons in table order. Each: the
-   sentence, and "{points} / {maxPoints}" with a thin bar. A Reason with
-   `applicable: false` is shown in `text-subtle` with the sentence "Not
-   part of this question" and no bar. The bars fill one after another when
+   sentence, and "{points} / {maxPoints}" with a thin bar. `experience` also
+   lists its Projects, one line per member with the full title. The Reasons
+   with `applicable: false` share one last line in `text-subtle`: "Not part
+   of this question: {labels}". The bars fill one after another when
    the panel opens.
 6. **Roles and Skills** (only when the Target has roles or skills). "Fits:
    {roles}"; "Has: {skills}"; "Missing: {skills}". For a group with a
@@ -78,15 +90,16 @@ previous/next controls in the fixed header of the full-screen sheet (`Panel`).
 9. **Risks.** One `risk` Notice per Risk. Hidden when there are none.
 10. **Not known.** One `unknown` Notice per Unknown. Hidden when none.
 
-Fee is shown inside the `over_budget` Risk sentence, as the estimate on
-the Opportunity Card (`ask.md`) and on the Talent's page.
+Fee is shown inside the `over_budget` Risk sentence and on the Talent's
+page.
 
 The detail is lit from the top in the
 Division colour of its first member.
 
 ## Behaviour
 
-- Opens from a card and pins its Opportunity, resetting the panel scroll to
+- Opens from a card and shows its Opportunity, without selecting it for the
+  next question, resetting the panel scroll to
   the top; while it is open, the Globe shows this Opportunity in focus mode
   whatever the pointer hovers, and clicking another ranked portrait or using
   previous/next (or Left/Right arrow keys) steps to that Opportunity.

@@ -4,7 +4,7 @@ import { AiError, callModel, forRequest, interpretModelIdentity } from "@/server
 import { getDb } from "@/server/db/client";
 import { readStore } from "@/server/db/readStore";
 import { today } from "@/server/today";
-import { interpretBodySchema } from "@/shared/api";
+import { interpretAnswerSchema, interpretBodySchema } from "@/shared/api";
 import { ERROR_STATUS, errorBody, type ErrorCode } from "@/shared/errors";
 
 // POST /api/ai/interpret (docs/01-architecture/api.md; overview.md, Flow 1).
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const answer = await forRequest(request, () =>
       interpretFromStore(body.data.text, () => readStore(getDb()), today(), callModel, cache, body.data.current),
     );
-    return Response.json(answer);
+    return Response.json(interpretAnswerSchema.parse(answer));
   } catch (error) {
     if (error instanceof AiError || error instanceof InterpretRefusal) return failure(error.code, error.message);
     console.error("[api] POST /api/ai/interpret", error);

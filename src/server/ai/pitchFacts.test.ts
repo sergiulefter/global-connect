@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import { STEP_1, TODAY, cardOf, data } from "./pitchCards";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatforms } from "./pitchPlatforms";
@@ -7,9 +8,28 @@ import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
 // What the model is told about one card, and what it is never told.
 
 const B = cardOf(STEP_1, 1); // Drăcea, tied for first on demo step 1.
-const C = cardOf(STEP_1, 4); // BRomania, fifth for demo step 1, with the Risk over_budget.
+const C = cardOf(STEP_1, 4); // BRomania, fifth for demo step 1.
 const facts = pitchFacts(B, data, TODAY);
 const cFacts = pitchFacts(C, data, TODAY);
+const brandFixture = testData({
+  talents: [
+    { id: "tal_a", platforms: ["youtube", "instagram"], segments: ["seg_a"] },
+    { id: "tal_b", platforms: ["instagram"], segments: ["seg_a"] },
+  ],
+  brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks", segments: ["seg_a"] }],
+  projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+});
+brandFixture.brands[0].name = "Brizzo Fizz";
+const pricedFixture = testData({
+  talents: [
+    { id: "tal_host", roles: ["host"], platforms: ["youtube"] },
+    { id: "tal_guest", roles: ["guest"], platforms: ["youtube"], fee: 2500, reach: 873000 },
+  ],
+  projects: [{ id: "prj_show", type: "video_series", status: "active", budget: 1500, openRoles: [["guest", 1]], platforms: ["youtube"], talents: [["tal_host", "host"]] }],
+});
+pricedFixture.talents[1].bio = "Private biography never sent to Pitch";
+const pricedCard = cardOf({ anchorType: "project", anchorId: "prj_show", roles: ["guest"] }, 0, "ro", pricedFixture);
+const pricedFacts = pitchFacts(pricedCard, pricedFixture, TODAY);
 const refusalOf = (run: () => unknown) => {
   try {
     run();
@@ -32,7 +52,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(facts).toContain(`Anchor: project "${project?.title}", of type Serie video`);
     expect(facts).toContain(`description: ${project?.description}`);
     expect(facts).toContain("open roles: Invitat x");
-    expect(pitchFacts(cardOf({ anchorType: "brand", anchorId: "brd_brizzo_fizz" }), data, TODAY)).toContain("Anchor: brand Brizzo Fizz");
+    expect(pitchFacts(cardOf({ anchorType: "brand", anchorId: "brd_brizzo_fizz" }, 0, "ro", brandFixture), brandFixture, TODAY)).toContain("Anchor: brand Brizzo Fizz");
     expect(pitchFacts(cardOf({ groupSize: 3 }), data, TODAY)).toContain("Anchor: none");
   });
 
@@ -109,15 +129,22 @@ describe("the Pitch facts: the input ai.md lists", () => {
     expect(line(facts)).toBe("YouTube, Instagram, Live");
     // A Brand has no Platform, so nothing is in common: the member's own, or the one the Query asks for.
     const brand = { anchorType: "brand", anchorId: "brd_brizzo_fizz" } as const;
-    const open = cardOf(brand);
+    const open = cardOf(brand, 0, "ro", brandFixture);
     expect(open.opportunity.reasons.find((r) => r.component === "platform")?.applicable).toBe(false);
-    const own = data.talentPlatforms.filter((l) => l.talentId === open.opportunity.id).map((l) => l.platform);
-    expect(ideaPlatforms(open, data).sort()).toEqual([...own].sort());
-    const asked = cardOf({ ...brand, platforms: ["instagram"] });
-    expect(line(pitchFacts(asked, data, TODAY))).toBe("Instagram");
+    const own = brandFixture.talentPlatforms.filter((l) => l.talentId === open.opportunity.id).map((l) => l.platform);
+    expect(ideaPlatforms(open, brandFixture).sort()).toEqual([...own].sort());
+    const asked = cardOf({ ...brand, platforms: ["instagram"] }, 0, "ro", brandFixture);
+    expect(line(pitchFacts(asked, brandFixture, TODAY))).toBe("Instagram");
     // Every card of every Brand, Genre and Segment search by Instagram has a Platform to name.
+    const brandAnchors = brandFixture.brands.map((b) => ({ anchorType: "brand", anchorId: b.id }) as const);
+    for (const anchor of brandAnchors) {
+      for (let place = 0; ; place += 1) {
+        const card = cardOf({ ...anchor, platforms: ["instagram"] }, place, "ro", brandFixture);
+        if (card.opportunity === undefined) break;
+        expect(ideaPlatforms(card, brandFixture)).toEqual(["instagram"]);
+      }
+    }
     const anchors = [
-      ...data.brands.map((b) => ({ anchorType: "brand", anchorId: b.id }) as const),
       ...data.genres.map((g) => ({ anchorType: "genre", anchorId: g.id }) as const),
       ...data.audienceSegments.map((s) => ({ anchorType: "segment", anchorId: s.id }) as const),
     ];
@@ -129,7 +156,7 @@ describe("the Pitch facts: the input ai.md lists", () => {
       }
     }
     // A Talent with no Platform, for an Anchor with none: the line says so.
-    const none = { ...data, talentPlatforms: data.talentPlatforms.filter((l) => l.talentId !== open.opportunity.id) };
+    const none = { ...brandFixture, talentPlatforms: brandFixture.talentPlatforms.filter((l) => l.talentId !== open.opportunity.id) };
     expect(line(pitchFacts(open, none, TODAY))).toBe("none (write the idea without a platform)");
   });
 
@@ -201,23 +228,23 @@ describe("the Pitch facts: the input ai.md lists", () => {
 
 describe("the Pitch facts: what the model is never told", () => {
   it("no Fee, no Budget amount, no Reach, no bio", () => {
-    const talent = data.talents.find((t) => t.id === "tal_bromania");
-    const project = data.projects.find((p) => p.id === "prj_a_fost_o_gluma");
-    expect(cFacts).not.toContain(String(talent?.bio));
-    for (const amount of [talent?.fee, talent?.reach, project?.budget]) {
+    const talent = pricedFixture.talents[1];
+    const project = pricedFixture.projects[0];
+    expect(pricedFacts).not.toContain(String(talent.bio));
+    for (const amount of [talent.fee, talent.reach, project.budget]) {
       expect(amount).not.toBeNull();
-      expect(cFacts).not.toContain(String(amount));
+      expect(pricedFacts).not.toContain(String(amount));
     }
-    expect(cFacts).not.toMatch(/\bfee\b|\breach\b/i);
+    expect(pricedFacts).not.toMatch(/\bfee\b|\breach\b/i);
   });
 
   it("the Risk over_budget is named, without its Fee and its Budget", () => {
-    const risk = C.opportunity.risks.find((r) => r.code === "over_budget");
+    const risk = pricedCard.opportunity.risks.find((r) => r.code === "over_budget");
     expect(risk).toBeDefined();
-    expect(cFacts).toContain("Risks:\n- over budget (the card shows it; never mention it or anything about money)");
+    expect(pricedFacts).toContain("Risks:\n- over budget (the card shows it; never mention it or anything about money)");
     if (risk?.code === "over_budget") {
-      expect(cFacts).not.toContain(String(risk.params.totalFee));
-      expect(cFacts).not.toContain(String(risk.params.budget));
+      expect(pricedFacts).not.toContain(String(risk.params.totalFee));
+      expect(pricedFacts).not.toContain(String(risk.params.budget));
     }
     expect(facts).toContain("Risks:\nnone");
   });
@@ -243,7 +270,7 @@ describe("the Pitch facts: a pair for a Project Anchor", () => {
 
   it("says the members would join the Project, and gives the Fits Roles per member", () => {
     expect(pairFacts).toContain("Result type: groups (the members would join the Anchor project together)");
-    expect(pairFacts).toContain('Anchor: project "TESTUL POLIGRAF');
+    expect(pairFacts).toContain('Anchor: project "Testul Poligraf"');
     // Compared as text, never as a pattern: a name may hold "(" or ".".
     const perMember = pair.opportunity.memberFitsRoles ?? [];
     const told = perMember.map((item, i) => `${[first, second][i]}: ${item.roles.length > 0 ? "Invitat" : "none"}`);
@@ -378,7 +405,7 @@ it.each([["tal_albert_nbn", "tal_speak"], ["tal_alex_velea", "tal_bromania"]])(
     const text = pitchFacts(card, data, TODAY);
     expect(text).toContain("no documented direct work together");
     expect(text).not.toContain("Direct work together and credited roles:");
-    expect(text).not.toContain("TESTUL POLIGRAF BEST OF");
+    expect(text).not.toContain("Testul Poligraf · Best Of");
   },
 );
 

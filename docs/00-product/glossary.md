@@ -49,10 +49,9 @@ synonyms. Allowed values for typed fields are in
 | Availability     | The periods in which a Talent cannot work.                 |
 | Source           | Where a piece of information came from.                    |
 | Dataset          | The starting data: public facts about real Talents and     |
-|                  | Projects, fictional Brands, and Demonstration Values.      |
-| Demonstration Value | An invented value for a field that is not public (a  |
-|                  | Fee, an unavailability...). Used only for the demo and     |
-|                  | named as such in the presentation.                         |
+|                  | Projects. No Brands until real ones are approved.          |
+| Demonstration Value | An invented value for a field that is not public.    |
+|                  | The Dataset no longer contains any.                        |
 | Active Data      | The approved data. The only data the Engine reads.         |
 | Data Version     | A counter that grows by 1 at every approval.               |
 
@@ -122,8 +121,16 @@ user roles. "Role" now means only a position on a Project.
 ## Search scope
 
 **Out of scope** (`out_of_scope`) is an Interpret warning for a request the
-product cannot answer. A missing criterion of a supported search remains
-an unverified criterion.
+product cannot answer. Its **Scope Reason** says why. A requirement about
+people or their history that the data cannot check is an unverified
+criterion: it pauses the search.
+
+**Not Applied** (`notApplied`) are exact words of the question that no
+Filter can express: a theme, a season, a tone, the second half of a double
+request. The search runs and the Interface names them.
+
+**Nearest Query** (`nearest`) is a valid Query the server offers with an
+`out_of_scope` warning. The Interface shows it as a button.
 
 **Project Idea** is a proposed format and group including one to three named Talents.
 Its Pitch describes a new concept. It is never a Project record or a Proposal.

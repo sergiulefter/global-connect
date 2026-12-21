@@ -1,8 +1,9 @@
 "use client";
 
+import { displayedMembers } from "@/components/displayedMembers";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Globe2, History, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionStyle } from "motion/react";
+import { Columns2, Globe2, History, Maximize2, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { AnchorPreview } from "@/components/AnchorPreview";
@@ -10,27 +11,30 @@ import { Button } from "@/components/Button";
 import type { PitchConstraint } from "@/shared/pitchConstraints";
 import type { PitchState } from "@/components/CardDetail";
 import { useConversation } from "@/components/useConversation";
-import { followUp } from "@/components/followUp";
+import { CardFlow } from "@/components/CardFlow";
+import { DetailPane, DetailSteps } from "@/components/DetailPane";
+import { useFullChat } from "@/components/useFullChat";
+import { followUp, previousRoster } from "@/components/followUp";
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
-import { PriorTurns, Question, Replies, TurnHeading, Welcome } from "@/components/Conversation";
+import { AskStatus, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
 import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
 import { Composer } from "@/components/Composer";
-import { queryProgress, searchProgress, type SearchProgress } from "@/components/search-progress";
+import { queryProgress, searchProgress } from "@/components/search-progress";
 import { seasonName } from "@/components/globe-map";
+import { globeFocus } from "@/components/globe-paths";
 import { Globe } from "@/components/Globe";
 import { divisionVar } from "@/components/division";
 import { EmptyState } from "@/components/EmptyState";
-import { resolveProfile } from "@/engine/profiles";
 import { ProjectFactList } from "@/components/ProjectFactList";
-import { FactList, factPageSize } from "@/components/FactList";
+import { FactDetail, FactList, factPageSize } from "@/components/FactList";
 import { FilterChip, FilterChipRow } from "@/components/FilterChip";
 import { Header } from "@/components/Header";
 import { Notice } from "@/components/Notice";
 import { RankedCards } from "@/components/RankedCards";
-import { memberNames, divisionIndexOf } from "@/components/OpportunityCard";
+import { divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
-import { canPitch, resolvedIdeaType } from "@/shared/opportunity";
+import { canPitch } from "@/shared/opportunity";
 import { IdeaFormats } from "@/components/IdeaFormats";
 import { CapacityNote } from "@/components/CapacityNote";
 import { PositionShortage } from "@/components/Positions";
@@ -38,11 +42,12 @@ import { anchorLabel, chipsFor, resetField, type ChipField } from "@/components/
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Select, type SelectItem } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
-import { Switch } from "@/components/Switch";
+import { answerText, countOf, opportunityName } from "@/i18n/cardText";
+import { describeQuery } from "@/i18n/describe";
 import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
-import { defaultQuery, type Answer, type InterpretAnswer, type Meta } from "@/shared/api";
-import { fillQueryDefaults, anchorTypeSchema, goalSchema, type AnchorType, type Query } from "@/shared/query";
+import { defaultQuery, type Answer, type Meta } from "@/shared/api";
+import { fillQueryDefaults, anchorTypeSchema, type AnchorType, type Query } from "@/shared/query";
 import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "@/app/api-client";
 import { useApp } from "@/app/providers";
 
@@ -55,7 +60,7 @@ const CardDetail = dynamic(() => import("@/components/CardDetail").then((m) => m
 });
 
 const PANEL_FIELDS: ChipField[] = [
-  "condition", "intent", "simultaneous", "profile", "connectionPreference", "roleSlots", "positions", "groupConditions", "unverified",
+  "condition", "intent", "simultaneous", "goal", "differentDivisions", "profile", "connectionPreference", "roleSlots", "positions", "groupConditions", "unverified",
   "period",
   "collaboration", "pairHistory",
   "includeExternal",
@@ -80,14 +85,8 @@ const subscribeLg = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 
-type AskWarning = InterpretAnswer["warnings"][number];
-type AskState =
-  | { status: "idle"; warnings: AskWarning[]; submitted?: Query }
-  | { status: "busy"; progress: SearchProgress }
-  | { status: "error"; code: string };
-
 export default function AskPage() {
-  const { t, lang, setLang, provider, aiOn, setAiOn, query, savedQuery, setQuery: commitQuery, restored, recentQuestions, addRecentQuestion } = useApp();
+  const { t, lang, setLang, provider, aiOn, setAiOn, focusChat, setFocusChat, query, savedQuery, setQuery: commitQuery, restored, recentQuestions, addRecentQuestion } = useApp();
   const chat = useConversation();
   const [mapOpen, showMap] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -134,12 +133,16 @@ export default function AskPage() {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | { firstIdea: Query } | null>(null);
+  const focusMode = isLg && focusChat;
   const [answer, setAnswer] = useState<{ key: string; data: Answer } | null>(null);
   const [runError, setRunError] = useState<{ key: string; code: string } | null>(null);
   const received = useEffectEvent((data: Answer) => {
     const selected = chat.record(data, typeof openId === "object" && !!openId);
     setPinnedId(selected);
-    if (!selected) setOpenId(null);
+    setOpenId((prev) => {
+      if (typeof prev === "object" && prev) return data.opportunities.length ? prev : null;
+      return typeof prev === "string" && (data.opportunities.some((o) => o.id === prev) || data.facts?.some((f) => f.talentId === prev)) ? prev : null;
+    });
     if (meta && data.dataVersion !== meta.dataVersion) {
       getMeta().then(setMeta).catch(() => setMetaError("internal"));
     }
@@ -173,9 +176,10 @@ export default function AskPage() {
   const data = answer?.key === queryKey ? answer?.data ?? null : null;
   const list = useMemo(() => data?.opportunities ?? [], [data]);
 
-  const expanded = chat.current?.expanded ?? false;
+  // The full-screen conversation shows every result.
+  const expanded = focusMode || (chat.current?.expanded ?? false);
   const visible = useMemo(() => expanded ? list : list.slice(0, previewCount), [expanded, list]);
-  const display = { expanded, change: (value: boolean) => {
+  const display = { expanded, all: focusMode, change: (value: boolean) => {
     chat.select({ expanded: value, page: 0 });
     if (!value) {
       setHoverId(null);
@@ -189,12 +193,12 @@ export default function AskPage() {
 
   /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
   const listPanelRef = useRef<HTMLElement>(null);
-  const savedScrollRef = useRef(0);
+  const openedFact = typeof openId === "string" ? data?.facts?.find((fact) => fact.talentId === openId) ?? null : null;
   const openedIndex = typeof openId === "string" ? list.findIndex((o) => o.id === openId)
     : openId?.firstIdea === query && !loading && list.length ? 0 : -1;
   const opened = openedIndex >= 0 ? list[openedIndex] : null;
   const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
-  const nextOpp = openedIndex >= 0 && openedIndex < visible.length - 1 ? list[openedIndex + 1] : null;
+  const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
   // While the detail is open, the Globe shows that Opportunity whatever the pointer hovers.
   const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? (view === "filtered" ? null : list[0] ?? null);
@@ -250,10 +254,8 @@ export default function AskPage() {
       return s?.status === "ready" ? { ...p, [k]: { ...s, reviseError: null, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
     });
   };
-  const { select: selectTurn } = chat;
   const openDetail = useCallback(
     (id: string) => {
-      if (!openId && listPanelRef.current) savedScrollRef.current = listPanelRef.current.scrollTop;
       // Only a new opening retries a failed Pitch. Clearing it in the effect would loop on errors.
       const key = pitchKey(id);
       setPitches((previous) => {
@@ -263,30 +265,20 @@ export default function AskPage() {
         return next;
       });
       setOpenId(id);
-      setPinnedId(id);
-      selectTurn({ pinned: id });
       setHoverId(null);
     },
-    [openId, pitchKey, selectTurn],
+    [pitchKey],
   );
   const closeDetail = useCallback(() => setOpenId(null), []);
-  // Reset left-panel scroll when entering or switching detail; restore list scroll on return.
-  useEffect(() => {
-    const el = listPanelRef.current;
-    if (!el) return;
-    if (openId) {
-      el.scrollTop = 0;
-    } else {
-      const target = savedScrollRef.current;
-      const timer = setTimeout(() => {
-        if (listPanelRef.current) listPanelRef.current.scrollTop = target;
-      }, 260);
-      return () => clearTimeout(timer);
-    }
-  }, [openId]);
+  // A result past the first ones opens the list, so it is there when the detail closes.
+  const { select } = chat;
+  const stepTo = useCallback((index: number) => {
+    if (index >= previewCount && !expanded) select({ expanded: true, page: 0 });
+    openDetail(list[index].id);
+  }, [expanded, list, openDetail, select]);
   // Keyboard navigation while detail is open: Escape closes on desktop, Left/Right step between Opportunities.
   useEffect(() => {
-    if (!opened) return;
+    if (!opened && !openedFact) return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -294,15 +286,15 @@ export default function AskPage() {
         setOpenId(null);
       } else if (e.key === "ArrowLeft" && prevOpp) {
         e.preventDefault();
-        openDetail(prevOpp.id);
+        stepTo(openedIndex - 1);
       } else if (e.key === "ArrowRight" && nextOpp) {
         e.preventDefault();
-        openDetail(nextOpp.id);
+        stepTo(openedIndex + 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [opened, isLg, prevOpp, nextOpp, openDetail]);
+  }, [opened, openedFact, openedIndex, isLg, prevOpp, nextOpp, stepTo]);
 
   /* ---------- asking ---------- */
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
@@ -313,7 +305,7 @@ export default function AskPage() {
   const [checking, setChecking] = useState(false);
   const busy = checking || ask.status === "busy" || loading;
   const picked = chat.current?.picked ?? [];
-  const page = chat.current?.page ?? 0;
+  const page = expanded ? chat.current?.page ?? 0 : 0;
   const { compare } = chat;
   const closeComparison = useCallback(() => compare([]), [compare]);
   const comparison = chat.comparing.flatMap((id) => list.filter((o) => o.id === id));
@@ -328,17 +320,15 @@ export default function AskPage() {
     if (el && latest && (answer || message)) {
       if (!message && replyCount) {
         el.scrollTop = el.scrollHeight;
-        savedScrollRef.current = el.scrollTop;
         return;
       }
       const peek = latest.previousElementSibling ? Math.min(96, el.clientHeight / 5) : 0;
       el.scrollTop += latest.getBoundingClientRect().top - el.getBoundingClientRect().top - 20 - peek;
-      savedScrollRef.current = el.scrollTop;
     }
   }, [answer, message, replyCount]); // Keep manual scrolling and detail navigation independent.
 
   function setQuery(next: Query, question = "", options: {
-    restore?: Turn; note?: string; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
+    restore?: Turn; note?: string; notApplied?: string[]; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
   } = {}) {
     questionId.current++;
     setChecking(false);
@@ -358,7 +348,7 @@ export default function AskPage() {
   function restore(turn: Turn, cardId?: string) {
     chat.setDraft("");
     setSeason(null);
-    setQuery(turn.query, turn.question, { restore: cardId ? { ...turn, pinned: cardId } : turn });
+    setQuery(turn.query, turn.question, { restore: turn });
     if (cardId) setOpenId(cardId);
   }
 
@@ -409,6 +399,11 @@ export default function AskPage() {
     chat.notify(null);
     setAsk({ status: "idle", warnings: [] });
     addRecentQuestion(text);
+    const roster = data && previousRoster(text, chat.turns);
+    if (roster) {
+      setSeason(null);
+      return setQuery(roster.query, text, { restore: { ...roster, question: text, replies: [] } });
+    }
     const command = data && meta && followUp(text, data, pinned, meta);
     if (command && data) {
       const reply = (labels: string[]) => [...(chat.current?.replies ?? []), { text, labels }];
@@ -426,7 +421,7 @@ export default function AskPage() {
           if (card) {
             setPinnedId(card.id);
             chat.select({ pinned: card.id, expanded: expanded || index >= previewCount,
-              replies: reply([memberNames(card)]) });
+              replies: reply(names ? [opportunityName(card, names)] : []) });
           }
         });
       }
@@ -434,7 +429,7 @@ export default function AskPage() {
         if (view === "filtered") return chat.notify("chat.clarify");
         return void verified(() => {
           chat.select({ expanded: expanded || command.indices.some((i) => i >= previewCount),
-            replies: reply(command.indices.map((i) => memberNames(list[i]))) });
+            replies: reply(names ? command.indices.map((i) => opportunityName(list[i], names)) : []) });
           chat.compare(command.indices.map((i) => list[i].id));
           chat.setDraft("");
         });
@@ -442,7 +437,7 @@ export default function AskPage() {
       if (command.kind === "replace") {
         return applySelection(replaceMember(data, command.card, command.id, command), text);
       }
-      const ids = pinned?.members.map((m) => m.id) ?? picked;
+      const ids = pinned ? displayedMembers(pinned).map((m) => m.id) : picked;
       if (!ids.length || (command.count && ids.length !== command.count)) return chat.notify("chat.clarify");
       return applySelection(selectedQuery(data, ids, command.kind), text);
     }
@@ -453,14 +448,14 @@ export default function AskPage() {
     interpret(text, lang, query ?? undefined)
       .then((r) => {
         if (id !== questionId.current) return;
-        if (r.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !r.query.unverified.length))) {
-          setAsk({ status: "idle", warnings: r.warnings });
+        if (isRefusal(r)) {
+          setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest });
           return;
         }
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
-        setQuery(r.query, text, { warnings: r.warnings, idea: r.query.resultType === "ideas" });
+        setQuery(r.query, text, { warnings: r.warnings, notApplied: r.notApplied, idea: r.query.resultType === "ideas" });
       })
       .catch((e) => {
         if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
@@ -471,6 +466,8 @@ export default function AskPage() {
   const [filtersOpen, setFiltersOpen] = useState<boolean | null>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), [setFiltersOpen]);
   const chips = query && meta && names ? chipsFor(query, meta, names, t) : [];
+  const queryDescribed = query && meta && names ? describeQuery(query, names, meta, t) : null;
+  const visibleChips = chips.filter((c) => c.field !== "anchor" && !queryDescribed?.covered.has(c.field));
   const panelCount = chips.filter((c) => PANEL_FIELDS.includes(c.field)).length;
   const update = (patch: Partial<Query>) => setQuery({ ...(query ?? defaultQuery()), ...patch });
 
@@ -562,28 +559,17 @@ export default function AskPage() {
     ...(request.withTalentId ? [names.talent(request.withTalentId)] : [])]) : "";
   const title = request ? subjects : data?.anchor
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
-    : data?.facts ? t("history.facts") : data?.query.resultType === "people" ? t("ask.resultPeople")
+    : data?.query.resultType === "people" ? t("ask.resultPeople")
     : data ? t("globe.groups", { n: data.query.groupSize }) : "";
-  const effectiveType = data?.ideaFormats ? resolvedIdeaType(data.ideaFormats)
-    : data?.query.projectType ?? (data?.anchor?.type === "brand" ? "brand_campaign"
-    : data?.anchor?.type === "project" ? meta?.projects.find((p) => p.id === data.anchor?.id)?.type ?? null : null);
   const missingCampaign = data?.warnings.includes("campaign_history_unavailable");
+  const paused = !!data && (data.query.unverified.length > 0 || !!missingCampaign);
+  const described = data && meta && names ? describeQuery(data.query, names, meta, t) : null;
   const answerLine = data
-    ? data.query.unverified.length || missingCampaign ? t("history.paused")
-    : request && data.projectFacts ? t("credits.heading", {
-        names: subjects, kind: request.withTalentId && (request.kind === "relationship" || request.kind === "projects")
-          ? t("credits.direct") : t(`credits.${request.kind}`), n: data.projectFacts.credits.length })
-    : data.facts ? t("history.total", { n: data.facts.length })
-    : data.query.resultType === "ideas"
-      ? t(list.length === 1 ? "results.ideaOne" : "results.ideas", { n: list.length, anchor: anchorName })
-    : data.query.resultType === "projects"
-      ? t(list.length === 1 ? "results.projectOne" : "results.projects", { n: list.length, anchor: anchorName })
-    : view === "filtered" ? t("history.filteredPeople", { n: list.length })
-    : !data.anchor && data.query.resultType === "people" ? t("history.people", { n: list.length })
-    : data.query.resultType === "people"
-      ? t(list.length === 1 ? "results.answerPeopleOne" : "results.answerPeople", { n: list.length, anchor: anchorName })
-      : t(list.length === 1 ? "results.answerGroupsOne" : "results.answerGroups", { n: list.length })
+    ? missingCampaign && !data.query.unverified.length ? t("history.paused")
+    : described?.text ?? ""
     : "";
+  const resultCount = data?.projectFacts ? data.projectFacts.credits.length : data?.facts ? data.facts.length : list.length;
+  const notApplied = chat.current?.notApplied ?? [];
   const anchorPreview = names && anchor && !placementGroup && anchor.id === query?.anchorId &&
     (anchor.type === "talent" || anchor.type === "project") ? (
       <AnchorPreview key={`${anchor.id}:${data.dataVersion}`} type={anchor.type} id={anchor.id}
@@ -591,6 +577,21 @@ export default function AskPage() {
     ) : null;
 
   const exploring = restored && !queryKey;
+  const fullChat = useFullChat(focusMode, restored && isLg);
+  const besideOpacity = useTransform(fullChat, [0, 1], [1, 0]);
+  const switchLayout = () => {
+    // Back beside the Globe, the results shown full screen stay open.
+    if (focusChat && data) chat.select({ expanded: true });
+    setFocusChat(!focusChat);
+  };
+  const visibleFacts = useMemo(() => {
+    if (!data?.facts) return [];
+    return expanded ? data.facts.slice(page * factPageSize, (page + 1) * factPageSize) : data.facts.slice(0, previewCount);
+  }, [data, expanded, page]);
+  const focus = useMemo(
+    () => globeFocus({ meta, query, data, answerKey: answer?.key ?? null, busy, visibleFacts, visibleOpportunities: visible }),
+    [meta, query, data, answer?.key, busy, visibleFacts, visible],
+  );
   const filtersQuery = useMemo(() => query ?? defaultQuery(), [query]);
 
   /* ---------- render ---------- */
@@ -602,7 +603,7 @@ export default function AskPage() {
           triggerClassName={`lg:max-xl:[&>span:first-child]:sr-only ${query?.anchorType ? "max-md:[&>span:first-child]:sr-only" : ""}`}
           label={t("ask.anchor")}
           placeholder={t("ask.anchorNone")}
-          searchPlaceholder={t(isLg ? "ask.anchorSearch" : "ask.anchorSearchShort")}
+          searchPlaceholder={t(isLg ? (meta?.brands.length ? "ask.anchorSearch" : "ask.anchorSearchNoBrand") : "ask.anchorSearchShort")}
           clearLabel={t("ask.anchorClear")}
           emptyLabel={t("ask.anchorEmpty")}
           items={anchorItems}
@@ -636,38 +637,20 @@ export default function AskPage() {
       </>
     ) : null;
 
-  const dockRow = query && query.intent === "rank" && view === "results" && (
-    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <SegmentedControl
-        label={t("filters.goal")}
-        className="max-md:w-full max-md:[&_button]:flex-auto max-md:[&_button]:whitespace-normal max-md:[&_button]:px-1"
-        value={query.goal}
-        onChange={(goal) => update({ goal })}
-        options={goalSchema.options.map((g) => ({ value: g, label: names?.enumLabel("goal", g) ?? g }))}
-      />
-      {(query.resultType === "groups" || query.resultType === "ideas") && (
-        <Switch checked={query.differentDivisions} onChange={(differentDivisions) => update({ differentDivisions })} label={t("filters.differentDivisions")} />
-      )}
-    </div>
-  );
-
-  const askStatus =
-    ask.status === "error" ? (
-      <div className="mt-2">
-        <Notice kind="error">{t(`errors.${ask.code}` as MessageKey)}</Notice>
-      </div>
-    ) : ask.status === "idle" && ask.warnings.length > 0 ? (
-      <div className="mt-2 flex flex-col gap-1">
-        {ask.warnings.map((w) => (
-          <Notice key={`${w.code}|${w.params.name}`} kind="info">
-            {w.code === "out_of_scope"
-              ? <>{query && <span>{t("warnings.outOfScopePrevious")} </span>}
-                {t(w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope")}</>
-              : t(`warnings.${w.code}`, { name: w.params.name })}
-          </Notice>
-        ))}
-      </div>
-    ) : null;
+  const hasAskStatus = ask.status === "error" || (ask.status === "idle" && ask.warnings.length > 0);
+  const askStatus = hasAskStatus ? (
+    <AskStatus
+      ask={ask}
+      meta={meta}
+      names={names}
+      t={t}
+      onChooseNearest={(next) => {
+        chat.setDraft("");
+        setSeason(null);
+        setQuery(next, "", { idea: next.resultType === "ideas" });
+      }}
+    />
+  ) : null;
 
   const resume = exploring && !query && savedQuery && (
     <Button size="sm" onClick={() => {
@@ -700,18 +683,21 @@ export default function AskPage() {
 
       {data && meta && names && (
         <div className={`transition-opacity duration-200 ${loading ? "opacity-50" : ""}`}>
+          <div className="answer-text">
           <h1 className="text-xl font-semibold text-balance">
-            {anchorName && answerLine.endsWith(anchorName) ? (
-              <>{answerLine.slice(0, -anchorName.length)}<span className="text-text-subtle">{anchorName}</span></>
-            ) : answerLine}
+            {answerLine}
           </h1>
-          {!isLg && anchorPreview}
-          <p className="tabular mt-2 text-xs text-text-subtle">{t("results.dataVersion", { n: data.dataVersion })}</p>
-          {data.query.intent === "rank" && data.query.resultType !== "projects" && !data.query.unverified.length && !missingCampaign && (
-            <p className="mt-1 text-xs text-text-muted">
-              {view === "filtered" ? t("history.limited")
-                : t("history.resolved", { name: t(`history.${resolveProfile(data.query.profile, effectiveType)}`) })}
+          {!paused && (
+            <p className="mt-2 text-xs text-text-subtle">
+              {resultCount > 0 && t(resultCount === 1 ? "chat.summaryOne" : "chat.summary", { n: countOf(resultCount, names) }) + " · "}{t("answer.partial")}
             </p>
+          )}
+          {!isLg && anchorPreview}
+          {notApplied.length > 0 && (
+            <p className="mt-1 text-xs text-text-muted">{t("answer.notApplied", { text: names.list(notApplied) })}</p>
+          )}
+          {data.query.intent === "rank" && data.query.resultType !== "projects" && !paused && view === "filtered" && (
+            <p className="mt-1 text-xs text-text-muted">{t("history.limited")}</p>
           )}
           {data.query.connectionPreference !== "auto" && list.length > 0 && (
             <p className="mt-1 text-xs text-text-muted">
@@ -734,13 +720,20 @@ export default function AskPage() {
           {hiddenTotal > 0 && (
             <p className="mt-1 text-xs text-text-muted">{t(data.query.resultType === "projects" ? "results.hiddenProjects" : hiddenTotal === 1 ? "results.hiddenOne" : "results.hidden", { n: hiddenTotal, reasons: hiddenReasons })}</p>
           )}
+          {!paused && list.length > 0 && data.query.periodStart && data.query.periodEnd && data.availabilityKnown === false && (
+            <p className="mt-1 text-xs text-text-muted">{t("answer.noAvailability")}</p>
+          )}
+          {!paused && list.length > 0 && data.query.budget != null && list.some((o) => o.members.some((m) => m.fee == null)) && (
+            <p className="mt-1 text-xs text-text-muted">{t("answer.noFees")}</p>
+          )}
 
-          {chips.length > 0 && (
-            <div className="mt-4">
+          {visibleChips.length > 0 && !paused && (
+            <div className="mt-3">
               <FilterChipRow
                 t={t}
+                totalCount={Math.max(visibleChips.length, panelCount)}
                 onMore={() => setFiltersOpen(true)}
-                items={chips.map((c) => ({
+                items={visibleChips.map((c) => ({
                   key: c.field,
                   label: c.label,
                   chip: (
@@ -753,7 +746,7 @@ export default function AskPage() {
                   ),
                 }))}
                 end={
-                  chips.filter((c) => c.removable).length >= 2 && (
+                  (resultCount > 0 || !!data.positionIssue) && visibleChips.filter((c) => c.removable).length >= 2 && (
                     <button
                       type="button"
                       onClick={explore}
@@ -767,19 +760,16 @@ export default function AskPage() {
             </div>
           )}
 
-          {dockRow && <details className="mt-3 text-xs text-text-subtle">
-            <summary className="cursor-pointer hover:text-text">{t("filters.goal")} · {names.enumLabel("goal", data.query.goal)}</summary>
-            {dockRow}
-          </details>}
-
           {data.warnings.includes("anchor_unavailable") && (
             <div className="mt-4">
               <Notice kind="info">{data.query.additionalTalentIds.length ? t("warnings.groupUnavailable") : t("warnings.anchor_unavailable", { name: data.anchor?.name ?? "" })}</Notice>
             </div>
           )}
 
+          </div>
+
           {data.query.unverified.length > 0 || missingCampaign ? (
-            <div className="mt-4 grid gap-3">
+            <div className="answer-text mt-4 grid gap-3">
               {missingCampaign && <Notice kind="info">{t("history.noCoverage")}</Notice>}
               {data.query.unverified.map((text, i) => <Notice key={i} kind="info">
                 {/nibiru/i.test(text) && /campa/i.test(text) && <p>{t("history.missingCampaign")}</p>}
@@ -788,12 +778,12 @@ export default function AskPage() {
               <Button onClick={() => setFiltersOpen(true)}>{t("ask.filters")}</Button>
             </div>
           ) : data.projectFacts && request ? (
-            <ProjectFactList key={answer?.key} result={data.projectFacts} request={request} names={names} t={t} />
+            <ProjectFactList key={answer?.key} result={data.projectFacts} request={request} names={names} t={t} all={focusMode} />
           ) : data.facts ? (
             <FactList key={answer?.key} display={display} selection={{ picked, page,
               show: (page) => chat.select({ page }), toggle: (id) => chat.select({
                 picked: picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id],
-              }) }} rows={data.facts} names={names} meta={meta} t={t} />
+              }) }} open={isLg ? openDetail : undefined} openId={openedFact?.talentId} rows={data.facts} names={names} meta={meta} t={t} />
           ) : data.positionIssue ? (
             <PositionShortage query={data.query} issue={data.positionIssue} labels={{ meta, names, t }}
               edit={() => setFiltersOpen(true)} />
@@ -819,7 +809,17 @@ export default function AskPage() {
     </>
   );
 
-  const detailInList = isLg && opened && data && meta && names;
+  const steps = openedIndex >= 0 ? { index: openedIndex, total: list.length, go: (step: -1 | 1) => {
+    if (step < 0 ? prevOpp : nextOpp) stepTo(openedIndex + step);
+  } } : undefined;
+  const detailTitle = opened && data && meta && names &&
+    <CardDetailTitle o={opened} text={answerText(list, data.query, { meta, names, t }).cards[openedIndex]} answer={data} meta={meta} t={t} names={names} />;
+  const detail = opened && data && meta && names &&
+    <CardDetail fixedConcept={fixedConcept} key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />;
+  // From 1024 px: over the list beside the Globe, beside the list full screen.
+  const paneOpen = isLg && (!!detail || !!openedFact);
+  const covered = paneOpen && !focusMode;
+  const columns = focusMode && !paneOpen ? 2 : 1;
   const context = data && names && (pinned || picked.length) ? (
     <SelectionActions key={pinned?.id ?? picked.join("+")} data={{ ...data, opportunities: visible }} selected={pinned} picked={picked}
       t={t} names={names} busy={busy} change={applySelection} clear={() => {
@@ -866,6 +866,12 @@ export default function AskPage() {
               anchorPreview={anchorPreview}
               hero={exploring}
               decorative={false}
+              background={focusMode}
+              recede={fullChat}
+              turning={focus.turning}
+              glow={focus.glow}
+              named={focus.named}
+              dive={focus.dive}
               dock={false}
               answer={globeAnswer}
               detail={!!opened}
@@ -876,17 +882,19 @@ export default function AskPage() {
               onOpen={openDetail}
               onSelect={setAnchor}
             />
-            {exploring && <p className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
-              {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length, brands: meta.brands.length })}
-            </p>}
+            {exploring && <motion.p aria-hidden={focusMode} style={{ opacity: besideOpacity }} className="pointer-events-none absolute inset-x-0 bottom-5 hidden text-center text-xs text-text-muted tabular lg:block">
+              {t("chat.counts", { people: meta.talents.length, projects: meta.projects.length })}
+            </motion.p>}
           </section>
         )}
-        <section aria-label={t("chat.thread")}
-          className={`absolute inset-0 flex flex-col lg:inset-y-4 lg:right-auto lg:left-4 lg:w-[calc(var(--thread)-1rem)] lg:rounded-composer lg:border lg:border-line ${mapOpen && !isLg ? "pointer-events-none" : "bg-glass"}`}>
-          <div className="pointer-events-auto flex min-h-14 shrink-0 items-center gap-1 border-b border-line px-3 md:gap-2 md:px-6">
+        <motion.section aria-label={t("chat.thread")} style={{ "--full-chat": fullChat } as MotionStyle}
+          className={`absolute inset-0 flex flex-col lg:chat-column lg:inset-y-2 lg:rounded-composer lg:border lg:border-line ${
+            mapOpen && !isLg ? "pointer-events-none" : "bg-glass"
+          }`}>
+          <div className="pointer-events-auto flex min-h-12 shrink-0 items-center gap-1 border-b border-line px-3 md:gap-2 md:px-6 lg:min-h-11">
             <MessageSquare aria-hidden className="size-4 text-text-subtle" />
             <h2 className="flex-1 truncate text-base font-medium">{t(mapOpen && !isLg ? "globe.label" : "chat.thread")}</h2>
-            {!!history.length && !opened && (!mapOpen || isLg) &&
+            {!!history.length && !covered && (!mapOpen || isLg) &&
               <Button variant="ghost" size="sm" title={t("chat.previous")} aria-label={t("chat.previous")}
                 onClick={() => listPanelRef.current?.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" })}>
                 <History className="size-4" aria-hidden />{history.length}
@@ -895,90 +903,56 @@ export default function AskPage() {
               <Globe2 className="size-4" aria-hidden />
               <span className={query || busy || chat.draft || mapOpen ? "sr-only" : ""}>{t(mapOpen ? "chat.thread" : "globe.browse")}</span>
             </Button>
+            <Button
+              className="max-lg:hidden"
+              size="sm"
+              variant="ghost"
+              aria-pressed={focusChat}
+              aria-label={t(focusChat ? "layout.split" : "layout.focus")}
+              title={t(focusChat ? "layout.split" : "layout.focus")}
+              onClick={switchLayout}
+            >
+              {focusChat ? <Columns2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
+            </Button>
             {(query || busy || chat.draft || chat.turns.length > 0) &&
               <Button variant="ghost" size="sm" aria-label={t("chat.new")} title={t("chat.new")} onClick={explore}>
                 <Plus className="size-4" aria-hidden /><span className="hidden md:inline">{t("chat.new")}</span>
               </Button>}
           </div>
-          <section ref={listPanelRef} aria-label={t("results.label")} aria-busy={loading}
-            className={`scrollbar-quiet relative min-h-0 flex-1 overflow-y-auto overscroll-contain ${mapOpen && !isLg ? "hidden" : "flex flex-col"} ${detailInList ? "glow-corner scroll-pt-24" : ""}`}>
-              <AnimatePresence mode="wait" initial={false}>
-                {detailInList ? (
-                  <motion.div
-                    key={`detail-${opened.id}`}
-                    initial={reduce ? false : { opacity: 0, x: 16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div className="detail-glass sticky top-0 z-20 flex items-center justify-between gap-2 px-6 py-3">
-                      <button
-                        type="button"
-                        onClick={closeDetail}
-                        className="-ml-2 inline-flex h-11 items-center gap-2 rounded-control px-2 text-xs text-text-muted hover:bg-raised hover:text-text lg:h-9"
-                      >
-                        <ArrowLeft aria-hidden className="size-4" />
-                        {t("card.backToList")}
-                      </button>
-                      {list.length > 1 && (
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={!prevOpp}
-                            onClick={() => prevOpp && openDetail(prevOpp.id)}
-                            aria-label={t("card.prev")}
-                            className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30 lg:size-8"
-                          >
-                            <ChevronLeft aria-hidden className="size-4" />
-                          </button>
-                          <span className="tabular min-w-10 text-center text-xs text-text-muted">
-                            {t("card.position", { n: openedIndex + 1, total: visible.length })}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={!nextOpp}
-                            onClick={() => nextOpp && openDetail(nextOpp.id)}
-                            aria-label={t("card.next")}
-                            className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30 lg:size-8"
-                          >
-                            <ChevronRight aria-hidden className="size-4" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                    <div className="px-6 pt-8 pb-6">
-                      <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
-                      <div className="mt-6">
-                        <CardDetail fixedConcept={fixedConcept} key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
-                      </div>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="list"
-                    className="flex min-h-full shrink-0 flex-col p-4 md:p-6"
-                    initial={reduce ? false : { opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {names && meta && <PriorTurns turns={history} t={t} meta={meta} names={names} restore={restore} expand={chat.expand} />}
-                    <div ref={activeTurn}>
-                      {!!message && <div className="mb-5"><Question text={message} /></div>}
-                      {!message && data && chat.current && names && meta &&
-                        <TurnHeading turn={chat.current} previous={history.at(-1)} labels={{ t, names, meta }} />}
-                      {ask.status !== "busy" && listContent}
-                      {!message && data && names && chat.current &&
-                        <Replies turn={chat.current} t={t} names={names} />}
-                    </div>
-                    {exploring && !message && <Welcome t={t} aiOn={aiOn} resume={resume} meta={meta} filters={() => setFiltersOpen(true)}
-                      fill={(text) => { chat.setDraft(text); document.getElementById("composer")?.focus(); }} />}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-          </section>
+          <div className={`relative min-h-0 flex-1 overflow-hidden ${mapOpen && !isLg ? "hidden" : ""}`}>
+            <CardFlow scroller={listPanelRef} layout={`${focusMode}${columns}`} anchorId={opened?.id ?? openedFact?.talentId} instant={!!reduce}>
+              <section ref={listPanelRef} aria-label={t("results.label")} aria-busy={loading} inert={covered} data-columns={columns}
+                className={`scrollbar-quiet absolute inset-y-0 left-0 w-full overflow-x-hidden overflow-y-auto overscroll-contain lg:w-[calc(var(--column)-2px)] lg:data-[columns="2"]:w-[calc(2*var(--column)-2px)] lg:[scrollbar-gutter:stable]`}>
+                <div className="flex min-h-full flex-col p-4 md:px-6 md:pt-3 md:pb-6">
+                  {names && meta && <PriorTurns turns={history} t={t} meta={meta} names={names} restore={restore} expand={chat.expand} />}
+                  <div ref={activeTurn}>
+                    {!!message && <div className="mb-5"><Question text={message} /></div>}
+                    {!message && data && chat.current &&
+                      <TurnHeading turn={chat.current} />}
+                    {ask.status !== "busy" && listContent}
+                    {!message && data && names && chat.current &&
+                      <Replies turn={chat.current} t={t} names={names} />}
+                  </div>
+                  {exploring && !message && <Welcome t={t} aiOn={aiOn} resume={resume} meta={meta} filters={() => setFiltersOpen(true)}
+                    fill={(text) => { chat.setDraft(text); document.getElementById("composer")?.focus(); }} />}
+                </div>
+              </section>
+            </CardFlow>
+            <AnimatePresence>
+              {paneOpen && names && (
+                <DetailPane key="detail" progress={fullChat} beside={focusMode} steps={steps} onClose={closeDetail} t={t}
+                  label={t("ask.aboutAnchor", { name: opened ? opportunityName(opened, names) : names.talent(openedFact!.talentId) })}>
+                  {detailTitle ? <>{detailTitle}<div className="mt-6">{detail}</div></> : openedFact && <>
+                    <h2 className="mb-4 text-xl font-semibold">{names.talent(openedFact.talentId)}</h2>
+                    <FactDetail fact={openedFact} names={names} t={t} />
+                  </>}
+                </DetailPane>
+              )}
+            </AnimatePresence>
+          </div>
           {restored && (!mapOpen || isLg) && (aiOn || context || chat.notice) &&
             <div className="relative z-10 shrink-0 border-t border-line p-3 md:p-4">
+              <div className="mx-auto max-w-[45rem]">
               {aiOn ? <>
                 {!busy && !status && chat.comparing.length === 1 &&
                   <p className="mb-2 px-1 text-xs text-text-muted">{t("chat.comparing")}</p>}
@@ -987,49 +961,19 @@ export default function AskPage() {
                 <Composer t={t} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
                   recent={recentQuestions} onSubmit={submitQuestion} context={message ? null : context} status={status} />
               </> : <>{chat.notice && status}{context}</>}
+              </div>
             </div>}
-        </section>
+        </motion.section>
       </main>
       {comparison.length === 2 && names && <Comparison cards={comparison} close={closeComparison} names={names} t={t} />}
 
-      {!isLg && opened && data && meta && names && (
-        <Panel
-          open={!!opened}
-          onClose={closeDetail}
-          closeLabel={t("card.close")}
-          lit
-          title={
-            <div>
-              {list.length > 1 && (
-                <div className="mb-3 flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={!prevOpp}
-                    onClick={() => prevOpp && openDetail(prevOpp.id)}
-                    aria-label={t("card.prev")}
-                    className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30"
-                  >
-                    <ChevronLeft aria-hidden className="size-4" />
-                  </button>
-                  <span className="tabular min-w-10 text-center text-xs text-text-subtle">
-                    {t("card.position", { n: openedIndex + 1, total: visible.length })}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!nextOpp}
-                    onClick={() => nextOpp && openDetail(nextOpp.id)}
-                    aria-label={t("card.next")}
-                    className="grid size-11 place-items-center rounded-control text-text-muted hover:bg-raised hover:text-text disabled:cursor-default disabled:opacity-30"
-                  >
-                    <ChevronRight aria-hidden className="size-4" />
-                  </button>
-                </div>
-              )}
-              <CardDetailTitle o={opened} answer={data} meta={meta} t={t} names={names} />
-            </div>
-          }
-        >
-          <CardDetail fixedConcept={fixedConcept} key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />
+      {!isLg && detail && (
+        <Panel open onClose={closeDetail} closeLabel={t("card.close")} lit
+          title={<>
+            {steps && steps.total > 1 && <div className="mb-3"><DetailSteps {...steps} t={t} /></div>}
+            {detailTitle}
+          </>}>
+          {detail}
         </Panel>
       )}
 

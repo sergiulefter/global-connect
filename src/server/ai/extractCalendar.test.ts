@@ -1,10 +1,16 @@
 import { expect, it, vi } from "vitest";
-import { data, TODAY } from "./pitchCards";
+import { testData } from "../../engine/testData";
+import { TODAY } from "./pitchCards";
 import { fakeModel } from "./fakeModel";
 import { extract } from "./extract";
 import { applyChange } from "../proposals/apply";
 import { resultOf } from "../proposals/result";
 import type { DbOrTransaction } from "../db/client";
+
+const data = testData({ talents: [{ id: "tal_inna", unavailable: [["2027-02-10", "2027-02-20"]] }] });
+data.talents[0].name = "INNA";
+data.unavailability[0].id = "una_inna";
+data.unavailability[0].reason = "Turneu extern";
 
 const ask = (text: string) => extract(text, "ro", data, TODAY, fakeModel().callModel);
 it.each(["INNA este din nou disponibilă doar pe 15 februarie 2027.", "INNA is free on February 15, 2027.",

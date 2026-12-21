@@ -51,7 +51,11 @@ One module, one function. It:
    last `}`;
 4. parses it as JSON and validates it with the Zod schema given by the job;
 5. on failure, calls once more, adding the validation errors to the user
-   message; a second failure is `ai_invalid_output`;
+   message; a second failure is `ai_invalid_output`. For Interpret the
+   second answer must keep every Talent and Project named in the question
+   that the first one had, and its `mode` unless `mode` was the error. If
+   it does not, or if it fails too, the answer is `out_of_scope` with the
+   reason `clarify`, never `ai_invalid_output` and never a different search;
 6. logs provider, model, job name, duration and outcome. For Pitch, log
    the validation rules that failed on each rejected attempt, even if the
    retry succeeds. Use fixed labels only. Never log keys, request text,
@@ -88,7 +92,8 @@ Prompts are written during the event. Each one must contain:
 4. today's date in `Europe/Bucharest`, and for Interpret and Extract a ready-made table of
    periods so the model copies dates instead of calculating them: this
    month, next month, next 2 months, next 3 months, this year, next year
-   (each with start and end date);
+   (each with start and end date). Interpret also gets, for each calendar
+   month, its next and its most recent occurrence;
 5. two solved examples, one Romanian and one English.
 
 On the Mac, only one request at a time warms a given cold system message
@@ -102,7 +107,9 @@ requests.
 The period table: "this month", "next month", "this year" and "next year"
 are whole calendar months and years; "next 2 months" and "next 3 months"
 run from today to the same day of the month 2 or 3 months later, or to the
-last day of that month when it has no such day.
+last day of that month when it has no such day. For a calendar month, the
+next occurrence is the first one that has not ended, and the most recent
+one is the last that has started. For the current month both are this month.
 
 ## Job 1: Interpret
 
@@ -117,7 +124,14 @@ Output from the model: any subset of the Query fields, plus `unknownNames`
 (names in the question that match no Talent, Project or Brand), plus
 `unknownStart` (the name of `unknownNames` the question starts from, when
 it starts from one), plus `mode` (`new` or `refine`) when a current search
-was given.
+was given, plus `notApplied` (below), plus `excludeGenreIds` (Genres the
+question rules out; the server turns each into a negated `genreIds`
+condition and keeps the conditions already there), plus `genderWord` (the
+word of the question that asks for a gender). Inside a history test the
+model may write the podcast/interview Genre as `genreIds`; the server turns
+it into the podcasts of the catalogue. The model may write
+`projectFacts`. It may not write `pairHistory`, `connectionPreference`,
+`nonMusic` or `ideaConstraints`: the server sets those.
 
 For ranked results the model chooses the Anchor when one is requested. Facts use profile filters and historical conditions. A
 question may start from a Talent, a Project, a Brand, a Genre or an
@@ -140,7 +154,14 @@ leaves every other field to its default. In particular:
   The shared defaults for manual and saved Queries stay unchanged.
 - The Anchor is not repeated in a filter: a Genre Anchor is not also in
   `genreIds`, a Segment Anchor is not also in `audienceSegmentIds`.
-- A named time ("luna viitoare", "next month") always gives a period.
+- A named time ("luna viitoare", "next month") always gives a period. For
+  casting, a month without a year is its next occurrence. In a question
+  about the past it is the most recent one. Both are copied from the
+  period table.
+- `notApplied` copies the exact words that no field can express: a theme, a
+  season, a tone ("vară"), or the second half of a double request. The
+  search runs without them. A requirement about people or their history
+  that the data cannot check still goes in `unverified` and pauses it.
 - `talentTypes` only when the question names the kind of person. A
   Skill, a Platform, a Role or a Project Type is not a Talent Type: "can
   sing live" is a Skill, "on TikTok" is a Platform, "comedians" is a Role,
@@ -151,24 +172,25 @@ leaves every other field to its default. In particular:
 - A name in `unknownNames` is never the Anchor.
 
 After validation the server fills defaults, checks the rules of
-`query-spec.md`, and returns the Query. If the rules fail, that counts as a
+`query-spec.md`, and returns the Query. With `groups`, a Genre or Audience
+Segment Anchor becomes the matching filter and the Anchor is cleared,
+without a retry. If the rules fail, that counts as a
 validation failure (step 5 of the client).
 
 ### A name the data does not have
 
-An explicit Best Of lookup can show a unique reviewed compilation for
-the named series. For a shared episode request, pause with
-`missing_episode` if the named Talent has no individual episode credit.
+The model writes a Best Of as its own Project. A shared episode request with
+no individual episode credit for the named Talent gives an empty list.
 Pitch may use series rosters as background only. Omit guest summaries and
 compilations from its selected work and direct evidence. A question about
 guests in multiple episodes requires the guest Role on each counted episode.
 Omit series that exclude a participant as a returning guest from possible
 Pitch destinations. Retry proposals to place them back on that show.
 
-For an unambiguous music video title, a joint director and producer lookup
-requires both credits. Ambiguous titles need clarification. Flag explicit
-requests for replacing a selected member, unsupported
-pair comparisons, writing credits or commercial confirmation. An explicit
+For a question about who directed a video and who produced its song, the
+model writes both Roles on the video. It refuses, with a reason, requests to
+replace a selected member, unsupported pair comparisons, writing credits or
+commercial confirmation. An explicit
 same-episode request that exceeds the documented guest openings receives a
 capacity warning. Set simultaneous for explicit participation together or
 a request for documented openings, including on refinements. Clear it for
@@ -179,8 +201,8 @@ alternatives that cannot share the listed places or have no compatible Role.
 Check explicit Project and Brand names, count operators, year boundaries,
 exclusions and contradictory mandatory conditions against the returned Query.
 Validate collaborator and Talent filter ids against names in the question or the
-current search. Explicit subset requests such as “Dintre ei” refine factual
-results. A date narrowing a single collaboration applies to the same credit,
+current search. The model writes a request about the people on screen
+(“Dintre ei”) as a refinement with the whole changed condition. A date narrowing a single collaboration applies to the same credit,
 keeping both participants’ roles.
 
 For facts or historical criteria, including requirements on ranked searches, report missing evidence in unverified and pause the search. Keep the other filters when refining. An unknown name cannot silently drop a requirement. Explicit exclusions may remain warnings. Only future casting uses the following stand-in rules.
@@ -225,9 +247,19 @@ the current Query with the next question. The model writes `mode`:
   martie", "scoate-l pe X"). The fields written are the changes. The
   server starts from the current search and replaces each field the model
   wrote; a list written replaces the whole current list, so the model
-  copies the items it keeps. When a refine changes the Anchor, `roleSlots` clears and `resultType`
+  copies the items it keeps. Two follow-ups are neither:
+  - It points at a result on screen without naming anyone ("se potrivesc
+    împreună?", "schimbă-l pe al doilea", "de ce ăștia?"): the model writes
+    the reason `selection`. "Doar oameni care au mai fost invitați la
+    podcasturi" and "fără externi" add a filter, so they are `refine`.
+  - The current search is `ideas` and only the style changes ("mai
+    amuzant", "pe TikTok"): the reason `idea_request`. "Aceeași idee, dar
+    cu INNA în loc de Delia" changes the people, so it is `refine`. "O idee
+    pentru Delia și The Motans pe TikTok" is `new`.
+  When a refine changes the Anchor, `roleSlots` clears and `resultType`
   and `goal` return to their defaults unless the model wrote them
-  (`query-spec.md` rule 9).
+  (`query-spec.md` rule 9). An idea or a placement with another cast keeps
+  its `resultType`.
 
 The result is validated like any Query. The Filter Chips show the new
 Query; a filter changed by hand is part of the current search of the next
@@ -255,7 +287,9 @@ Examples the prompt must handle (asked on 2026-12-13):
 | "Cine ar fi potrivit ca invitat în A fost o Glumă luna viitoare?" | anchor project `prj_a_fost_o_gluma`, people, period 2027-01-01 to 2027-01-31, roles [guest] |
 | "Cu cine ar trebui să colaboreze Antonia ca să ajungă la un public nou?" | anchor talent `tal_antonia`, people, goal new_audience |
 | "Find three people from different divisions for a video series who have never worked together" | groups, groupSize 3, differentDivisions true, projectType video_series, collaboration never_worked |
-| "Pe cine putem propune pentru o campanie Brizzo Fizz, fără externi?" | anchor brand `brd_brizzo_fizz`, people, includeExternal false |
+| "Ce au făcut împreună Smiley și Alex Velea?" | projectFacts, the two Talents, relationship |
+| "Ce piese au Smiley și Connect-R împreună?" | projectFacts, the two Talents, songs |
+| "Un featuring pentru MIRA, dar nu trap." | anchor talent `tal_mira`, people, projectType song, excludeGenreIds [gen_trap] |
 | "Who reaches the Romanian diaspora and is active on TikTok?" | anchor segment `seg_diaspora_romanian`, people, platforms [tiktok] |
 | "Arată-mi producători care au mai lucrat cu TALENT_A" | anchor talent A, people, talentTypes [producer], collaboration worked_before |
 | "Cine se potrivește cu TALENT_A pentru un videoclip, dar nu TALENT_D, cu buget 10000?" | anchor talent A, people, projectType music_video, excludeTalentIds [D], budget 10000 |
@@ -263,8 +297,10 @@ Examples the prompt must handle (asked on 2026-12-13):
 | "Ce pereche de invitați s-ar potrivi la Testul Poligraf?" | anchor project `prj_testul_poligraf`, groups, groupSize 2, roles [guest] |
 | "Pe cine îmi recomanzi pentru o campanie eMAG?" | unknownNames ["eMAG"], unknownStart "eMAG", anchor segment of its public (e.g. `seg_mainstream_national_family`), people |
 | "Pe cine îmi recomanzi pentru o campanie Zorbix Qwel?" (a name no one knows) | unknownNames and unknownStart "Zorbix Qwel", no anchor |
-| "fără externi", current search anchor brand `brd_brizzo_fizz` | mode refine, includeExternal false; the result keeps the Brand Anchor |
-| "Cine ar fi potrivit ca invitat la Testul Poligraf?", current search anchor brand `brd_brizzo_fizz` | mode new, anchor project `prj_testul_poligraf`, roles [guest] |
+| "fără externi", current search anchor talent `tal_inna` | mode refine, includeExternal false; the result keeps the Talent Anchor |
+| "schimbă-l pe al doilea", current search `groups` | outOfScope `selection` |
+| "mai amuzant", current search `ideas` | outOfScope `idea_request` |
+| "Cine ar fi potrivit ca invitat la Testul Poligraf?", current search anchor talent `tal_inna` | mode new, anchor project `prj_testul_poligraf`, roles [guest] |
 
 ## Job 2: Extract
 
@@ -444,19 +480,25 @@ Interpret writes intent, condition, positions, groupConditions, profile, roleSlo
 ### Out of scope
 
 Interpret can return `{"outOfScope":true}` instead of fields, even during a
-refinement. The server can recognize unambiguous price, popularity, plan and
-greeting requests before the model call. An empty interpretation of a new
+refinement, or one of these reasons in place of `true`: `selection`,
+`idea_request`, `price`, `plan`, `popularity`, `chat`, `campaign_brief`,
+`missing_credits`, `pair_history`, `feasibility`.
+`campaign_brief` is a request for people for a campaign with no brand,
+audience or platform. The model gives the reason; the server does not look
+for such requests in the words of the question. An empty interpretation of a new
 question also fails closed. Never repurpose a request for a different task
 as casting. A related search with an unverifiable filter still uses
-`unverified`. Only the Interface supplies the wording and example.
+`unverified`. Only the Interface supplies the wording. The server adds
+`nearest` by fixed rules, never from the model, and only Queries that return
+at least one result:
+- `price` with a named Talent: who they worked with and their songs;
+- `chat`: three fixed demo questions.
 
 For placement in existing Projects ("În ce proiect îl putem pune pe X?",
 "Where would X fit?") write `projects` and the named Talent Anchor.
 For two or three named Talents joining together, use the first as Anchor
 and put the others in additionalTalentIds. Preserve the complete set on
-refinements. Clear it for a new subject or another Result Type. The server
-can resolve a direct placement question containing only a list of known
-Talent names without a model call. Preserve dates and explicit type or Role. Requests for partners still use
+refinements. Clear it for a new subject or another Result Type. Preserve dates and explicit type or Role. Requests for partners still use
 people or groups. Never select a Project as an answer. Missing or unknown
 Talent is a refusal, never a stand-in. For Pitch validate the complete
 Opportunity by rerunning the Engine, then describe its Project as the
@@ -498,11 +540,36 @@ across related briefs as well as schema and filter accuracy.
 ### Checks before presenting a search
 
 Asking for a list of past Projects is different from asking who took part.
-Resolve explicit Romanian and English requests for Project titles, counts
-or a relationship using exact catalogue references before invoking the model.
-Keep Project facts distinct from casting. Require unique references and
-decline unsupported qualifiers. Preserve the subjects when refining a
-Project list by year or kind. A placement requires one to three
+The model writes a request for Project titles, counts or a relationship as
+`projectFacts`. Keep Project facts distinct from casting. Preserve the
+subjects when refining a Project list by year or kind. A name that fits
+several Talents is refused with `clarify` before the model call.
+
+The server does not read phrases of the question to answer it or refuse it
+before the model call. It checks the model's answer against the data:
+ids that exist, names that are in the question, a numbered episode, the same
+people after a retry. Some corrections of the model's answer still read the
+question (films, rosters, counts, group sizes). Two exceptions remain until the team resolves
+[decision D9](../../pregatire/PREDARE.md#7-decizii-deschise). The model may not write
+`pairHistory` or `connectionPreference`.
+
+A question about what two named Talents did together, how they are linked or
+whether they fit is `projectFacts` with both Talents and kind
+`relationship`. When it names a kind ("ce piese") or a date, use that kind,
+because `relationship` takes neither. A request for an idea or a placement
+with the same two stays `ideas` or `projects`. When the model answers
+`selection` but the question names exactly two Talents by their catalogue
+names, the server gives their `relationship`.
+
+"Never appeared in a podcast" excludes every Role, the host included,
+unless the question names the Role. A podcast is a Project with the
+podcast/interview Genre, or a Project under one. The model writes that
+Genre inside the history test and the server replaces it with the podcasts
+of the catalogue.
+
+Check names against the ids resolved from the question, never against the
+words of a name list. A group count that differs from the question is not
+an error. A placement requires one to three
 identifiable Talents. An idea also accepts one to three. Decline ambiguous new versus
 existing requests, partial groups or an unsupported answer shape. Do not lose the constraints
 of a refinement. Use the same rule for a model returning an incompatible
@@ -513,9 +580,9 @@ the corresponding list filter when it has no other value. Group size alone
 does not limit the number of groups. A separate number of options still
 sets the limit. No normalization of complex conditions or manual Queries.
 
-Reject a format invented by Interpret on an idea without a requested type
-by clearing it before ranking. Reject a model-selected Talent when the
-name was not supplied by the user or inherited from a refinement.
+Interpret writes the type of an idea only when the question asks for one.
+Reject a model-selected Talent when the name was not supplied by the user
+or inherited from a refinement.
 
 ### Role-specific collaborations
 
@@ -530,6 +597,10 @@ collaboration.
 Recognize explicit gender requests such as “o artistă” and “a female
 singer” as eligibility criteria. Generic plural words like “artiști” do
 not constrain gender. Do not ask the model to infer personal attributes.
+Accept a gender criterion from the model only with `genderWord`, a word
+written in the question that is not part of a name ("artiste", "femei",
+"bărbați", "women"). Without it the answer goes back to the model.
+"Cineva" and "someone" ask for individual options.
 
 Treat a first song together as a request for a new performance pairing.
 Keep any explicit casting criterion. A bare duo or trio request asks for

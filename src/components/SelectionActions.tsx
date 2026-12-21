@@ -1,14 +1,15 @@
 "use client";
 
+import { displayedMembers } from "@/components/displayedMembers";
 import { useState } from "react";
 import { Check, Columns2, LockKeyhole, RefreshCw, X } from "lucide-react";
+import { opportunityName } from "@/i18n/cardText";
 import { reasonSentence, riskSentence } from "@/i18n/sentences";
 import type { Answer } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Query } from "@/shared/query";
 import type { Labels } from "./condition-labels";
 import { canReplace, replaceMember, selectedQuery } from "./conversation-state";
-import { memberNames } from "./OpportunityCard";
 import { Button } from "./Button";
 import { Panel } from "./Panel";
 
@@ -22,18 +23,20 @@ export function SelectionActions({ data, selected, picked, t, names, change, cle
   const [expanded, expand] = useState(false);
   const [excludeShown, exclude] = useState(false);
   const [note, setNote] = useState("");
-  const ids = selected?.members.map((m) => m.id) ?? picked;
+  const members = selected && displayedMembers(selected);
+  const ids = members?.map((m) => m.id) ?? picked;
   if (!ids.length) return null;
-  const title = selected ? memberNames(selected) : names.list(ids.map(names.talent));
+  const title = selected ? opportunityName(selected, names) : names.list(ids.map(names.talent));
   const replace = selected && canReplace(data.query);
   const single = selected && !selected.project && ids.length === 1;
   const alternatives = single || replace;
   const label = t(replace ? "chat.replace" : single ? "chat.exclude" : "chat.actions");
   return <div className="mb-1 rounded-panel bg-stage/60 p-2 text-xs">
-    <div className="flex items-center gap-2 pl-1">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-1">
       <Check className="size-4 shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1 truncate font-medium" title={title}>{title}</span>
-      <button type="button" className="inline-flex min-h-9 items-center gap-1.5 rounded-control bg-raised px-2 hover:bg-highlight lg:min-h-7"
+      {/* On a phone the names take the first line and the actions the next one. */}
+      <span className="min-w-0 flex-1 font-medium max-md:basis-[calc(100%-2rem)] md:truncate" title={title}>{title}</span>
+      <button type="button" className="inline-flex min-h-9 items-center gap-1.5 rounded-control bg-raised px-2 hover:bg-highlight max-md:flex-1 lg:min-h-7"
         aria-expanded={expanded} onClick={() => expand(!expanded)}>
         {alternatives && <RefreshCw className="size-3.5" aria-hidden />}{label}
       </button>
@@ -42,7 +45,7 @@ export function SelectionActions({ data, selected, picked, t, names, change, cle
       </button>
     </div>
     {expanded && <div className="scrollbar-quiet mt-2 grid max-h-[32dvh] gap-2 overflow-y-auto p-1">
-      {alternatives && <>
+      {alternatives && members && <>
         {replace && <p className="text-text-muted">{t("chat.keep")}</p>}
         <label className="flex min-h-8 items-center gap-2">
           <input type="checkbox" checked={excludeShown} onChange={(e) => exclude(e.target.checked)} />
@@ -51,14 +54,14 @@ export function SelectionActions({ data, selected, picked, t, names, change, cle
         <input aria-label={t("chat.note")} placeholder={t("chat.note")} maxLength={200} value={note}
           onChange={(e) => setNote(e.target.value)} className="h-9 min-w-0 rounded-control border border-line px-2" />
         <div className="flex flex-wrap gap-2">
-          {selected.members.map(({ id, name }) => data.query.anchorType === "talent" && data.query.anchorId === id
+          {members.map(({ id, name }) => data.query.anchorType === "talent" && data.query.anchorId === id
             ? <span key={id} className="flex items-center gap-2"><LockKeyhole className="size-3.5" />{name}</span>
             : <Button key={id} size="sm" disabled={busy} onClick={() => {
               const next = replace ? replaceMember(data, selected, id, { excludeShown }) :
                 { ...data.query, excludeTalentIds: [...new Set([...data.query.excludeTalentIds,
                   ...(excludeShown ? data.opportunities.map((o) => o.members[0].id) : [id])])] };
               const action = t(replace ? "chat.swapName" : "chat.excludeName", { name });
-              const kept = selected.members.filter((m) => m.id !== id).map((m) => m.name);
+              const kept = members.filter((m) => m.id !== id).map((m) => m.name);
               const question = [
                 kept.length ? t("chat.keepNames", { names: names.list(kept) }) : "",
                 action, excludeShown ? t("chat.excludeShown") : "",
@@ -101,7 +104,7 @@ export function Comparison({ cards, close, names, t }: Pick<Labels,"names" | "t"
 }) {
   return <Panel open onClose={close} title={<h2 className="text-lg font-semibold">{t("chat.compare")}</h2>} closeLabel={t("card.close")}>
     <div className="grid grid-cols-2 gap-3 text-xs [overflow-wrap:anywhere]">
-      {cards.map((o) => <div key={o.id} className="sticky top-0 z-10 bg-panel py-2"><h3 className="text-base font-medium">{memberNames(o)}</h3>
+      {cards.map((o) => <div key={o.id} className="sticky top-0 z-10 bg-panel py-2"><h3 className="text-base font-medium">{opportunityName(o, names)}</h3>
         <p className="mt-1 text-xl tabular">{o.score}</p></div>)}
       {cards[0].reasons.map(({component}) => {
         const rows = cards.map((o) => o.reasons.find((r) => r.component === component));
@@ -114,10 +117,12 @@ export function Comparison({ cards, close, names, t }: Pick<Labels,"names" | "t"
           </div>)}
         </div>;
       })}
-      {cards.map((o) => <div key={o.id} className="grid content-start gap-2 border-t border-line py-3">
+      {cards.map((o) => <div key={o.id} className="grid content-start gap-3 border-t border-line py-3">
         {o.connectionPaths.map((path, i) => <div key={i}>
-          <div className="font-medium">{names.talent(path.fromId)} · {names.talent(path.toId)}</div>
-          <p className="text-text-muted">{path.projectIds.map(names.project).join(" · ")}</p>
+          <p className="font-medium">{names.list([names.talent(path.fromId), names.talent(path.toId)])}</p>
+          {path.viaTalentId && <p>{t("credits.via", { name: names.talent(path.viaTalentId) })}</p>}
+          {path.projectIds.length ? path.projectIds.map((id) => <p key={id} className="mt-1 text-text-muted">{names.project(id)}</p>)
+            : <p className="text-text-muted">{t("card.pathNone")}</p>}
         </div>)}
         {o.risks.map((risk,i) => <p key={i}>{riskSentence(risk, names)}</p>)}
         <p>{t("card.unknownCount",{ n: o.unknowns.length })}</p>

@@ -19,8 +19,8 @@ again.
    colours, and they appear only on data: a Talent's dot, sphere or portrait rim, a
    Globe marker, the light of the selection. Scores, bars, Risks,
    Unknowns, errors and buttons have no hue.
-3. **Light follows the selection.** The stage background, the glow of the
-   first card and the glow of the detail panel
+3. **Light follows the selection.** The stage background and the
+   glow of the detail panel
    take the Division colour of the first member of the active Opportunity.
    Active means: hovered, else pinned, else the first in the list.
 4. **Glass only on what floats:** header, result list, Composer dock,
@@ -54,12 +54,14 @@ interface (data source, version links).
 | Moving mesh background (`Backdrop`) | Behind everything | Its colour is the Division of the active Opportunity (rule 3), changing over 700 ms; neutral graphite on other screens. Its slow drift is ambient |
 | Glass | Floating panels (rule 4) | "This floats over the stage" |
 | Fading glass | Desktop card detail navigation | Use a solid panel surface behind the controls, continuing the Division glow. Below the buttons, fade the surface into a band of blurred content, then into clear content. Omit the divider and shadow. |
-| Glow from one corner | First card; detail panel | Division of the active Opportunity |
-| Score counting up | First card, detail panel | A new answer arrived |
+| Glow from one corner | Detail panel | Division of the active Opportunity |
+| Score counting up | Landing page only | The example has been replayed |
 | Rows entering one after another | Result list | A new answer arrived |
 | Sliding highlight | Result list, segmented controls | Which item is active |
 | Slight lift, tilt and soft reflection at the pointer | First Opportunity Card | The pointer is over the top result. Limit rotation to four degrees per axis and use the panel spring to follow the pointer and settle on exit. Disable for touch and reduced motion |
 | Reveal and fade at base duration | Composer | Examples and recent questions open and close around fixed controls |
+| Conversation column widening while the Globe recedes, and back | Ask from 1024 px, layout switch | Whether the conversation or the Globe has the stage |
+| Cards travelling between one and two columns | Full-screen conversation | The same answer in another layout; the open detail takes the second column |
 | Fast fade and chevron rotation | Anchor preview | Details open or close without moving the Globe title. Skip transitions with reduced motion |
 | Progress line and dotted Globe in the send button | Composer and Edit Box | Interpret or Extract is running. A soft sweep repeats every 2.4 s. The Globe turns once every 7.2 s, with smaller, fainter dots at the back. The status fades in and out at base duration. Both indicators stay still with reduced motion |
 | Pitch skeleton and progress line | Landing Pitch replay | Use the Card detail loading state, then fade in the whole Pitch and revision controls at base duration. Reserve space so the card stays still. Skip loading and fading with reduced motion |
@@ -92,7 +94,7 @@ Define them once as theme values; never write a hex value in a component.
 | `text-on-light` | `#070709` | Text on the primary button |
 | `mark` | `rgb(246 246 245 / .08)` | Changed values (Edit), selected rows |
 | `glass` | `rgb(13 13 16 / .86)`, blur 22 px, saturate 140% | List, header, dock |
-| `glass-strong` | `rgb(20 20 24 / .94)`, same blur | Popovers, side panels, first card |
+| `glass-strong` | `rgb(20 20 24 / .94)`, same blur | Popovers, side panels |
 | `meter-track` / `meter-fill` | `rgb(255 255 255 / .09)` / `#c7c7cb` | Score and Reason bars |
 | `division-1` … `division-6` | `#5694ff`, `#ebb244`, `#ff6242`, `#45c58f`, `#c08bff`, `#ff7eb6` | Division colours |
 
@@ -121,7 +123,7 @@ three weights may replace it, if the type scale and rule 7 still hold.
 | `md` | 17 / 24 | Composer and Edit Box text, card names |
 | `lg` | 20 / 26 | Section and panel titles |
 | `xl` | 28 / 32 | Page titles, the answer line |
-| `2xl` | 44 / 44 | Score number on the first card and in the detail panel |
+| `2xl` | 44 / 44 | Titles and the score on the landing page |
 
 On the public landing page only, enlarge the same steps for reading at a
 distance. Use 14 / 19, 16 / 23, 18 / 25, 22 / 28, 30 / 34 and 48 / 49
@@ -132,6 +134,38 @@ Sizes from `md` up have slightly negative letter spacing (−0.01 to
 −0.03 em). Numbers (scores, ranks, Reach) use tabular figures. 600 only for
 names, scores and titles. Small technical section labels may use tracked uppercase. Otherwise no capitals-only text, no underlines except links
 on hover.
+
+## Text of an answer
+
+A catalogue title is a record. It can hold the series, the episode, the
+cast, the stage and the date ("NIBIRU · The Fool · Bordea, Cortea, Alex
+Dobrotă și Florin Gheorghe"). Printed as it is, several of them in one
+sentence, it makes an answer unreadable. So an answer shows sentences, never
+records. One module, `src/i18n/cardText.ts`, writes them for every kind of
+answer; a component never joins titles, names or Roles by itself.
+
+1. **One line, one fact.** A line names at most one Project and is at most
+   110 characters long. What else supports the same fact is a count, "+{n}".
+2. **Short Project names.** Outside the detail a Project has its short name,
+   at most 40 characters (`src/i18n/titles.ts`): a song without its artists
+   ("Bad Girls"), an episode as its series and number ("A fost o Glumă,
+   Ep. 60"), a show as its programme and stage ("NIBIRU, The Fool"). Cast,
+   theme and day are left out. Only a name that is still too long ends in
+   "…", after a whole word. A list whose entries are Projects shows what was
+   left out on its own quiet line.
+3. **Nothing twice.** A card does not repeat a name, a Project or a warning
+   it already shows. A sentence about every card is written once, above the
+   list.
+4. **Lists of values.** The first one or two, then "+{n}". A single
+   condition is written out on its chip when it fits in 40 characters;
+   otherwise the chip has a count and the parts are in "Filters".
+5. **"·" separates short labels** on a label line (count, type, date). It is
+   never inside a sentence or a Project name.
+6. **The detail keeps everything:** full titles, every Project behind a
+   "+{n}", Roles, dates and Sources.
+
+A unit test applies the limits to the answers of the whole Dataset, in both
+languages.
 
 ## Space, shape, motion
 
@@ -144,6 +178,14 @@ on hover.
   panels, rows), path .6, count .6, stagger between rows .04. Ease-out
   `cubic-bezier(.22, 1, .36, 1)`. Panels and sliding highlights use one
   spring (stiffness 260, damping 32, mass .9).
+- Switching the Ask layout is one movement on the panel spring. One progress
+  value drives the column's edges and surface and the Globe's position, size
+  and mask. The Globe's title and controls fade with it. Switching again
+  midway continues from the current position. Cards stay mounted and keep
+  their width: they travel between one and two columns on the same spring,
+  while the first visible item keeps its place on screen. Opening the detail
+  beside the list moves them the same way. With reduced motion the switch is
+  immediate.
 - Ambient cycles: Backdrop speed .18.
 - On screens with a Globe, keep the same motion and reduce the resolution
   of the background mesh if repeated missed frames put 60 FPS out of reach.
@@ -162,8 +204,15 @@ on hover.
   on the left holds the current answer and the Composer at its foot.
   The conversation scrolls independently. The Globe occupies the remaining
   stage from entry through results.
-- **The card detail** takes the place of the result list in the left
-  panel from 1024 px (`screens/card-detail.md`).
+- **Full-screen conversation, from 1024 px:** for reading and comparing a
+  whole answer. A button in the conversation header switches to a centred
+  surface, twice as wide as the panel beside the Globe, on `stage` at 92 %
+  without blur. All results are shown, in two columns. The detail opens in the place of the second
+  column, beside the list. Sentences keep the width of one column. The Globe
+  fills the stage behind it. The choice is remembered.
+- **The card detail** covers the result list in the left panel from 1024 px,
+  and stands beside it in the full-screen conversation
+  (`screens/card-detail.md`).
 - **Side panels** ("Filters"; the card detail below 1024 px) slide in from the right
   over a `scrim`, at most 576 px wide.
 - **768 to 1023 px:** one column with header, conversation and Composer. Toggle the Globe separately. The
@@ -176,8 +225,8 @@ on hover.
 - **Pages:** one column, at most 1120 px, centred, on the Backdrop; their
   content sits in glass panels.
 - The Ask screen takes the typing habit of a chat and nothing else from
-  it: no bubbles, no avatars, no scrolling conversation. The answer is
-  cards.
+  it: no bubbles, no avatars. Earlier answers stay above the current one
+  (`screens/ask.md`). The answer is cards.
 - Touch targets at least 44 px high.
 
 ## Components (one file each, in `src/components/`)
@@ -197,9 +246,8 @@ on hover.
 | EditBox | See `screens/edit.md` |
 | SendIcon | The Composer and Edit Box crossfade the arrow into a dotted Globe in the same space |
 | ProgressLine | Both fields show a short, localized status beside the sweep. Announce the status once to screen readers |
-| FilterChip | `raised` pill, label + value + remove button |
+| FilterChip | `raised` pill, label + value + remove button. The value is never cut: it is written short ("Text of an answer", 4) and a chip that does not fit folds into "Applied filters" |
 | OpportunityCard | See `screens/ask.md` |
-| FirstCardSurface | Fixed hover area around the first card. Apply perspective to the card surface inside it. |
 | ScoreMark | The score number with a thin `meter` bar below, filled to the score |
 | Globe | Canvas projection, labels, catalogue key and camera controls in `disc.md` |
 | AnchorPreview | A stable summary of key facts beside the title with a chevron. Open a strong glass popover on the stage or a flat inline section below the answer line on smaller screens. See `screens/ask.md`. |

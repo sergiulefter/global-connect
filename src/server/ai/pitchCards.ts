@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { runEngine } from "../../engine/engine";
+import type { ActiveData } from "../../shared/activeData";
 import type { PitchBody } from "../../shared/api";
 import { fillQueryDefaults, type QueryInput } from "../../shared/query";
 import { readSeedFiles } from "../db/seedFiles";
@@ -20,7 +21,7 @@ export const STEP_1: QueryInput = {
 };
 
 /** The body for the card at this place of the answer to a Query. */
-export function cardOf(input: QueryInput, place = 0, language: PitchBody["language"] = "ro"): PitchBody {
+export function cardOf(input: QueryInput, place = 0, language: PitchBody["language"] = "ro", from: ActiveData = data): PitchBody {
   const query = fillQueryDefaults({ profile: "baseline", ...input });
-  return { opportunity: runEngine(query, data, TODAY).opportunities[place], query, dataVersion: 1, language };
+  return { opportunity: runEngine(query, from, TODAY).opportunities[place], query, dataVersion: 1, language };
 }

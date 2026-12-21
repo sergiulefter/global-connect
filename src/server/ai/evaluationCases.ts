@@ -28,7 +28,8 @@ const englishTail = [
 ];
 
 function english(i: number, query: Query, meta: Meta) {
-  if (i >= 90) return englishTail[i - 90];
+  const tailStart = controls.length - englishTail.length;
+  if (i >= tailStart) return englishTail[i - tailStart];
   if (query.skillIds.length) {
     const name = meta.skills.find((s) => s.id === query.skillIds[0])!.nameEn;
     return query.includeExternal ? `Who has the profile skill “${name}”?` : `Who in our internal roster has the skill “${name}”?`;
@@ -42,7 +43,7 @@ function english(i: number, query: Query, meta: Meta) {
     if (brandId) return `Who appears in the demo campaigns for ${meta.brands.find((b) => b.id === brandId)!.name}?`;
     if (withTalentId) return `Who shares credits with ${meta.talents.find((t) => t.id === withTalentId)!.name} on completed songs or music videos?`;
   }
-  throw Error(`Missing translation for control ${i + 1}`);
+  throw Error(`Missing translation for control ${controls[i].number}`);
 }
 
 const vocal = { roles: ["lead", "featured"], withRoles: ["lead", "featured"], types: ["music_video"], withTalentId: "tal_mira" };
@@ -112,7 +113,7 @@ function scenarios(n: number) {
         pairHistory: [{ kind: "performance", mode: "worked_before" }, { kind: "podcast", mode: "never_worked" }] }) },
     { kind: "facts", previousQuestion: mira[n], text: ["Acum cine are experiență în gaming și streaming?", "Now who has gaming and streaming experience?"][n],
       query: fillQueryDefaults({ intent: "facts", skillIds: ["skl_streaming_content", "skl_gaming_content"] }),
-      expected: [...controls[99].expected] },
+      expected: [...controls[controls.length - 1].expected] },
   ] satisfies Scenario[];
 }
 
@@ -120,7 +121,7 @@ type Scenario = Prompt & Expectation;
 export const revisionQuery = fillQueryDefaults({ anchorType: "talent", anchorId: "tal_the_motans", resultType: "ideas",
   projectType: "song", condition: { field: "talentId", value: "tal_delia" } });
 
-export function evaluationCases(meta: Meta, variant: "ro" | "plain" | "en", suite: "catalogue" | "scenarios"): EvaluationCase[] {
+export function evaluationCases(meta: Meta, variant: "ro" | "plain" | "en", suite: "catalogue" | "scenarios", selected?: number[]): EvaluationCase[] {
   const language = variant === "en" ? "en" : "ro";
   const clean = (text: string) => variant === "plain" ? text.normalize("NFD").replace(/\p{M}/gu, "") : text;
   const items = suite === "scenarios" ? scenarios(Number(language === "en")) : controls.map(({ prompt, query, expected }, i) => {
@@ -128,6 +129,11 @@ export function evaluationCases(meta: Meta, variant: "ro" | "plain" | "en", suit
     if (!q.success) throw Error(q.issues.join(", "));
     return { kind: "facts" as const, text: language === "en" ? english(i, q.query, meta) : prompt, query: q.query, expected };
   });
-  return items.map((item: Scenario, i) => ({ ...item, id: `${suite}-${variant}-${i + 1}`, language, text: clean(item.text),
-    previousQuestion: item.previousQuestion && clean(item.previousQuestion) }));
+  return items.flatMap((item: Scenario, i) => {
+    // IDs in published evaluations survive retirement of individual controls.
+    const number = suite === "catalogue" ? controls[i].number : i + 1;
+    if (selected && !selected.includes(number)) return [];
+    return [{ ...item, id: `${suite}-${variant}-${number}`, language, text: clean(item.text),
+      previousQuestion: item.previousQuestion && clean(item.previousQuestion) }];
+  });
 }

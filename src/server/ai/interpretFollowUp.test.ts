@@ -1,11 +1,12 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
+import type { ActiveData } from "../../shared/activeData";
 import { defaultQuery } from "../../shared/api";
 import { fillQueryDefaults } from "../../shared/query";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { currentSearchFields, interpret } from "./interpret";
-import { AiError } from "./modelClient";
 
 // ai.md, Interpret: a name the data does not have, and refining the search
 // on screen. The model is a list of answers; the real model is tried by hand.
@@ -13,10 +14,21 @@ import { AiError } from "./modelClient";
 const TODAY = "2026-12-13";
 const data = readSeedFiles(join(process.cwd(), "data", "seed"));
 const BRAND = fillQueryDefaults({ anchorType: "brand", anchorId: "brd_brizzo_fizz", platforms: ["instagram"] });
+const brandData = testData({
+  talents: [{ id: "tal_inna", platforms: ["instagram", "tiktok"] }],
+  brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+  projects: [
+    { id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_inna", "featured"]] },
+    { id: "prj_testul_poligraf", type: "video_series", status: "active", openRoles: [["guest", 2]], talents: [["tal_inna", "host"]] },
+  ],
+});
+brandData.talents[0].name = "INNA";
+brandData.brands[0].name = "Brizzo Fizz";
+brandData.projects[1].title = "Testul Poligraf";
 
-const ask = (question: string, answers: object[], current?: typeof BRAND) => {
+const ask = (question: string, answers: object[], current?: typeof BRAND, active: ActiveData = data) => {
   const model = fakeModel(...answers);
-  return { answer: interpret(question, data, TODAY, model.callModel, undefined, current), sent: model.sent };
+  return { answer: interpret(question, active, TODAY, model.callModel, undefined, current), sent: model.sent };
 };
 
 describe("Interpret: a question that starts from a name the data does not have", () => {
@@ -43,9 +55,9 @@ describe("Interpret: a question that starts from a name the data does not have",
 
   it("an unknownStart that is not in unknownNames, or with a Brand Anchor, goes back to the model", async () => {
     const wrong = { unknownNames: [], unknownStart: "Solara Fest" };
-    await expect(ask("campanie Solara Fest", [wrong, wrong]).answer).rejects.toBeInstanceOf(AiError);
+    expect((await ask("campanie Solara Fest", [wrong, wrong]).answer).warnings[0].params).toEqual({ reason: "clarify" });
     const asBrand = { anchorType: "brand", anchorId: "brd_brizzo_fizz", unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" };
-    const { answer, sent } = ask("campanie Solara Fest", [asBrand, { unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" }]);
+    const { answer, sent } = ask("campanie Solara Fest", [asBrand, { unknownNames: ["Solara Fest"], unknownStart: "Solara Fest" }], undefined, brandData);
     expect((await answer).warnings[0].code).toBe("unknown_start");
     expect(sent[1].user).toContain("Audience Segment");
   });
@@ -55,31 +67,31 @@ describe("Interpret: refining the search on screen", () => {
   it("the model reads the current search as the fields that differ from their defaults", async () => {
     expect(currentSearchFields(BRAND)).toEqual({ anchorType: "brand", anchorId: "brd_brizzo_fizz", platforms: ["instagram"] });
     expect(currentSearchFields(defaultQuery())).toEqual({});
-    const { answer, sent } = ask("limitează lista la talente interne", [{ mode: "refine", includeExternal: false, unknownNames: [] }], BRAND);
+    const { answer, sent } = ask("limitează lista la talente interne", [{ mode: "refine", includeExternal: false, unknownNames: [] }], BRAND, brandData);
     await answer;
     expect(sent[0].user).toBe(`Current search: ${JSON.stringify(currentSearchFields(BRAND))}\nQuestion: limitează lista la talente interne`);
   });
 
   it("refine keeps every field the model did not write; a list written replaces the list", async () => {
-    const { answer } = ask("doar pe TikTok, fără externi", [{ mode: "refine", platforms: ["tiktok"], includeExternal: false, unknownNames: [] }], BRAND);
+    const { answer } = ask("doar pe TikTok, fără externi", [{ mode: "refine", platforms: ["tiktok"], includeExternal: false, unknownNames: [] }], BRAND, brandData);
     expect((await answer).query).toEqual({ ...BRAND, platforms: ["tiktok"], includeExternal: false });
   });
 
   it("a refine with another Anchor brings back the defaults of Result Type and goal (rule 9)", async () => {
     const current = fillQueryDefaults({ anchorType: "brand", anchorId: "brd_brizzo_fizz", goal: "new_audience", includeExternal: false });
     const changes = { mode: "refine", anchorType: "talent", anchorId: "tal_inna", unknownNames: [] };
-    const { query } = await ask("și pentru INNA", [changes], current).answer;
+    const { query } = await ask("și pentru INNA", [changes], current, brandData).answer;
     expect(query).toMatchObject({ anchorType: "talent", anchorId: "tal_inna", goal: "balanced", resultType: "people", includeExternal: false });
   });
 
   it("new ignores the current search", async () => {
     const step = { anchorType: "project", anchorId: "prj_testul_poligraf", roles: ["guest"] } as const;
-    const { query } = await ask("Cine ar fi potrivit ca invitat la Testul Poligraf?", [{ mode: "new", ...step, unknownNames: [] }], BRAND).answer;
+    const { query } = await ask("Cine ar fi potrivit ca invitat la Testul Poligraf?", [{ mode: "new", ...step, unknownNames: [] }], BRAND, brandData).answer;
     expect(query).toEqual(fillQueryDefaults({ ...step, roles: [...step.roles] }));
   });
 
   it("with a current search, an answer without mode goes back to the model", async () => {
-    const { answer, sent } = ask("limitează lista la talente interne", [{ includeExternal: false, unknownNames: [] }, { mode: "refine", includeExternal: false, unknownNames: [] }], BRAND);
+    const { answer, sent } = ask("limitează lista la talente interne", [{ includeExternal: false, unknownNames: [] }, { mode: "refine", includeExternal: false, unknownNames: [] }], BRAND, brandData);
     expect((await answer).query.platforms).toEqual(["instagram"]);
     expect(sent[1].user).toContain("write mode new or refine");
   });
@@ -92,6 +104,8 @@ describe("Interpret: connection preferences", () => {
   it.each([
     ["Prefer colaborări noi", "discovery"],
     ["Prefer chimie demonstrată", "proven"],
+    ["Acum prefer chimie demonstrată", "proven"],
+    ["Now, I prefer new collaborators", "discovery"],
     ["Use balanced connections", "balanced"],
     ["Revino la modul automat", "auto"],
   ])("changes only the preference for %s", async (text, connectionPreference) => {

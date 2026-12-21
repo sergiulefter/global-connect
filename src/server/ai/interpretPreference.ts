@@ -27,7 +27,7 @@ function preferenceFor(clause: string): ConnectionPreference | undefined {
 /** Keep original spelling in the question sent to Interpret, including names and dates. */
 export function splitPreference(question: string) {
   const text = question.trim().replace(/[.!?]+$/, "").trim();
-  const only = preferenceFor(text);
+  const only = preferenceFor(text.replace(/^(?:acum|now),?\s+/i, ""));
   if (only) return { preference: only, question: "" };
   for (const boundary of text.matchAll(/[,;.!?]+\s*|\s+(?:and|și|si|but|dar)\s+/giu)) {
     const before = text.slice(0, boundary.index).trim();

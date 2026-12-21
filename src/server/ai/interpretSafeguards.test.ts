@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
-import { interpretAnswerSchema } from "../../shared/api";
 import { loadDataset } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { interpret, interpretedSchema } from "./interpret";
@@ -27,36 +26,6 @@ it("retries a dropped exclusion and accepts the corrected answer", async () => {
   const result = await interpret("Caut interpreți, fără INNA", data, date, model.callModel);
   expect(model.sent[1].user).toContain("excludeTalentIds");
   expect(result.query.excludeTalentIds).toEqual(["tal_inna"]);
-});
-
-it.each(["Cine a regizat Rămâi și cine a produs piesa?", "Who directed Rămâi and who produced the song?"])(
-  "resolves a unique video title and keeps both roles for %s", async (text) => {
-    const model = fakeModel();
-    const result = await interpret(text, data, date, model.callModel);
-    expect(model.sent).toHaveLength(0);
-    expect(runEngine(result.query, data, date).facts?.map((row) => [row.talentId, row.credits[0].role]))
-      .toEqual([["tal_bogdan_paun", "director"], ["tal_sickotoy", "producer"]]);
-  },
-);
-
-it("does not guess between videos with the same short title", async () => {
-  const sample = structuredClone(data);
-  sample.projects.find((p) => p.id === "prj_the_motans_weekend")!.title = "Someone · Rămâi";
-  const result = await interpret("Who directed Ramai and who produced the song?", sample, date, fakeModel().callModel);
-  expect(result.warnings[0].params).toEqual({ reason: "clarify" });
-});
-
-it.each([
-  ["Keep the first guest and replace the second.", "selection"],
-  ["Cine a fost invitatul cui între Delia și The Motans?", "pair_history"],
-  ["Did Irina Rimes sing on Nota de plată or write it?", "missing_credits"],
-  ["What fits €5,000 and is available on Friday?", "feasibility"],
-])("explains unsupported requests before a broader search can run for %s", async (question, reason) => {
-  const model = fakeModel({ resultType: "people" });
-  const result = interpretAnswerSchema.parse(await interpret(question, data, date, model.callModel));
-  expect(model.sent).toHaveLength(0);
-  expect(result.warnings[0].params).toEqual({ reason });
-  expect(runEngine(result.query, data, date).opportunities).toEqual([]);
 });
 
 it("flags a simultaneous guest request over capacity without changing exploratory group searches", async () => {

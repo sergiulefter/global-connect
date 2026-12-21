@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import { loadDataset } from "./seedFiles";
 import { additions } from "./cumulative";
 
@@ -19,17 +20,18 @@ it("rejects drift in a live credit without changing it", () => {
 
 it("preserves approved edits and removals when previewing additions with a baseline", async () => {
   const { reconcile } = await import("./cumulative");
-  const live = structuredClone(data);
+  const base = testData({ talents: [{ id: "tal_a", genres: ["gen_a"], unavailable: [["2027-02-10", "2027-02-20"]] }] });
+  const live = structuredClone(base);
   live.talents[0].fee = 11111;
   live.unavailability.pop();
-  const seed = structuredClone(data);
+  const seed = structuredClone(base);
   seed.unavailability.push({ ...seed.unavailability[0], id: "una_added" });
-  const result = reconcile(live, seed, data);
+  const result = reconcile(live, seed, base);
   expect(result.blocked).toBe(false);
   expect(result.review.map((r) => r.kind)).toEqual(["local", "local"]);
   expect(result.merged.talents[0].fee).toBe(11111);
   expect(additions(live, result.merged)).toMatchObject({ total: 1, rows: { unavailability: [{ id: "una_added" }] } });
-  expect(reconcile(result.merged, seed, data).merged).toEqual(result.merged);
+  expect(reconcile(result.merged, seed, base).merged).toEqual(result.merged);
 });
 
 it("flags a changed credit, a missing record and a concurrent edit without applying any", async () => {

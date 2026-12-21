@@ -17,7 +17,7 @@
 | 13 | Scope is larger than the time | Checkpoints of `plan.md` missed at 14:00 or 17:00 | Before 20:00, follow the order in `plan.md`; for the final, cut in its cut order; the demo uses one Project Anchor and one `groups` question only |
 | 14 | Juror asks "can artists see each other's fees?" | – | Answer: this build has one view for the marketing team; an artist view that hides Fees and Exclusivity is on the roadmap slide |
 | 15 | The Dataset is too thin for a new field | The same value on every card | Producer reviews Skills, Roles and Persona for the Talents used in the demo (`dataset-template.md`) |
-| 16 | Juror takes a Demonstration Value as real | Question about a real person's Fee or availability | The presentation names the Demonstration Values; the speaker repeats it |
+| 16 | Someone asks about a real person's Fee or availability | – | The data has none and the app says so; it can be added through Edit |
 | 17 | Pitch adds what the model knows about a real person | A fact in the Pitch that is not in the data | Forbidden by the prompt (`ai.md`); checked in the model tests (`models.md`) |
 | 18 | Venue internet is down at setup or build | `npm install` or the font download fails | Phone hotspot; run `npm install`, `npm run dev` and `npm run build` once early on Saturday morning while the network works |
 | 19 | The projector washes out the dark theme | Grey text and glass edges hard to read from the room | Check the Ask screen on the venue projector at setup; essential text never uses `text-subtle`; raise projector brightness |

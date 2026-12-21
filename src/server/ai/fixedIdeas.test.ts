@@ -92,7 +92,7 @@ it("checks each name independently when one stage name contains another", () => 
 
 it("does not accept a partner ranking or a repeated name for an explicit duet", async () => {
   const subject = { anchorType: "talent", anchorId: "tal_delia" };
-  const model = fakeModel(subject, { ...subject, resultType: "ideas" });
+  const model = fakeModel(subject, ...Array(2).fill({ ...subject, additionalTalentIds: ["tal_delia"], resultType: "ideas" }));
   for (const text of ["Propune-mi o piesă cu Delia și INNA.", "Give me a duet for Delia and Delia."]) {
     const reply = await interpret(text, data, TODAY, model.callModel);
     expect(reply.warnings[0]?.code).toBe("out_of_scope");

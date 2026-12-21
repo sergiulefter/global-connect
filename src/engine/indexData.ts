@@ -16,6 +16,7 @@ export type DataIndex = {
   creditRole(projectId: string, talentId: string): Role | undefined;
   /** Every Talent id, ascending. */
   talentIds: readonly string[];
+  campaignIds: readonly string[];
   talent(id: string): Talent;
   project(id: string): Project;
   brand(id: string): Brand;
@@ -125,6 +126,7 @@ export function indexData(data: ActiveData, today = "9999-12-31"): DataIndex {
     today,
     history,
     creditRole: (projectId, talentId) => roles.get(JSON.stringify([projectId, talentId])),
+    campaignIds: data.projects.filter((p) => p.type === "brand_campaign").map((p) => p.id),
     talentIds: sorted(data.talents.map((t) => t.id)),
     talent: byId(data.talents, "Talent"),
     project: byId(data.projects, "Project"),

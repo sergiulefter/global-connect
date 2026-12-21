@@ -72,9 +72,10 @@ it("refines trios without losing existing requirements or leaking them to a new 
   const filtered = await ask("Fără podcast împreună", trio.query);
   expect(filtered.query.groupSize).toBe(3);
   expect(filtered.query.pairHistory).toHaveLength(2);
-  const next = await ask("Pe ce piese apare Delia?", filtered.query);
+  const model = fakeModel({ mode: "new", projectFacts: { talentId: "tal_delia", kind: "songs" } });
+  const next = await interpret("Pe ce piese apare Delia?", data, today, model.callModel, undefined, filtered.query);
   expect(next.query.pairHistory).toBeUndefined();
-  expect(next.projectFacts?.credits).toHaveLength(5);
+  expect(next.query.projectFacts).toEqual({ talentId: "tal_delia", kind: "songs" });
 });
 
 it("pauses ambiguous criteria and rejects invented gender filters", async () => {

@@ -15,17 +15,19 @@ describe("readSeedFiles", () => {
     expect(data.genres).toHaveLength(12);
     expect(data.audienceSegments).toHaveLength(12);
     expect(data.skills).toHaveLength(39);
-    expect(data.brandCategories).toHaveLength(5);
-    expect(data.brands).toHaveLength(10);
-    expect(data.projects).toHaveLength(369);
-    expect(data.projects.filter((project) => project.status === "proposed")).toHaveLength(5);
-    expect(data.projectTalents).toHaveLength(865);
-    expect(data.projectPlatforms).toHaveLength(506);
+    expect(data.brandCategories).toHaveLength(0);
+    expect(data.brands).toHaveLength(0);
+    expect(data.projects).toHaveLength(354);
+    expect(data.projects.filter((project) => project.status === "proposed")).toHaveLength(0);
+    expect(data.projectTalents).toHaveLength(855);
+    expect(data.projectPlatforms).toHaveLength(476);
+    expect(data.projectRoles).toHaveLength(3);
     expect(data.talentSkills).toHaveLength(492);
-    expect(data.talents.filter((talent) => talent.fee !== null)).toHaveLength(36);
+    expect(data.talents.filter((talent) => talent.fee !== null)).toHaveLength(0);
+    expect(data.projects.filter((project) => project.budget !== null)).toHaveLength(0);
     expect(data.restrictions).toHaveLength(0);
-    expect(data.unavailability).toHaveLength(5);
-    expect(data.exclusivities).toHaveLength(4);
+    expect(data.unavailability).toHaveLength(0);
+    expect(data.exclusivities).toHaveLength(0);
   });
 
   it("keeps NIBIRU credits on the billed stage instead of joining the whole season", () => {

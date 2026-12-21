@@ -54,7 +54,7 @@ On **Ask**, rotate the Globe and zoom through the catalogue before running a sea
 On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
 
 > [!IMPORTANT]
-> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 369 Project records and 10 fictional Brands. Public credits sit alongside clearly marked Demonstration Values, including example fees and budgets.
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 354 Projects and 855 participation credits. The current Dataset removes fictional Brands, fees and budgets.
 
 ## How a search works
 
@@ -152,7 +152,7 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | --- | --- |
 | `npm run typecheck` | Generate Next.js route types and run TypeScript in strict mode |
 | `npm run lint` | Check the code with ESLint |
-| `npm test` | Run the Vitest suite, including [100 catalogue cases](src/engine/catalogue.cases.json) |
+| `npm test` | Run the Vitest suite, including [90 catalogue cases](src/engine/catalogue.cases.json) |
 | `npm run build` | Build the production Next.js app |
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
@@ -200,6 +200,8 @@ The two pause checks require the correct reason and the original question marked
 Try “Altă idee” and “Another idea” on a card, then request just a platform change. A new idea should change the premise and title while keeping the participants and constraints. A platform edit may keep the premise. The app retries a reused title, substantial text overlap, some language errors and unsupported popularity claims once. Read the resulting text for natural phrasing, implied claims and repeated concepts that use different words.
 
 ### Maintain the Store
+
+**The corrected v2 Dataset is live.** On 21 December 2026 the owner approved an in-place update of the existing Neon Store to Data Version 9. The update preserved the Proposals and removed retired demonstration records. Keep the existing connection. No provisioning or reseeding is needed. Use `npm run db:verify-seed` for a read-only comparison of all Active Data with the bundled Dataset. Later approved edits can legitimately produce differences.
 
 Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
 

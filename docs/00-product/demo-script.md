@@ -1,5 +1,10 @@
 # Demo script
 
+**January 2027 demo:** this file describes the demo of 13 December 2026 and
+no longer runs, because its Brands, Fees, Budget and unavailability left the
+Dataset. The [four proposed scenarios](../../pregatire/explorare-constatari.md#scenarii-de-demo-propuse)
+will guide the January rehearsal.
+
 Use the cumulative Dataset and automatic Entertainment profile. The first five are Drăcea (71), BRomania (69), Mădălin Cîrje (69), Codin Maticiuc (69) and George Tănase (67). The baseline profile reproduces Demo.csv. The full
 script requires working Interpret, Extract, proposal approval and Pitch.
 

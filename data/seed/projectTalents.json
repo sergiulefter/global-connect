@@ -805,56 +805,6 @@
     "role": "lead"
   },
   {
-    "projectId": "prj_camp_brizzo_fizz",
-    "talentId": "tal_selly",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_kolvano",
-    "talentId": "tal_killa_fonic",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_tavira_mobil",
-    "talentId": "tal_antonia",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_nordavo",
-    "talentId": "tal_smiley",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_strada_ottavia",
-    "talentId": "tal_inna",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_ornavi",
-    "talentId": "tal_erika_isac",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_tolvia_bank",
-    "talentId": "tal_alina_eremia",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_credenza_pay",
-    "talentId": "tal_alex_bogdan",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_pufito",
-    "talentId": "tal_ionut_rusu",
-    "role": "featured"
-  },
-  {
-    "projectId": "prj_camp_brumbo_crunch",
-    "talentId": "tal_gheboasa",
-    "role": "featured"
-  },
-  {
     "projectId": "prj_afg_ep01",
     "talentId": "tal_catalin_bordea",
     "role": "host"

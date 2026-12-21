@@ -264,8 +264,8 @@ single request tool. No project code is written for it.
 
 Test set, written by the team and kept in this folder as `test-set.md`:
 - 20 questions for Interpret, 10 Romanian and 10 English, each with the
-  expected Query fields. Start from the examples in `ai.md`. Cover all
-  five Anchor kinds, a question with no Anchor, and both Result Types.
+  expected Query fields. Start from the examples in `ai.md`. Cover every
+  Anchor kind that has records, a question with no Anchor, and both Result Types.
   The prompt used for the test carries the full lists (40 Talents, 60
   Projects, 10 Brands), because the list length affects accuracy and
   speed.
@@ -323,7 +323,7 @@ and the demo script has passed once on each of local and hosted.
 ## Cumulative Dataset evaluation
 
 Run the app on localhost:3000 or set APP_ORIGIN to its origin.
-Run `npm run test:catalogue` for the 100 manual cases, then
+Run `npm run test:catalogue` for the 90 manual cases, then
 `npm run test:catalogue -- --live` with Interpret response caching disabled.
 The latter sends each Romanian question independently via the application's
 Interpret endpoint. Inspect both Query differences and exact Talent sets.
@@ -465,12 +465,14 @@ npm run test:catalogue -- --live --suite=scenarios --variant=all
 npm run test:catalogue -- --live --cases=88,90 --variant=en
 ```
 
-The default checks 100 structured factual Queries against the running
+The default checks 90 structured factual Queries against the running
 Engine. With `--live` the runner sends only the question and any actual
 prior Query to Interpret. Local runs wait for Ask readiness before starting.
 Use `--suite=catalogue`, `--suite=scenarios` (17 editorial cases and
 3 additional controls), or `--suite=all`. Variants are `ro`, `plain` (Romanian without diacritics),
 `en` and `all`. Case numbers are one-based within each selected suite.
+The catalogue keeps its original IDs 1–75 and 86–100. The ten fictional Brand
+cases 76–85 were retired. For example, `--cases=97` still checks film appearances.
 
 For an explicitly budgeted hosted run, supply `EVAL_HOSTED_PASSWORD`
 privately to the process and select `--provider=hosted` or `--provider=both`.

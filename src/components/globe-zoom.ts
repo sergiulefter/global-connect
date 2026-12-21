@@ -31,9 +31,9 @@ export function createZoom(camera: Camera) {
     target.zoom = next;
   }
 
-  function travel(distance: number, x: number, y: number, width: number, height: number, hero: boolean) {
+  function travel(distance: number, x: number, y: number, width: number, height: number, hero: boolean, centerX = 0.5) {
     const depth = Math.max(0, Math.log(target.zoom) + distance);
-    const view = projection(width, height, { ...camera, ...target }, hero);
+    const view = projection(width, height, { ...camera, ...target }, hero, centerX);
     const next = depth < 1e-8 ? 1 : Math.exp(depth);
     const change = 1 - next / target.zoom;
     pan((x - view.cx) * change, (y - view.cy) * change, view.radius / target.zoom, next);

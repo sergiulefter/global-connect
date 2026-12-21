@@ -1,3 +1,4 @@
+import { displayedMembers } from "@/components/displayedMembers";
 import { z } from "zod";
 import type { Answer } from "@/shared/api";
 import type { Condition } from "@/shared/condition";
@@ -12,6 +13,7 @@ const turnSchema = z.object({
   pinned: z.string().nullable(), picked: z.array(z.string()).max(3),
   expanded: z.boolean().default(false),
   replies: z.array(z.object({ text: z.string(), labels: z.array(z.string()) })).default([]),
+  notApplied: z.array(z.string()).default([]).optional(),
   page: z.int().nonnegative(), note: z.string().max(200).optional(),
 });
 // Keep complete cards in memory only. Resume revalidates the stored IDs.
@@ -41,7 +43,7 @@ export function snapshot(data: Answer) {
     version: data.dataVersion,
     order: data.facts?.map((row) => [row.talentId]) ??
       data.projectFacts?.credits.map((row) => [row.projectId]) ??
-      data.opportunities.map((o) => [o.id, ...o.members.map((m) => m.id)]),
+      data.opportunities.map((o) => [o.id, ...displayedMembers(o).map((m) => m.id)]),
   };
 }
 

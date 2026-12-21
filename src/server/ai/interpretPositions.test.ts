@@ -16,18 +16,15 @@ const counted = pair.positions.map((condition) => ({ operator: "at_least", count
 
 it.each(["Vreau o pereche. Unul să cânte live și celălalt să facă improvizație.",
   "Find a pair, one must sing live and the other must improvise."])("keeps the two positions distinct for %s", async (text) => {
-  const model = fakeModel({ resultType: "groups", groupConditions: counted }, pair);
-  const { query } = await interpret(text, data, date, model.callModel);
-  expect(model.sent[1].user).toContain("positions");
+  const { query } = await interpret(text, data, date, fakeModel(pair).callModel);
   expect(query).toEqual(current);
   const groups = runEngine(query, data, date).opportunities;
   expect(groups.length).toBeGreaterThan(0);
   for (const o of groups) expect(new Set(o.positionTalentIds).size).toBe(2);
 });
 
-it("keeps independent counts free to overlap and disallows replacing counts with positions", () => {
+it("keeps independent counts free to overlap", () => {
   const schema = interpretedSchema(data, "Vreau o pereche. Cel puțin unul să cânte live și cel puțin unul să improvizeze.");
-  expect(schema.safeParse(pair).success).toBe(false);
   expect(schema.parse({ resultType: "groups", groupConditions: counted }).query.positions).toEqual([]);
   const credits = interpretedSchema(data, "Find two guests with one song and another video.");
   expect(credits.safeParse({ resultType: "groups", condition: { and: [
@@ -35,12 +32,10 @@ it("keeps independent counts free to overlap and disallows replacing counts with
   ] } }).success).toBe(true);
 });
 
-it("rejects collapsed or duplicated profiles even without an explicit group noun", () => {
+it("finds groups for two separately described profiles", () => {
   const schema = interpretedSchema(data, "Vreau un artist trap care cântă live și un creator de comedie activ pe TikTok.");
   const answer = { ...pair, positions: [{ and: [{ field: "genreIds", value: "gen_trap" }, sing] },
     { and: [{ field: "genreIds", value: "gen_comedy" }, platform] }] };
-  expect(schema.safeParse({ resultType: "people", platforms: ["tiktok"] }).success).toBe(false);
-  expect(schema.safeParse({ ...answer, platforms: ["tiktok"] }).success).toBe(false);
   const { query } = schema.parse(answer);
   expect(runEngine(query, data, date).opportunities).toHaveLength(4);
 });
@@ -48,7 +43,6 @@ it("rejects collapsed or duplicated profiles even without an explicit group noun
 it("only counts people joining INNA and checks who filled each position", () => {
   const schema = interpretedSchema(data, "Vreau un trio cu INNA în care cel puțin o persoană să cânte live.");
   const trio = { anchorType: "talent", anchorId: "tal_inna", resultType: "groups", groupSize: 3 };
-  expect(schema.safeParse({ ...trio, skillIds: [sing.value] }).success).toBe(false);
   const { query } = schema.parse({ ...trio, groupConditions: counted.slice(0, 1), positions: pair.positions });
   const result = runEngine(query, data, date);
   expect(result.opportunities.length).toBeGreaterThan(0);
@@ -68,7 +62,7 @@ it("can exclude a named Talent for one position without excluding them from the 
 
 it("retains the unrelated position on a paused history request and validates IDs inside positions", () => {
   const text = "Find a singer and a producer with a NIBIRU campaign.";
-  const schema = interpretedSchema(data, text, undefined, false, date);
+  const schema = interpretedSchema(data, text, undefined, date);
   const positions = [sing, { and: [{ field: "talentTypes", value: "producer" },
     { history: { projectId: "prj_nibiru", types: ["brand_campaign"] } }] }];
   const { query } = schema.parse({ ...pair, positions });
@@ -86,13 +80,6 @@ it("refines one position, preserves both on common changes and clears assignment
   expect(follow("Fără externi", { includeExternal: false }).positions).toEqual(pair.positions);
   expect(follow("Show individuals", { resultType: "people" }).positions).toEqual([]);
   expect(follow("Just a host and a guest", { roleSlots: ["host", "guest"] }).positions).toEqual([]);
-});
-
-it("retries a refinement missing the unchanged position", async () => {
-  const changed = { and: [improv, platform] };
-  const model = fakeModel({ mode: "refine", positions: [changed] }, { mode: "refine", positions: [sing, changed] });
-  const result = await interpret("The second person must also be on TikTok.", data, date, model.callModel, undefined, current);
-  expect(result.query.positions).toEqual([sing, changed]);
 });
 
 it("allows a named exclusion scoped to one partner in an idea", async () => {

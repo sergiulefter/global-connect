@@ -4,6 +4,7 @@ import { readSeedFiles } from "../server/db/seedFiles";
 import type { ActiveData } from "../shared/activeData";
 import { fillQueryDefaults, findUnknownQueryIds, type QueryInput } from "../shared/query";
 import { runEngine } from "./engine";
+import { testData } from "./testData";
 
 // The Engine on the real Dataset, against what docs/00-product/demo-script.md
 // says the screen must show. The cast (S, H, B, C, E, P, X) is the one of
@@ -68,15 +69,25 @@ describe("demo step 1: a guest for A fost o Glumă in January 2027", () => {
     }
   });
 
-  it("shows each missing Fee in the top five as an Unknown on the corresponding card", () => {
-    const withoutFee = result.opportunities.slice(0, 5).flatMap((opportunity) =>
+  it("shows each missing Fee as an Unknown when a budget is set", () => {
+    expect(result.opportunities.slice(0, 5).flatMap((o) => o.unknowns.filter((u) => u.code === "fee_missing"))).toEqual([]);
+    const priced = testData({
+      talents: [
+        { id: "tal_host", roles: ["host"] },
+        { id: "tal_no_fee_1", roles: ["guest"], fee: null },
+        { id: "tal_no_fee_2", roles: ["guest"], fee: null },
+        { id: "tal_with_fee", roles: ["guest"], fee: 1000 },
+      ],
+      projects: [{ id: "prj_show", type: "video_series", status: "active", budget: 1500, openRoles: [["guest", 2]], talents: [["tal_host", "host"]] }],
+    });
+    const withBudget = run({ anchorType: "project", anchorId: "prj_show", roles: ["guest"] }, priced);
+    const withoutFee = withBudget.opportunities.flatMap((opportunity) =>
       opportunity.unknowns.filter((unknown) => unknown.code === "fee_missing")
         .map((unknown) => ({ opportunityId: opportunity.id, talentId: unknown.params.talentId })),
     );
     expect(withoutFee).toEqual([
-      { opportunityId: "tal_madalin_cirje", talentId: "tal_madalin_cirje" },
-      { opportunityId: B, talentId: B },
-      { opportunityId: "tal_adrian_nicolae", talentId: "tal_adrian_nicolae" },
+      { opportunityId: "tal_no_fee_1", talentId: "tal_no_fee_1" },
+      { opportunityId: "tal_no_fee_2", talentId: "tal_no_fee_2" },
     ]);
   });
 
@@ -95,7 +106,6 @@ describe("demo step 2: the B, E and C cards", () => {
   const opportunities = run(STEP_1).opportunities;
   const b = opportunities.find((o) => o.id === B)!;
   const e = opportunities.find((o) => o.id === E)!;
-  const c = opportunities.find((o) => o.id === C)!;
 
   it("has eight Reasons whose points add up to the score", () => {
     expect(b.reasons).toHaveLength(8);
@@ -122,21 +132,27 @@ describe("demo step 2: the B, E and C cards", () => {
     }]);
   });
 
-  it("shows over budget for C, using the Demonstration Values on C and S", () => {
-    const fee = data.talents.find((t) => t.id === C)?.fee;
-    const budget = data.projects.find((p) => p.id === S)?.budget;
-    expect(fee).toBe(2500);
-    expect(budget).toBe(1500);
-    expect(c.risks[0]).toEqual({
-      code: "over_budget",
-      params: { talentIds: [C], totalFee: fee, budget },
+  it("shows over budget when Fee exceeds Budget, and fee missing only when Fee is empty", () => {
+    const priced = testData({
+      talents: [
+        { id: "tal_host", roles: ["host"] },
+        { id: "tal_b", roles: ["guest"], fee: null },
+        { id: "tal_e", roles: ["guest"], fee: 800 },
+        { id: "tal_c", roles: ["guest"], fee: 2500 },
+      ],
+      projects: [{ id: "prj_s", type: "video_series", status: "active", budget: 1500, openRoles: [["guest", 2]], talents: [["tal_host", "host"]] }],
     });
-  });
-
-  it("shows fee missing for B and no Unknowns for E or C", () => {
-    expect(b.unknowns).toEqual([{ code: "fee_missing", params: { talentId: B } }]);
-    expect(e.unknowns).toEqual([]);
-    expect(c.unknowns).toEqual([]);
+    const cards = run({ anchorType: "project", anchorId: "prj_s", roles: ["guest"], periodStart: "2027-01-01", periodEnd: "2027-01-31" }, priced).opportunities;
+    const cardB = cards.find((o) => o.id === "tal_b")!;
+    const cardE = cards.find((o) => o.id === "tal_e")!;
+    const cardC = cards.find((o) => o.id === "tal_c")!;
+    expect(cardC.risks[0]).toEqual({
+      code: "over_budget",
+      params: { talentIds: ["tal_c"], totalFee: 2500, budget: 1500 },
+    });
+    expect(cardB.unknowns).toEqual([{ code: "fee_missing", params: { talentId: "tal_b" } }]);
+    expect(cardE.unknowns).toEqual([]);
+    expect(cardC.unknowns).toEqual([]);
   });
 
   it("brings at least one Audience Segment that S does not have", () => {
@@ -192,8 +208,23 @@ describe("demo step 4: B becomes unavailable for two months", () => {
 });
 
 describe("if a juror asks", () => {
+  const brandFixture = testData({
+    talents: [
+      { id: "tal_killa_fonic", segments: ["seg_a"], exclusive: [["brd_kolvano", "2026-09-01", "2027-08-31"]] },
+      ...Array.from({ length: 10 }, (_, i) => ({ id: `tal_cand_${i}`, segments: ["seg_a"], reach: 1000 * (i + 1) })),
+    ],
+    brands: [
+      { id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks", segments: ["seg_a"] },
+      { id: "brd_kolvano", categoryId: "cat_soft_drinks", segments: ["seg_a"] },
+    ],
+    projects: [
+      { id: "prj_camp_a", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_cand_0", "featured"]] },
+      { id: "prj_camp_b", type: "brand_campaign", brandId: "brd_kolvano", talents: [["tal_killa_fonic", "featured"]] },
+    ],
+  });
+
   it("a Brand Anchor: Brizzo Fizz hides 1 person, Killa Fonic, under Exclusivity", () => {
-    const result = run({ anchorType: "brand", anchorId: "brd_brizzo_fizz" });
+    const result = run({ anchorType: "brand", anchorId: "brd_brizzo_fizz" }, brandFixture);
     expect(result.opportunities).toHaveLength(10);
     expect(result.hidden).toEqual({ unavailable: 0, exclusivity: 1, restriction: 0 });
     expect(result.opportunities.map((o) => o.id)).not.toContain("tal_killa_fonic");
@@ -201,7 +232,7 @@ describe("if a juror asks", () => {
 
   it("a Brand Anchor: after the competitor's Exclusivity ends, nobody is hidden", () => {
     const later = { periodStart: "2027-09-01", periodEnd: "2027-09-30" };
-    const result = run({ anchorType: "brand", anchorId: "brd_brizzo_fizz", ...later });
+    const result = run({ anchorType: "brand", anchorId: "brd_brizzo_fizz", ...later }, brandFixture);
     expect(result.hidden).toEqual({ unavailable: 0, exclusivity: 0, restriction: 0 });
   });
 
@@ -217,14 +248,23 @@ describe("if a juror asks", () => {
 });
 
 describe("every Anchor kind returns a ranked list (F3)", () => {
-  it.each<[string, QueryInput]>([
-    ["talent", { anchorType: "talent", anchorId: "tal_antonia" }],
-    ["project", { anchorType: "project", anchorId: "prj_testul_poligraf" }],
-    ["brand", { anchorType: "brand", anchorId: "brd_tavira_mobil" }],
-    ["genre", { anchorType: "genre", anchorId: "gen_trap" }],
-    ["segment", { anchorType: "segment", anchorId: "seg_genz_urban_festivals" }],
-  ])("%s", (_kind, input) => {
-    const { opportunities } = run(input);
+  const brandData = testData({
+    talents: [
+      { id: "tal_1", segments: ["seg_a"], reach: 5000 },
+      { id: "tal_2", segments: ["seg_a"], reach: 2000 },
+    ],
+    brands: [{ id: "brd_tavira_mobil", categoryId: "cat_telecom", segments: ["seg_a"] }],
+    projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_tavira_mobil", talents: [["tal_1", "featured"]] }],
+  });
+
+  it.each<[string, QueryInput, ActiveData]>([
+    ["talent", { anchorType: "talent", anchorId: "tal_antonia" }, data],
+    ["project", { anchorType: "project", anchorId: "prj_testul_poligraf" }, data],
+    ["brand", { anchorType: "brand", anchorId: "brd_tavira_mobil" }, brandData],
+    ["genre", { anchorType: "genre", anchorId: "gen_trap" }, data],
+    ["segment", { anchorType: "segment", anchorId: "seg_genz_urban_festivals" }, data],
+  ])("%s", (_kind, input, activeData) => {
+    const { opportunities } = run(input, activeData);
     expect(opportunities.length).toBeGreaterThan(0);
     // Step 6: score, then Reach (unknown counts as 0), then id.
     const order = opportunities.map((o) => [o.score, o.members[0].reach ?? 0, o.id] as const);

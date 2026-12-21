@@ -108,7 +108,7 @@ describe("a group's score: the mean over the compared pairs", () => {
       points: 2,
       maxPoints: 5,
       applicable: true,
-      params: { projectType: "film", withExperience: 1, total: 3 },
+      params: { projectType: "film", withExperience: 1, total: 3, examples: [{ talentId: "tal_a", projectId: "prj_film" }] },
     });
     // The pair alone: 5 x 0.5 = 2.5, rounded half up.
     expect(reasonsOf(data, { projectType: "film" }, ["tal_a", "tal_b"]).of("experience").points).toBe(3);

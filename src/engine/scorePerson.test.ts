@@ -299,7 +299,7 @@ describe("experience (5)", () => {
   it("at least one Project of the Target's type: 1", () => {
     const reason = score("experience", data, projectAnchor);
     expect(reason).toMatchObject({ applicable: true, points: 5, maxPoints: 5 });
-    expect(reason.params).toEqual({ projectType: "film", withExperience: 1, total: 1 });
+    expect(reason.params).toEqual({ projectType: "film", withExperience: 1, total: 1, examples: [{ talentId: "tal_c", projectId: "prj_film" }] });
   });
 
   it("none: 0", () => {
@@ -310,7 +310,7 @@ describe("experience (5)", () => {
 
   it("a Brand Anchor asks for brand_campaign experience", () => {
     const reason = score("experience", data, { anchorType: "brand", anchorId: "brd_b" });
-    expect(reason.params).toEqual({ projectType: "brand_campaign", withExperience: 1, total: 1 });
+    expect(reason.params).toEqual({ projectType: "brand_campaign", withExperience: 1, total: 1, examples: [{ talentId: "tal_c", projectId: "prj_campaign" }] });
     expect(reason.points).toBe(5);
   });
 

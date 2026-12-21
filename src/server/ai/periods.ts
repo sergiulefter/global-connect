@@ -44,3 +44,23 @@ export function periodTable(today: string): Period[] {
     wholeYear("next year", year + 1),
   ];
 }
+
+export type MonthPeriods = { name: string; next: Omit<Period, "name">; last: Omit<Period, "name"> };
+
+const MONTHS = ["January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"];
+
+/**
+ * Each calendar month with its next occurrence, for casting, and its most
+ * recent one, for questions about the past. Both are this month for the
+ * current month.
+ */
+export function monthTable(today: string): MonthPeriods[] {
+  const [year, month] = today.split("-").map(Number);
+  const whole = (y: number, m: number) => ({ start: iso(y, m, 1), end: iso(y, m, daysIn(y, m)) });
+  return MONTHS.map((name, i) => ({
+    name,
+    next: whole(i + 1 >= month ? year : year + 1, i + 1),
+    last: whole(i + 1 <= month ? year : year - 1, i + 1),
+  }));
+}

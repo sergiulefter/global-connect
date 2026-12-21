@@ -43,6 +43,12 @@ export function answerQuery(query: Query, store: Pick<StoreContent, "data" | "da
     return { ok: false, message: `rule 7: not in Active Data: ${unknownIds.join(", ")}` };
   }
   const result = runEngine(query, store.data, today);
+  const hasPeriod = Boolean(query.periodStart && query.periodEnd);
+  const withUnavailability = hasPeriod ? new Set(store.data.unavailability.map((u) => u.talentId)) : null;
+  const availabilityKnown = hasPeriod
+    ? result.opportunities.length > 0 &&
+      result.opportunities.every((o) => o.members.every((m) => withUnavailability!.has(m.id)))
+    : undefined;
   return {
     ok: true,
     value: {
@@ -52,6 +58,7 @@ export function answerQuery(query: Query, store: Pick<StoreContent, "data" | "da
       hidden: result.hidden,
       anchor: anchorOf(query, store.data),
       opportunities: result.opportunities,
+      ...(availabilityKnown !== undefined && { availabilityKnown }),
       ...(result.ideaFormats && { ideaFormats: result.ideaFormats }),
       ...(result.capacity && { capacity: result.capacity }),
       ...(result.positionIssue && { positionIssue: result.positionIssue }),

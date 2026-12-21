@@ -148,7 +148,6 @@ describe("quality of the ranking on the real Dataset", () => {
   it.each([
     ["talent", 1.5],
     ["project", 1],
-    ["brand", 1.5],
     ["genre", 2],
     ["segment", 3],
   ] as const)("with a %s Anchor the id decides at most %d of the 9 places below the first", (kind, limit) => {

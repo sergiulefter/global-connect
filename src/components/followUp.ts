@@ -1,9 +1,23 @@
+import { displayedMembers } from "@/components/displayedMembers";
 import type { Answer, Meta } from "@/shared/api";
 import type { Condition } from "@/shared/condition";
 import type { Opportunity } from "@/shared/opportunity";
+import { sameQuery, type Turn } from "./conversation-state";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
   .replace(/[,.!?;:]/g, " ").replace(/\s+/g, " ").trim();
+
+// A return to everyone after narrowing the roster is a reference to
+// the previous list in this tab. Never cross an anchor or role change.
+export function previousRoster(input: string, turns: Turn[]) {
+  const text = plain(input).replace(/^(?:de fapt |actually )/, "").replace(/ (?:te rog|please)$/, "");
+  if (!/^(?:(?:hai sa ne intoarcem|sa ne intoarcem|hai sa revenim|sa revenim|revenim|inapoi)(?: inapoi)? la toti|(?:let's )?(?:go )?back to everyone)$/.test(text)) return;
+  const previous = turns.at(-2);
+  const current = turns.at(-1);
+  if (!previous || !current || previous.paused || current.paused ||
+      !current.query.talentTypes.length || previous.query.talentTypes.length) return;
+  if (sameQuery({ ...current.query, talentTypes: [] }, previous.query)) return previous;
+}
 
 const ordinals = [
   ["primul", "prima", "first"], ["a doua", "al doilea", "second"],
@@ -66,7 +80,7 @@ function replacement(text: string, selected: Opportunity | null, meta: Meta): Fo
   if (/^(?:pastreaza|keep) (?:doar|numai|only)\b/.test(text) &&
       !/\b(?:primul|prima|al doilea|a doua|first|second|third|replace|swap|inlocuieste|schimba)\b/.test(text)) return null;
   if (!selected) return clarify;
-  const members = selected.members;
+  const members = displayedMembers(selected);
   const resolve = (s: string) => {
     const name = s.replace(/^(?:pe |the |out )/, "").replace(/ (?:cu altcineva|with someone else)$/, "");
     const exact = members.filter((m) => plain(m.name) === name);

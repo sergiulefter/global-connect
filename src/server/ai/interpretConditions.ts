@@ -3,7 +3,7 @@ import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
 import { leaves, type Condition } from "../../shared/condition";
-import type { Query, QueryInput } from "../../shared/query";
+import type { QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
 /** Interpret knows whether this is a casting request. The manual Query
@@ -16,7 +16,7 @@ export function individualCasting(question: string, fields: QueryInput) {
   if (/\b(?:two|three|doi|doua|trei|2|3) (?:people|singers|guests|persoane|oameni|interpreti|invitati)\b/.test(text)) return false;
   if (fields.resultType === "groups" && !fields.talentTypes?.length) return false;
   return fields.intent === "rank" || !!fields.talentTypes?.length || !!fields.condition ||
-    /\b(?:recommend|recomanda|recomanzi|find|gaseste|who|cine)\b/.test(text);
+    /\b(?:recommend|recomanda|recomanzi|find|gaseste|who|cine|cineva|someone|somebody)\b/.test(text);
 }
 
 /** Removing a blocked test must also remove empty groups and their negations.
@@ -35,6 +35,14 @@ function omit(node: Condition, blocked: Set<Condition>): Condition | null {
     return "and" in node ? { and: kept } : { or: kept };
   }
   return node;
+}
+
+// A missing profile Skill cannot establish that someone never appeared in
+// a campaign. Check explicit past participation even if the model drops
+// the history test entirely. Experience and new casting briefs stay separate.
+export function campaignCreditsMissing(text: string, data: ActiveData, today?: string) {
+  if (!today || !/\b(?:participat|aparut|participated|appeared|featured|taken part|took part) (?:niciodata |ever )?(?:in|la|intr-o|on) (?:(?:o|vreo|nicio|a|an|any|the|ad|advertising|brand|publicitara) ){0,3}(?:campani[ei]|campaigns?)\b/.test(text)) return false;
+  return !indexData(data, today).campaignIds.length;
 }
 
 /** Only normalize the condition written this turn. Unknown references are
@@ -57,7 +65,7 @@ export function separateHistory(
       }
     }
     if (blocked.has(leaf)) continue;
-    if (today && h.projectId && (h.brandId || h.types?.includes("brand_campaign"))) {
+    if (today && (h.brandId || h.types?.includes("brand_campaign"))) {
       index ??= indexData(data, today);
       if (missingCampaignHistory(leaf, index)) {
         campaign = true;
@@ -66,58 +74,6 @@ export function separateHistory(
     }
   }
   return { condition: omit(condition, blocked), names: [...names], campaign };
-}
-
-/** Explicit subsets may further restrict an OR filter but never clear it.
- * Skills and exclusions are cumulative, so every old item must remain. */
-export function widensSubset(before: Query, after: Query) {
-  if (after.intent !== "facts" || (!before.includeExternal && after.includeExternal)) return true;
-  for (const key of ["excludeTalentIds", "skillIds", "unverified"] as const) {
-    if (before[key].some((id) => !after[key].includes(id))) return true;
-  }
-  for (const key of ["talentTypes", "divisionIds", "genreIds", "audienceSegmentIds",
-    "roles", "platforms", "energyLevels", "communicationStyles"] as const) {
-    const allowed = new Set<string>(before[key]);
-    if (allowed.size && (!after[key].length || after[key].some((id) => !allowed.has(id)))) return true;
-  }
-  return false;
-}
-
-function intersection<T>(previous: T[], next: T[]) {
-  return previous.filter((item) => next.includes(item));
-}
-
-/** "Among them" restricts the previous result. A period on a single credit
- * must qualify that same credit, not a second, unrelated collaboration. */
-export function narrowHistory(question: string, before: Condition, after: Condition): Condition {
-  const repeats = (part: Condition) => isDeepStrictEqual(part, before);
-  if (repeats(after)) return after;
-  const repeated = "and" in after && after.and.some(repeats);
-  const added = repeated && after.and.length === 2 ? after.and.find((part) => !repeats(part)) : after;
-  const text = plain(question);
-  if ("history" in before && added && "history" in added &&
-      (added.history.from || added.history.to) &&
-      /\b(?:dupa|inainte|incepand|din|intre|after|before|since|between|from|in)\b/.test(text) &&
-      !/\b(?:also|another|other|separately|independently|separat|alta|alte|alt|a mai|a lansat si)\b/.test(text)) {
-    const old = before.history;
-    const next = added.history;
-    const compatible = Object.entries(next).every(([key, value]) => {
-      if (key === "from" || key === "to" || key === "min" || Array.isArray(value)) return true;
-      const prior = old[key as keyof typeof old];
-      return prior === undefined || value === prior;
-    });
-    if (compatible && old.max === undefined && next.max === undefined && next.min !== 0) {
-      const history = { ...old, ...next };
-      if (old.min !== undefined && next.min !== undefined) history.min = Math.max(old.min, next.min);
-      if (old.types && next.types) history.types = intersection(old.types, next.types);
-      if (old.roles && next.roles) history.roles = intersection(old.roles, next.roles);
-      if (old.withRoles && next.withRoles) history.withRoles = intersection(old.withRoles, next.withRoles);
-      if (old.from && next.from && next.from < old.from) history.from = old.from;
-      if (old.to && next.to && next.to > old.to) history.to = old.to;
-      if (![history.types, history.roles, history.withRoles].some((list) => list?.length === 0)) return { history };
-    }
-  }
-  return repeated ? after : { and: [before, after] };
 }
 
 // An example about internal programmes can leak an internal-only filter
@@ -148,12 +104,30 @@ export function skillQuestion(text: string, fields: QueryInput) {
     criteria.every((c) => "field" in c && c.field === "skillIds");
 }
 
-// When the subject changes from historical credits to a new experience
-// question, the previous collaborator can leak into the model's conditions.
-export function newExperienceQuestion(question: string, current: Query) {
-  if (current.intent !== "facts" || !current.condition ||
-      !leaves(current.condition).some((c) => "history" in c)) return false;
-  const text = plain(question).replace(/[?.!]+$/, "");
-  if (!/^(?:acum cine are experienta (?:in|cu) .+|now who has .+ experience(?: (?:with|in) .+)?)$/.test(text)) return false;
-  return !/\b(?:also|too|else|their|them|these|those|this|that|there|among|same|list|still|both of|previous|dintre|lista|ei|ele|acest\w*|acel\w*|asta|acolo|mai|tot|impreuna|anterior\w*)\b/.test(text);
+const podcastGenre = "gen_podcast_interview";
+
+/**
+ * The model writes "on a podcast" as the podcast Genre inside a history test,
+ * which has no such field (ai.md, checks before presenting a search). The
+ * podcasts of the catalogue take its place, each with everything under it.
+ * A Project named next to the Genre is already the podcast.
+ */
+export function podcastHistory(answer: unknown, data: ActiveData): unknown {
+  const tagged = new Set(data.projectGenres.filter((g) => g.genreId === podcastGenre).map((g) => g.projectId));
+  const parents = new Map(data.projects.map((p) => [p.id, p.parentId]));
+  const under = (id: string | null | undefined): boolean => !!id && (tagged.has(id) || under(parents.get(id)));
+  const podcasts = [...tagged].filter((id) => parents.has(id) && !under(parents.get(id))).sort();
+  return JSON.parse(JSON.stringify(answer ?? null), (_, node) => {
+    const history = node?.history;
+    if (!isDeepStrictEqual(history?.genreIds, [podcastGenre])) return node;
+    const rest = { ...history };
+    delete rest.genreIds;
+    if (rest.projectId) return { history: rest };
+    const { min = 1, max } = rest;
+    for (const key of ["types", "scope", "min", "max"]) delete rest[key];
+    const absent = max === 0;
+    if (!podcasts.length || (!absent && (min !== 1 || max !== undefined))) return node;
+    const any = { or: podcasts.map((projectId) => ({ history: { ...rest, projectId, scope: "tree" } })) };
+    return absent ? { not: any } : any;
+  });
 }

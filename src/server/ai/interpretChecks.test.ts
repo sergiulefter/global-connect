@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
 import type { ActiveData } from "../../shared/activeData";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
@@ -27,11 +28,19 @@ describe("Interpret: an unknown name is shown to the user, so it must be the use
     expect(model.sent[1].user).toContain('"I recommend Smiley." is not written in the question');
   });
 
-  it("a name the lists do have is not unknown, also when it is the Anchor", async () => {
-    const model = fakeModel({ ...ANTONIA, unknownNames: ["Antonia"] }, ANTONIA);
+  it("a name the lists do have is not unknown", async () => {
+    const model = fakeModel({ unknownNames: ["Antonia"] }, ANTONIA);
     const answer = await interpret(question, data, TODAY, model.callModel);
     expect(answer.warnings).toEqual([]);
     expect(model.sent[1].user).toContain('"Antonia" is a name of the lists');
+  });
+
+  it("a name with a typing slip is not unknown when the answer uses its Talent", async () => {
+    const slip = "Cu cine ar trebui să lucreze Antnoia?";
+    const model = fakeModel({ ...ANTONIA, unknownNames: ["Antnoia"] });
+    const answer = await interpret(slip, data, TODAY, model.callModel);
+    expect(answer.warnings).toEqual([]);
+    expect(answer.query.anchorId).toBe("tal_antonia");
   });
 
   it("a piece of a longer word is not written in the question: Toni is not in Antonia", async () => {
@@ -71,10 +80,10 @@ describe("Interpret: an unknown name is shown to the user, so it must be the use
     expect(model.sent).toHaveLength(1);
   });
 
-  it("twice the same mistake is ai_invalid_output: no model text reaches the Interface", async () => {
+  it("twice the same mistake is a clarification: no model text reaches the Interface", async () => {
     const invented = { unknownNames: ["Try Smiley instead"] };
-    const error = await interpret(question, data, TODAY, fakeModel(invented, invented).callModel).catch((e: unknown) => e);
-    expect((error as AiError).code).toBe("ai_invalid_output");
+    const answer = await interpret(question, data, TODAY, fakeModel(invented, invented).callModel);
+    expect(answer.warnings).toEqual([{ code: "out_of_scope", params: { reason: "clarify" } }]);
   });
 
   it("case, diacritics, the kind of apostrophe and spacing do not matter", async () => {
@@ -114,8 +123,14 @@ describe("Interpret: a Brand Anchor and the Project Type", () => {
   });
 
   it("a song for a Brand is a Brand Anchor with projectType song", async () => {
+    const withBrand = testData({
+      talents: [{ id: "tal_a" }],
+      brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+      projects: [{ id: "prj_camp", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+    });
+    withBrand.brands[0].name = "Brizzo Fizz";
     const fields = { anchorType: "brand", anchorId: "brd_brizzo_fizz", projectType: "song" };
-    const answer = await interpret("Who should make a song for Brizzo Fizz?", data, TODAY, fakeModel(fields).callModel);
+    const answer = await interpret("Who should make a song for Brizzo Fizz?", withBrand, TODAY, fakeModel(fields).callModel);
     expect(answer.query).toMatchObject({ ...fields, resultType: "people" });
   });
 });

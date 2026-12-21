@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasExperience } from "./experience";
+import { experienceExample, hasExperience } from "./experience";
 import { indexData } from "./indexData";
 import { testData } from "./testData";
 
@@ -65,5 +65,25 @@ describe("hasExperience", () => {
     expect(hasExperience("tal_guest_here", "video_series", "prj_series", index)).toBe(false);
     expect(hasExperience("tal_guest_here", "episode", "prj_series", index)).toBe(false);
     expect(hasExperience("tal_guest_here", "video_series", "prj_other_series", index)).toBe(true);
+  });
+});
+
+describe("experienceExample", () => {
+  const dated = indexData(
+    testData({
+      talents: [{ id: "tal_a" }, { id: "tal_none" }],
+      projects: [
+        { id: "prj_old", type: "song", startDate: "2024-01-01", talents: ["tal_a"] },
+        { id: "prj_tie_b", type: "song", startDate: "2025-06-01", talents: ["tal_a"] },
+        { id: "prj_tie_a", type: "song", startDate: "2025-06-01", talents: ["tal_a"] },
+        { id: "prj_planned", type: "song", status: "proposed", startDate: "2027-01-01", talents: ["tal_a"] },
+      ],
+    }),
+    "2026-12-13",
+  );
+
+  it("returns the most recent realized qualifying Project, breaking ties by smallest id", () => {
+    expect(experienceExample("tal_a", "song", null, dated)).toBe("prj_tie_a");
+    expect(experienceExample("tal_none", "song", null, dated)).toBeNull();
   });
 });

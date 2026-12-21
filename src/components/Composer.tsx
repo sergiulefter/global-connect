@@ -46,7 +46,7 @@ export function Composer({ t, busy, progressKind, recent, onSubmit, active, stat
           </button>)}
         </div>
       )}
-      {status && <div role="status" className="scrollbar-quiet mb-2 max-h-[20dvh] overflow-y-auto">{status}</div>}
+      {status && <div role="status" className="scrollbar-quiet mb-2 max-h-[32dvh] overflow-y-auto">{status}</div>}
       <ProgressLine t={t} kind={progressKind} className="px-1 pb-3" />
       <div className="explore-field p-2">
         {context}

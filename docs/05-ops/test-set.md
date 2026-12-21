@@ -17,7 +17,7 @@ when it is missing, the list is empty. Periods are calculated for
 | 1 | ro | Cine ar fi potrivit ca invitat în Testul Poligraf luna viitoare? | `{"anchorType":"project","anchorId":"prj_testul_poligraf","periodStart":"2027-01-01","periodEnd":"2027-01-31","roles":["guest"]}` |
 | 2 | ro | Cu cine ar trebui să colaboreze Antonia ca să ajungă la un public nou? | `{"anchorType":"talent","anchorId":"tal_antonia","goal":"new_audience"}` |
 | 3 | ro | Găsește trei oameni din divizii diferite, care n-au mai lucrat împreună, pentru un serial video. | `{"groupSize":3,"differentDivisions":true,"collaboration":"never_worked","projectType":"video_series"}` |
-| 4 | ro | Ce tiktokeri s-ar potrivi pentru o campanie Tavira Mobil? | `{"anchorType":"brand","anchorId":"brd_tavira_mobil","talentTypes":["tiktoker"]}` |
+| 4 | ro | Ce au făcut împreună Smiley și Alex Velea? | `{"intent":"facts","projectFacts":{"talentId":"tal_smiley","withTalentId":"tal_alex_velea","kind":"relationship"}}` |
 | 5 | ro | Vreau oameni pentru publicul Gen Z urban de festival, fără externi. | `{"anchorType":"segment","anchorId":"seg_genz_urban_festivals","includeExternal":false}` |
 | 6 | ro | Recomandă-mi oameni din zona trap care pot cânta live. | `{"anchorType":"genre","anchorId":"gen_trap","skillIds":["skl_live_singing"]}` |
 | 7 | ro | Cine ar putea fi co-prezentator la BigBro Podcast în martie 2027? | `{"anchorType":"project","anchorId":"prj_bigbro_podcast","roles":["co_host"],"periodStart":"2027-03-01","periodEnd":"2027-03-31"}` |
@@ -28,7 +28,7 @@ when it is missing, the list is empty. Periods are calculated for
 | 12 | en | Who reaches an audience similar to Cezara Cristescu's on TikTok? | `{"anchorType":"talent","anchorId":"tal_cezara_cristescu","goal":"similar_audience","platforms":["tiktok"]}` |
 | 13 | en | Suggest three people for a festival line-up who have worked together before. | `{"groupSize":3,"collaboration":"worked_before","projectType":"festival"}` |
 | 14 | en | Which actors could join Alex Bogdan in a film? | `{"anchorType":"talent","anchorId":"tal_alex_bogdan","talentTypes":["actor"],"projectType":"film"}` |
-| 15 | en | Which people fit the Tolvia Bank brand, excluding Smiley? | `{"anchorType":"brand","anchorId":"brd_tolvia_bank","excludeTalentIds":["tal_smiley"]}` |
+| 15 | en | Who should INNA work with on a song, excluding Smiley? | `{"anchorType":"talent","anchorId":"tal_inna","projectType":"song","excludeTalentIds":["tal_smiley"]}` |
 | 16 | en | Show me high-energy comedians in the comedy genre. | `{"anchorType":"genre","anchorId":"gen_comedy","energyLevels":["high"],"roles":["comedian"]}` |
 | 17 | en | Who fits the Romanian diaspora audience and is available between 1 and 15 February 2027? | `{"anchorType":"segment","anchorId":"seg_diaspora_romanian","periodStart":"2027-02-01","periodEnd":"2027-02-15"}` |
 | 18 | en | Pairs of a singer and a tiktoker from different divisions. | `{"talentTypes":["singer","tiktoker"],"differentDivisions":true}` |

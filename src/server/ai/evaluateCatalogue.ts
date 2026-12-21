@@ -65,7 +65,7 @@ function selectCases(meta: Meta) {
   const sets = suite === "all" ? ["catalogue", "scenarios"] as const : [suite];
   const variants = variant === "all" ? ["ro", "plain", "en"] as const : [variant];
   return sets.flatMap((set) => variants.flatMap((v) =>
-    evaluationCases(meta, v, set).filter((_, i) => include(i))));
+    evaluationCases(meta, v, set, selected)));
 }
 
 async function evaluate() {

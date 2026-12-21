@@ -11,6 +11,7 @@ import { PairEvidence } from "./PairHistory";
 import { GroupEvidence } from "./GroupEvidence";
 import { canPitch, type Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
+import { memberWords, roleLines, type CardText } from "@/i18n/cardText";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
 import { FormatEvidence } from "./IdeaFormats";
@@ -152,8 +153,7 @@ export function RouteView({
                     />
                   </div>
                   <motion.p
-                    title={project ? names.project(project) : undefined}
-                    className="line-clamp-2 min-w-0 flex-1 py-2 text-xs text-text-subtle"
+                    className="min-w-0 flex-1 py-2 text-xs text-text-subtle"
                     initial={reduce ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.3, delay: reduce ? 0 : hopAt(i) + HOP.half }}
@@ -191,34 +191,29 @@ function Block({ title, children, id }: { title: string; children: ReactNode; id
 }
 
 /** Title of the panel: one unit per member (dot, name, type, Division, External); the Anchor above. */
-export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity; answer: Answer; meta: Meta; t: Translate; names: Names }) {
+export function CardDetailTitle({ o, text, answer, meta, t, names }: { o: Opportunity; text: CardText; answer: Answer; meta: Meta; t: Translate; names: Names }) {
   return (
     <div>
       {o.project && <div className="mb-3">
         <a className="text-xl font-semibold hover:underline" href={`/app?anchorType=project&anchorId=${encodeURIComponent(o.project.id)}`} title={t("card.findForProject")}>{o.project.title}</a>
-        <ProjectLine o={o} t={t} names={names} />
+        <ProjectLine o={o} names={names} />
       </div>}
       {o.ideaType && <div className="mb-2">
         <p className="text-md font-semibold">{t("card.idea", { type: names.enumLabel("projectType", o.ideaType) })}</p>
-        {answer.ideaFormats && <>
-          {answer.ideaFormats.length > 0 && !answer.ideaFormats[0].supporters && answer.anchor && (
-            <p className="text-xs text-text-subtle">{t("formats.basedOn", { name: answer.anchor.name })}</p>
-          )}
-          <FormatEvidence format={answer.ideaFormats[0]} t={t} names={names} />
-        </>}
+        {answer.ideaFormats && !answer.ideaFormats[0]?.supporters && <FormatEvidence format={answer.ideaFormats[0]} names={names} />}
       </div>}
       {!o.ideaType && !o.project && answer.anchor && <p className="mb-2 truncate text-xs text-text-subtle">{t("card.forAnchor", { name: answer.anchor.name })}</p>}
       <h2 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-        {o.members.map((m) => (
-          <span key={m.id} className="inline-flex max-w-full min-w-0 items-baseline gap-2 overflow-hidden whitespace-nowrap">
+        {memberWords(o, names).map(({ member: m, word }) => (
+          <span key={m.id} className="relative inline-flex max-w-full min-w-0 flex-wrap items-baseline gap-x-2 pl-5">
             <span
               aria-hidden
-              className="size-2.5 shrink-0 self-center rounded-full"
+              className={`absolute left-0 size-2.5 rounded-full ${o.members.length > 1 ? "top-2.5" : "top-3"}`}
               style={{ background: divisionVar(divisionIndexOf(meta, m.divisionId)) }}
             />
-            <span className={`max-w-full shrink-0 truncate font-semibold ${o.members.length > 1 ? "text-lg" : "text-xl"}`}>{m.name}</span>
-            <span className="shrink-0 text-xs font-normal text-text-muted">{names.enumLabel("talentType", m.type)}</span>
-            <span className="min-w-0 truncate text-xs font-normal text-text-subtle">{m.divisionName}</span>
+            <span className={`max-w-full font-semibold ${o.members.length > 1 ? "text-lg" : "text-xl"}`}>{m.name}</span>
+            <span className="shrink-0 text-xs font-normal text-text-muted">{word}</span>
+            {!m.isExternal && <span className="text-xs font-normal text-text-subtle">{m.divisionName}</span>}
             {m.isExternal && (
               <span className="self-center">
                 <Badge>{t("card.external")}</Badge>
@@ -227,6 +222,11 @@ export function CardDetailTitle({ o, answer, meta, t, names }: { o: Opportunity;
           </span>
         ))}
       </h2>
+      {/* The same words as on the card, so the detail starts where the list left off. */}
+      <div className="mt-4 grid gap-1 text-sm text-pretty text-text-muted">
+        {text.met.map((line) => <p key={line} className="text-text">{line}</p>)}
+        {text.why && <p>{text.why}</p>}
+      </div>
     </div>
   );
 }
@@ -269,15 +269,20 @@ export function CardDetail({
   const roleWords = (list: readonly string[]) => names.list(list.map((r) => names.enumLabel("role", r)));
   // Per member when the members of a group for a Project do not fit the same Roles.
   const perMemberFits = differingFits(o);
+  const scored = o.reasons.filter((r) => r.applicable);
+  const unscored = o.reasons.filter((r) => !r.applicable);
   const delays = routeDelays(o.connectionPaths);
 
   return (
     <div>
-      {o.capacityWarning && <Notice kind="info">{t(`capacity.${o.capacityWarning}`)}</Notice>}
+      {o.capacityWarning && <div className="mb-4"><Notice kind="info">{t(`capacity.${o.capacityWarning}`)}</Notice></div>}
       {showScore && (
-        <div className="flex items-end justify-between gap-4 pb-6">
+        <div className="flex items-center justify-between gap-4 pb-6">
           <p className="max-w-64 text-xs text-text-subtle">{t(fixedConcept ? "card.compatibility" : "card.scoreNote")}</p>
-          <ScoreMark score={o.score} size="2xl" count />
+          <span className="flex items-baseline gap-1">
+            <ScoreMark score={o.score} size="base" />
+            <span className="text-xs text-text-subtle">/ 100</span>
+          </span>
         </div>
       )}
 
@@ -331,35 +336,37 @@ export function CardDetail({
       {o.groupEvidence && <Block title={t("filters.groupConditions")}>
         <GroupEvidence rules={rules} evidence={o.groupEvidence} labels={{ meta, names, t }} />
       </Block>}
-      {o.assignments && <Block title={t("history.assigned")}>
-        {o.assignments.map(({ talentId, role }) => (
-          <p key={talentId}>{nameOf(talentId)} · {names.enumLabel("role", role)}</p>
-        ))}
+      {o.assignments && !o.project && <Block title={t("history.assigned")}>
+        {roleLines(o.assignments, names).map((line) => <p key={line}>{line}</p>)}
       </Block>}
       {showScore && <Block title={t("card.whyScore")}>
         <ul className="flex flex-col gap-4">
-          {o.reasons.map((r, i) => (
-            <li key={r.component} className={r.applicable ? "" : "text-text-subtle"}>
-              <div className="flex items-baseline justify-between gap-4 text-xs">
-                <span className={r.applicable ? "text-text-muted" : ""}>{t(`reason.${r.component}.label`)}</span>
-                {r.applicable && (
-                  <span className="tabular text-text-muted">{t("card.points", { points: r.points, maxPoints: r.maxPoints })}</span>
-                )}
+          {scored.map((r, i) => (
+            <li key={r.component}>
+              <div className="flex items-baseline justify-between gap-4 text-xs text-text-muted">
+                <span>{t(`reason.${r.component}.label`)}</span>
+                <span className="tabular">{t("card.points", { points: r.points, maxPoints: r.maxPoints })}</span>
               </div>
-              <p className={`mt-1 text-base ${r.applicable ? "" : "text-text-subtle"}`}>{reasonSentence(r, o, names)}</p>
-              {r.applicable && (
-                <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-meter-track">
-                  <motion.div
-                    className="h-full origin-left bg-meter-fill"
-                    style={{ width: `${(r.points / r.maxPoints) * 100}%` }}
-                    initial={reduce ? false : { scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.24, delay: reduce ? 0 : 0.1 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-              )}
+              <p className="mt-1 text-base">{reasonSentence(r, o, names)}</p>
+              {r.component === "experience" && r.params.examples?.map(({ talentId, projectId }) => (
+                <p key={talentId} className="mt-1 text-xs text-text-muted">
+                  {o.members.length > 1 ? t("card.memberProject", { name: nameOf(talentId), project: names.project(projectId) }) : names.project(projectId)}
+                </p>
+              ))}
+              <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-meter-track">
+                <motion.div
+                  className="h-full origin-left bg-meter-fill"
+                  style={{ width: `${(r.points / r.maxPoints) * 100}%` }}
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.24, delay: reduce ? 0 : 0.1 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
             </li>
           ))}
+          {unscored.length > 0 && <li className="text-xs text-text-subtle">
+            {t("card.notScored", { labels: names.list(unscored.map((r) => t(`reason.${r.component}.label`).toLowerCase())) })}
+          </li>}
         </ul>
       </Block>}
 

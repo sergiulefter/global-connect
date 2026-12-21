@@ -79,7 +79,7 @@ export function catalogue(meta: Meta, names: Names, t: Translate) {
     }
     markers.push({
       ...point,
-      kind: "project", id: p.id, name: p.title, color: white, size: 3.6,
+      kind: "project", id: p.id, name: names.title(p.id).short, color: white, size: 3.6,
       type: names.enumLabel("projectType", p.type),
     });
     for (const id of p.talentIds) links.push([p.id, id]);
@@ -113,17 +113,19 @@ export function shell({ rows = 100, columns = 196, waveHeight = 0.075 } = {}) {
   return points;
 }
 
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+
 export const initialCamera = () => ({ yaw: -0.14, pitch: -0.32, zoom: 1, x: 0, y: 0 });
 export type Camera = ReturnType<typeof initialCamera>;
 
 const roll = -0.34;
 
-export function projection(width: number, height: number, camera: Camera, hero: boolean) {
+export function projection(width: number, height: number, camera: Camera, hero: boolean, centerX = 0.5) {
   const { yaw, pitch, zoom } = camera;
   const [sy, cy, sp, cp, sr, cr] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
   const unit = Math.max(1, hero ? Math.min(width * 0.52, height * 0.46) : Math.min(width * 0.34, height * 0.424));
   const radius = unit * zoom;
-  const cx = width * 0.5 + camera.x * unit;
+  const cx = width * centerX + camera.x * unit;
   const cyScreen = height * (hero ? 0.5 : 0.51) + camera.y * unit;
   // Crossfade the dotted shell and Project links over the first two zoom steps.
   const t = clamp((zoom - 1) / 0.8, 0, 1);

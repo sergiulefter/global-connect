@@ -13,12 +13,13 @@ import { parseQuery, type Query } from "@/shared/query";
 interface Persisted {
   lang: Lang;
   aiOn: boolean;
+  focusChat: boolean;
   query: Query | null;
   recentQuestions: string[];
 }
 
 const STORAGE_KEY = "global-connect";
-const DEFAULTS: Persisted = { lang: DEFAULT_LANG, aiOn: true, query: null, recentQuestions: [] };
+const DEFAULTS: Persisted = { lang: DEFAULT_LANG, aiOn: true, focusChat: false, query: null, recentQuestions: [] };
 
 let cache: Persisted | null = null;
 const listeners = new Set<() => void>();
@@ -31,6 +32,7 @@ function readStorage(): Persisted {
     cache = {
       lang: isLang(raw.lang) ? raw.lang : DEFAULTS.lang,
       aiOn: typeof raw.aiOn === "boolean" ? raw.aiOn : DEFAULTS.aiOn,
+      focusChat: typeof raw.focusChat === "boolean" ? raw.focusChat : DEFAULTS.focusChat,
       query: parsedQuery?.success ? parsedQuery.query : null,
       recentQuestions: Array.isArray(raw.recentQuestions) ? raw.recentQuestions.slice(0, 3) : [],
     };
@@ -67,6 +69,7 @@ interface AppState extends Persisted {
   t: Translate;
   setLang: (lang: Lang) => void;
   setAiOn: (on: boolean) => void;
+  setFocusChat: (focus: boolean) => void;
   savedQuery: Query | null;
   setQuery: (query: Query | null) => void;
   addRecentQuestion: (text: string) => void;
@@ -104,6 +107,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       t,
       setLang: (lang) => writeStorage({ lang }),
       setAiOn: (aiOn) => writeStorage({ aiOn }),
+      setFocusChat: (focusChat) => writeStorage({ focusChat }),
       savedQuery: state.query,
       query,
       setQuery,

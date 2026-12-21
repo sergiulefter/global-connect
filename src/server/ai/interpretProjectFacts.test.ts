@@ -6,12 +6,14 @@ import { loadDataset } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
 import { interpret } from "./interpret";
 
+// The model writes the fact request; the server checks its names and the Engine reads the credits.
+
 const data = loadDataset("data/seed");
 const today = "2026-12-18";
-async function ask(text: string, current?: Query) {
-  const model = fakeModel();
+async function ask(text: string, projectFacts: object, current?: Query) {
+  const model = fakeModel({ ...(current && { mode: "refine" }), projectFacts });
   const reply = interpretAnswerSchema.parse(await interpret(text, data, today, model.callModel, undefined, current));
-  expect(model.sent).toHaveLength(0);
+  expect(model.sent).toHaveLength(1);
   expect(reply.warnings).toEqual([]);
   const answer = runEngine(reply.query, data, today);
   expect(answer.opportunities).toEqual([]);
@@ -19,101 +21,110 @@ async function ask(text: string, current?: Query) {
   return { ...answer.projectFacts!, query: reply.query };
 }
 
-it.each(["Ce proiecte au făcut împreună Smiley și Connect-R?", "Which projects did Smiley and Connect-R work on together?"])(
-  "separates joint work from shared billing for %s", async (text) => {
-    const r = await ask(text);
-    expect(r.credits.map((row) => row.projectId)).toEqual(["prj_poligraf_smiley_velea_connectr", "prj_fs_292", "prj_combinatia"]);
-    expect(r.lineups).toHaveLength(2);
-    expect(r.via).toBeUndefined();
-  });
-
-it.each(["Pe ce piese apare Delia?", "Which songs does Delia appear on?"])("returns recordings for %s", async (text) => {
-  const r = await ask(text);
-  expect(r.credits).toHaveLength(5);
-  expect(r.credits.map((row) => row.projectId)).toContain("prj_delia_ramai");
+it("separates joint work from shared billing", async () => {
+  const r = await ask("Ce proiecte au făcut împreună Smiley și Connect-R?", { talentId: "tal_smiley", withTalentId: "tal_connect_r", kind: "projects" });
+  expect(r.credits.map((row) => row.projectId)).toEqual(["prj_poligraf_smiley_velea_connectr", "prj_fs_292", "prj_combinatia"]);
+  expect(r.lineups).toHaveLength(2);
+  expect(r.via).toBeUndefined();
 });
 
-it.each(["De câte ori a fost Selly la Măruță?", "How many times has Selly been on Acasă la Măruță?"])(
-  "counts distinct episodes for %s", async (text) => {
-    const r = await ask(text);
-    expect(r.credits.map((row) => row.projectId)).toEqual(["prj_am_215", "prj_am_5"]);
-    expect(r.archive).toHaveLength(1);
-  });
+it("counts distinct episodes and keeps the Best Of outside the count", async () => {
+  const visits = await ask("De câte ori a fost Selly la Măruță?", { talentId: "tal_selly", kind: "episodes", projectId: "prj_acasa_la_maruta" });
+  expect(visits.credits.map((row) => row.projectId)).toEqual(["prj_am_215", "prj_am_5"]);
+  expect(visits.archive).toHaveLength(1);
+  const albert = await ask("Care sunt episoadele din Testul Poligraf cu Albert NBN?", { talentId: "tal_albert_nbn", kind: "episodes", projectId: "prj_testul_poligraf" });
+  expect(albert.credits).toHaveLength(3);
+  expect(albert.archive.map((row) => row.appearanceOnly)).toEqual(["compilation"]);
+});
 
-it.each(["Ce legătură există între MIRA și Alina Eremia?", "How are MIRA and Alina Eremia connected?"])(
-  "documents each step of the indirect link for %s", async (text) => {
-    const r = await ask(text);
-    expect(r.credits).toEqual([]);
-    expect(r.via?.talentId).toBe("tal_mario_fresh");
-    expect(r.via?.credits.map((row) => row.projectId)).toEqual(["prj_mira_deziubeste_ma", "prj_alina_mario_ai_fost"]);
-  });
+it("documents each step of an indirect link", async () => {
+  const r = await ask("Ce legătură există între MIRA și Alina Eremia?", { talentId: "tal_mira", withTalentId: "tal_alina_eremia" });
+  expect(r.credits).toEqual([]);
+  expect(r.via?.talentId).toBe("tal_mario_fresh");
+  expect(r.via?.credits.map((row) => row.projectId)).toEqual(["prj_mira_deziubeste_ma", "prj_alina_mario_ai_fost"]);
+  expect(r.via?.credits.map((c) => c.lineup)).toEqual([false, false]);
+});
 
-it.each(["Care sunt toate episoadele Testul Poligraf în care a apărut Albert NBN?",
-  "Which episodes of Testul Poligraf did Albert NBN appear in?"])(
-  "keeps the Best Of outside the count for %s", async (text) => {
-    const r = await ask(text);
-    expect(r.credits).toHaveLength(3);
-    expect(r.archive.map((row) => row.appearanceOnly)).toEqual(["compilation"]);
-  });
-
-it("preserves both participants when refining and resets for an independent question", async () => {
-  const all = await ask("Ce proiecte au făcut Delia și The Motans?");
-  const music = await ask("Doar piese", all.query);
+it("keeps both participants when only the kind or the date changes", async () => {
+  const pair = { talentId: "tal_delia", withTalentId: "tal_the_motans" };
+  const all = await ask("Ce proiecte au făcut Delia și The Motans?", { ...pair, kind: "projects" });
+  const music = await ask("Doar piese", { ...pair, kind: "songs" }, all.query);
   expect(music.credits).toHaveLength(2);
-  const recent = await ask("Only after 2024", music.query);
-  expect(recent.query.projectFacts).toEqual({ kind: "songs", talentId: "tal_delia", withTalentId: "tal_the_motans", from: "2025-01-01" });
+  const recent = await ask("Only after 2024", { ...pair, kind: "songs", from: "2025-01-01" }, music.query);
   expect(recent.credits).toHaveLength(0);
-  expect((await ask("Pe ce piese apare Delia?", recent.query)).credits).toHaveLength(5);
 });
 
-it.each(["Ce proiecte au făcut Smiley și Unknown Artist?", "Ce legătură există între MIRA și MIRA?",
-  "Which songs feature Delia without a producer?", "De câte ori a fost Selly la un podcast necunoscut?"])(
-  "does not silently drop a name or requirement for %s", async (text) => {
-    const reply = await interpret(text, data, today, fakeModel().callModel);
-    expect(reply.warnings[0].code).toBe("out_of_scope");
-    expect(reply.query.projectFacts).toBeUndefined();
-  });
-
-it("keeps musical counts distinct from other shared work and a mutual collaborator", async () => {
-  const song = await ask("De câte ori a cântat Smiley cu Connect-R?");
+it("keeps songs distinct from other shared work, and festivals apart", async () => {
+  const song = await ask("De câte ori a cântat Smiley cu Connect-R?", { talentId: "tal_smiley", withTalentId: "tal_connect_r", kind: "songs" });
   expect(song.credits.map((row) => row.projectId)).toEqual(["prj_combinatia"]);
-  const direct = await ask("Au colaborat MIRA și Alina Eremia?");
-  expect(direct.credits).toEqual([]);
-  expect(direct.via).toBeUndefined();
-});
-
-it("resolves a named programme and keeps festival appearances separate", async () => {
-  const episodes = await ask("Care sunt episoadele din Testul Poligraf cu Albert NBN?");
-  expect(episodes.credits).toHaveLength(3);
-  const event = await ask("De câte ori a fost Delia la NIBIRU?");
+  const event = await ask("De câte ori a fost Delia la NIBIRU?", { talentId: "tal_delia", kind: "projects", projectId: "prj_nibiru" });
   expect(event.credits.length).toBeGreaterThan(0);
   expect(event.credits.every((c) => c.lineup)).toBe(true);
 });
 
+it("distinguishes cast from all film work", async () => {
+  expect((await ask("Which films did Selly work on?", { talentId: "tal_selly", kind: "films" })).credits).toHaveLength(5);
+  const cast = await ask("În ce filme a apărut Selly?", { talentId: "tal_selly", kind: "films", castOnly: true });
+  expect(cast.credits).toHaveLength(4);
+  expect(cast.credits.every((c) => c.participants[0].role === "lead")).toBe(true);
+});
+
+it("a fact request that leaves out a named Talent goes back to the model", async () => {
+  const facts = { talentId: "tal_smiley", kind: "projects" };
+  const model = fakeModel({ projectFacts: facts }, { projectFacts: facts });
+  const reply = await interpret("Ce proiecte au făcut Smiley și Connect-R?", data, today, model.callModel);
+  expect(model.sent[1].user).toContain("tal_connect_r is named in the question");
+  expect(reply.warnings[0].params).toEqual({ reason: "clarify" });
+});
+
 it("does not turn a new placement request into a factual search", async () => {
-  const current = (await ask("Pe ce piese apare Delia?")).query;
-  const model = fakeModel({ anchorType: "talent", anchorId: "tal_inna", resultType: "projects" });
+  const current = (await ask("Pe ce piese apare Delia?", { talentId: "tal_delia", kind: "songs" })).query;
+  const model = fakeModel({ mode: "new", anchorType: "talent", anchorId: "tal_inna", resultType: "projects" });
   const reply = await interpret("În ce proiecte s-ar potrivi INNA?", data, today, model.callModel, undefined, current);
   expect(reply.query).toMatchObject({ intent: "rank", resultType: "projects", anchorId: "tal_inna" });
   expect(reply.query.projectFacts).toBeUndefined();
 });
 
-it.each(["Ce legătură au MIRA și Alina Eremia?", "Prin cine se cunosc MIRA și Alina Eremia?",
-  "Who connects MIRA and Alina Eremia?"])("requires direct work on both legs for %s", async (text) => {
-  const answer = await ask(text);
-  expect(answer.via?.talentId).toBe("tal_mario_fresh");
-  expect(answer.via?.credits.map((c) => c.lineup)).toEqual([false, false]);
+it("keeps a separately written historical window and rejects incompatible filters", async () => {
+  const projectFacts = { talentId: "tal_delia", kind: "songs" };
+  const window = { from: "2024-01-01", to: "2024-12-31" };
+  const question = "Ce piese are Delia din 2024?";
+  const model = fakeModel({ projectFacts, condition: { history: window } });
+  const reply = await interpret(question, data, today, model.callModel);
+  expect(reply.query.projectFacts).toEqual({ ...projectFacts, ...window });
+  expect(runEngine(reply.query, data, today).projectFacts?.credits).toHaveLength(1);
+  for (const condition of [{ not: { history: window } }, { history: { ...window, roles: ["guest"] } },
+    { history: { from: "2020-01-01" } }]) {
+    const bad = { projectFacts: { ...projectFacts, ...window }, condition };
+    const refusal = await interpret(question, data, today, fakeModel(bad, bad).callModel);
+    expect(refusal.query.unverified).toEqual([question]);
+  }
 });
 
-it.each(["În ce filme a apărut Selly?", "Which films did Selly act in?", "What movies has Selly appeared in?"])(
-  "distinguishes cast from all film work for %s", async (question) => {
-    const all = await ask("Which films did Selly work on?");
-    expect(all.credits).toHaveLength(5);
-    const cast = await ask(question);
-    expect(cast.query.projectFacts?.castOnly).toBe(true);
-    expect(cast.credits).toHaveLength(4);
-    expect(cast.credits.every((c) => c.participants[0].role === "lead")).toBe(true);
-    const recent = await ask("Only after 2022", cast.query);
-    expect(recent.query.projectFacts?.castOnly).toBe(true);
-    expect(recent.credits).toHaveLength(3);
-  });
+it("does not lose a partner on refinement or import one into a fresh question", async () => {
+  const pair = { talentId: "tal_smiley", withTalentId: "tal_alex_velea" };
+  const { query } = await ask("Ce au făcut Smiley și Alex Velea?", { ...pair, kind: "relationship" });
+  const refine = fakeModel(
+    { mode: "refine", projectFacts: { talentId: pair.talentId, kind: "songs" } },
+    { mode: "refine", projectFacts: { ...pair, kind: "songs" } });
+  const songs = await interpret("Acum doar piesele", data, today, refine.callModel, undefined, query);
+  expect(songs.query.projectFacts).toEqual({ ...pair, kind: "songs" });
+  expect(refine.sent).toHaveLength(2);
+  const delia = { talentId: "tal_delia", kind: "songs" };
+  const fresh = fakeModel(
+    { mode: "new", projectFacts: { ...delia, withTalentId: pair.talentId } },
+    { mode: "new", projectFacts: delia });
+  const next = await interpret("Ce piese are Delia?", data, today, fresh.callModel, undefined, query);
+  expect(fresh.sent).toHaveLength(2);
+  expect(next.query.projectFacts).toEqual(delia);
+});
+
+it("normalizes dated relationship questions after combining the two date sources", async () => {
+  const pair = { talentId: "tal_smiley", withTalentId: "tal_alex_velea" };
+  const window = { from: "2024-01-01", to: "2024-12-31" };
+  const split = { projectFacts: { ...pair, kind: "relationship" }, condition: { history: window } };
+  const model = fakeModel(split, split);
+  const reply = await interpret("Ce au făcut Smiley și Alex Velea împreună în 2024?", data, today, model.callModel);
+  expect(reply.query.projectFacts).toEqual({ ...pair, ...window, kind: "projects" });
+  expect(model.sent).toHaveLength(1);
+});

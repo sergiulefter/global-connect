@@ -26,9 +26,8 @@ export function missingCampaignHistory(condition: Condition, index: DataIndex) {
   return leaves(condition).some((leaf) => {
     if (!("history" in leaf)) return false;
     const h = leaf.history;
-    if (!h.projectId || !(h.brandId || h.types?.includes("brand_campaign"))) return false;
-    return ![h.projectId, ...index.history.descendants(h.projectId)].some((id) =>
-      index.project(id).type === "brand_campaign" && inWindow(id, h, index));
+    if (!(h.brandId || h.types?.includes("brand_campaign"))) return false;
+    return !index.campaignIds.some((id) => inWindow(id, h, index));
   });
 }
 

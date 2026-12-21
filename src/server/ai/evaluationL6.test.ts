@@ -25,7 +25,7 @@ describe("L6 handoff", () => {
     expect(l6Cases).toHaveLength(16);
     expect(l6Cases.filter((item) => item.set === "control").map((item) => item.id))
       .toEqual(["l6-ro-9", "l6-ro-10", "l6-ro-11", "l6-ro-12"]);
-    expect(l6Dataset(meta).projects).toHaveLength(369);
+    expect(l6Dataset(meta).projects).toHaveLength(354);
     expect(() => l6Dataset({ ...meta, projects: meta.projects.slice(1) })).toThrow("differs");
   });
 
@@ -50,8 +50,8 @@ describe("L6 handoff", () => {
     const facts = pitchFacts({ query, opportunity, language: "ro", dataVersion: run.version }, data, run.date);
     const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0];
     expect(shared).toContain("Iubirea mea");
-    expect(shared).not.toContain("TESTUL POLIGRAF");
-    expect(facts).toMatch(/connection: .*TESTUL POLIGRAF/);
+    expect(shared).not.toContain("Testul Poligraf");
+    expect(facts).toMatch(/connection: .*Testul Poligraf/);
   });
 
   it("regenerates rankings on another date without overwriting the dated fixture", () => {
@@ -143,10 +143,10 @@ it.each(["tal_smiley", "tal_connect_r"])("retains the vocal credit on %s's lower
     const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0].split("\n");
     expect(facts.indexOf("Direct work together and credited roles:")).toBeGreaterThan(facts.indexOf("Formats that already exist"));
     expect(shared).toHaveLength(item.kind === "strict" ? 1 : 2);
-    const recording = shared.find((line) => line.includes("Combinatia"));
+    const recording = shared.find((line) => line.includes("Combinația"));
     expect(recording).toContain("Alex Velea: Lead");
     expect(recording).toContain(id === "tal_smiley" ? "Smiley: Lead" : "Connect-R: Lead");
-    if (item.kind === "worked") expect(shared[0]).toContain(id === "tal_smiley" ? "Vacanță all inclusive" : "TESTUL POLIGRAF");
+    if (item.kind === "worked") expect(shared[0]).toContain(id === "tal_smiley" ? "Vacanță all inclusive" : "Testul Poligraf");
   }
 });
 
@@ -164,8 +164,8 @@ it("does not reserve a music slot for a production credit or for a recording out
     const opportunity = engine(query).opportunities.find((o) => o.id === member)!;
     const facts = pitchFacts({ query, opportunity, language: "ro", dataVersion: run.version }, catalogue, run.date);
     const shared = facts.split("Direct work together and credited roles:\n")[1].split("\n\n")[0];
-    expect(shared).not.toContain("Combinatia");
-    expect(shared).toContain("TESTUL POLIGRAF");
+    expect(shared).not.toContain("Combinația");
+    expect(shared).toContain("Testul Poligraf");
     expect(shared).toContain("Fain & Simplu #292");
   }
 });

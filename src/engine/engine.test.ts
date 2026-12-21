@@ -317,3 +317,35 @@ describe("60 Talents and groupSize 3 without an Anchor", () => {
     expect(() => runEngine(deepFreeze(fillQueryDefaults({ groupSize: 3 })), deepFreeze(data), TODAY)).not.toThrow();
   });
 });
+
+describe("factual list ordering", () => {
+  it("orders by credit count desc, latest credit date desc (no credit last), then name asc, then id asc", () => {
+    const names: Record<string, string> = {
+      tal_b: "Beta",
+      tal_a: "Alpha",
+      tal_two_old: "Zed",
+      tal_three: "Charlie",
+      tal_two_new: "Alex",
+      tal_same_2: "Same",
+      tal_same_1: "Same",
+    };
+    const base = testData({
+      talents: Object.keys(names).map((id) => ({ id })),
+      projects: [
+        { id: "prj_show", type: "video_series" },
+        { id: "prj_ep1", type: "episode", parentId: "prj_show", startDate: "2024-01-01", talents: [["tal_three", "guest"], ["tal_two_old", "guest"]] },
+        { id: "prj_ep2", type: "episode", parentId: "prj_show", startDate: "2024-06-01", talents: [["tal_three", "guest"], ["tal_two_old", "guest"]] },
+        { id: "prj_ep3", type: "episode", parentId: "prj_show", startDate: "2025-02-01", talents: [["tal_three", "guest"], ["tal_two_new", "guest"]] },
+        { id: "prj_ep4", type: "episode", parentId: "prj_show", startDate: "2026-01-01", talents: [["tal_two_new", "guest"]] },
+      ],
+    });
+    const active = { ...base, talents: base.talents.map((t) => ({ ...t, name: names[t.id] ?? t.name })) };
+    const withCredits = runEngine(fillQueryDefaults({ intent: "facts", condition: { history: { projectId: "prj_show", roles: ["guest"], min: 2 } } }), active, TODAY);
+    expect(withCredits.facts?.map((f) => f.talentId)).toEqual(["tal_three", "tal_two_new", "tal_two_old"]);
+
+    const noCredits = runEngine(fillQueryDefaults({ intent: "facts" }), active, TODAY);
+    expect(noCredits.facts?.map((f) => f.talentId)).toEqual([
+      "tal_two_new", "tal_a", "tal_b", "tal_three", "tal_same_1", "tal_same_2", "tal_two_old",
+    ]);
+  });
+});

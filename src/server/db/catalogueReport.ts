@@ -89,8 +89,8 @@ export function catalogueReport(before: ActiveData, after: ActiveData, date: str
     tables: Object.fromEntries(ACTIVE_DATA_TABLES.map((k) => [k, [before[k].length, after[k].length]])),
     review: reviewCredits(after, date),
     factsChecked: cases.length,
-    changedFacts: cases.flatMap(({ prompt }, i) => isDeepStrictEqual(a.facts[i], b.facts[i]) ? [] :
-      [{ number: i + 1, prompt, before: a.facts[i], after: b.facts[i] }]),
+    changedFacts: cases.flatMap(({ number, prompt }, i) => isDeepStrictEqual(a.facts[i], b.facts[i]) ? [] :
+      [{ number, prompt, before: a.facts[i], after: b.facts[i] }]),
     rankingsChecked: a.rankings.size,
     topTenChanges: changes.length,
     membershipChanges: changes.filter((r) => !isDeepStrictEqual([...r.before].sort(), [...r.after].sort())).length,

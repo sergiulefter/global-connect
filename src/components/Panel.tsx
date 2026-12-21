@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
+export const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
 /** Side panel from the right over a scrim; full-screen sheet below 768 px. Closes on Escape. */
 export function Panel({

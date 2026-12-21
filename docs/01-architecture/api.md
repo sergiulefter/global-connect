@@ -22,7 +22,7 @@ Every error response has this body and nothing else:
 | `already_decided`   | 409 | Proposal is not pending |
 | `proposal_stale`    | 409 | Target record no longer exists |
 | `ai_unreachable`    | 502 | Model Provider did not answer |
-| `ai_invalid_output` | 502 | Model output failed validation twice |
+| `ai_invalid_output` | 502 | Model output failed validation twice (Extract, Pitch) |
 | `ai_timeout`        | 504 | No answer within the time limit |
 | `internal`          | 500 | Anything else |
 
@@ -47,7 +47,9 @@ Body: `query` (may omit fields that have defaults).
 Returns: `query` (complete, after defaults), `dataVersion`, `warnings`
 (list of codes including `anchor_unavailable` and `campaign_history_unavailable`), `hidden` (`unavailable`,
 `exclusivity`, `restriction`: three counts), `anchor` (null, or `type`,
-`id`, `name`), `opportunities`.
+`id`, `name`), `opportunities`. When the Query has a period, also
+`availabilityKnown`: true when every Talent in `opportunities` has at
+least one unavailability record.
 A Project search can also include `capacity`. For a Project Anchor it
 reports Open Role counts, any missing Role counts and whether an otherwise
 eligible result was blocked. For named Talents it counts Projects excluded
@@ -124,7 +126,9 @@ Returns: `query` (complete), `warnings`: a list, each with `params.name`:
 Project or Brand; `code: stand_in` when the Anchor stands in for the name
 the question starts from; `code: unknown_start` when the question starts
 from a name the model does not know (the Interface then does not run the
-Query).
+Query). Also returns `notApplied`, up to 5 exact excerpts of the question
+that could not become a Filter, and `nearest`, up to 3 complete Queries
+offered with an `out_of_scope` warning. Both are lists, empty by default.
 
 **POST /api/ai/extract**
 Body: `text` (1 to 4000 characters), `language`.
@@ -215,8 +219,10 @@ each format includes supporters with talentId, count, projectId, role and
 startDate for that tier. Count above them is the number of supporters.
 Return the initial ideaConstraints with the Pitch as editable constraints.
 
-The out_of_scope warning can include a `reason` in params for a localized
-example. The supported reasons are `past_projects` and `one_talent`.
+The out_of_scope warning can include a `reason` in params, the Scope
+Reason: `past_projects`, `one_talent`, `clarify`, `missing_episode`,
+`missing_credits`, `selection`, `pair_history`, `feasibility`, `capacity`,
+`price`, `plan`, `popularity`, `chat`, `campaign_brief` or `idea_request`.
 No AI prose crosses this boundary.
 
 An Opportunity for a ranked Query with pairHistory includes pairEvidence.

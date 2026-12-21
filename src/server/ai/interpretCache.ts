@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { InterpretAnswer } from "../../shared/api";
+import type { InterpretResult } from "../../shared/api";
 
 type Inputs = { question: string; today: string; dataVersion: number; system: string };
 const CACHE_SIZE = 200;
 
 export class InterpretCache {
-  private readonly answers?: Map<string, InterpretAnswer>;
+  private readonly answers?: Map<string, InterpretResult>;
   // Evicting completed answers must never start a second call for a question still being read.
-  private readonly pending = new Map<string, Promise<InterpretAnswer>>();
+  private readonly pending = new Map<string, Promise<InterpretResult>>();
 
   constructor(private readonly modelIdentity: () => string) {
     // Only an explicit opt-in retains completed answers between demonstrations.
@@ -17,7 +17,7 @@ export class InterpretCache {
     }
   }
 
-  async get(inputs: Inputs, ask: () => Promise<InterpretAnswer>): Promise<InterpretAnswer> {
+  async get(inputs: Inputs, ask: () => Promise<InterpretResult>): Promise<InterpretResult> {
     // Keep neither the question nor a copy of the full lists in each key.
     const { question, today, dataVersion, system } = inputs;
     const key = createHash("sha256")

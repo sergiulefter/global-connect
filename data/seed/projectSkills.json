@@ -38,45 +38,5 @@
   {
     "projectId": "prj_a_fost_o_gluma",
     "skillId": "skl_stage_presence"
-  },
-  {
-    "projectId": "prj_prop_backstage",
-    "skillId": "skl_interviewing"
-  },
-  {
-    "projectId": "prj_prop_backstage",
-    "skillId": "skl_storytelling"
-  },
-  {
-    "projectId": "prj_prop_videoclip_pop",
-    "skillId": "skl_live_singing"
-  },
-  {
-    "projectId": "prj_prop_videoclip_pop",
-    "skillId": "skl_dancing"
-  },
-  {
-    "projectId": "prj_prop_serial_comedie",
-    "skillId": "skl_comedy_writing"
-  },
-  {
-    "projectId": "prj_prop_serial_comedie",
-    "skillId": "skl_improvisation"
-  },
-  {
-    "projectId": "prj_prop_concert_primavara",
-    "skillId": "skl_stage_presence"
-  },
-  {
-    "projectId": "prj_prop_concert_primavara",
-    "skillId": "skl_live_singing"
-  },
-  {
-    "projectId": "prj_prop_film_scurt",
-    "skillId": "skl_acting"
-  },
-  {
-    "projectId": "prj_prop_film_scurt",
-    "skillId": "skl_directing"
   }
 ]

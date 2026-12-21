@@ -7,12 +7,16 @@ import type { Meta } from "@/shared/api";
 import type { Opportunity, Reason, Risk, Unknown } from "@/shared/opportunity";
 import { formatMoney } from "./format";
 import type { Lang, MessageKey } from "./messages";
+import { titleParts, type TitleParts } from "./titles";
 import { translate } from "./translate";
 
 export interface Names {
   lang: Lang;
   talent: (id: string) => string;
+  /** The full title of the catalogue: for the detail panel, editing and the AI jobs. */
   project: (id: string) => string;
+  /** The title in the parts an answer shows (design-system.md, "Text of an answer"). */
+  title: (id: string) => TitleParts;
   brand: (id: string) => string;
   category: (id: string) => string;
   skill: (id: string) => string;
@@ -27,11 +31,21 @@ export function makeNames(meta: Meta, lang: Lang): Names {
     return (id: string) => m.get(id) ?? id;
   };
   const local = (r: { nameRo: string; nameEn: string }) => (lang === "ro" ? r.nameRo : r.nameEn);
+  const projects = new Map(meta.projects.map((r) => [r.id, r]));
+  const people = meta.talents.map((r) => r.name.toLowerCase());
+  const titles = new Map<string, TitleParts>();
+  const title = (id: string) => {
+    const row = projects.get(id);
+    const known = titles.get(id) ?? (row ? titleParts(row.title, row.type, people) : { short: id, date: null, rest: "" });
+    titles.set(id, known);
+    return known;
+  };
   const listFormat = new Intl.ListFormat(lang, { style: "long", type: "conjunction" });
   return {
     lang,
     talent: byId(meta.talents, (r) => r.name),
     project: byId(meta.projects, (r) => r.title),
+    title,
     brand: byId(meta.brands, (r) => r.name),
     category: byId(meta.brandCategories, local),
     skill: byId(meta.skills, local),

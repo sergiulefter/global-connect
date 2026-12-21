@@ -63,9 +63,10 @@ only, `differentDivisions` (placement in `02-ui/screens/ask.md`).
 Behind "Filters": every other field except `limit`, which has no
 control.
 
-A field whose value differs from its default is shown as a Filter Chip,
-wherever its control lives. The Anchor and the Result Type always show as
-chips when an Anchor is set.
+One sentence above the answer describes the Query. A field that differs from
+its default and is not in the sentence is shown as a Filter Chip, at most 2.
+The others are behind "Applied filters ({n})", which opens the Filters panel.
+The Anchor has no chip while the Anchor select shows it.
 
 ## Examples
 

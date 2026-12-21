@@ -1,4 +1,5 @@
 import type { Translate } from "@/app/providers";
+import { formatDate } from "@/i18n/format";
 import type { Names } from "@/i18n/sentences";
 import type { Meta } from "@/shared/api";
 import { fields, type Condition, type Field, type GroupCondition } from "@/shared/condition";
@@ -18,31 +19,69 @@ export function options(field: Field, { names, meta, t }: Labels): [string, stri
   }
 }
 
+/** A condition as words: "Platformă: TikTok", "cel puțin 3 proiecte la „NIBIRU”, ca invitat". */
 export function conditionLabel(c: Condition, labels: Labels): string {
-  const { t, names } = labels;
-  const describe = (child: Condition) => conditionLabel(child, labels);
+  const { t } = labels;
   if ("and" in c || "or" in c) {
-    const join = "and" in c ? t("history.andJoin") : t("history.orJoin");
-    return "(" + ("and" in c ? c.and : c.or).map(describe).join(" " + join + " ") + ")";
+    const parts = "and" in c ? c.and : c.or;
+    const join = " " + t("and" in c ? "history.andJoin" : "history.orJoin") + " ";
+    // Brackets only around a group inside another one.
+    return parts.map((child) => "and" in child || "or" in child ? "(" + conditionLabel(child, labels) + ")" : conditionLabel(child, labels)).join(join);
   }
-  if ("not" in c) return t("history.not") + " (" + describe(c.not) + ")";
+  if ("not" in c) return t("history.phrase.not", { text: conditionLabel(c.not, labels) });
   if ("field" in c) {
-    const label = options(c.field, labels).find(([v]) => v === c.value)?.[1];
-    return t(`filters.${c.field}`) + " · " + (label ?? c.value);
+    const label = options(c.field, labels).find(([v]) => v === c.value)?.[1] ?? c.value;
+    return c.field === "talentId" ? label : t(`filters.${c.field}`) + ": " + label;
   }
-  const h = c.history;
-  const roles = (values?: string[]) => values?.map((v) => names.enumLabel("role", v)).join(" / ");
+  return historyPhrase(c.history, labels);
+}
+
+/**
+ * What a person met, short enough for a card: "la „NIBIRU”, ca invitat". The
+ * history is the proof to show; without one, the values asked for.
+ */
+export function metLabel(c: Condition, labels: Labels): string {
+  const parts = "and" in c ? c.and : [c];
+  const history = parts.filter((part) => "history" in part);
+  if (history.length) return history.map((part) => historyPhrase(part.history, labels, true)).join(", ");
+  return parts.map((part) => "field" in part ? options(part.field, labels).find(([v]) => v === part.value)?.[1].toLowerCase() ?? part.value
+    : conditionLabel(part, labels)).join(", ");
+}
+
+function historyPhrase(h: Extract<Condition, { history: unknown }>["history"], { t, names }: Labels, met = false): string {
+  const either = (name: string, values: readonly string[]) =>
+    values.map((v) => names.enumLabel(name, v).toLowerCase()).join(" " + t("history.orJoin") + " ");
+  const { min, max } = h;
+  const count = max === 0 ? t("history.phrase.none")
+    : min !== undefined && min === max ? t("history.phrase.exact", { n: min })
+    : min !== undefined && max !== undefined ? t("history.phrase.range", { min, max })
+    : max !== undefined ? t("history.phrase.max", { n: max })
+    : (min ?? 1) > 1 ? t("history.phrase.min", { n: min! }) : t("history.phrase.one");
+  const place = h.projectId ? " " + t("history.phrase.at", { project: names.title(h.projectId).short }) : "";
   return [
-    h.projectId && names.project(h.projectId), h.projectId && t(`history.${h.scope ?? "tree"}`),
-    h.types?.map((v) => names.enumLabel("projectType", v)).join(" / "),
-    h.brandId && names.brand(h.brandId), roles(h.roles), h.withTalentId && names.talent(h.withTalentId),
-    roles(h.withRoles), h.status && names.enumLabel("projectStatus", h.status), h.link && t(`history.${h.link}`),
-    h.from && t("filters.from") + " " + h.from, h.to && t("filters.to") + " " + h.to,
-    t("history.projects") + " " + (h.min !== undefined && h.min === h.max ? "= " + h.min :
-      [h.min !== undefined || h.max === undefined ? "≥ " + (h.min ?? 1) : "", h.max !== undefined ? "≤ " + h.max : ""].filter(Boolean).join(" ")),
-  ].filter(Boolean).join(" · ");
+    met && place && max === undefined && (min ?? 1) <= 1 ? place.trim() : count + place,
+    h.projectId && h.scope && h.scope !== "tree" && t(`history.${h.scope}`).toLowerCase(),
+    h.types?.length && either("projectType", h.types),
+    h.brandId && names.brand(h.brandId),
+    h.roles?.length && t("history.phrase.as", { roles: either("role", h.roles) }),
+    h.withTalentId && (h.withRoles?.length
+      ? t("history.phrase.withRole", { name: names.talent(h.withTalentId), roles: either("role", h.withRoles) })
+      : t("history.phrase.with", { name: names.talent(h.withTalentId) })),
+    h.status && names.enumLabel("projectStatus", h.status).toLowerCase(),
+    h.link && t(`history.${h.link}`).toLowerCase(),
+    h.from && t("history.phrase.since", { date: formatDate(h.from, names.lang) }),
+    h.to && t("history.phrase.until", { date: formatDate(h.to, names.lang) }),
+  ].filter(Boolean).join(", ");
 }
 
 export function groupConditionLabel(rule: GroupCondition, labels: Labels) {
-  return labels.t(`groupRules.${rule.operator}`) + " " + rule.count + " · " + conditionLabel(rule.condition, labels);
+  return labels.t("groupRules.phrase", {
+    operator: labels.t(`groupRules.${rule.operator}`), n: rule.count, text: conditionLabel(rule.condition, labels),
+  });
+}
+
+/** How many separate conditions a tree holds, for its Filter Chip. */
+export function conditionCount(c: Condition): number {
+  if ("and" in c || "or" in c) return ("and" in c ? c.and : c.or).reduce((n, child) => n + conditionCount(child), 0);
+  return "not" in c ? conditionCount(c.not) : 1;
 }

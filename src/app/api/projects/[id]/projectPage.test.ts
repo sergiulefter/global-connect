@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "@/engine/testData";
 import { readSeedFiles } from "@/server/db/seedFiles";
 import type { ActiveData } from "@/shared/activeData";
 import { projectPageSchema } from "@/shared/pages";
@@ -84,7 +85,12 @@ describe("Project page", () => {
     const episode = page("prj_afg_ep68_alex_velea");
     expect(episode.parent).toEqual({ id: "prj_a_fost_o_gluma", title: "A fost o Glumă cu Bordea și Micutzu" });
     expect(episode.children).toEqual([]);
-    expect(page("prj_camp_brizzo_fizz").brand).toEqual({ id: "brd_brizzo_fizz", name: "Brizzo Fizz" });
+    const withBrand = testData({
+      talents: [{ id: "tal_a" }],
+      brands: [{ id: "brd_brizzo_fizz", categoryId: "cat_soft_drinks" }],
+      projects: [{ id: "prj_camp_brizzo_fizz", type: "brand_campaign", brandId: "brd_brizzo_fizz", talents: [["tal_a", "featured"]] }],
+    });
+    expect(page("prj_camp_brizzo_fizz", withBrand).brand).toEqual({ id: "brd_brizzo_fizz", name: "brd_brizzo_fizz" });
   });
 
   it("Open Roles, Platforms and the linked lists have a fixed order", () => {
@@ -96,8 +102,15 @@ describe("Project page", () => {
     expect(series.audienceSegments.map((s) => s.nameRo)).toEqual([
       "Adulți urbani interviuri și cinema", "Gen Z urban alternativ și indie", "Tineri adulți urbani podcast și lifestyle",
     ]);
-    // In the Dataset the comedian row comes first; the Role list has guest before comedian.
-    expect(page("prj_prop_serial_comedie").openRoles).toEqual([{ role: "guest", count: 2 }, { role: "comedian", count: 2 }]);
-    expect(page("prj_prop_videoclip_pop").openRoles).toEqual([{ role: "lead", count: 1 }, { role: "featured", count: 1 }]);
+    // The comedian row comes first in the input; the Role list has guest before comedian and lead before featured.
+    const orderedRoles = testData({
+      talents: [{ id: "tal_a" }],
+      projects: [
+        { id: "prj_comedy", type: "video_series", status: "proposed", openRoles: [["comedian", 2], ["guest", 2]] },
+        { id: "prj_video", type: "music_video", status: "proposed", openRoles: [["featured", 1], ["lead", 1]] },
+      ],
+    });
+    expect(page("prj_comedy", orderedRoles).openRoles).toEqual([{ role: "guest", count: 2 }, { role: "comedian", count: 2 }]);
+    expect(page("prj_video", orderedRoles).openRoles).toEqual([{ role: "lead", count: 1 }, { role: "featured", count: 1 }]);
   });
 });

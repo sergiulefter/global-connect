@@ -1,5 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { testData } from "../../engine/testData";
+import type { ActiveData } from "../../shared/activeData";
 import { readSeedFiles } from "../db/seedFiles";
 import { AI_SOURCE, extract } from "./extract";
 import { EXTRACT_INSTRUCTIONS, extractSystemMessage } from "./extractPrompt";
@@ -26,9 +28,9 @@ const data = {
 const STEP_4 = "George Tănase nu este disponibil în următoarele două luni.";
 const HOSTS = [{ talentId: "tal_micutzu", role: "host" }, { talentId: "tal_catalin_bordea", role: "host" }];
 const step4 = { kind: "add_unavailability", reason: STEP_4, talentId: TANASE, startDate: "2026-12-13", endDate: "2027-02-13", note: null };
-const run = (changes: object[], language: "ro" | "en" = "ro") => {
+const run = (changes: object[], language: "ro" | "en" = "ro", active: ActiveData = data) => {
   const model = fakeModel({ changes }, { changes });
-  return extract(STEP_4, language, data, TODAY, model.callModel).then((drafts) => ({ drafts, model }));
+  return extract(STEP_4, language, active, TODAY, model.callModel).then((drafts) => ({ drafts, model }));
 };
 const codeOf = (promise: Promise<unknown>) => promise.then(() => "no error", (error: { code?: string }) => error.code);
 
@@ -37,7 +39,9 @@ describe("Extract: the prompt", () => {
 
   it("starts with the part that never changes, then the lists and dates of Interpret; the text is last in the user message", async () => {
     expect(system.startsWith(EXTRACT_INSTRUCTIONS)).toBe(true);
-    const shared = interpretSystemMessage(data, TODAY).slice(interpretSystemMessage(data, TODAY).indexOf("# Lists"));
+    const interpret = interpretSystemMessage(data, TODAY);
+    // The month table at the end is for Interpret alone.
+    const shared = interpret.slice(interpret.indexOf("# Lists"), interpret.indexOf("\n\n# Month table"));
     expect(system.endsWith(shared)).toBe(true);
     expect(system).toContain("next 2 months | 2026-12-13 | 2027-02-13");
     const { model } = await run([]);
@@ -91,7 +95,9 @@ describe("Extract: from changes to Proposals", () => {
   });
 
   it("edit_talent: one field, with the value now in before; the summary in the language asked", async () => {
-    const { drafts } = await run([{ kind: "edit_talent", reason: "Costi Max asks 8000.", talentId: "tal_costi_max", field: "fee", value: 8000 }], "en");
+    const priced = testData({ talents: [{ id: "tal_costi_max", fee: 1500 }] });
+    priced.talents[0].name = "Costi Max";
+    const { drafts } = await run([{ kind: "edit_talent", reason: "Costi Max asks 8000.", talentId: "tal_costi_max", field: "fee", value: 8000 }], "en", priced);
     expect(drafts[0]).toMatchObject({ action: "edit", entity: "talent", recordId: "tal_costi_max", before: { fee: 1500 }, after: { fee: 8000 }, summary: "Changes Costi Max: Fee: €1,500 → €8,000." });
   });
 
@@ -130,10 +136,12 @@ describe("Extract: what is dropped and what goes back to the model", () => {
   });
 
   it("a value that is already set, and a new Talent whose name is taken, are dropped", async () => {
+    const priced = testData({ talents: [{ id: "tal_costi_max", fee: 1500 }, { id: "tal_antonia" }] });
+    priced.talents[1].name = "Antonia";
     const { drafts } = await run([
       { kind: "edit_talent", reason: "x", talentId: "tal_costi_max", field: "fee", value: 1500 },
-      { kind: "add_talent", reason: "x", name: "Antonia", type: "singer", divisionId: "div_global_records" },
-    ]);
+      { kind: "add_talent", reason: "x", name: "Antonia", type: "singer", divisionId: "div_a" },
+    ], "ro", priced);
     expect(drafts).toEqual([]);
   });
 

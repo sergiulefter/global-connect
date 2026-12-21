@@ -1,8 +1,8 @@
-import { clamp, tau, type Catalogue, type GlobeAnswer, type Marker, type Point, type Projection } from "./globe-map";
+import { clamp, mix, tau, type Catalogue, type GlobeAnswer, type Marker, type Point, type Projection } from "./globe-map";
 import { drawTalent, pendingPortrait } from "./globe-portraits";
 import { surface } from "./globe-surface";
 import { network } from "./globe-paths";
-import { overlaps, ranks, rankSelector, type Hit } from "./globe-ranks";
+import { catalogueRadius, overlaps, ranks, rankSelector, type Hit } from "./globe-ranks";
 import { catalogueLabels, type Visible } from "./globe-labels";
 import type { Visibility } from "./globe-visibility";
 
@@ -13,13 +13,17 @@ export type Frame = {
   glow?: [string, string][];
   /** Markers whose names always show, before any other (the landing page). */
   named?: string[];
+  /** Strength of the answer over the catalogue, from 0 to 1. It fades behind the full-screen conversation. */
+  emphasis: number;
+  /** Opacity of the rank selector in detail. */
+  selector: number;
 };
 
 export function draw(
   ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility,
   requestPortrait: (marker: Marker, large: boolean) => void,
 ): Hit[] {
-  const { map, dots, answer, activeId, detail, hover, font } = frame;
+  const { map, dots, answer, activeId, detail, hover, font, emphasis, selector } = frame;
   const { width, height, zoom, project } = view;
   const list = answer?.opportunities ?? [];
   const active = list.find((o) => o.id === activeId);
@@ -34,13 +38,13 @@ export function draw(
   }
   if (view.pastGlobe) {
     visibility.names.clear();
-    if (detail && !frame.decorative) rankSelector(ctx, map, view, list, active, hits);
+    if (detail && selector) rankSelector(ctx, map, view, list, active, hits, selector);
     return hits;
   }
   const points = new Map(map.markers.map((m) => [m.id, project(m)]));
   visibility.names.follow(points);
-  surface(ctx, view, map, dots, list.length ? detail ? 0.32 : 0.62 : 1, frame.landing);
-  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail, frame.glow);
+  surface(ctx, view, map, dots, list.length ? mix(1, detail ? 0.32 : 0.62, emphasis) : 1, frame.landing);
+  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail, frame.glow, emphasis);
   // Inside the Globe, a decorative Globe names what it shows, as Explore does.
   const quiet = frame.decorative && zoom < 1.2;
 
@@ -48,22 +52,23 @@ export function draw(
     hits.push({ x: width - 78, y: height / 2 - 144, w: 78, h: 248 });
   }
   // Only the detail rank selector is painted inside the canvas; the landing page has none.
-  if (detail && !frame.decorative) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
-  const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility.names);
+  if (detail && selector) hits.push({ x: 0, y: height - 44, w: width, h: 44 });
+  const ranked = ranks(ctx, map, view, list, active, detail, points, hits, frame.progress, linked, visibility, emphasis);
   for (const m of ranked.shown) if (m.on) requestPortrait(m.marker, true);
   for (const m of ranked.shown) if (!m.on) requestPortrait(m.marker, true);
   const labels = catalogueLabels(ctx, view, hits, visibility.names, frame.hero);
   const visible: Visible[] = [];
+  const named = new Set(emphasis > 0.5 ? frame.named : []);
   for (const m of map.markers) {
     if (ranked.members.has(m.id)) continue;
     const { x, y, z } = points.get(m.id)!;
-    const important = m.id === hover || linked.has(m.id);
+    const important = m.id === hover || linked.has(m.id) || named.has(m.id);
     const clarity = view.clarity(z);
     const previous = visibility.get(m.id);
     if (!important && clarity < 0.055 && !previous) continue;
     const size = m.kind === "talent" ? 12 + m.size : m.size;
-    const depth = clamp(0.82 * view.perspective(z), 0.46, 1.4);
-    const r = size * (important ? 1.18 : depth) * Math.sqrt(zoom) * (list.length && !important ? 0.82 : 1);
+    const r = important ? size * 1.18 * Math.sqrt(zoom)
+      : catalogueRadius(m, z, view) * (list.length ? mix(1, 0.82, emphasis) : 1);
     if (x + r < 0 || y + r < 0 || x - r > width || y - r > height) continue;
     const half = Math.max(6, r + (m.external ? 5 : 1));
     const box = { x: x - half, y: y - half, w: half * 2, h: half * 2, marker: m, round: m.kind === "talent" };
@@ -75,7 +80,10 @@ export function draw(
   // Reserve the hovered name before laying out lower-priority markers.
   const hot = visible.find((m) => m.id === hover && !pendingPortrait(m));
   if (hot) labels.place(hot, true);
-  const named = new Set(frame.named);
+  // The portraits of the people the answer names keep their place: a Project name goes around them.
+  for (const m of visible) {
+    if (m.kind === "talent" && named.has(m.id) && !hits.some((b) => b.marker?.id !== m.id && overlaps(b, m.box, 0))) hits.push(m.box);
+  }
   for (const m of visible) if (named.has(m.id) && m !== hot && !pendingPortrait(m)) labels.place(m, true);
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;
@@ -115,7 +123,9 @@ export function draw(
   // Paint exiting markers below the names and portraits taking their place.
   const paint = (m: Visible) => {
     const { x, y, r, color, kind, clarity } = m;
-    ctx.globalAlpha = m.alpha * (m.focus ? 1 : (list.length ? detail ? 0.13 : 0.46 : hover ? 0.48 : 1) * clamp(clarity * 1.2, 0.14, 1));
+    const base = hover || frame.glow?.length ? 0.48 : frame.named?.length ? mix(1, 0.48, emphasis) : 1;
+    const strength = list.length ? mix(base, detail ? 0.13 : 0.46, emphasis) : base;
+    ctx.globalAlpha = m.alpha * (m.focus ? 1 : strength * clamp(clarity * 1.2, 0.14, 1));
     if (kind === "talent") drawTalent(ctx, m, x, y, r, map);
     else if (kind === "project") {
       const light = m.focus ? 1 : clamp((clarity - 0.7) / 0.2, 0, 1);
@@ -142,7 +152,7 @@ export function draw(
   for (const m of visible) if (m.alpha && m.shown) paint(m);
   ctx.globalAlpha = 1;
   ranked.paint();
-  if (detail && !frame.decorative) rankSelector(ctx, map, view, list, active, hits);
+  if (detail && selector) rankSelector(ctx, map, view, list, active, hits, selector);
   return hits.filter((h) => !h.inactive && (h.marker || h.rank));
 }
 
