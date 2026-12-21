@@ -549,9 +549,9 @@ The server does not read phrases of the question to answer it or refuse it
 before the model call. It checks the model's answer against the data:
 ids that exist, names that are in the question, a numbered episode, the same
 people after a retry. Some corrections of the model's answer still read the
-question (films, rosters, counts, group sizes). Two exceptions remain until decision D9
-(`pregatire/decizii.md`): `pairHistory` and `connectionPreference`, which the
-model may not write.
+question (films, rosters, counts, group sizes). Two exceptions remain until the team resolves
+[decision D9](../../pregatire/PREDARE.md#7-decizii-deschise). The model may not write
+`pairHistory` or `connectionPreference`.
 
 A question about what two named Talents did together, how they are linked or
 whether they fit is `projectFacts` with both Talents and kind
