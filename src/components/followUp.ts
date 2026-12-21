@@ -1,3 +1,4 @@
+import { displayedMembers } from "@/components/displayedMembers";
 import type { Answer, Meta } from "@/shared/api";
 import type { Condition } from "@/shared/condition";
 import type { Opportunity } from "@/shared/opportunity";
@@ -66,7 +67,7 @@ function replacement(text: string, selected: Opportunity | null, meta: Meta): Fo
   if (/^(?:pastreaza|keep) (?:doar|numai|only)\b/.test(text) &&
       !/\b(?:primul|prima|al doilea|a doua|first|second|third|replace|swap|inlocuieste|schimba)\b/.test(text)) return null;
   if (!selected) return clarify;
-  const members = selected.members;
+  const members = displayedMembers(selected);
   const resolve = (s: string) => {
     const name = s.replace(/^(?:pe |the |out )/, "").replace(/ (?:cu altcineva|with someone else)$/, "");
     const exact = members.filter((m) => plain(m.name) === name);

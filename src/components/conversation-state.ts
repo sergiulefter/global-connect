@@ -1,3 +1,4 @@
+import { displayedMembers } from "@/components/displayedMembers";
 import { z } from "zod";
 import type { Answer } from "@/shared/api";
 import type { Condition } from "@/shared/condition";
@@ -42,7 +43,7 @@ export function snapshot(data: Answer) {
     version: data.dataVersion,
     order: data.facts?.map((row) => [row.talentId]) ??
       data.projectFacts?.credits.map((row) => [row.projectId]) ??
-      data.opportunities.map((o) => [o.id, ...o.members.map((m) => m.id)]),
+      data.opportunities.map((o) => [o.id, ...displayedMembers(o).map((m) => m.id)]),
   };
 }
 

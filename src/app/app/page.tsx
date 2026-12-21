@@ -1,5 +1,6 @@
 "use client";
 
+import { displayedMembers } from "@/components/displayedMembers";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionStyle } from "motion/react";
 import { Columns2, Globe2, History, Maximize2, MessageSquare, Plus, SlidersHorizontal } from "lucide-react";
@@ -431,7 +432,7 @@ export default function AskPage() {
       if (command.kind === "replace") {
         return applySelection(replaceMember(data, command.card, command.id, command), text);
       }
-      const ids = pinned?.members.map((m) => m.id) ?? picked;
+      const ids = pinned ? displayedMembers(pinned).map((m) => m.id) : picked;
       if (!ids.length || (command.count && ids.length !== command.count)) return chat.notify("chat.clarify");
       return applySelection(selectedQuery(data, ids, command.kind), text);
     }

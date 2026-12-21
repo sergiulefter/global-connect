@@ -5,6 +5,7 @@
   Project, by its short name, and "+n" stands for the rest. Full titles are
   in the detail panel.
 */
+import { displayedMembers } from "@/components/displayedMembers";
 import type { Facts, IdeaFormat, Opportunity, ProjectCredit, Reason } from "@/shared/opportunity";
 import { metLabel, type Labels } from "@/components/condition-labels";
 import type { Condition } from "@/shared/condition";
@@ -39,20 +40,15 @@ export function shortList(items: readonly string[], n: Names, max = 2): string {
 /** The headline of an Opportunity in one string: the Project, or its people. */
 export function opportunityName(o: Pick<Opportunity, "project" | "assignments"> & { members: { id: string; name: string }[] }, n: Names): string {
   if (o.project) return n.title(o.project.id).short;
-  const placed = (o.assignments ?? []).map((a) => a.talentId);
-  const order = [...placed, ...o.members.map((m) => m.id).filter((id) => !placed.includes(id))];
-  return n.list(order.flatMap((id) => o.members.find((m) => m.id === id)?.name ?? []));
+  return n.list(displayedMembers(o).map((member) => member.name));
 }
 
 /** The members in the order of the question, each with one word: the Role here, else the Talent type. */
 export function memberWords(o: Opportunity, n: Names): { member: Opportunity["members"][number]; word: string }[] {
-  const roles = o.assignments ?? [];
-  const placed = roles.flatMap(({ talentId, role }) => {
-    const member = o.members.find((m) => m.id === talentId);
-    return member ? [{ member, word: capital(roleWord(role, n)) }] : [];
+  return displayedMembers(o).map((member) => {
+    const role = o.assignments?.find((a) => a.talentId === member.id)?.role;
+    return { member, word: role ? capital(roleWord(role, n)) : n.enumLabel("talentType", member.type) };
   });
-  const others = o.members.filter((m) => !placed.some((p) => p.member.id === m.id));
-  return [...placed, ...others.map((member) => ({ member, word: n.enumLabel("talentType", member.type) }))];
 }
 
 /** The Roles still possible for the members, when the answer does not assign them. */

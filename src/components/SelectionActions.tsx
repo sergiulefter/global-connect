@@ -1,5 +1,6 @@
 "use client";
 
+import { displayedMembers } from "@/components/displayedMembers";
 import { useState } from "react";
 import { Check, Columns2, LockKeyhole, RefreshCw, X } from "lucide-react";
 import { opportunityName } from "@/i18n/cardText";
@@ -22,7 +23,8 @@ export function SelectionActions({ data, selected, picked, t, names, change, cle
   const [expanded, expand] = useState(false);
   const [excludeShown, exclude] = useState(false);
   const [note, setNote] = useState("");
-  const ids = selected?.members.map((m) => m.id) ?? picked;
+  const members = selected && displayedMembers(selected);
+  const ids = members?.map((m) => m.id) ?? picked;
   if (!ids.length) return null;
   const title = selected ? opportunityName(selected, names) : names.list(ids.map(names.talent));
   const replace = selected && canReplace(data.query);
@@ -43,7 +45,7 @@ export function SelectionActions({ data, selected, picked, t, names, change, cle
       </button>
     </div>
     {expanded && <div className="scrollbar-quiet mt-2 grid max-h-[32dvh] gap-2 overflow-y-auto p-1">
-      {alternatives && <>
+      {alternatives && members && <>
         {replace && <p className="text-text-muted">{t("chat.keep")}</p>}
         <label className="flex min-h-8 items-center gap-2">
           <input type="checkbox" checked={excludeShown} onChange={(e) => exclude(e.target.checked)} />
@@ -52,14 +54,14 @@ export function SelectionActions({ data, selected, picked, t, names, change, cle
         <input aria-label={t("chat.note")} placeholder={t("chat.note")} maxLength={200} value={note}
           onChange={(e) => setNote(e.target.value)} className="h-9 min-w-0 rounded-control border border-line px-2" />
         <div className="flex flex-wrap gap-2">
-          {selected.members.map(({ id, name }) => data.query.anchorType === "talent" && data.query.anchorId === id
+          {members.map(({ id, name }) => data.query.anchorType === "talent" && data.query.anchorId === id
             ? <span key={id} className="flex items-center gap-2"><LockKeyhole className="size-3.5" />{name}</span>
             : <Button key={id} size="sm" disabled={busy} onClick={() => {
               const next = replace ? replaceMember(data, selected, id, { excludeShown }) :
                 { ...data.query, excludeTalentIds: [...new Set([...data.query.excludeTalentIds,
                   ...(excludeShown ? data.opportunities.map((o) => o.members[0].id) : [id])])] };
               const action = t(replace ? "chat.swapName" : "chat.excludeName", { name });
-              const kept = selected.members.filter((m) => m.id !== id).map((m) => m.name);
+              const kept = members.filter((m) => m.id !== id).map((m) => m.name);
               const question = [
                 kept.length ? t("chat.keepNames", { names: names.list(kept) }) : "",
                 action, excludeShown ? t("chat.excludeShown") : "",

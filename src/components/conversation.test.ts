@@ -42,12 +42,14 @@ describe("Conversation", () => {
     expect(followUp("replace the first without a campaign", groups, duo, meta)?.kind).toBe("clarify");
     expect(followUp("Who appeared with INNA?", groups, duo, meta)).toBeNull();
     expect(followUp("Compare the first and the second", groups, duo, meta)).toEqual({ kind: "compare", indices: [0,1] });
-    expect(followUp("keep the first and replace the second", groups, duo, meta)).toMatchObject({ kind: "replace", id: "b" });
+    expect(followUp("keep the first and replace the second", groups, duo, meta)).toMatchObject({ kind: "replace", id: "a" });
+    expect(followUp("Schimbă al doilea", groups, duo, meta)).toMatchObject({ kind: "replace", id: "a" });
+    expect(snapshot(groups).order.find(([id]) => id === duo.id)).toEqual([duo.id, "b", "a"]);
   });
   it("resolves the selected result and its member separately in one message", () => {
     const card = groups.opportunities[1];
     for (const question of ["I like option 2, but replace the first member", "Îmi place varianta a doua, dar schimbă prima persoană"]) {
-      expect(followUp(question, groups, null, meta)).toMatchObject({ kind: "replace", card, id: card.members[0].id });
+      expect(followUp(question, groups, null, meta)).toMatchObject({ kind: "replace", card, id: card.assignments![0].talentId });
     }
     expect(followUp("Schimbă bugetul la 2000", groups, duo, meta)).toBeNull();
     expect(followUp("Keep the filters but only show hosts", groups, duo, meta)).toBeNull();
@@ -59,7 +61,7 @@ describe("Conversation", () => {
     expect(sameResults(saved, { ...groups, dataVersion: 9 })).toBe(false);
     expect(sameResults(saved, { ...groups, opportunities: [...groups.opportunities].reverse() })).toBe(false);
     expect(sameResults(saved, { ...groups, opportunities: groups.opportunities.map((o) =>
-      ({ ...o, members: [...o.members].reverse() })) })).toBe(false);
+      ({ ...o, assignments: [...o.assignments!].reverse() })) })).toBe(false);
   });
   it("protects the assigned Role on a replacement and honors pair restrictions", () => {
     expect(duo.assignments?.[0].talentId).toBe("b");
