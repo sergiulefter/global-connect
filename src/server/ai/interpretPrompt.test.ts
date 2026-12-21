@@ -131,3 +131,7 @@ it("distinguishes opponents from shared episodes", () => {
 it("keeps music video production separate from direction and audio production", () => {
   expect(INTERPRET_INSTRUCTIONS).toContain('Cine a produs videoclipul pentru Piesa Exemplu?\nAnswer: {"outOfScope":"missing_credits"}');
 });
+
+it("keeps singer and internal filters with the telecom experience Skill", () => {
+  expect(INTERPRET_INSTRUCTIONS).toContain('"talentTypes":["singer"],"includeExternal":false,"skillIds":["skl_example_telecom"]');
+});

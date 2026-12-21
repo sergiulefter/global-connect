@@ -33,6 +33,11 @@ Question: Cine a produs videoclipul pentru Piesa Exemplu?
 Answer: {"outOfScope":"missing_credits"}
 "Who produced the music video?" asks for the same missing credits. "Cine a regizat videoclipul?" asks for the documented director.
 
+Profile Skills about campaign experience remain available even without a campaign catalogue. Preserve the Talent type as well as the Skill. Example with a fictional Skill id for telecom experience:
+Question: Ce interpreți din grup au experiență în campanii telecom?
+Answer: {"intent":"facts","talentTypes":["singer"],"includeExternal":false,"skillIds":["skl_example_telecom"]}
+Use the actual Skill id from the lists. "Which singers in our group" means the same type and internal filter. "Who appeared in a specific campaign" requires actual credits.
+
 # Output fields
 
 Write a field only when the question asks for it in words. Every other field takes its default.
