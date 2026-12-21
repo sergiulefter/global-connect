@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { gendered, genderSupported } from "./interpretGender";
 import { filmCriteria } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
@@ -6,7 +7,7 @@ import { splitPreference } from "./interpretPreference";
 import { episodeGuestRole } from "./interpretEpisodes";
 import { applyIdeaBrief } from "./interpretIdeas";
 import { z } from "zod";
-import { queryConditions, leaves, type Condition } from "../../shared/condition";
+import { leaves, type Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
 import { mergeConstraints } from "../../shared/pitchConstraints";
 import { NOT_APPLIED_MAX, scopeReasonSchema, type InterpretResult, type ScopeReason } from "../../shared/api";
@@ -271,10 +272,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     // A model guess must never introduce a personal attribute filter. The model
     // shows the word of the question that asks for it, outside any name, or the
     // current search already has it.
-    const gendered = (c: Condition) => leaves(c).some((leaf) => "field" in leaf && leaf.field === "gender");
-    const said = genderWord && hasWords(text, plain(genderWord)) && hasWords(talentMentions(question, data).rest, plain(genderWord));
-    if (!said && !(previous?.condition && gendered(previous.condition)) && queryConditions({ condition: fields.condition ?? null, positions: fields.positions ?? [], groupConditions: fields.groupConditions ?? [] })
-      .some(gendered)) {
+    if (!genderSupported(question, genderWord, fields, data, previous)) {
       problem("gender: never infer a gender criterion. Write it only with genderWord, the exact word of the question that asks for it");
       return z.NEVER;
     }

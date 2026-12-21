@@ -54,6 +54,9 @@ describe("gender", () => {
   it.each([
     ["without that word", "Recomandă artiști pentru o piesă nouă", undefined],
     ["with a word the question does not have", "Recomandă artiști pentru o piesă nouă", "artiste"],
+    ["with a generic word", "Recomandă artiști pentru o piesă nouă", "artiști"],
+    ["with an unrelated word", "Find singers", "singers"],
+    ["with conflicting evidence", "Recommend men", "men"],
     ["with a name", "Cine s-ar potrivi cu Delia?", "Delia"],
   ])("goes back to the model %s", async (_, question, genderWord) => {
     const { answer, sent } = await ask(question, { ...female, genderWord }, { resultType: "people" });
@@ -148,4 +151,13 @@ describe("on a podcast", () => {
       expect((await ask("Cine a fost la cel puțin trei podcasturi?", wrong, wrong)).answer.warnings[0].params).toEqual({ reason: "clarify" });
     }
   });
+});
+
+it("does not use a previous filter as permission to switch gender", async () => {
+  const { answer } = await ask("Recommend women", { resultType: "people", genderWord: "women", condition: { field: "gender", value: "female" } });
+  const changed = { mode: "refine", condition: { field: "gender", value: "male" }, platforms: ["youtube"] };
+  const retry = fakeModel(changed, { mode: "refine", platforms: ["youtube"] });
+  const next = await interpret("Only on YouTube", data, TODAY, retry.callModel, undefined, answer.query);
+  expect(next.query.condition).toEqual({ field: "gender", value: "female" });
+  expect(retry.sent).toHaveLength(2);
 });
