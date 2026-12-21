@@ -62,6 +62,10 @@ On **Edit**, submit a change as a Proposal. A reviewer can edit it before approv
 2. **Check the evidence.** The API validates the Query with Zod, checks its IDs against Active Data and supplies the date in Europe/Bucharest. Factual searches return supporting records without ranking.
 3. **Rank Opportunities.** For a shortlist, the Engine applies eligibility rules, scores eligible candidates and returns up to ten Opportunities with Reasons, Risks and Unknowns. For example, a series that disallows Returning Guests excludes guests from previous episodes.
 
+**Reading a score.** The [baseline](src/engine/values.ts) assigns up to 25 points for audience fit, 20 for connections, 15 each for Skills and Roles, 10 for Genre and 5 each for experience, platform and internal status. The [Music, Entertainment and Marketing profiles](src/engine/profiles.ts) change the weights according to the Project type or your override. A component that cannot be applied contributes half its weight, rounded half up. That can give two people similar scores even when little is known about either. Reach breaks ties for people and groups, followed by ID. Project ties use the Project ID.
+
+**Reading the evidence.** Discovery favours a shared collaborator. Proven chemistry favours direct work. Balanced values the two equally. A shared lineup alone establishes neither. The catalogue is partial, so an absence means no qualifying credit was found in the selected scope. Unsupported requirements pause the search. Factual answers show the supporting records without a score or Pitch.
+
 The [Engine](src/engine/engine.ts) is a pure TypeScript function. The same Query, Active Data and date produce the same result. It has no database, network, clock or model access.
 
 | AI job | Endpoint | Output |
@@ -87,21 +91,7 @@ Open [localhost:3000](http://localhost:3000) for the self-contained tour. It run
 
 ### Connect Ask and Edit
 
-Stop the development server. On a fresh checkout, copy [`.env.example`](.env.example) to `.env.local` and set `DATABASE_URL` to the pooled runtime URL of a populated Neon PostgreSQL 17 database. Keep credentials out of Git.
-
-<details>
-<summary><strong>Starting with an empty database?</strong></summary>
-
-Use a separate administrator connection to the empty database for these one-time commands.
-
-```sh
-npm run db:push
-npm run db:seed
-```
-
-Switch back to the runtime connection before starting the app. For an existing Store, follow the [cumulative import procedure](#maintain-the-store) instead.
-
-</details>
+Stop the development server. On a fresh checkout, copy [`.env.example`](.env.example) to `.env.local` and set `DATABASE_URL` to the pooled runtime connection for the team's existing Neon Store. Leave `DATABASE_OWNER_URL` unset for everyday development. Keep credentials out of Git. The team shares one populated database, so skip provisioning, schema pushes and seeding. Approval in Edit changes the shared data.
 
 ```sh
 npm run db:up
@@ -114,7 +104,7 @@ npm run dev
 <summary><strong>Enable Interpret, Extract and Pitch</strong></summary>
 
 Configure OpenAI-compatible providers in `.env.local`. Base URLs end in `/v1`.
-The app starts on **Local**. `MODEL_PROVIDER` selects the provider for direct command-line model runs.
+For the managed Mac, use the team’s local endpoints and API key, set `LOCAL_MODEL_MANAGER=true` and keep `INTERPRET_RESPONSE_CACHE=false` for fresh evaluations. The app starts on **Local**. `MODEL_PROVIDER` selects the provider for direct command-line model runs.
 
 | Provider | Settings |
 | --- | --- |
@@ -157,6 +147,28 @@ With the bundled seed and a run date of 13 December 2026, `facts` contains **25 
 | `npm run ai:check` | Check the configured models and exercise Interpret against the current Store |
 | `npm run test:catalogue` | Test structured Queries against a running app. See [evaluation options](docs/05-ops/models.md#repeatable-catalogue-evaluations) for live, bilingual and multi-turn checks |
 
+### Full regression on one revision
+
+From a clean checkout with Git history and the runtime Neon connection, run `npm run test:regression -- --report=/tmp/gc-structured.jsonl`. Choose a new private report path outside the repository each time. The runner reads the Store, verifies it against the seed, invokes the application functions directly and checks the commit, date and Data Version throughout. The final line must say `complete: true`. Inspect failures separately.
+
+By default, the runner uses reference Queries without inference. It checks catalogue controls, applicable scenarios, L6 and the diagnostic briefs. Historical outputs from [the handoff](https://github.com/sergiulefter/global-connect/tree/2f471728cd2e57a74c7e7d524c38d20be3c252da/pregatire/explorare/tools) are replayed separately. The 158 and 202 entries overlap on six exact questions, giving 354 distinct prompts. All 360 entries retain their original file and position.
+
+For a separate live report, first [prepare and verify Interpret and Pitch in RAM and on SSD](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review) for this exact revision, run the warm local `npm run ai:check`, then add `--live` with a different report path. This mode requires managed Local models. It bypasses completed Interpret answers and clears the process-local Pitch cache before each call. It includes all three catalogue and scenario variants, all L6 cases, diagnostic briefs, conversation probes, two six-edit Pitch chains, nine demo conversations and the handoff prompts. The new holdout families remain separate.
+
+Read the private traces for lost constraints, unnecessary refusals, evidence, and creative quality. Demo and archive outputs need human review and stay outside the pass rate. Historical model output can itself be wrong. Leave the production prompts warm and verify them last. Never commit a report.
+
+### Offline scale checks
+
+Run `PROFILE_TRIOS=1 npm test -- src/server/ai/scaleProfile.test.ts` on a quiet machine. The opt-in profile compares unrestricted trios for 1,000 synthetic candidates with an independent traversal of all 166,167,000 triples. It checks the top ten, ties, full cards and an experimental upper bound that leaves equal scores in contention. The Engine still uses its existing ranking path. Compare the two scan times separately from shared setup and end-to-end Engine time.
+
+The same command measures individual and pair ranking, the number of profiles with no history, and the change in Interpret prompt size in UTF-8 bytes. The identity checks exercise the name resolver and simulate model output for an alias collision. They make no model calls and do not write to the Store.
+
+### Independent question families
+
+`npm run test:catalogue -- --suite=briefs` checks the structured references from the [100 new scenarios](src/server/ai/evaluationBriefs.ts). The default diagnostic set covers 70 questions. Keep the 30 questions in `--set=control` for independent verification after tuning. Each family belongs to one set. The suite uses each question's original language. Use `--cases=1,8` to select permanent IDs within a set.
+
+Structured runs skip the 15 expected refusals across both sets. After the [local model checks](docs/05-ops/models.md#prompt-checks-before-benchmarks-and-review), add `--live` for Interpret, follow-ups and creative Pitches. Save a private report with `--report=/tmp/briefs.json`. Check the generated text against the brief by hand. Filter equivalence and refusal counts are diagnostics. They cannot turn a failed Query or evidence check into a pass.
+
 ### L6 evaluation
 
 Run `npm run test:catalogue -- --suite=l6` against the app on the L6 catalogue. It checks 12 rankings and two episode searches without inference. For shared episodes, case 13 includes the host and all other credited participants unless the question explicitly asks for guests. The December 17, 2026 rankings are fixed in the [handoff cases](src/engine/l6.cases.json). On other dates the runner recomputes them from the seed using the reference Queries.
@@ -169,15 +181,15 @@ Check Query equality, Talent IDs, order, scores and credit evidence separately. 
 
 On 17 December 2026, the Data Version 7 import (`b1f8b93`) passed all 100 structured [catalogue cases](src/engine/catalogue.cases.json). The local model returned the expected people in all 100 searches, but only 17 Queries matched the reference exactly and 18 matched the history checks. Different filter representations can return the same people today and diverge as the catalogue grows. Keep checking both the people and their supporting credits.
 
-| Search | Original finding | Status on `fix/episode-history-precision` |
+| Search | Original finding | Follow-up, including later fixes |
 | --- | --- | --- |
 | Fain & Simplu, episode 292 | Interpret required the parent series and returned HTTP 502 twice. The Engine could answer the episode Query directly. | Fixed. The guest search returns Alex Velea, Connect-R and Smiley. A shared-episode search without a role restriction also includes the host. |
 | Catalogue 95 · campaign and beauty experience | The same two Skills appeared in a different order. | Compare Skill IDs independent of order. Require the complete supporting evidence on each Talent as well as the expected names. |
 | Catalogue 96 · TikTok and adventure reality | An extra video series filter introduced unrelated credits. | Fixed in the live retest. The two requested criteria were combined with AND, so the Query still differed from the reference. |
-| Catalogue 97 · TikTok and film appearances | Interpret used film credits where the reference used the film cast Skill. | Open. Both identify the same 36 cast members before the other filters on this snapshot. Decide which evidence to require if they diverge. Keep crew-only credits out of cast results. |
+| Catalogue 97 · TikTok and film appearances | Interpret used film credits where the reference used the film cast Skill. | Resolved in [PR 77](https://github.com/sergiulefter/global-connect/pull/77). Film appearances require a lead, featured or guest credit on a realized film. Crew-only credits and proposed work do not qualify. An explicit Skill question still uses the Skill. Both interpretations identified 36 cast members before the other filters on the original snapshot. |
 | Catalogue 98 · at least three music credits | The Query omitted the finished status, which could count active work. | Fixed. The live retest matched the reference Query, including the minimum and finished status. |
 
-The later live retest covered catalogue cases 86–88 and 96–98. All six returned the expected people and four matched the reference Query exactly. Repeat the full live catalogue run before updating the 100-case baseline. The separate 16-case L6 suite uses its own numbering.
+The later live retest covered catalogue cases 86–88 and 96–98. All six returned the expected people and four matched the reference Query exactly. Retain the historical 100-case baseline. The current suite has 90 active cases with original IDs 1–75 and 86–100. The separate 16-case L6 suite uses its own numbering.
 
 #### L6 high-priority regression checks
 
@@ -205,6 +217,19 @@ Try “Altă idee” and “Another idea” on a card, then request just a platf
 
 Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
 
+For a three-way import preview, pass the previous approved seed directory
+with `npm run db:import -- --baseline=/path/to/previous/seed --json`.
+The report identifies changed fields by record key. Local edits and
+removals are preserved. Incoming corrections, possible withdrawals and
+conflicts block publication pending review. Resolve them through approved
+Proposals or a separately reviewed migration. The importer remains
+additive and cannot override approved Proposals with a baseline flag.
+
+In Edit, a standalone statement such as “INNA is available on 2027-02-15”
+proposes releasing only the requested date. Check the original period
+and release dates before approving. Both remaining periods are written
+in the same transaction. An ambiguous date cannot release a whole period.
+
 ### Deploy to Cloudflare Workers
 
 Production builds from `main` with OpenNext. Use `npm run build:cloudflare` to build and `npm run deploy:cloudflare` to publish with Wrangler. Configure the database and model credentials as Worker secrets. Deployments leave the schema and data intact. See the [deployment guide](docs/01-architecture/stack.md#public-deployment) for runtime privileges and build settings.
@@ -221,16 +246,3 @@ Production builds from `main` with OpenNext. Use `npm run build:cloudflare` to b
 | Model integration | [AI jobs](src/server/ai) | [AI contracts](docs/01-architecture/ai.md) |
 
 Start with the [glossary](docs/00-product/glossary.md) for terminology or the [documentation index](docs/README.md) for the full reading order and dependency map.
-
-For a three-way import preview, pass the previous approved seed directory
-with `npm run db:import -- --baseline=/path/to/previous/seed --json`.
-The report identifies changed fields by record key. Local edits and
-removals are preserved. Incoming corrections, possible withdrawals and
-conflicts block publication pending review. Resolve them through approved
-Proposals or a separately reviewed migration. The importer remains
-additive and cannot override approved Proposals with a baseline flag.
-
-In Edit, a standalone statement such as “INNA is available on 2027-02-15”
-proposes releasing only the requested date. Check the original period
-and release dates before approving. Both remaining periods are written
-in the same transaction. An ambiguous date cannot release a whole period.

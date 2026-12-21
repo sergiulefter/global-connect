@@ -8,6 +8,8 @@ import { today } from "../today";
 import { measure, responseError, summarize, type Measurement, type RequestApp } from "./evaluation";
 import { measureL6 } from "./evaluationL6";
 import { l6Cases, l6Dataset } from "./evaluationL6Cases";
+import { briefs } from "./evaluationBriefs";
+import { measureBrief, selectBriefs } from "./measureBrief";
 import { evaluationCases } from "./evaluationCases";
 
 // No Extract endpoint here. It would create pending Proposals.
@@ -16,7 +18,7 @@ const { values } = parseArgs({ options: {
   live: { type: "boolean" }, suite: { type: "string" }, variant: { type: "string" },
   set: { type: "string" }, provider: { type: "string" }, report: { type: "string" }, cases: { type: "string" },
 } });
-const suite = z.enum(["catalogue", "scenarios", "l6", "all"]).parse(values.suite ?? "catalogue");
+const suite = z.enum(["catalogue", "scenarios", "l6", "briefs", "all"]).parse(values.suite ?? "catalogue");
 const variant = z.enum(["ro", "plain", "en", "all"]).parse(values.variant ?? "ro");
 const provider = z.enum(["local", "hosted", "both"]).parse(values.provider ?? "local");
 const subset = z.enum(["diagnostic", "control"]).optional().parse(values.set);
@@ -59,6 +61,7 @@ async function connect(target: "local" | "hosted") {
 
 function selectCases(meta: Meta) {
   const include = (i: number) => !selected || selected.includes(i + 1);
+  if (suite === "briefs") return briefs.filter(selectBriefs(subset, selected, live));
   if (suite === "l6") {
     return l6Cases.filter((item, i) => include(i) && (!subset || subset === item.set) && (live || item.kind !== "pause"));
   }
@@ -70,7 +73,8 @@ function selectCases(meta: Meta) {
 
 async function evaluate() {
   if (suite === "l6" && (variant !== "ro" || provider !== "local")) throw Error("L6 uses the original Romanian questions and local provider");
-  if (subset && suite !== "l6") throw Error("--set requires --suite=l6");
+  if (suite === "briefs" && (variant !== "ro" || provider !== "local")) throw Error("Briefs use original languages and local models");
+  if (subset && suite !== "l6" && suite !== "briefs") throw Error("--set requires l6 or briefs");
   if (!live && (suite === "scenarios" || suite === "all" || provider !== "local")) throw Error("Scenarios and provider selection require --live");
   const reports = [];
   let version: number | undefined;
@@ -88,7 +92,9 @@ async function evaluate() {
       if (today() !== date) throw Error("Date changed, prepare the new prompts before restarting");
       const started = performance.now();
       try {
-        if ("set" in item) {
+        if ("family" in item) {
+          rows.push(await measureBrief(item, request, { data, date, version, live }));
+        } else if ("set" in item) {
           rows.push(await measureL6(item, request, { data, date, version, live }));
         } else {
           rows.push(await measure(item, request, version, live, { data, date }));

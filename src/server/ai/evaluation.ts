@@ -10,8 +10,9 @@ import { revisionQuery, type EvaluationCase } from "./evaluationCases";
 
 export type RequestApp = (path: string, body?: unknown) => Promise<unknown>;
 export type Measurement = {
-  id: string; kind: EvaluationCase["kind"] | "strict" | "worked"; pass: boolean; ms: number;
+  id: string; kind: EvaluationCase["kind"] | "strict" | "worked" | "probe" | "brief"; family?: string; pass: boolean; ms: number;
   intent?: boolean; identities?: boolean; history?: boolean; sameFilters?: boolean; exactQuery?: boolean;
+  falseRefusal?: boolean;
   results?: boolean; refinement?: boolean; paused?: boolean; revisionCheck?: boolean;
   set?: "diagnostic" | "control"; limitation?: string; warnings?: string[]; cached?: boolean;
   order?: boolean; scores?: boolean; evidence?: boolean; pitchEvidence?: boolean;
@@ -75,7 +76,7 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     // The composer never installs a refused Query. A selection request
     // without an active list still needs to fail safely on its own.
     if (previous && paused(previous) && item.kind !== "pause") {
-      return finish({ pass: false, error: "Previous request paused", refinement: false });
+      return finish({ pass: false, error: "Previous request paused", refinement: false, falseRefusal: true });
     }
     const result = await ask(item.text, previous && !paused(previous) ? previous.query : undefined);
     query = result.query;
@@ -83,8 +84,10 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
       const pass = paused(result);
       return finish({ pass, paused: pass, ...(!pass && { actual: query }) });
     }
+    if (paused(result)) return finish({ pass: false, falseRefusal: true, actual: query,
+      results: false, warnings: result.warnings.map(w => w.code) });
   } else {
-    if (item.kind !== "facts" && item.kind !== "projects") throw Error("Expected factual control");
+    if (item.kind !== "facts" && item.kind !== "projects" && item.kind !== "groups") throw Error("Expected factual control");
     query = item.query;
   }
   if (item.kind === "projects") {
@@ -101,7 +104,7 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
   }
   if (item.kind === "groups") {
     const actual = (await answer(query)).opportunities;
-    const expected = (await answer(item.query)).opportunities;
+    const expected = reference ? runEngine(item.query, reference.data, reference.date).opportunities : (await answer(item.query)).opportunities;
     const results = expected.length > 0 && isDeepStrictEqual(actual, expected);
     const exactQuery = isDeepStrictEqual(canonical(query), canonical(item.query));
     return finish({ results, exactQuery, pass: results && exactQuery,
@@ -129,10 +132,13 @@ export function responseError(error: unknown) {
 
 export function summarize(rows: Measurement[]) {
   const times = rows.filter((r) => !r.error).map((r) => r.ms).sort((a,b) => a - b);
-  const metrics = rows.some((r) => r.set)
+  const metrics = rows.some((r) => r.id.startsWith("l6-"))
     ? ["intent", "identities", "exactQuery", "results", "order", "scores", "evidence", "pitchEvidence", "paused"] as const
     : ["intent", "identities", "history", "sameFilters", "exactQuery", "results", "evidence", "refinement", "paused", "revisionCheck"] as const;
   return { checked: rows.length, passed: rows.filter((r) => r.pass).length, errors: rows.filter((r) => r.error).length,
+    refusals: { unexpected: rows.filter(r => r.falseRefusal).length,
+      justified: rows.filter(r => r.kind === "pause" && r.pass).length,
+      missedOrWrongReason: rows.filter(r => r.kind === "pause" && !r.pass && !r.error).length },
     medianMs: times[Math.floor(times.length / 2)] ?? null, p95Ms: times[Math.ceil(times.length * 0.95) - 1] ?? null,
     metrics: Object.fromEntries(metrics.map((key) => [key, { passed: rows.filter((r) => r[key]).length,
       checked: rows.filter((r) => r[key] !== undefined).length }])) };

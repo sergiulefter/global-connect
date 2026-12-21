@@ -25,6 +25,7 @@
     "test": "vitest run",
     "ai:check": "tsx src/server/ai/check.ts",
     "test:catalogue": "tsx src/server/ai/evaluateCatalogue.ts",
+    "test:regression": "tsx src/server/ai/runRegression.ts",
     "build:cloudflare": "opennextjs-cloudflare build",
     "postbuild:cloudflare": "node -e \"require('node:fs').writeFileSync('.open-next/cloudflare/next-env.mjs', 'export const production = {}, development = {}, test = {};')\"",
     "deploy:cloudflare": "wrangler deploy"
