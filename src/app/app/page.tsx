@@ -14,7 +14,7 @@ import { useConversation } from "@/components/useConversation";
 import { CardFlow } from "@/components/CardFlow";
 import { DetailPane, DetailSteps } from "@/components/DetailPane";
 import { useFullChat } from "@/components/useFullChat";
-import { followUp } from "@/components/followUp";
+import { followUp, previousRoster } from "@/components/followUp";
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
 import { AskStatus, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
 import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
@@ -399,6 +399,11 @@ export default function AskPage() {
     chat.notify(null);
     setAsk({ status: "idle", warnings: [] });
     addRecentQuestion(text);
+    const roster = data && previousRoster(text, chat.turns);
+    if (roster) {
+      setSeason(null);
+      return setQuery(roster.query, text, { restore: { ...roster, question: text, replies: [] } });
+    }
     const command = data && meta && followUp(text, data, pinned, meta);
     if (command && data) {
       const reply = (labels: string[]) => [...(chat.current?.replies ?? []), { text, labels }];

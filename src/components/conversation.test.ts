@@ -6,7 +6,7 @@ import { loadDataset } from "../server/db/seedFiles";
 import type { Answer } from "../shared/api";
 import { fillQueryDefaults, type QueryInput } from "../shared/query";
 import { replaceMember, sameResults, selectedQuery, snapshot } from "./conversation-state";
-import { followUp } from "./followUp";
+import { followUp, previousRoster } from "./followUp";
 
 const data = testData({
   talents: [
@@ -124,4 +124,23 @@ describe("Conversation", () => {
     ]) }));
     expect(run(next, catalogue).opportunities.map((o) => o.id)).toEqual(["tal_anca_dinicu+tal_radu_bucalae"]);
   });
+});
+
+it.each(["guest", "comedian"] as const)("restores the original %s order after only YouTubers", role => {
+  const catalogue = loadDataset("data/seed");
+  const original = run({ anchorType: "project", anchorId: "prj_testul_poligraf", roles: [role] }, catalogue);
+  const narrowed = run({ ...original.query, talentTypes: ["youtuber"] }, catalogue);
+  const turns = [original, narrowed].map(answer => ({
+    ...snapshot(answer), query: answer.query, question: "", paused: false, expanded: false,
+    replies: [], picked: [], pinned: null, page: 0,
+  }));
+  for (const text of ["de fapt hai sa ne intoarcem inapoi la toti", "Actually, go back to everyone."]) {
+    const restored = previousRoster(text, turns);
+    expect(restored?.query).toEqual(original.query);
+    expect(snapshot(run(restored!.query, catalogue)).order).toEqual(turns[0].order);
+  }
+  expect(previousRoster("Înapoi la toți, dar fără artiști", turns)).toBeUndefined();
+  expect(previousRoster("Back to everyone", turns.slice(1))).toBeUndefined();
+  turns[0].query = { ...original.query, anchorId: "prj_fain_si_simplu" };
+  expect(previousRoster("Înapoi la toți", turns)).toBeUndefined();
 });
