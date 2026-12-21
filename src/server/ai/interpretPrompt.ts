@@ -23,6 +23,11 @@ Return {"outOfScope":REASON} alone when the question is not about casting, Proje
 - "selection": the question points at a result on screen without naming anyone: "se potrivesc împreună?", "schimbă-l pe al doilea", "de ce ăștia?", "someone else instead of the first one". Not "doar oameni care au mai fost invitați la podcasturi" or "fără externi": those add a filter, so mode refine.
 - "idea_request": the current search has resultType ideas and the question changes only the style, length or platform: "mai amuzant", "pe TikTok". There it is never a platforms filter. Not "aceeași idee, dar cu X în loc de Y": it changes the people, so mode refine. Not a question that names the people again, even the same ones: "o idee pentru X și Y pe TikTok" is mode new, with resultType ideas, the Anchor and additionalTalentIds.
 
+A shared episode is not evidence that the participants were opponents.
+Question: Who faced Example Person on Example Show?
+Answer: {"outOfScope":"pair_history"}
+"Against whom", "who went up against" and "cu cine s-a confruntat" ask for opponents. In contrast, "Who appeared in the same episode as Example Person?" asks for episode credits.
+
 # Output fields
 
 Write a field only when the question asks for it in words. Every other field takes its default.

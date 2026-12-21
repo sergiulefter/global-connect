@@ -123,3 +123,7 @@ describe("the Interpret prompt: the order", () => {
     expect(tomorrow).not.toBe(system);
   });
 });
+
+it("distinguishes opponents from shared episodes", () => {
+  expect(INTERPRET_INSTRUCTIONS).toContain('Who faced Example Person on Example Show?\nAnswer: {"outOfScope":"pair_history"}');
+});
