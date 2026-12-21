@@ -130,7 +130,7 @@ function factProblems(question: string, facts: ProjectFactRequest, data: ActiveD
 }
 
 /** What a fact request already says. Any other filter next to it fails the rules of the Query. */
-function factFields(fields: QueryFields, facts: ProjectFactRequest): QueryFields {
+function factFields(fields: QueryFields, facts: z.infer<typeof modelFactsSchema>, data: ActiveData): QueryFields {
   const { condition, ...others } = fields;
   const rest = { ...others };
   for (const key of ["anchorType", "anchorId", "additionalTalentIds", "resultType", "goal", "projectType", "limit", "groupSize"] as const) delete rest[key];
@@ -141,10 +141,13 @@ function factFields(fields: QueryFields, facts: ProjectFactRequest): QueryFields
     const { from, to, ...other } = condition.history;
     if (!Object.keys(other).length && (from || to) &&
         (!from || !facts.from || facts.from === from) && (!to || !facts.to || facts.to === to)) {
-      return { ...rest, intent: "facts", projectFacts: { ...facts, ...(from && { from }), ...(to && { to }) } };
+      // Normalize the kind after merging. Dated work between two Talents
+      // is a Project list, even if the model started with a relationship.
+      const dated = { ...facts, ...(from && { from }), ...(to && { to }) };
+      return { ...rest, intent: "facts", projectFacts: factRequest(dated, data) };
     }
   }
-  return { ...rest, condition, intent: "facts", projectFacts: facts };
+  return { ...rest, condition, intent: "facts", projectFacts: factRequest(facts, data) };
 }
 
 /**
@@ -266,7 +269,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const styles = ["platforms", "energyLevels", "communicationStyles"];
     if (current && fixedIdea(current) && mode === "refine" && !projectFacts && !excludeGenreIds.length && !reported.length &&
         Object.keys(fields).every((key) => styles.includes(key))) return refused("idea_request");
-    if (projectFacts) fields = factFields(fields, factRequest(projectFacts, data));
+    if (projectFacts) fields = factFields(fields, projectFacts, data);
     const previous = mode === "refine" && !projectFacts ? current : undefined;
 
     // A model guess must never introduce a personal attribute filter. The model

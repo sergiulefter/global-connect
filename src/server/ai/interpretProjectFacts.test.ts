@@ -118,3 +118,13 @@ it("does not lose a partner on refinement or import one into a fresh question", 
   expect(fresh.sent).toHaveLength(2);
   expect(next.query.projectFacts).toEqual(delia);
 });
+
+it("normalizes dated relationship questions after combining the two date sources", async () => {
+  const pair = { talentId: "tal_smiley", withTalentId: "tal_alex_velea" };
+  const window = { from: "2024-01-01", to: "2024-12-31" };
+  const split = { projectFacts: { ...pair, kind: "relationship" }, condition: { history: window } };
+  const model = fakeModel(split, split);
+  const reply = await interpret("Ce au făcut Smiley și Alex Velea împreună în 2024?", data, today, model.callModel);
+  expect(reply.query.projectFacts).toEqual({ ...pair, ...window, kind: "projects" });
+  expect(model.sent).toHaveLength(1);
+});
