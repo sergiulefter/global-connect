@@ -16,7 +16,7 @@ import {
   type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields,
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
-import { individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
+import { campaignCreditsMissing, individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
@@ -339,7 +339,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     for (const name of missing) {
       if (![...paused].some((phrase) => hasWords(plain(phrase), plain(name)))) paused.add(name);
     }
-    if ((history?.campaign || unavailable.some((check) => check.campaign)) && !paused.size) paused.add(question);
+    if (!paused.size && (history?.campaign || unavailable.some((check) => check.campaign) || campaignCreditsMissing(text, data, today))) paused.add(question);
     if (paused.size) asked.unverified = [...paused];
     // An unresolved name occasionally becomes a bare EXISTS. Do not retain
     // this placeholder or erase an earlier search on a paused refinement.

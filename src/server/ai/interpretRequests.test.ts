@@ -161,3 +161,21 @@ it("does not use a previous filter as permission to switch gender", async () => 
   expect(next.query.condition).toEqual({ field: "gender", value: "female" });
   expect(retry.sent).toHaveLength(2);
 });
+
+it.each([
+  "Cine nu a participat niciodată la o campanie publicitară?",
+  "Who has never appeared in an ad campaign?",
+])("does not substitute a missing Skill for campaign history in %s", async (question) => {
+  const { answer } = await ask(question, {
+    intent: "facts", condition: { not: { field: "skillIds", value: "skl_campaign_credit" } },
+  });
+  expect(answer.query.unverified).toEqual([question]);
+  expect(runEngine(answer.query, data, TODAY).facts).toBeUndefined();
+});
+
+it("still supports documented campaign experience on profiles", async () => {
+  const { answer } = await ask("Ce interpreți din grup au experiență în campanii telecom?", {
+    intent: "facts", talentTypes: ["singer"], includeExternal: false, skillIds: ["skl_telecom_campaign"],
+  });
+  expect(runEngine(answer.query, data, TODAY).facts?.map(f => f.talentId)).toEqual(["tal_antonia"]);
+});

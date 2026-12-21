@@ -37,6 +37,14 @@ function omit(node: Condition, blocked: Set<Condition>): Condition | null {
   return node;
 }
 
+// A missing profile Skill cannot establish that someone never appeared in
+// a campaign. Check explicit past participation even if the model drops
+// the history test entirely. Experience and new casting briefs stay separate.
+export function campaignCreditsMissing(text: string, data: ActiveData, today?: string) {
+  if (!today || !/\b(?:participat|aparut|participated|appeared|featured|taken part|took part) (?:niciodata |ever )?(?:in|la|intr-o|on) (?:(?:o|vreo|nicio|a|an|any|the|ad|advertising|brand|publicitara) ){0,3}(?:campani[ei]|campaigns?)\b/.test(text)) return false;
+  return !indexData(data, today).campaignIds.length;
+}
+
 /** Only normalize the condition written this turn. Unknown references are
  * returned for the same question and catalogue checks as unknownNames. */
 export function separateHistory(
