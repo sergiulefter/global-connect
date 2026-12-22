@@ -93,7 +93,12 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
   }
   if (/\b(?:nu a (?:mai )?(?:colaborat|lucrat) cu|never (?:worked|collaborated) with|has not worked with)\b/.test(text)) {
     const named = mentionedTalents(text, data);
-    if (named.size === 1 && !queryConditions(q).some((c) => excludesPartner(c, [...named][0]))) {
+    // For ranked partners the Engine can enforce absence against the
+    // named Anchor directly. Facts still need the history predicate.
+    const excludesAnchor = q.intent === "rank" && q.resultType === "people" && q.collaboration === "never_worked" &&
+      q.anchorType === "talent" && q.anchorId !== null && named.has(q.anchorId) &&
+      !/^(?:who (?:has )?never|cine nu a)\b|\b(?:19|20)\d{2}\b/.test(text);
+    if (named.size === 1 && !excludesAnchor && !queryConditions(q).some((c) => excludesPartner(c, [...named][0]))) {
       problems.push("condition: require zero previous collaborations with the named Talent");
     }
   }
