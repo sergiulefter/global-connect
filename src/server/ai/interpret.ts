@@ -3,7 +3,7 @@ import { exactCount } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
 import { isDeepStrictEqual } from "node:util";
 import { gendered, genderSupported } from "./interpretGender";
-import { filmCriteria } from "./interpretFilm";
+import { filmCriteria, filmFactScope } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { splitPreference } from "./interpretPreference";
@@ -284,7 +284,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const styles = ["platforms", "energyLevels", "communicationStyles"];
     if (current && fixedIdea(current) && mode === "refine" && !projectFacts && !excludeGenreIds.length && !reported.length &&
         Object.keys(fields).every((key) => styles.includes(key))) return refused("idea_request");
-    if (projectFacts) fields = factFields(fields, projectFacts, data);
+    if (projectFacts) {
+      fields = factFields(fields, projectFacts, data);
+      filmFactScope(text, fields, mode === "refine" ? current : undefined);
+    }
     const previous = mode === "refine" && !projectFacts ? current : undefined;
 
     // A model guess must never introduce a personal attribute filter. The model

@@ -128,3 +128,37 @@ it("normalizes dated relationship questions after combining the two date sources
   expect(reply.query.projectFacts).toEqual({ ...pair, ...window, kind: "projects" });
   expect(model.sent).toHaveLength(1);
 });
+
+it.each(["În ce filme a jucat Micutzu?", "In ce filme a aparut Micutzu?", "Which films did Micutzu act in?",
+  "Which movies has Micutzu appeared in?"])("keeps directors out of the cast for %s", async text => {
+  const result = await ask(text, { talentId: "tal_micutzu", kind: "films" });
+  expect(result.query.projectFacts?.castOnly).toBe(true);
+  expect(result.credits).toHaveLength(4);
+  expect(result.credits.map(c => c.projectId)).not.toContain("prj_teambuilding_2022");
+  expect(result.credits.map(c => c.projectId)).toContain("prj_5gang_un_altfel_de_craciun");
+  expect(result.credits.every(c => c.participants.every(p => ["lead", "featured", "guest"].includes(p.role)))).toBe(true);
+});
+
+it("retains casting across date edits and clears it on a request for any role", async () => {
+  const facts = { talentId: "tal_micutzu", kind: "films" };
+  const cast = await ask("În ce filme a jucat Micutzu?", { ...facts, kind: "projects" });
+  expect(cast.query.projectFacts).toEqual({ ...facts, castOnly: true });
+  const window = { from: "2020-01-01" };
+  const recent = await ask("Only since 2020", { ...facts, ...window }, cast.query);
+  expect(recent.query.projectFacts).toEqual({ ...facts, ...window, castOnly: true });
+  const all = await ask("În orice rol", { ...facts, ...window, castOnly: true }, recent.query);
+  expect(recent.credits).toHaveLength(3);
+  expect(all.query.projectFacts).toEqual({ ...facts, ...window });
+  expect(all.credits).toHaveLength(4);
+  expect(all.credits.map(c => c.projectId)).not.toContain("prj_5gang_un_altfel_de_craciun");
+  expect(all.credits.find(c => c.projectId === "prj_teambuilding_2022")?.participants[0].role).toBe("director");
+});
+
+it("keeps shared film lists cast-only for both participants", async () => {
+  const result = await ask("În ce filme au jucat Selly și Micutzu?", {
+    talentId: "tal_selly", withTalentId: "tal_micutzu", kind: "films",
+  });
+  expect(result.query.projectFacts).toEqual({ talentId: "tal_selly", withTalentId: "tal_micutzu", kind: "films", castOnly: true });
+  expect(result.credits.map(c => c.projectId)).toContain("prj_5gang_un_altfel_de_craciun");
+  expect(result.credits.every(c => c.participants.every(p => ["lead", "featured", "guest"].includes(p.role)))).toBe(true);
+});
