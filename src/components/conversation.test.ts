@@ -46,14 +46,44 @@ describe("Conversation", () => {
     expect(followUp("Schimbă al doilea", groups, duo, meta)).toMatchObject({ kind: "replace", id: "a" });
     expect(snapshot(groups).order.find(([id]) => id === duo.id)).toEqual([duo.id, "b", "a"]);
   });
+  it.each([
+    "Schimbă al doilea nume și păstrează restul.",
+    "Schimba-l pe al doilea si pastreaza restul",
+    "Înlocuiește doar a doua persoană, dar păstreaz-o pe prima.",
+    "Replace the second name and keep the rest.",
+    "Swap only the second member but keep the first.",
+    "Change the second guest, keep everyone else.",
+  ])("changes only the second displayed member for %s", text => {
+    expect(followUp(text, groups, null, meta)?.kind).toBe("clarify");
+    const cmd = followUp(text, groups, duo, meta);
+    if (cmd?.kind !== "replace") throw Error("Missing replacement");
+    expect(cmd.id).toBe("a");
+    const next = run(replaceMember(groups, cmd.card, cmd.id, cmd)!);
+    expect(next.opportunities.map(o => o.id)).toEqual(["b+d"]);
+  });
+  it.each([
+    "Schimbă al doilea nume și păstrează al doilea",
+    "Replace the second and keep the third",
+    "Change the second name and keep the rest except the first",
+    "Înlocuiește al doilea nume și evită campaniile scumpe",
+    "Replace only the second with someone from a podcast",
+    "Replace the second result and keep the rest",
+  ])("asks for clarification instead of dropping a constraint in %s", text => {
+    expect(followUp(text, groups, duo, meta)?.kind).toBe("clarify");
+  });
   it("resolves the selected result and its member separately in one message", () => {
     const card = groups.opportunities[1];
-    for (const question of ["I like option 2, but replace the first member", "Îmi place varianta a doua, dar schimbă prima persoană"]) {
+    for (const question of ["I like option 2, but replace the first member",
+      "Option 2, change the first name and keep the rest", "Îmi place varianta a doua, dar schimbă prima persoană"]) {
       expect(followUp(question, groups, null, meta)).toMatchObject({ kind: "replace", card, id: card.assignments![0].talentId });
     }
     expect(followUp("Schimbă bugetul la 2000", groups, duo, meta)).toBeNull();
     expect(followUp("Keep the filters but only show hosts", groups, duo, meta)).toBeNull();
     expect(followUp("Vreau 2", groups, duo, meta)).toBeNull();
+  });
+  it("does not mistake an individual result for a selected group", () => {
+    const people = run({ resultType: "people" });
+    expect(followUp("Schimbă-l pe al doilea și păstrează restul", people, people.opportunities[0], meta)?.kind).toBe("clarify");
   });
   it("notices data, member and card order changes on resume", () => {
     const saved = snapshot(groups);
@@ -94,6 +124,8 @@ describe("Conversation", () => {
     const answer = run({ resultType, anchorType: "talent", anchorId: "a", groupSize: 3,
       groupConditions: [{ condition: { field: "skillIds", value: "improv" }, operator: "exactly", count: 2 }] });
     const trio = answer.opportunities.find((o) => o.id === "a+b+c")!;
+    const cmd = followUp("Schimbă al doilea nume și păstrează restul", answer, trio, meta);
+    expect(cmd).toMatchObject({ kind: "replace", id: "b", excludeShown: false });
     expect(replaceMember(answer, trio, "a")).toBeNull();
     expect(run(replaceMember(answer, trio, "b")!).opportunities.map((o) => o.id)).toEqual(["a+c+d"]);
   });
@@ -109,13 +141,17 @@ describe("Conversation", () => {
       expect(replaceMember(result, result.opportunities[0], "b")).toBeNull();
     }
   });
-  it("replaces only the second Poligraf guest, keeping improvisation and excluding stand-up for that slot", () => {
+  it.each([
+    "Păstrează primul invitat, înlocuiește al doilea și fără stand-up comedy",
+    "Păstrează primul invitat, schimbă doar al doilea și evită comedia de stand-up.",
+    "Keep the first guest, replace only the second and avoid stand-up comedy.",
+  ])("keeps improvisation and excludes stand-up only for the new guest for %s", text => {
     const catalogue = loadDataset("data/seed");
     const labels = buildMeta({ data: catalogue, dataVersion: 8, pendingProposalCount: 0 });
     const answer = run({ anchorType: "project", anchorId: "prj_testul_poligraf", resultType: "groups",
       roles: ["guest"], skillIds: ["skl_improvisation"], simultaneous: true }, catalogue);
     const pair = answer.opportunities.find((o) => o.id === "tal_anca_dinicu+tal_catalin_bordea")!;
-    const cmd = followUp("Păstrează primul invitat, înlocuiește al doilea și fără stand-up comedy", answer, pair, labels);
+    const cmd = followUp(text, answer, pair, labels);
     if (cmd?.kind !== "replace") throw new Error("Missing replacement");
     const next = replaceMember(answer, pair, cmd.id, cmd)!;
     expect(next.skillIds).toEqual(answer.query.skillIds);
