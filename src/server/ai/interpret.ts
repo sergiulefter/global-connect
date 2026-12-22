@@ -1,3 +1,4 @@
+import { projectAbsence } from "./interpretAbsence";
 import { isDeepStrictEqual } from "node:util";
 import { gendered, genderSupported } from "./interpretGender";
 import { filmCriteria } from "./interpretFilm";
@@ -307,6 +308,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       programmeRoster(text, fields, data);
       episodeGuestRole(text, fields);
     }
+    projectAbsence(text, fields, data, !!previous);
     filmCriteria(text, fields, data);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
