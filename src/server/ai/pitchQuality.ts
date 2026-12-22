@@ -52,6 +52,10 @@ export function popularityProblems(pitch: Pitch) {
 export function languageProblems(pitch: Pitch, language: Language) {
   const problems: string[] = [];
   const text = plain(pitch.text);
+  const label = /(?:direct credits between these participants|platforms the idea may name|language to write in|selected projects|what speaks for the proposal|planned project type)\s*:/i;
+  if (label.test(pitch.title) || label.test(pitch.text)) {
+    problems.push("Remove copied brief labels and metadata. Write only the title and episode itself.");
+  }
   if (/\b(the|and|with|for|from|din|prin|pentru|intr-un|un|o|si|pe|de|la|in|cu) +\1\b/.test(text)) {
     problems.push("remove the duplicated word and check sentence structure");
   }
@@ -72,6 +76,10 @@ export function languageProblems(pitch: Pitch, language: Language) {
     }
     return problems;
   }
+  if (/\b(?:printr|intr)-un (?:casti|casca)\b/.test(text)) {
+    problems.push("Scrie «în cască» sau «prin căști» și verifică acordul.");
+  }
+  if (/\bii da vina\b/.test(text)) problems.push("Scrie «dă vina pe» urmat de numele celui acuzat.");
   // Limit agreement checks to unambiguous common nouns. A final vowel
   // alone cannot establish gender, especially for stage names.
   const feminine = /\bun (inregistrare|melodie|piesa|fotografie|scrisoare|poveste|scena|masa|camera|voce|intrebare|replica|imagine|provocare|idee|harta|cutie|usa)\b/;
@@ -85,7 +93,7 @@ export function languageProblems(pitch: Pitch, language: Language) {
     }
   }
   if ([pitch.title, pitch.text].some((s) =>
-    /\b(?:rasoace|acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
+    /\b(?:serioz(?:ios)?|rasoace|acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
     problems.push("Verifică ortografia și acordurile. Scrie în română firească, folosind forme precum «studioul», «reinterpretează» și «pe scenă».");
   }
   return problems;

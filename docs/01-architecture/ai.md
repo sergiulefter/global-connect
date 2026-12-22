@@ -374,6 +374,34 @@ Audience Segments and Platforms in common, and for `connection` the
 Connection Path with the names of its Talents and the titles of its
 Projects. No bio, Reach, Fee or Budget is given.
 
+For a **new video series with a fixed pair or trio**, use a shorter
+creative brief. Keep the date, language, format, goal, permitted Platforms,
+stage names, skills, persona and who has worked directly with whom. Use
+recorded gender only for grammatical agreement. Omit
+historical titles, ranking explanations, audience labels and the format
+catalogue from this brief. Leave the full evidence on the card. Direct
+work is no evidence of friendship or of what happens off camera.
+
+Build one filmable episode around a decision, a reaction and a concrete
+payoff. A contrast can be the reason to put these Talents together. Two
+members may share an activity while a third changes how they play it.
+A musician can bluff, coach or investigate. Avoid casting someone just to
+supply background music, copying the setting of an old credit, or promising
+an unspecified twist. Preserve explicit team requirements. A request for
+another idea changes the interaction itself. A tone, duration or Platform
+edit alone keeps the premise and the participants' parts. Vary the
+starting point with the cast and date while preserving answer caching.
+Retry recognizable copies of the previous game on another idea, and
+reject internal brief labels in the output.
+
+The app still asks for one Pitch. Compare alternative generation strategies
+offline on warm local models before introducing additional calls. After
+the Mac checks, run `npm run test:pitch -- --live --report=/private/path.jsonl`
+with a new path outside the repository. Omit `--live` for a check of the
+casts and formats without model calls. Compare the same lineups between
+revisions, including uncached repeats and edits. Read the actual drafts
+for variety, natural language, filmability and a payoff worth watching.
+
 The Platforms the idea may name are the first of these that is not empty:
 the Platforms of the Query that a member is on; the Platforms in common of
 the `platform` Reason; the Platforms of the members; the Platforms of a
