@@ -1,3 +1,4 @@
+import { fixedVideo, videoBrief } from "./pitchVideo";
 import { unavailableSeries } from "./pitchSeries";
 import { evidenceFor } from "../../engine/conditions";
 import { indexData } from "../../engine/indexData";
@@ -26,6 +27,7 @@ const FORMAT_DESCRIPTION = 70;
 const FORMAT_PEOPLE = 6;
 
 export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blocked = unavailableSeries(body, data, today)): string {
+  if (fixedVideo(body)) return videoBrief(body, data, today);
   const { opportunity, query, language } = body;
   // For a partner search the credit that qualified this card can be older
   // than the pair's latest appearance. Reuse the Engine's exact role and date checks.
@@ -202,7 +204,6 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       "The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.",
       ...(language === "ro" ? ["Scrie și titlul și textul în română, în propoziții scurte și naturale. Evită jargonul și anglicismele. Arată ce face concret fiecare, fără să explici de ce a fost ales. Verifică acordurile gramaticale."] : []),
       ...(query.nonMusic ? ["The concept must be entirely outside music. No songs, singing, concerts or musical challenges. Choose a non-musical story or activity. Name a specific object, location and final discovery. Show how each participant uses the object and what changes because of it."] : []),
-      ...(opportunity.ideaType === "video_series" ? ["Show the recurring premise through a specific example. Name the exact challenge or prop. What unexpected thing happens at the end of that episode?"] : []),
     ] : []),
     ...songDirection(body),
     ...(opportunity.pairEvidence ? [

@@ -1,3 +1,4 @@
+import { fixedVideo, videoRevisionProblem } from "./pitchVideo";
 import { proposesReturn, unavailableSeries } from "./pitchSeries";
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
@@ -145,7 +146,11 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   const blocked = unavailableSeries(input, store.data, today);
   const facts = pitchFacts(input, store.data, today, blocked);
   const { talents, projects, brands } = store.data;
-  const names = [...talents.map((t) => t.name), ...projects.map((p) => p.title), ...brands.map((b) => b.name)];
+  // A sentence may start with a lowercase stage name without its alias.
+  const names = [
+    ...talents.map(t => t.name), ...opportunity.members.map(m => m.name.split(" (")[0]),
+    ...projects.map(p => p.title), ...brands.map(b => b.name),
+  ];
 
   const initial = input.query.ideaConstraints;
   const revision = input.revise;
@@ -159,10 +164,12 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     ? "\nStart the text with the duration in digits of the WHOLE piece, never just a verse, scene or action." : "";
   const continuity = fixed && constraints?.some((c) => c.kind === "feature" && c.name === "oneTake" && !c.exclude)
     ? "\nKeep the action physically possible in one place in real time. Follow the artists along a continuous path. No instant relocations, doubles, cuts or special effects." : "";
-  const another = revision && asksForAnother(revision.request)
-    ? anotherDirection(input, revision.idea) : "";
+  const another = revision && asksForAnother(revision.request);
+  const change = another ? fixedVideo(input)
+    ? "\nChange the interaction and title completely. Leave the old game behind. Keep all explicit requirements."
+    : anotherDirection(input, revision.idea) : "";
   const message = revision
-    ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}\n\n# What the team asks\n${revision.request}${duration}${continuity}${another}`
+    ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}\n\n# What the team asks\n${revision.request}${duration}${continuity}${change}`
     : base + instructions + duration + continuity;
   const format = opportunity.ideaType ?? (input.query.projectType === "song" ? "song" : undefined);
   const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, format).superRefine((draft, ctx) => {
@@ -170,8 +177,12 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
     if (proposesReturn(draft, blocked)) {
       problems.push("A guest has already been on that series and cannot return. Invent a new format with a different name.");
     }
-    if (another && revision && repeatsIdea(draft, revision.idea)) {
+    if (another && repeatsIdea(draft, revision.idea)) {
       problems.push("Change both the title and the idea. Invent a different action and payoff for these participants.");
+    }
+    if (revision && fixedVideo(input)) {
+      const problem = videoRevisionProblem(draft, revision);
+      if (problem) problems.push(problem);
     }
     if (fixed) {
       problems.push(...fixedCastProblems(draft, opportunity.members, input.query.nonMusic));
