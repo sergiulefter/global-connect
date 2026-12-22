@@ -1,3 +1,4 @@
+import { projectParticipation } from "./interpretCapacity";
 import { featuredCredit } from "./interpretFeatured";
 import { exactCount } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
@@ -24,7 +25,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, projectParticipation, pausedQuery, refusal } from "./interpretScope";
+import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
