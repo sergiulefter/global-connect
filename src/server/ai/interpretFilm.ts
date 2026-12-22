@@ -80,3 +80,23 @@ export function filmProblem(text: string, query: Query) {
     return "history: preserve the requested film appearance or absence using film cast roles (lead, featured, guest)";
   }
 }
+
+// A list of films for a named Talent uses projectFacts, not the history
+// condition used to find people. Keep the scope on date-only refinements.
+export function filmFactScope(text: string, fields: QueryInput, previous?: Query) {
+  const request = fields.projectFacts;
+  if (!request) return;
+  const namedFormat = /\b(?:films?|filme(?:le)?|movies?|pelicule)\b/.test(text);
+  const anyRole = /\b(?:any role|all roles|any capacity|orice rol|toate rolurile|indiferent de rol)\b/.test(text);
+  const work = /\b(?:work(?:ed)? on|a lucrat|au lucrat)\b/.test(text);
+  const acting = /\b(?:jucat|joaca|aparut|apare|apar|distributi[ae]|ca actor\w*|act(?:ed|s)? in|appear(?:ed|s)? in|star(?:red|s)? in|as (?:an )?act(?:or|ress)|cast)\b/.test(text);
+  const prior = previous?.projectFacts;
+  const same = prior?.kind === "films" && prior.talentId === request.talentId && prior.withTalentId === request.withTalentId;
+  const dateEdit = same && !namedFormat && !/\b(?:projects?|proiecte\w*)\b/.test(text) && (request.from || request.to);
+  if (request.kind === "projects" && ((namedFormat && (acting || anyRole || work)) || dateEdit)) {
+    request.kind = "films";
+  }
+  if (request.kind !== "films") return;
+  if (anyRole || (work && !acting)) delete request.castOnly;
+  else if (acting || (same && prior.castOnly)) request.castOnly = true;
+}
