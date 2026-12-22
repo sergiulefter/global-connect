@@ -1,3 +1,4 @@
+import { countProblems } from "./interpretCounts";
 import { filmProblem } from "./interpretFilm";
 import { hasAskedNumber, numberedEpisode } from "./interpretEpisodes";
 import { isCompilation } from "../../shared/appearance";
@@ -60,8 +61,6 @@ function excludesPartner(c: Condition, id: string, negated = false): boolean {
   return negated ? (min ?? 1) === 1 && max === undefined : max === 0;
 }
 
-const counts: Record<string, number> = { un: 1, o: 1, one: 1, doi: 2, doua: 2, two: 2, trei: 3, three: 3, patru: 4, four: 4, cinci: 5, five: 5 };
-
 /** Check explicit historical bounds independently from the generated JSON.
  * A request for three options or a future casting date is not a credit count. */
 export function constraintProblems(question: string, q: Query, data: ActiveData, previous?: Query) {
@@ -98,17 +97,7 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
       problems.push("condition: require zero previous collaborations with the named Talent");
     }
   }
-  const bounds = text.matchAll(/\b(cel putin|minimum|at least|cel mult|maximum|at most|exact|exactly) (\w+) (?:de )?(?:credite?|credits?|aparitii|appearances|participari|colaborari|collaborations|episoade|episodes|filme?|films|movies?)\b/g);
-  for (const bound of bounds) {
-    const n = counts[bound[2]] ?? Number(bound[2]);
-    const exact = bound[1].startsWith("exact");
-    const upper = /^(cel mult|maximum|at most)$/.test(bound[1]);
-    const relevant = / (?:filme?|films|movies?)$/.test(bound[0]) ? histories.filter((h) => h.types?.includes("film")) : histories;
-    if (Number.isSafeInteger(n) && !relevant.some((h) => exact ? h.min === n && h.max === n :
-      upper ? h.max === n && !h.min : (h.min ?? 1) === n && h.max === undefined)) {
-      problems.push(`history: preserve the requested project count "${bound[0]}" with the correct min and max`);
-    }
-  }
+  if (!q.projectFacts && (q.intent === "facts" || histories.length)) problems.push(...countProblems(text, histories, data));
   const years = [...text.matchAll(/\b(dupa|after|inainte de|before) ((?:19|20)\d\d)\b/g)];
   if (q.intent === "facts" && years.length === 1) {
     const [, op, year] = years[0];

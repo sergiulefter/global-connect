@@ -1,3 +1,4 @@
+import { exactCount } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
 import { isDeepStrictEqual } from "node:util";
 import { gendered, genderSupported } from "./interpretGender";
@@ -310,6 +311,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     projectAbsence(text, fields, data, !!previous);
     filmCriteria(text, fields, data);
+    exactCount(text, fields, data);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
