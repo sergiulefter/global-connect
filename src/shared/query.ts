@@ -32,10 +32,19 @@ export type Collaboration = z.infer<typeof collaborationSchema>;
 
 export const pairKindSchema = z.enum(["performance", "production", "direction", "podcast", "entertainment"]);
 export type PairKind = z.infer<typeof pairKindSchema>;
+export const pairPeriodSchema = z.strictObject({
+  from: dateSchema.optional(),
+  to: dateSchema.optional(),
+  only: z.literal(true).optional(),
+}).refine(({ from, to }) => !!(from || to) && (!from || !to || from <= to), "choose a valid collaboration period");
+export type PairPeriod = z.infer<typeof pairPeriodSchema>;
+
 const pairHistorySchema = z.array(z.strictObject({
   kind: pairKindSchema,
   mode: collaborationSchema.exclude(["any"]),
-})).min(1).max(pairKindSchema.options.length).refine(
+  period: pairPeriodSchema.optional(),
+}).refine((rule) => !rule.period?.only || rule.mode === "worked_before",
+  "only applies to required credits")).min(1).max(pairKindSchema.options.length).refine(
   (rules) => new Set(rules.map((rule) => rule.kind)).size === rules.length,
   "select one mode per collaboration kind",
 );

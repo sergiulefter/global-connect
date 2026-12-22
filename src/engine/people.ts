@@ -55,7 +55,7 @@ export function peopleOpportunities(
 
     const rules = query.pairHistory;
     const pairs = rules && target.team.map((id) => ({
-      ids: [candidateId, id] as const, history: pairCredits(candidateId, id, rules, index),
+      ids: [candidateId, id] as const, ...pairCredits(candidateId, id, rules, index),
     }));
     if (rules && pairs && !acceptsPairs(pairs, rules)) continue;
     const placement = checkOpenings?.([candidateId], []);

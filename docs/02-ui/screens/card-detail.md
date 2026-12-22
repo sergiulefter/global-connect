@@ -112,6 +112,11 @@ Division colour of its first member.
   waits for a request still in progress. If the initial Pitch failed,
   reopening requests it again. Showing the error alone triggers no retry.
 
+Show the requested period beside each dated collaboration rule, including
+exclusions. Indicate when shared work outside the period was excluded.
+Show both dates for a multi-day Project and distinguish a series credit
+from an appearance in a specific episode.
+
 ## Done means
 
 1. Demo step 2 shows blocks 1 to 9 for the B card.

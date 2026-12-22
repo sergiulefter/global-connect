@@ -79,7 +79,7 @@ it("refines trios without losing existing requirements or leaking them to a new 
 });
 
 it("pauses ambiguous criteria and rejects invented gender filters", async () => {
-  for (const text of ["Vreau doi artiști care au cântat împreună dar doar în 2025",
+  for (const text of ["Vreau doi artiști care au cântat împreună dar doar în câțiva ani din 2025 încoace",
     "Recomandă-mi o artistă cu care Necunoscut nu a lansat nicio piesă"]) {
     const reply = await interpret(text, data, today, fakeModel().callModel);
     expect(reply.query.unverified).toEqual([text]);
@@ -148,7 +148,7 @@ it.each([
 it("pauses when a first song has an unresolved participant or a qualifier that would be lost", async () => {
   for (const text of ["Cu ce artistă ar putea Unknown să scoată prima lor piesă împreună?",
     "Cu ce artistă ar putea Smiley să scoată prima lor piesă împreună în 2028?",
-    "Vreau un duo care a cântat împreună dar nu a fost împreună la podcast în 2025"]) {
+    "Vreau un duo care a cântat împreună dar nu a fost împreună la podcast în unele luni din 2025"]) {
     const reply = await interpret(text, data, today, fakeModel().callModel);
     expect(reply.query.unverified).toEqual([text]);
   }

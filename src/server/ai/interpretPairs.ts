@@ -1,13 +1,13 @@
+import { groupRules, pairRefinement, unresolvedPairPeriod } from "./interpretPairPeriods";
+import { refusal } from "./interpretScope";
 import { namedTalents } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import type { InterpretResult } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
-import { fillQueryDefaults, querySchema, supportsPairHistory, type PairHistory, type Query, type QueryInput } from "../../shared/query";
+import { fillQueryDefaults, querySchema, supportsPairHistory, type Query, type QueryInput } from "../../shared/query";
 import { words } from "./interpretSeries";
 
 const newPerformance = { kind: "performance", mode: "never_worked" } as const;
-const performed = { kind: "performance", mode: "worked_before" } as const;
-const noPodcast = { kind: "podcast", mode: "never_worked" } as const;
 const entertainment = { kind: "entertainment", mode: "worked_before" } as const;
 
 function answer(fields: QueryInput): InterpretResult {
@@ -17,7 +17,7 @@ function answer(fields: QueryInput): InterpretResult {
 function casting(text: string): QueryInput {
   const gender = /\b(?:artista|artiste|cantareata|cantarete|female|femei)\b/.test(text) ? "female"
     : /\b(?:male|barbat|barbati)\b/.test(text) ? "male" : undefined;
-  const people = /\b(?:persoane|people|femei|barbati)\b/.test(text);
+  const people = /\b(?:persoane|oameni|people|femei|barbati)\b/.test(text);
   return { ...(people ? {} : { talentTypes: ["singer"] }), ...(gender && { condition: { field: "gender", value: gender } }) };
 }
 
@@ -51,34 +51,21 @@ function musicHistory(withTalentId: string, role: "producer" | "director" | "per
   return { history };
 }
 
-function refinement(text: string): PairHistory | undefined {
-  if (/^(?:fara (?:un )?podcast(?: impreuna)?|(?:no|without) (?:a )?(?:shared )?podcasts?(?: together)?)$/.test(text)) return [noPodcast];
-  if (/^(?:doar cei care au cantat impreuna|only those who (?:have sung|sang) together)$/.test(text)) return [performed];
-  if (/^(?:fara piese impreuna|no songs together|without shared songs)$/.test(text)) return [newPerformance];
-}
-
-// Consume a complete clause, including negation. A partially understood
-// exclusion must never turn into "no previous work of any kind".
-const sharedPerformance = /^(?:care au? (?:mai )?cantat (?:deja )?impreuna|(?:who|that) (?:(?:have|has) )?(?:sung|sang|performed) together)\b/;
-const noPodcastRo = /^(?:dar|si) (?:nu au?|n au?) (?:facut|avut|fost|aparut|participat) (?:niciodata )?(?:impreuna )?(?:(?:la|in|pe) )?(?:un |niciun |acelasi |vreun )?podcast(?: impreuna)?$/;
-const noPodcastEn = /^(?:but|and) (?:(?:have|has) )?never (?:did|done|made|recorded|appeared on|been on|appeared together on|been together on) (?:(?:a|the same) )?podcast(?: together)?$/;
-
-function groupRules(text: string): PairHistory | undefined {
-  const singing = sharedPerformance.exec(text);
-  if (!singing) return;
-  const rest = text.slice(singing[0].length).trim();
-  if (!rest) return [performed];
-  if (noPodcastRo.test(rest) || noPodcastEn.test(rest) ||
-      refinement(rest)?.[0].kind === "podcast") return [performed, noPodcast];
-}
-
 /** Only a complete reading answers here. The model reads everything else. */
-export function pairQuestion(question: string, data: ActiveData, current?: Query): InterpretResult | undefined {
+export function pairQuestion(question: string, data: ActiveData, today: string, current?: Query): InterpretResult | undefined {
   const text = words(question);
   const named = (name: string) => {
     const rows = namedTalents(name, data);
     return rows.length === 1 ? rows[0].id : undefined;
   };
+  // The model cannot see pairHistory. A roster-only refinement must keep
+  // both the existing pair rules and their independent time windows.
+  if (current?.pairHistory && /^(?:(?:only|just) internal(?: (?:people|artists|singers|talents))?|(?:doar|numai) (?:(?:cei|artisti|interpreti) din (?:grup|casa)|interni)|fara externi)$/.test(text)) {
+    const singers = /\b(?:artisti|interpreti|artists|singers)\b/.test(text);
+    if (!singers || !current.talentTypes.length || current.talentTypes.includes("singer")) {
+      return answer({ ...current, includeExternal: false, ...(singers && { talentTypes: ["singer"] }) });
+    }
+  }
   const only = /^(?:doar|numai|only|just) (artiste|cantarete|femei|barbati|(?:female|male) (?:singers|artists))$/.exec(text);
   if (only && current) {
     if (current.projectFacts) return;
@@ -91,11 +78,11 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     const parsed = querySchema.safeParse({ ...current, talentTypes: talentTypes ?? current.talentTypes, condition: next });
     return parsed.success ? answer(parsed.data) : undefined;
   }
-  const change = refinement(text);
+  const change = current && supportsPairHistory(current) && pairRefinement(text, current, today);
+  if (change === "unsupported") return refusal(question, "pair_period");
   if (change && current) {
-    if (!supportsPairHistory(current)) return;
-    const keep = current.pairHistory?.filter((r) => r.kind !== change[0].kind) ?? [];
-    return answer({ ...current, pairHistory: [...keep, ...change] });
+    const keep = current.pairHistory?.filter((r) => r.kind !== change.kind) ?? [];
+    return answer({ ...current, pairHistory: [...keep, change] });
   }
 
   const crew = /^(cine a produs (?:muzica|piese) pentru|who (?:has )?produced (?:music|songs) for|cine a regizat videoclipuri pentru|who directed music videos for) (.+?)(?: (fara sa cante (?:alaturi de|cu) (?:ea|el)|without (?:ever )?singing (?:alongside|with) (?:her|him|them)))?$/.exec(text);
@@ -138,9 +125,9 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
   const team = /^(?:(?:un|a) )?(duo|trio) (.+)$/.exec(brief);
   if (team) {
     const groupSize = team[1] === "trio" ? 3 : 2;
-    const pairHistory = groupRules(team[2]);
+    const pairHistory = groupRules(team[2], today);
+    if (pairHistory === "unsupported") return refusal(question, "pair_period");
     if (pairHistory) return answer({ resultType: "groups", groupSize, pairHistory });
-    if (sharedPerformance.test(team[2])) return;
     // Only take a bare casting request. Two fixed names or a format
     // description still need the creative brief and placement logic.
     const withName = /^(?:cu|with) (.+)$/.exec(team[2]);
@@ -148,15 +135,17 @@ export function pairQuestion(question: string, data: ActiveData, current?: Query
     if (anchorId) return answer({ resultType: "groups", groupSize, anchorId, anchorType: "talent" });
   }
 
-  const group = /^(doi|doua|trei|two|three|2|3) ((?:(?:female|male) )?(?:artisti|artiste|cantareti|cantarete|artists|singers|persoane|people))(?: (.+))?$/.exec(brief);
+  const group = /^(doi|doua|trei|two|three|2|3) ((?:(?:female|male) )?(?:artisti|artiste|cantareti|cantarete|interpreti|artists|singers|persoane|oameni|people))(?: (.+))?$/.exec(brief);
   if (group) {
-    const rules = group[3] ? groupRules(group[3]) : undefined;
+    const rules = group[3] ? groupRules(group[3], today) : undefined;
+    if (rules === "unsupported") return refusal(question, "pair_period");
     if (rules || (!group[3] && casting(group[2]).condition)) return answer({
       ...casting(group[2]),
       groupSize: /^(?:trei|three|3)$/.test(group[1]) ? 3 : 2, pairHistory: rules,
     });
-    if (group[3] && sharedPerformance.test(group[3])) return;
   }
+
+  if (unresolvedPairPeriod(text, current)) return refusal(question, "pair_period");
 
   const fresh = /^(?:o (?:colaborare muzicala noua|noua colaborare muzicala)|a new (?:music|musical) collaboration)\b/.exec(brief);
   if (fresh) {

@@ -76,7 +76,7 @@ function compareMembers(first: PairMember, second: PairMember, query: Query, ind
   const internal = Number(!first.talent.isExternal) + Number(!second.talent.isExternal);
   return {
     ids: [a, b],
-    ...(query.pairHistory && { history: pairCredits(a, b, query.pairHistory, index) }),
+    ...(query.pairHistory && pairCredits(a, b, query.pairHistory, index)),
     audience: first.segments.size && second.segments.size
       ? audienceValue(query.goal, jaccard(first.segments, second.segments)) : null,
     connection: query.connectionPreference === "auto" && query.resultType === "groups" &&

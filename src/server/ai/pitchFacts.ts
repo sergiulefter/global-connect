@@ -173,12 +173,19 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
     ...(opportunity.pairEvidence ? [
       "Start the proposal in the present. The following credits establish roles only. Never invent an old demo, unused verse, unfinished song or prior private session. Use full stage names. No claims of hits or success.",
     ] : []),
-    ...(opportunity.pairEvidence ?? []).flatMap(({ kind, credits }) => credits.length
-      ? credits.map(({ projectId, participants }) => {
-        const roles = participants.map(({ talentId, role }) => w.talent(talentId).name + " (" + w.word("role", role) + ")");
-        return `Shared ${kind} credit: "${w.record(data.projects, "Project", projectId).title}" — ${roles.join(", ")}`;
-      })
-      : [`No shared ${kind} credit in the catalogue. Never claim a first-ever collaboration.`]),
+    ...(opportunity.pairEvidence ?? []).flatMap(({ kind, credits, period }) => {
+      const window = period ? [
+        period.from && "from " + period.from, period.to && "through " + period.to,
+      ].filter(Boolean).join(" ") : "";
+      return credits.length
+        ? credits.map(({ projectId, participants, startDate, throughDate, type }) => {
+          const dates = throughDate ? startDate + " through " + throughDate : startDate;
+          const scope = type === "video_series" ? ", series credit only, no specific episode established" : "";
+          const roles = participants.map(({ talentId, role }) => w.talent(talentId).name + " (" + w.word("role", role) + ")");
+          return `Shared ${kind} credit: "${w.record(data.projects, "Project", projectId).title}" — ${roles.join(", ")}${period ? " (" + dates + scope + ")" : ""}`;
+        })
+        : [`No shared ${kind} credit in the catalogue${window ? " " + window : ""}. Never claim a first-ever collaboration.`];
+    }),
     ...(query.projectType === "song" || query.projectType === "music_video" ? [
       query.projectType === "song"
         ? "Pitch the song itself. Start with a specific object or phrase in the lyrics. Give each performer a different line or sound and show how the chorus transforms it. Name the allowed platform only as the release destination. Do not describe a video, shoot, camera, clip or episode."

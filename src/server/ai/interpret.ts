@@ -229,8 +229,20 @@ export function currentSearchFields(query: Query): Partial<Query> {
 }
 
 /** The user message: the question alone, or after the current search it follows. */
-export function interpretUserMessage(question: string, current?: Query): string {
-  return current === undefined ? question : `Current search: ${JSON.stringify(currentSearchFields(current))}\nQuestion: ${question}`;
+export function interpretUserMessage(question: string, current?: Query, forModel = false): string {
+  if (!current) return question;
+  const fields = currentSearchFields(current);
+  if (forModel) {
+    delete fields.connectionPreference;
+    if (fields.pairHistory) {
+      // Removing server-only filters can otherwise leave an empty search.
+      delete fields.pairHistory;
+      fields.intent = current.intent;
+      fields.resultType = current.resultType;
+      fields.groupSize = current.groupSize;
+    }
+  }
+  return `Current search: ${JSON.stringify(fields)}\nQuestion: ${question}`;
 }
 
 /**
@@ -414,7 +426,7 @@ async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretResult> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
-  const pair = pairQuestion(question, data, current);
+  const pair = pairQuestion(question, data, today, current);
   if (pair) return pair;
   const read = await call({
     job: "interpret",
@@ -422,7 +434,7 @@ async function interpretCasting(
     sameRequest: sameRequest(question, data),
     // Keep the preference in the cache key and in refinements. The model
     // sees only the fields it can write.
-    user: interpretUserMessage(question, current && { ...current, pairHistory: undefined, connectionPreference: "auto" }),
+    user: interpretUserMessage(question, current, true),
     schema: interpretedSchema(data, question, current, today),
   }).catch((error: unknown) => {
     // Two answers that cannot be used mean the question was not understood.
