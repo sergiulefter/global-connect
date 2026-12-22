@@ -9,7 +9,7 @@ import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { splitPreference } from "./interpretPreference";
 import { episodeGuestRole } from "./interpretEpisodes";
-import { applyIdeaBrief } from "./interpretIdeas";
+import { applyIdeaBrief, ideaFormatEdit } from "./interpretIdeas";
 import { z } from "zod";
 import { leaves, type Condition } from "../../shared/condition";
 import type { ActiveData } from "../../shared/activeData";
@@ -20,7 +20,7 @@ import {
   type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields,
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
-import { campaignCreditsMissing, individualCasting, podcastHistory, programmeRoster, separateHistory, skillQuestion } from "./interpretConditions";
+import { campaignCreditsMissing, individualCasting, podcastHistory, programmeRoster, realityExperience, separateHistory, skillQuestion } from "./interpretConditions";
 import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
@@ -257,7 +257,12 @@ export function interpretUserMessage(question: string, current?: Query, forModel
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, today?: string) {
   const text = plain(question);
-  return z.preprocess((answer) => podcastHistory(answer, data), modelOutputSchema).transform((output, ctx): Interpreted => {
+  const prepare = (answer: unknown) => realityExperience(podcastHistory(answer, data), text);
+  return z.preprocess(prepare, modelOutputSchema).transform((output, ctx): Interpreted => {
+    if (output.outOfScope === "idea_request" && current?.resultType === "ideas") {
+      const projectType = ideaFormatEdit(text);
+      if (projectType && projectType !== current.projectType) output = { mode: "refine", projectType };
+    }
     const {
       outOfScope, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
     } = output;

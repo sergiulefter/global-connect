@@ -3,6 +3,22 @@ import { creativeDirectionOnly, mergeConstraints } from "../../shared/pitchConst
 import { fixedIdea, outsideMusic, type Query, type QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
+// Pitch revisions handle style, while a different format requires the
+// Engine to rebuild the idea. Only recover a whole, format-only edit.
+export function ideaFormatEdit(text: string): QueryInput["projectType"] {
+  const format = text.replace(/[.?!]+$/, "").trim()
+    .replace(/^(?:mai bine|mai degraba|in schimb|make it|instead|how about|switch to) /, "")
+    .replace(/^(?:un|o|a|an) /, "").replace(/ instead$/, "");
+  switch (format) {
+    case "videoclip": case "videoclip muzical": case "music video": return "music_video";
+    case "piesa": case "melodie": case "song": case "duet": return "song";
+    case "concert": case "live show": return "live_show";
+    case "emisiune": case "serie video": case "video series": return "video_series";
+    case "film": case "movie": return "film";
+    case "episod": case "episode": return "episode";
+  }
+}
+
 /** Interpret chooses the intent and identifies participants. Only explicit
  * creative requirements in the team's words can become Pitch constraints. */
 export function applyIdeaBrief(question: string, asked: QueryInput, fields: QueryInput, previous?: Query) {
