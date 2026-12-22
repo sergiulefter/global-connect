@@ -37,7 +37,10 @@ export function CreditList({ rows, names, t, full = false, all = false }: Copy &
           <li key={row.projectId + ":" + row.participants.map((p) => p.talentId).join("+")} data-flow={row.projectId} className="min-w-0 border-t border-line px-3 py-3">
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="min-w-0 text-base font-semibold wrap-anywhere">{full ? names.project(row.projectId) : text.name}</h3>
-              <time dateTime={row.startDate} className="tabular shrink-0 text-xs text-text-subtle">{formatDate(row.startDate, names.lang)}</time>
+              <span className="tabular shrink-0 text-right text-xs text-text-subtle">
+                <time dateTime={row.startDate}>{formatDate(row.startDate, names.lang)}</time>
+                {row.throughDate && <><br />– <time dateTime={row.throughDate}>{formatDate(row.throughDate, names.lang)}</time></>}
+              </span>
             </div>
             {!full && text.rest && <p className="line-clamp-2 text-xs text-text-muted" title={text.rest}>{text.rest}</p>}
             <p className="mt-1 text-xs text-text-subtle">{names.enumLabel("projectType", row.type)}</p>

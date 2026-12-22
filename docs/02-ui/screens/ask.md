@@ -286,6 +286,8 @@ switch in Filters and show when it is on above the list of credits.
 ### Role-specific collaborations
 
 Offer independent required and excluded collaboration kinds in ranked
-Filters. Show the selected rules as a removable chip. Card details show
+Filters. Let each active rule have its own start and end dates. For a
+required rule with dates, offer an option to exclude shared work of that
+kind outside the period. Show the selected rules as a removable chip. Card details show
 dates, Project titles, both credited Roles and available sources for the
 qualifying pairs. Describe a negative result as missing recorded history.

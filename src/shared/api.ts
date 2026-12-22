@@ -89,7 +89,7 @@ export const unknownNameWarningSchema = z.strictObject({
   params: z.strictObject({ name: z.string() }),
 });
 
-export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_episode", "missing_credits", "selection", "pair_history", "feasibility", "capacity", "price", "plan", "popularity", "chat", "campaign_brief", "idea_request"]);
+export const scopeReasonSchema = z.enum(["past_projects", "one_talent", "clarify", "missing_episode", "missing_credits", "selection", "pair_history", "pair_period", "feasibility", "capacity", "price", "plan", "popularity", "chat", "campaign_brief", "idea_request"]);
 export type ScopeReason = z.infer<typeof scopeReasonSchema>;
 
 /** Most excerpts of `notApplied` and most Queries of `nearest` in one answer. */

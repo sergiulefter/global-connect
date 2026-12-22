@@ -181,6 +181,12 @@ Each positive requirement needs at least one qualifying pair. Any qualifying
 pair vetoes a negative requirement, including in trios. A new musical pairing
 excludes shared lead or featured performances only. Other work can still score.
 
+Each pair rule may have an independent `period` with an inclusive ISO date
+`from`, `to` or both in chronological order. A positive rule can set
+`period.only` to true to exclude shared credits of that kind outside the
+period. Omitting the period checks all recorded history. These dates are
+independent of the availability period and individual history filters.
+
 A profile condition can use `gender` (female, male or non_binary), including
 in a position or a counted rule. Missing values are unknown even under NOT.
 The criterion is opt-in and has no effect on points.

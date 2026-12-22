@@ -13,7 +13,7 @@ import {
   trendSchema,
 } from "./enums";
 import { profileSchema } from "./condition";
-import { goalSchema, pairKindSchema } from "./query";
+import { goalSchema, pairKindSchema, pairPeriodSchema } from "./query";
 
 // What the Engine returns: docs/01-architecture/engine.md step 5 and the
 // `POST /api/opportunities` answer of docs/01-architecture/api.md.
@@ -148,7 +148,7 @@ export const evidenceUrl = z.url({ protocol: /^https$/ }).refine((value) => {
 });
 
 const projectCreditSchema = z.strictObject({
-  projectId: idSchema, type: projectTypeSchema, startDate: dateSchema,
+  projectId: idSchema, type: projectTypeSchema, startDate: dateSchema, throughDate: dateSchema.optional(),
   sources: z.array(evidenceUrl),
   participants: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).min(1).max(2),
   appearanceOnly: appearanceOnlySchema.optional(),
@@ -169,7 +169,7 @@ export const opportunitySchema = z.strictObject({
   fitsRoles: z.array(roleSchema),
   /** In Query order. A member can qualify for several rules. */
   positionTalentIds: z.array(idSchema).min(1).max(3).optional(),
-  pairEvidence: z.array(z.strictObject({ kind: pairKindSchema, credits: z.array(projectCreditSchema) })).optional(),
+  pairEvidence: z.array(z.strictObject({ kind: pairKindSchema, period: pairPeriodSchema.optional(), credits: z.array(projectCreditSchema) })).optional(),
   groupEvidence: z.array(z.strictObject({ talentIds: z.array(idSchema), unknownIds: z.array(idSchema) })).optional(),
   capacityWarning: z.enum(["unknown", "alternatives", "unmatched"]).optional(),
   assignments: z.array(z.strictObject({ talentId: idSchema, role: roleSchema })).optional(),

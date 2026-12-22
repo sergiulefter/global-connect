@@ -221,11 +221,13 @@ Return the initial ideaConstraints with the Pitch as editable constraints.
 
 The out_of_scope warning can include a `reason` in params, the Scope
 Reason: `past_projects`, `one_talent`, `clarify`, `missing_episode`,
-`missing_credits`, `selection`, `pair_history`, `feasibility`, `capacity`,
+`missing_credits`, `selection`, `pair_history`, `pair_period`, `feasibility`, `capacity`,
 `price`, `plan`, `popularity`, `chat`, `campaign_brief` or `idea_request`.
 No AI prose crosses this boundary.
 
 An Opportunity for a ranked Query with pairHistory includes pairEvidence.
-Each entry names the requirement kind and contains the most recent qualifying
-Project credit for each applicable pair. An empty credits list represents a
+Each entry names the requirement kind, repeats its optional period and
+contains the most recent qualifying Project credit for each applicable pair.
+For a dated rule, a multi-day credit also includes `throughDate`, the last
+recorded day of the Project up to today. An empty credits list represents a
 satisfied exclusion. The server recomputes this evidence for Pitch validation.

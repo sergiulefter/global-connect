@@ -10,14 +10,19 @@ function inScope(key: string, h: HistoryFilter, index: DataIndex) {
   return h.scope !== "self" && index.history.ancestors(key).has(h.projectId);
 }
 
+export function historyEnd(key: string, index: DataIndex) {
+  const p = index.project(key);
+  const end = p.endDate ?? (p.status === "active" ? index.today : p.startDate);
+  return end < index.today ? end : index.today;
+}
+
 /** Campaign coverage and individual credits must use the same Project window. */
 export function inWindow(key: string, h: HistoryFilter, index: DataIndex) {
   const p = index.project(key);
   if (!inScope(key, h, index) || !index.history.realized(key)) return false;
   if (h.status && p.status !== h.status) return false;
   if (h.brandId && p.brandId !== h.brandId) return false;
-  const end = p.endDate ?? (p.status === "active" ? index.today : p.startDate);
-  if (h.from && (h.from > index.today || h.from > end)) return false;
+  if (h.from && h.from > historyEnd(key, index)) return false;
   return !h.to || p.startDate <= h.to;
 }
 

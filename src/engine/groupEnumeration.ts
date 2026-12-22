@@ -10,7 +10,7 @@ function pairRules(query: Query) {
   const forbidden = query.pairHistory?.filter((r) => r.mode === "never_worked") ?? [];
   const all = (1 << required.length) - 1;
   const mask = (pair: PairScore) => {
-    if (pair.restricted || (query.differentDivisions && pair.sameDivision) ||
+    if (pair.outsidePeriod || pair.restricted || (query.differentDivisions && pair.sameDivision) ||
         (query.collaboration === "never_worked" && pair.workedTogether) ||
         forbidden.some((r) => pair.history?.[r.kind])) return -1;
     let bits = 0;

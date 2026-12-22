@@ -574,6 +574,13 @@ Entertainment covers series, episodes, films and direct live shows.
 Lineups, compilation credits and series guest records cannot establish
 direct work. A pair without a comparison target cannot pass a requirement.
 
+Filter the shared Project by the rule's period before choosing the newest
+credit. Use the same interval overlap as individual history, capped at today.
+With `only`, require a credit inside the period and reject the entire group
+if any compared pair has work of this kind extending outside it. With an
+exclusion, reject only shared credits overlapping its own period. Keep
+connection points and other scoring components independent of these dates.
+
 Show the newest qualifying credit with both Roles per positive requirement
 and participating pair. For exclusions report only absence in the catalogue.
 

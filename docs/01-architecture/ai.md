@@ -119,6 +119,9 @@ and Skills (id, both names); the allowed values of TalentType, ProjectType,
 Role, Platform, EnergyLevel and CommunicationStyle; the period table; and,
 when the question follows an answer on screen, the current search: the
 fields of the Query on screen that differ from their defaults.
+For ranked pair filters, the server keeps the rules and dates. Include
+the current intent, result type and group size even when they are defaults
+so that a filter-only follow-up still has a visible search to refine.
 
 Output from the model: any subset of the Query fields, plus `unknownNames`
 (names in the question that match no Talent, Project or Brand), plus
@@ -606,7 +609,17 @@ Treat a first song together as a request for a new performance pairing.
 Keep any explicit casting criterion. A bare duo or trio request asks for
 a group, including when it expresses a chemistry preference. A shared
 performance with no shared podcast uses both pair requirements. Pause if
-another qualifier cannot be accounted for. A question about how two
+another qualifier cannot be accounted for.
+
+The server binds a historical year or range to the shared activity it
+qualifies. “Sang together in 2025” permits other years. “Only in 2025”
+rules out other years too. “Sang together but did not do a podcast together
+in 2025” dates only the podcast exclusion. A date-only refinement needs a
+single identifiable rule. Pause with `pair_period` if the dated pair request
+cannot be expressed reliably. Never substitute two individual histories.
+Pitch must limit any absence statement to the requested period.
+
+A question about how two
 Talents know each other uses documented relationship evidence only,
 without inferring personal acquaintance from event billing.
 
