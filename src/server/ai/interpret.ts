@@ -1,3 +1,4 @@
+import { featuredCredit } from "./interpretFeatured";
 import { exactCount } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
 import { isDeepStrictEqual } from "node:util";
@@ -310,6 +311,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       episodeGuestRole(text, fields);
     }
     projectAbsence(text, fields, data, !!previous);
+    featuredCredit(text, fields, previous);
     filmCriteria(text, fields, data);
     exactCount(text, fields, data);
     countedStatus(question, fields);
