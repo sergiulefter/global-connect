@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
+import { z } from "zod";
+import { idSchema, platformSchema } from "../../shared/enums";
 import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
@@ -102,6 +104,41 @@ export function skillQuestion(text: string, fields: QueryInput) {
   const criteria = fields.condition ? leaves(fields.condition) : [];
   return (!!fields.skillIds?.length || criteria.length > 0) &&
     criteria.every((c) => "field" in c && c.field === "skillIds");
+}
+
+const realitySkill = "skl_reality_race";
+const experience = { history: { skillIds: [realitySkill] } };
+const factFilters = z.looseObject({
+  intent: z.literal("facts"), condition: z.unknown(), skillIds: z.array(idSchema).optional(),
+  platforms: z.array(platformSchema).optional(),
+});
+const conjunction = z.strictObject({ and: z.array(z.unknown()).min(1).max(63) });
+const platform = z.strictObject({ field: z.literal("platforms"), value: platformSchema });
+
+// Adventure reality experience is recorded as a Skill. The model sometimes
+// wraps that Skill alone in history. Only lift a mandatory, unqualified
+// criterion. A date, a count or a particular credit needs actual history.
+export function realityExperience(answer: unknown, text: string) {
+  const participation = /\b(?:(?:fost|participat|aparut|experienta) (?:intr-un|in|la) (?:un )?concurs(?:uri)? reality de aventura|(?:been on|appeared on|competed in|participated in) an adventure reality (?:show|competition)|adventure reality (?:competition )?experience)\b/;
+  if (!participation.test(text) ||
+      /\d|\b(?:nu|n-a|niciodata|fara|never|not|without|hasn't|haven't|exactly|exact|at least|at most|cel putin|cel mult|last|anul|twice|doua|two|three|trei)\b/.test(text)) return answer;
+  const parsed = factFilters.safeParse(answer);
+  if (!parsed.success || parsed.data.mode === "refine") return answer;
+  const fields = parsed.data;
+  const group = conjunction.safeParse(fields.condition);
+  const items = group.success ? group.data.and : [fields.condition];
+  const rest = items.filter(item => !isDeepStrictEqual(item, experience));
+  if (rest.length === items.length) return answer;
+  fields.skillIds = [...new Set([...(fields.skillIds ?? []), realitySkill])];
+  // Platform lists mean OR. Never merge two independently required platforms.
+  const single = rest.length === 1 && platform.safeParse(rest[0]);
+  if (single && single.success && !fields.platforms?.length) {
+    fields.platforms = [single.data.value];
+    fields.condition = null;
+  } else {
+    fields.condition = rest.length ? { and: rest } : null;
+  }
+  return fields;
 }
 
 const podcastGenre = "gen_podcast_interview";
