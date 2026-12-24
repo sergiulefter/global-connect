@@ -1,70 +1,11 @@
-import { leaves, type Condition, type HistoryFilter } from "../shared/condition";
+import type { Condition } from "../shared/condition";
 import type { Role } from "../shared/enums";
 import type { Query } from "../shared/query";
 import { evidenceUrl, type Facts } from "../shared/opportunity";
 import type { DataIndex } from "./indexData";
-
-function inScope(key: string, h: HistoryFilter, index: DataIndex) {
-  if (!h.projectId) return true;
-  if (key === h.projectId) return h.scope !== "descendants";
-  return h.scope !== "self" && index.history.ancestors(key).has(h.projectId);
-}
-
-export function historyEnd(key: string, index: DataIndex) {
-  const p = index.project(key);
-  const end = p.endDate ?? (p.status === "active" ? index.today : p.startDate);
-  return end < index.today ? end : index.today;
-}
-
-/** Campaign coverage and individual credits must use the same Project window. */
-export function inWindow(key: string, h: HistoryFilter, index: DataIndex) {
-  const p = index.project(key);
-  if (!inScope(key, h, index) || !index.history.realized(key)) return false;
-  if (h.status && p.status !== h.status) return false;
-  if (h.brandId && p.brandId !== h.brandId) return false;
-  if (h.from && h.from > historyEnd(key, index)) return false;
-  return !h.to || p.startDate <= h.to;
-}
-
-/** A missing campaign catalogue cannot support either side of an absence test. */
-export function missingCampaignHistory(condition: Condition, index: DataIndex) {
-  return leaves(condition).some((leaf) => {
-    if (!("history" in leaf)) return false;
-    const h = leaf.history;
-    if (!(h.brandId || h.types?.includes("brand_campaign"))) return false;
-    return !index.campaignIds.some((id) => inWindow(id, h, index));
-  });
-}
-
-function credits(id: string, h: HistoryFilter, index: DataIndex) {
-  const { history } = index;
-  const keys = [...index.projectsOf(id)].filter((key) => {
-    const p = index.project(key);
-    if (!inWindow(key, h, index)) return false;
-    // A series roster or montage can answer "who was credited?", never "with whom?".
-    if (h.withTalentId && (!index.teamOn(key).has(id) || !index.teamOn(key).has(h.withTalentId))) return false;
-    if (h.link === "direct" && (!index.teamOn(key).has(id) || index.teamOn(key).size < 2)) return false;
-    if (h.types && (history.compilation(key) || !h.types.includes(p.type))) return false;
-    if (h.roles && !h.roles.includes(index.creditRole(key, id)!)) return false;
-    if (h.withTalentId) {
-      const role = index.creditRole(key, h.withTalentId);
-      if (id === h.withTalentId || !role || (h.withRoles && !h.withRoles.includes(role))) return false;
-    }
-    if (h.link && history.lineup(key) !== (h.link === "lineup")) return false;
-    return true;
-  });
-  // An archive entry establishes presence even without an identified episode.
-  // Never let it inflate a count when searching across a series.
-  const count = (h.min ?? 1) > 1 || (h.max ?? 0) > 0;
-  if (!count || h.scope === "self" || (h.types && !h.types.includes("episode"))) return keys;
-  return keys.filter((key) => {
-    if (history.compilation(key)) return key === h.projectId;
-    if (history.appearanceOnly(key, index.creditRole(key, id)!)) return false;
-    // The host can also be listed on the series as a regular team member.
-    return index.project(key).type !== "video_series" ||
-      !keys.some((other) => history.ancestors(other).has(key) && index.project(other).type === "episode");
-  });
-}
+import { creditCount, credits } from "./historyCredits";
+import { experienceProof, experienceCondition } from "./projectExperience";
+export { inWindow, historyEnd, missingCampaignHistory } from "./historyCredits";
 
 type Evidence = { projectId: string; withTalentId?: string } | { skillId: string } | { segmentId: string };
 
@@ -77,7 +18,7 @@ export function evaluate(
   if ("and" in condition || "or" in condition) {
     const all = ("and" in condition) !== negated;
     const children = "and" in condition ? condition.and : condition.or;
-    const accepted: Evidence[] | undefined = evidence && [];
+    let accepted: Evidence[] | undefined = evidence && [];
     let unknown = false;
     let passed = false;
     for (const part of children) {
@@ -87,6 +28,15 @@ export function evaluate(
       if (value) passed = true;
     }
     if ((all || !passed) && unknown) return null;
+    if ("and" in condition && !(negated && passed)) {
+      const proof = experienceProof(id, condition, index);
+      if (proof === false) return negated;
+      if (proof && accepted) {
+        for (const projectId of proof.competitions) accepted.push({ projectId });
+        const { common } = proof;
+        if (common) accepted = accepted.filter(item => !("projectId" in item) || common.has(item.projectId));
+      }
+    }
     if (!all && !passed) return false;
     if (accepted) evidence?.push(...accepted);
     return true;
@@ -96,7 +46,8 @@ export function evaluate(
     if (h.withTalentId === id) return null;
     const keys = credits(id, h, index);
     const min = h.min ?? (h.max === undefined ? 1 : 0);
-    const within = keys.length >= min && (h.max === undefined || keys.length <= h.max);
+    const count = creditCount(keys, h, index);
+    const within = count >= min && (h.max === undefined || count <= h.max);
     if (within === negated) return false;
     if (evidence) for (const projectId of keys) evidence.push({ projectId, withTalentId: h.withTalentId });
     return true;
@@ -136,7 +87,7 @@ export function creditSources(source: string) {
 }
 
 export function evidenceFor(talentId: string, query: Query, index: DataIndex): Facts[number] {
-  const { condition } = query;
+  const condition = experienceCondition(query);
   const skills = new Set(query.skillIds);
   const segments = new Set(query.audienceSegmentIds);
   const keys = new Map<string, Set<string>>();

@@ -89,7 +89,11 @@ export function chipsFor(query: Query, meta: Meta, names: Names, t: Translate): 
   }
   const phrase = (text: string, count: number) => count === 1 && text.length <= CHIP_MAX ? text : String(count);
   if (query.intent === "facts") add("intent", t("history.facts"));
-  if (query.condition) add("condition", phrase(conditionLabel(query.condition, { t, names, meta }), conditionCount(query.condition)));
+  if (query.condition) {
+    const c = query.condition;
+    const value = phrase(conditionLabel(c, { t, names, meta }), conditionCount(c));
+    add("condition", "and" in c && c.sameProject ? t("history.same") : value);
+  }
   if (query.unverified.length) add("unverified", shortList(query.unverified, names));
   if (query.positions.length) add("positions", phrase(conditionLabel(query.positions[0], { t, names, meta }), query.positions.length));
   if (query.groupConditions.length) {

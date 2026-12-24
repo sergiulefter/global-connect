@@ -708,6 +708,14 @@ explicitly adds a requirement.
 
 ### Film appearances and acting experience
 
+For Talent history use `video_series` for participation in a video series,
+including through its episodes. Use `episode` only for an episode request.
+Write different experiences as separate tests under `and`. Only when the
+question explicitly asks for both in the same Project set `sameProject: true`
+on that group. For adventure reality competition plus a series, use the
+competition Skill and a series history test. Check both requirements after
+Interpret and retain the distinction on refinements.
+
 For “who appeared in films?” use realized film history with cast Roles
 (lead, featured or guest). Preserve narrower billing, dates, counts and
 Boolean conditions. Count distinct Projects. A Skill or a crew credit

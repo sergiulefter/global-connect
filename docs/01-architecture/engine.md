@@ -22,6 +22,23 @@ database, no clock.
 
 Pause on unverified criteria. Talent facts evaluate profile and historical conditions over all Talents without casting exclusions, returning Talent ids and supporting dated credits. Order them by the number of credits that satisfy the question, descending, then by the date of the latest one, newest first (no credit last), then by name, then by id. Ranked searches apply the same predicates before eligibility. History uses finished and started active Projects. Periods overlap the documented interval up to today. Proposed and future work stays separate. Use direct credits only for collaboration, paths, recent work and pair scoring. Experience and past guest exclusions traverse descendants, omitting the entire Anchor subtree for experience. Group slots require a complete one-to-one assignment, taking the first valid assignment in Talent id order.
 
+For Talent history, a video series appearance includes a credit on the
+series or on an actual episode under it. Check dates, Roles and collaborators
+on the credited Project. Show that credit as evidence. Count a series once
+across its seasons and episodes. Episode questions require episode credits.
+Compilations establish neither kind of experience.
+
+When different kinds of experience are required together, find a distinct
+Project for each required kind. A series and its own episodes cannot serve
+as two different experiences. For an explicit same-Project request show
+only evidence shared by the tests. Keep absence and upper bounds independent.
+When adventure reality experience is combined with another Project experience,
+require the Skill and a documented contestant credit (lead on a reviewed
+competition season). The reviewed Sources cover America Express, Asia
+Express and Fugiți de acasă. A producer, a title mentioning a competition
+or a general entertainment Genre is insufficient. Standalone profile
+filters still check the Skill alone.
+
 Keep the complete archive for appearance searches and Talent history.
 Explicit episode filters, episode experience and episode counts require
 individual episodes. For repeated appearances across a series tree, omit

@@ -35,7 +35,7 @@ export function projectAbsence(text: string, fields: QueryInput, data: ActiveDat
     if (!target || (h.min ?? 0) > 1 || (h.max ?? 0) > 0) continue;
     let corrected = false;
     function correct(node: Condition): Condition {
-      if ("and" in node) return { and: node.and.map(correct) };
+      if ("and" in node) return { ...node, and: node.and.map(correct) };
       if ("or" in node) return { or: node.or.map(correct) };
       let leaf: Condition = node;
       while ("not" in leaf) leaf = leaf.not;

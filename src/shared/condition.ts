@@ -39,11 +39,11 @@ const criterion = z.strictObject({ field: z.enum(fieldNames), value: idSchema })
   ({ field, value }) => fields[field].safeParse(value).success, "Invalid criterion value",
 );
 export type Condition = z.infer<typeof criterion> | { history: HistoryFilter }
-  | { and: Condition[] } | { or: Condition[] } | { not: Condition };
+  | { and: Condition[]; sameProject?: true } | { or: Condition[] } | { not: Condition };
 
 const node: z.ZodType<Condition> = z.lazy(() => z.union([
   criterion, z.strictObject({ history: historySchema }),
-  z.strictObject({ and: z.array(node).min(1) }), z.strictObject({ or: z.array(node).min(1) }),
+  z.strictObject({ and: z.array(node).min(1), sameProject: z.literal(true).optional() }), z.strictObject({ or: z.array(node).min(1) }),
   z.strictObject({ not: node }),
 ]));
 
@@ -64,6 +64,26 @@ export function leaves(c: Condition): Extract<Condition, { field: Field } | { hi
   if ("and" in c) return c.and.flatMap(leaves);
   if ("or" in c) return c.or.flatMap(leaves);
   return "not" in c ? leaves(c.not) : [c];
+}
+
+export const realitySkill = "skl_reality_race";
+type Experience = Extract<Condition, { history: HistoryFilter } | { field: Field }>;
+
+// An OR of positive credits can prove one experience in several ways.
+// Never make an optional branch or an absence into a required credit.
+export function experienceTests(c: Condition): Experience[][] {
+  if ("and" in c) return c.and.flatMap(child =>
+    "and" in child && child.sameProject ? [] : experienceTests(child));
+  if ("or" in c) {
+    if (c.or.some(child => "and" in child)) return [];
+    const choices = c.or.map(experienceTests);
+    return choices.every(parts => parts.length === 1) ? [choices.flat(2)] : [];
+  }
+  if ("history" in c) {
+    const { min, max } = c.history;
+    return (min ?? (max === undefined ? 1 : 0)) > 0 ? [[c]] : [];
+  }
+  return "field" in c && c.field === "skillIds" && c.value === realitySkill ? [[c]] : [];
 }
 
 export const groupOperators = ["at_least", "at_most", "exactly"] as const;
