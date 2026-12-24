@@ -133,6 +133,7 @@
   "warnings.stand_in": "“{name}” is not in the data. The answer starts from the audience the AI assumed; you can change it above.",
   "warnings.clarify": "I’m not sure what you’re looking for. Write the person’s full name or the project title.",
   "warnings.missing_episode": "I can’t verify an individual episode for this search. A compilation or series credit alone can’t establish who appeared together.",
+  "warnings.songwriting": "I can’t verify who wrote the lyrics or composed the music. I can check who sang on the track.",
   "warnings.missing_credits": "The available credits don’t confirm every requested role. For a music video I can check who directed it, but I can’t verify who produced the video.",
   "warnings.selection": "Choose a result from the list first, then use the buttons below the conversation.",
   "warnings.pair_period": "I couldn’t determine the collaboration period. Specify a year for each shared activity or choose dates in Filters.",

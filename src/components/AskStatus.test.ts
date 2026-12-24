@@ -125,6 +125,23 @@ describe("AskStatus refusals with simulated Interpret responses", () => {
     }
   });
 
+  it.each(["ro", "en"] as const)("distinguishes songwriting from video production in %s", lang => {
+    const t: Translate = (key, params) => translate(lang, key, params);
+    const result = simulatedRefusal("missing_credits");
+    expect(isRefusal(result)).toBe(true);
+    for (const [refusedQuestion, key] of [
+      ["Who composed the song?", "warnings.songwriting"],
+      ["Dar versurile?", "warnings.songwriting"],
+      ["Cine a produs videoclipul?", "warnings.missing_credits"],
+    ] as const) {
+      const html = renderToStaticMarkup(createElement(AskStatus, {
+        ask: { status: "idle", warnings: result.warnings, refusedQuestion },
+        meta, names: makeNames(meta, lang), t, onChooseNearest: () => {},
+      }));
+      expect(html).toContain(t(key));
+    }
+  });
+
   it("renders error notices and unknown_name warnings cleanly", () => {
     const names = makeNames(meta, "ro");
     const t: Translate = (key, params) => translate("ro", key, params);

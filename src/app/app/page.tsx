@@ -449,7 +449,7 @@ export default function AskPage() {
       .then((r) => {
         if (id !== questionId.current) return;
         if (isRefusal(r)) {
-          setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest });
+          setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest, refusedQuestion: text });
           return;
         }
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);

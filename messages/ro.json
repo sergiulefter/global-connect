@@ -133,6 +133,7 @@
   "warnings.stand_in": "„{name}” nu e în date. Am pornit de la publicul presupus de AI; îl poți schimba sus.",
   "warnings.clarify": "Nu am înțeles sigur ce cauți. Scrie numele complet al persoanei sau titlul proiectului.",
   "warnings.missing_episode": "Nu am un episod documentat pentru această căutare. O compilație sau o mențiune la nivel de serie nu confirmă cine a apărut împreună.",
+  "warnings.songwriting": "Nu am date despre cine a scris versurile sau a compus muzica. Pot verifica cine a cântat pe piesă.",
   "warnings.missing_credits": "Creditele disponibile nu confirmă toate rolurile cerute. Pentru un videoclip pot verifica regia, dar nu și producția video.",
   "warnings.selection": "Alege întâi un rezultat din listă, apoi folosește butoanele de sub conversație.",
   "warnings.pair_period": "Nu pot stabili perioada colaborării. Precizează anul pentru fiecare activitate comună sau alege datele în Filtre.",

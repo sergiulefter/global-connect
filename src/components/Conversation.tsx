@@ -5,6 +5,7 @@ import type { MessageKey } from "@/i18n/messages";
 import { countOf } from "@/i18n/cardText";
 import type { Names } from "@/i18n/sentences";
 import type { InterpretAnswer, Meta } from "@/shared/api";
+import { asksForWritingCredits } from "@/shared/songwriting";
 import type { Query } from "@/shared/query";
 import { querySentence } from "@/i18n/describe";
 import { previewCount, type Turn } from "./conversation-state";
@@ -115,7 +116,7 @@ export function TurnHeading({ turn }: { turn: Turn }) {
 
 export type AskWarning = InterpretAnswer["warnings"][number];
 export type AskState =
-  | { status: "idle"; warnings: AskWarning[]; nearest?: Query[]; submitted?: Query }
+  | { status: "idle"; warnings: AskWarning[]; nearest?: Query[]; refusedQuestion?: string; submitted?: Query }
   | { status: "busy"; progress: SearchProgress }
   | { status: "error"; code: string };
 
@@ -146,13 +147,16 @@ export function AskStatus({
   }
   if (ask.status !== "idle" || ask.warnings.length === 0) return null;
   const nearest = ask.nearest ?? [];
+  const writing = ask.refusedQuestion && asksForWritingCredits(ask.refusedQuestion);
   return (
     <div className="mt-2 flex flex-col gap-2">
       <div className="flex flex-col gap-1">
         {ask.warnings.map((w, i) => (
           <Notice key={`${w.code}|${w.params.name ?? ("reason" in w.params ? w.params.reason : "")}|${i}`} kind="info">
             {w.code === "out_of_scope"
-              ? t((w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope") as MessageKey)
+              ? writing && w.params.reason === "missing_credits"
+                ? t("warnings.songwriting")
+                : t((w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope") as MessageKey)
               : t(`warnings.${w.code}`, { name: w.params.name })}
           </Notice>
         ))}

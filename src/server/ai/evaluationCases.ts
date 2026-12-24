@@ -1,5 +1,5 @@
 import controls from "../../engine/catalogue.cases.json";
-import type { Language, Meta } from "../../shared/api";
+import type { Language, Meta, ScopeReason } from "../../shared/api";
 import { fillQueryDefaults, parseQuery, type Query } from "../../shared/query";
 
 type Prompt = {
@@ -11,7 +11,7 @@ type Expectation = (
   | { kind: "facts"; query: Query; expected: string[] }
   | { kind: "projects"; query: Query; direct: string[]; lineups: string[] }
   | { kind: "groups"; query: Query }
-  | { kind: "pause"; reason: string }
+  | { kind: "pause"; reason: string; expectedReason?: ScopeReason }
   | { kind: "revision"; forbidden: RegExp; required: RegExp[]; previous: string }
 );
 
@@ -78,7 +78,8 @@ function scenarios(n: number) {
       direct: ["prj_delia_ramai", "prj_the_motans_weekend"], lineups: [] },
     { kind: "facts", text: ["Cine a regizat Rămâi și cine a produs piesa?", "Who directed Rămâi and who produced the song?"][n],
       query: facts({ projectId: "prj_delia_ramai", roles: ["director", "producer"] }), expected: ["tal_bogdan_paun", "tal_sickotoy"] },
-    pause("A cântat Irina Rimes pe Nota de plată sau a scris la piesă?", "Did Irina Rimes sing on Nota de plată or write it?", "writing credits"),
+    { ...pause("A cântat Irina Rimes pe Nota de plată sau a scris la piesă?",
+      "Did Irina Rimes sing on Nota de plată or write it?", "writing credits"), expectedReason: "missing_credits" },
     { kind: "projects", text: ["Petre Ștefan și Albert NBN au doar apariții la festivaluri împreună?",
       "Have Petre Ștefan and Albert NBN only shared festival lineups?"][n],
       query: fillQueryDefaults({ intent: "facts", projectFacts: {

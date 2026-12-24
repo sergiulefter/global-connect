@@ -1,3 +1,4 @@
+import { asksForWritingCredits } from "../../shared/songwriting";
 import { projectParticipation } from "./interpretCapacity";
 import { featuredCredit } from "./interpretFeatured";
 import { exactCount } from "./interpretCounts";
@@ -273,6 +274,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     let fields: QueryFields = rest;
     const refused = (reason?: ScopeReason): Interpreted => (
       { outOfScope: true, ...(reason && { reason }), query: pausedQuery(question), unknownNames: [], unknownStart: null });
+    // A valid performance lookup can still omit a required writing credit.
+    if (asksForWritingCredits(question)) return refused("missing_credits");
     const empty = !reported.length && !unknownStart && !Object.keys(fields).length && !excludeGenreIds.length && !projectFacts;
     if (outOfScope || (mode !== "refine" && empty)) {
       // Only an idea on screen has a box for its style.
@@ -456,7 +459,7 @@ async function interpretCasting(
     if (error instanceof AiError && error.code === "ai_invalid_output") return null;
     throw error;
   });
-  if (!read) return refusal(question, "clarify");
+  if (!read) return refusal(question, asksForWritingCredits(question) ? "missing_credits" : "clarify");
   const { outOfScope, reason, refinement, query, unknownNames, unknownStart, standIn, notApplied } = read;
   if (outOfScope) {
     // Two Talents named in the question are the subject, not a result on screen.
