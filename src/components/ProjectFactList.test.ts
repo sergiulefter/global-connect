@@ -45,3 +45,29 @@ it.each(["ro", "en"] as const)("shows pair answers alongside dated, separately c
   expect(recent).toContain(t("credits.pair.lineupsOnly"));
   expect(recent).not.toContain(t("credits.pair.both"));
 });
+
+it.each(["ro", "en"] as const)("shows both roles and evidence gaps for a named subject in %s", lang => {
+  const names = makeNames(meta, lang);
+  const t: Translate = (key, params) => translate(lang, key, params);
+  const render = (projectId: string) => {
+    const request = { kind: "recording" as const, projectId, talentId: "tal_irina_rimes" };
+    const query = fillQueryDefaults({ intent: "facts", projectFacts: request });
+    const result = runEngine(query, data, "2026-12-24").projectFacts!;
+    return renderToStaticMarkup(createElement(ProjectFactList, { request, result, names, t }));
+  };
+  const name = "Irina Rimes";
+  const mixed = render("prj_the_motans_nota_de_plata");
+  expect(mixed).toContain(t("recording.both", { name }));
+  expect(mixed).toContain(t("recording.noVocal"));
+  expect(mixed).toContain(names.list(["The Motans", "INNA"]));
+  expect(mixed).toContain("2017-09-26");
+  expect(mixed).toContain("https://www.youtube.com/watch?v=BCA-O0eJQzE");
+  const lyrics = render("prj_bastien_drama");
+  expect(lyrics).toContain(t("recording.lyricist", { name }));
+  expect(lyrics).toContain(t("recording.unknown"));
+  expect(lyrics).not.toContain(t("recording.both", { name }));
+  expect(render("prj_irina_killa_bandana")).toContain(t("recording.author", { name }));
+  const vocal = render("prj_irina_carlas_3_inimi");
+  expect(vocal).toContain(t("recording.vocal", { name }));
+  expect(vocal).toContain(t("recording.unknownWriter", { name }));
+});

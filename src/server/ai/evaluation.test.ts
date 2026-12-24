@@ -67,19 +67,6 @@ it("distinguishes a paused unsupported request from a broad ranking", async () =
   expect(summarize(results).metrics.paused).toEqual({ passed: 1, checked: 2 });
 });
 
-it("requires the missing credit reason for mixed singing and songwriting questions", async () => {
-  const item = scenarios[4];
-  for (const reason of ["clarify", "missing_credits", undefined]) {
-    const row = await measure(item, async path => {
-      expect(path).toBe("/api/ai/interpret");
-      return { query: fillQueryDefaults({ unverified: [item.text] }),
-        warnings: reason ? [{ code: "out_of_scope", params: { reason } }] : [] };
-    }, 6, true);
-    expect(row.paused).toBe(true);
-    expect(row.pass).toBe(reason === "missing_credits");
-  }
-});
-
 it("still tests a request to replace a selection when the preceding search paused", async () => {
   const calls: unknown[] = [];
   const result = await measure(scenarios[8], async (_, body) => {
@@ -189,4 +176,18 @@ it.each(["ro", "plain", "en"] as const)("checks dated pair evidence in scenarios
     result.projectFacts!.credits.pop();
     expect(await run()).toMatchObject({ pass: false, results: false });
   }
+});
+
+it("fails scenario 5 on a refusal or a missing writing credit even if the Engine reference agrees", async () => {
+  const item = scenarios[4];
+  if (item.kind !== "projects") throw Error("Expected a recording");
+  const paused = await measure(item, async () => ({ query: fillQueryDefaults({ unverified: [item.text] }),
+    warnings: [{ code: "out_of_scope", params: { reason: "missing_credits" } }] }), 6, true);
+  expect(paused).toMatchObject({ pass: false, falseRefusal: true });
+  const result = runEngine(item.query, data, "2026-12-24");
+  const run = () => measure(item, async path => path === "/api/ai/interpret"
+    ? { query: item.query, warnings: [] } : { ...result, anchor: null, dataVersion: 6, query: item.query }, 6, true);
+  expect(await run()).toMatchObject({ pass: true, results: true });
+  result.projectFacts!.recording!.lyrics = [];
+  expect(await run()).toMatchObject({ pass: false, results: false });
 });

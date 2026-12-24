@@ -194,7 +194,13 @@ not answer. An unusable `AI_TIMEOUT_MS` gives the error `ai_unreachable`.
 5. The three page endpoints return only values calculated from Active Data
    at the time of the request.
 
-For Project facts, POST /api/opportunities returns empty opportunities and
+For `recording`, `projectFacts.recording` contains the projectId, startDate,
+safe sources, performer Talent ids and credited names for music, lyrics and
+unspecified writing. Only the single requested recording is returned.
+The other arrays stay empty. No recording is returned for a non-musical
+or unrealized Project.
+
+For other Project facts, POST /api/opportunities returns empty opportunities and
 `projectFacts`. The length of `credits` is the documented total. Each credit
 identifies the Project, date, type, credited Talents and Roles, and safe
 source links. Keep `lineups`, `archive` and `via` evidence outside that total.

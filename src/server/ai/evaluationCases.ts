@@ -1,5 +1,6 @@
 import controls from "../../engine/catalogue.cases.json";
-import type { Language, Meta, ScopeReason } from "../../shared/api";
+import type { Recording } from "../../shared/opportunity";
+import type { Language, Meta } from "../../shared/api";
 import { fillQueryDefaults, parseQuery, type Query } from "../../shared/query";
 
 type Prompt = {
@@ -9,9 +10,9 @@ type Prompt = {
 export type EvaluationCase = Prompt & { id: string; language: Language } & Expectation;
 type Expectation = (
   | { kind: "facts"; query: Query; expected: string[] }
-  | { kind: "projects"; query: Query; direct: string[]; lineups: string[] }
+  | { kind: "projects"; query: Query; direct: string[]; lineups: string[]; recording?: Recording }
   | { kind: "groups"; query: Query }
-  | { kind: "pause"; reason: string; expectedReason?: ScopeReason }
+  | { kind: "pause"; reason: string }
   | { kind: "revision"; forbidden: RegExp; required: RegExp[]; previous: string }
 );
 
@@ -78,8 +79,15 @@ function scenarios(n: number) {
       direct: ["prj_delia_ramai", "prj_the_motans_weekend"], lineups: [] },
     { kind: "facts", text: ["Cine a regizat Rămâi și cine a produs piesa?", "Who directed Rămâi and who produced the song?"][n],
       query: facts({ projectId: "prj_delia_ramai", roles: ["director", "producer"] }), expected: ["tal_bogdan_paun", "tal_sickotoy"] },
-    { ...pause("A cântat Irina Rimes pe Nota de plată sau a scris la piesă?",
-      "Did Irina Rimes sing on Nota de plată or write it?", "writing credits"), expectedReason: "missing_credits" },
+    { kind: "projects", text: ["A cântat Irina Rimes pe Nota de plată sau a scris la piesă?",
+      "Did Irina Rimes sing on Nota de plată or write it?"][n],
+      query: fillQueryDefaults({ intent: "facts", projectFacts: { kind: "recording",
+        talentId: "tal_irina_rimes", projectId: "prj_the_motans_nota_de_plata" } }),
+      direct: [], lineups: [], recording: {
+        projectId: "prj_the_motans_nota_de_plata", startDate: "2017-09-26",
+        sources: ["https://www.youtube.com/watch?v=BCA-O0eJQzE"], performers: ["tal_the_motans", "tal_inna"],
+        music: ["Irina Rimes"], lyrics: ["Irina Rimes"], writing: [],
+      } },
     { kind: "projects", text: ["Petre Ștefan și Albert NBN au doar apariții la festivaluri împreună?",
       "Have Petre Ștefan and Albert NBN only shared festival lineups?"][n],
       query: fillQueryDefaults({ intent: "facts", projectFacts: {

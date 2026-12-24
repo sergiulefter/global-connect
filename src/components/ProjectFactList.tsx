@@ -8,6 +8,7 @@ import type { ProjectCredit, ProjectFacts } from "@/shared/opportunity";
 import type { Labels } from "./condition-labels";
 import { previewCount } from "./conversation-state";
 import { ResultToggle } from "./ResultToggle";
+import { RecordingCard } from "./RecordingCard";
 import { Button } from "./Button";
 
 type Copy = Pick<Labels, "names" | "t">;
@@ -68,6 +69,9 @@ export function CreditList({ rows, names, t, full = false, all = false }: Copy &
 
 export function ProjectFactList({ request, result, names, t, all }: Copy & { all?: boolean; request: ProjectFactRequest; result: ProjectFacts }) {
   const { credits, via, lineups, archive } = result;
+  if (request.kind === "recording") return result.recording
+    ? <RecordingCard row={result.recording} talentId={request.talentId} names={names} t={t} />
+    : <p className="mt-3 text-sm">{t("recording.unavailable")}</p>;
   const summary = pairSummary(request, result, names);
   return (
     <div className="mt-3 grid min-w-0 gap-3">

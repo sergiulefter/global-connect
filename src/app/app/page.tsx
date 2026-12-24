@@ -555,7 +555,7 @@ export default function AskPage() {
   const globeAnswer = useMemo(() => !data ? null : placementGroup
     ? { opportunities: visible } : { ...data, opportunities: visible }, [placementGroup, visible, data]);
   const request = data?.query.projectFacts;
-  const subjects = request && names ? names.list([names.talent(request.talentId),
+  const subjects = request && names ? request.kind === "recording" ? names.title(request.projectId).short : names.list([names.talent(request.talentId),
     ...(request.withTalentId ? [names.talent(request.withTalentId)] : [])]) : "";
   const title = request ? subjects : data?.anchor
     ? season?.id === data.anchor.id ? t("globe.season", { name: season.name }) : anchorName
@@ -568,7 +568,7 @@ export default function AskPage() {
     ? missingCampaign && !data.query.unverified.length ? t("history.paused")
     : described?.text ?? ""
     : "";
-  const resultCount = data?.projectFacts ? data.projectFacts.credits.length : data?.facts ? data.facts.length : list.length;
+  const resultCount = data?.projectFacts?.recording ? 1 : data?.projectFacts ? data.projectFacts.credits.length : data?.facts ? data.facts.length : list.length;
   const notApplied = chat.current?.notApplied ?? [];
   const anchorPreview = names && anchor && !placementGroup && anchor.id === query?.anchorId &&
     (anchor.type === "talent" || anchor.type === "project") ? (

@@ -210,7 +210,15 @@ export const factsSchema = z.array(z.strictObject({
 }));
 export type Facts = z.infer<typeof factsSchema>;
 
+const writerNames = z.array(z.string().trim().min(1).max(100));
+const recordingSchema = z.strictObject({
+  projectId: idSchema, startDate: dateSchema, sources: z.array(evidenceUrl),
+  performers: z.array(idSchema), music: writerNames, lyrics: writerNames, writing: writerNames,
+});
+export type Recording = z.infer<typeof recordingSchema>;
+
 export const projectFactsSchema = z.strictObject({
+  recording: recordingSchema.optional(),
   credits: z.array(projectCreditSchema),
   lineups: z.array(projectCreditSchema),
   archive: z.array(projectCreditSchema),

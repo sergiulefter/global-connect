@@ -81,11 +81,8 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     const result = await ask(item.text, previous && !paused(previous) ? previous.query : undefined);
     query = result.query;
     if (item.kind === "pause") {
-      const limitation = result.warnings.find(w => w.code === "out_of_scope")?.params.reason;
-      const pass = item.expectedReason
-        ? limitation === item.expectedReason && query.unverified.includes(item.text)
-        : paused(result);
-      return finish({ pass, paused: paused(result), limitation, ...(!pass && { actual: query }) });
+      const pass = paused(result);
+      return finish({ pass, paused: pass, ...(!pass && { actual: query }) });
     }
     if (paused(result)) return finish({ pass: false, falseRefusal: true, actual: query,
       results: false, warnings: result.warnings.map(w => w.code) });
@@ -98,7 +95,8 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     const expected = reference ? runEngine(item.query, reference.data, reference.date).projectFacts
       : (await answer(item.query)).projectFacts;
     const exactQuery = isDeepStrictEqual(query, item.query);
-    const results = !!actual && isDeepStrictEqual(actual.credits.map(c => c.projectId), item.direct) &&
+    const results = !!actual && isDeepStrictEqual(actual.recording, item.recording) &&
+      isDeepStrictEqual(actual.credits.map(c => c.projectId), item.direct) &&
       isDeepStrictEqual(actual.lineups.map(c => c.projectId), item.lineups);
     // Compare full credits as well. Swapped Roles can leave every title unchanged.
     const evidence = !!actual && isDeepStrictEqual(actual, expected);
