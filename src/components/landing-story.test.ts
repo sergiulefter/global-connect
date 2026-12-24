@@ -15,7 +15,7 @@ it("counts each internal pair once across Projects, regardless of billing order"
   ];
   expect(percentWithoutSharedProject({ talents: [...talents, external], projects })).toBe(67);
   expect(percentWithoutSharedProject({ talents: [talents[0]], projects })).toBe(0);
-  expect(unpairedPercent).toBe(84);
+  expect(unpairedPercent).toBe(83);
 });
 
 it("connects the top result to NIBIRU through Andra and Smiley’s duet", () => {

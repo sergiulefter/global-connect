@@ -1970,5 +1970,133 @@
   {
     "talentId": "tal_madatorricelli",
     "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_albert_nbn",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_andra",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_bvcovia",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_delia",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_ian",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_marko_glass",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_nane",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_speak",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_the_motans",
+    "skillId": "skl_music_feature_credit"
+  },
+  {
+    "talentId": "tal_andra",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_deliric",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_dorian_popa",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_feli",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_irina_rimes",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_puya",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_sanziana_negru",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_vio_dragu",
+    "skillId": "skl_episode_guest"
+  },
+  {
+    "talentId": "tal_catalin_maruta",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_mihai_bobonete",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_mihai_morar",
+    "skillId": "skl_episode_host"
+  },
+  {
+    "talentId": "tal_adrian_nicolae",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_andi_moisescu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_mario_fresh",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_radu_bucalae",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_costel_biju",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_tzanca_uraganu",
+    "skillId": "skl_film_cast"
+  },
+  {
+    "talentId": "tal_babasha",
+    "skillId": "skl_songwriting"
+  },
+  {
+    "talentId": "tal_micutzu",
+    "skillId": "skl_directing"
+  },
+  {
+    "talentId": "tal_costel_bojog",
+    "skillId": "skl_hosting"
+  },
+  {
+    "talentId": "tal_pavel_bartos",
+    "skillId": "skl_film_production"
   }
 ]

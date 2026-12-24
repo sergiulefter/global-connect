@@ -54,7 +54,7 @@ On **Ask**, rotate the Globe and zoom through the catalogue before running a sea
 On **Edit**, submit a change as a Proposal. A reviewer can edit it before approving or rejecting it. Approval updates Active Data and increments the Data Version in one transaction. The decision stays in History.
 
 > [!IMPORTANT]
-> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 354 Projects and 855 participation credits. The current Dataset removes fictional Brands, fees and budgets.
+> Anyone with access to the demo can submit and decide Proposals. Use demo data only. The [bundled Dataset](docs/03-data/dataset-template.md) includes 118 Talents, 354 Projects and 874 participation credits. The current Dataset removes fictional Brands, fees and budgets.
 
 ## How a search works
 
@@ -215,7 +215,7 @@ Try “Altă idee” and “Another idea” on a card, then request just a platf
 
 **The corrected v2 Dataset is live.** On 21 December 2026 the owner approved an in-place update of the existing Neon Store to Data Version 9. The update preserved the Proposals and removed retired demonstration records. Keep the existing connection. No provisioning or reseeding is needed. Use `npm run db:verify-seed` for a read-only comparison of all Active Data with the bundled Dataset. Later approved edits can legitimately produce differences.
 
-Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits and featured skill discrepancies. Review these flags manually. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
+Run `npm run db:import` to preview a cumulative Dataset. Use `npm run --silent db:import -- --json` for the complete comparison including every changed top ten. The report checks all factual controls and Talent rankings, shared vocal credits supplied to Pitch, similar names and titles, reused sources, missing credits, credit and Skill discrepancies, historical Roles absent from casting profiles and Reach source issues. Review the advisory `consistency` flags manually. The separate `review` field covers reconciliation. Before applying an approved import, back up the entire Store, including Proposals. Then run `npm run db:import -- --apply`. Conflicts roll back the transaction. Never truncate the shared Store. `npm run db:reset` refuses destructive resets on Neon.
 
 For a three-way import preview, pass the previous approved seed directory
 with `npm run db:import -- --baseline=/path/to/previous/seed --json`.

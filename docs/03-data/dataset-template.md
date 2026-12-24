@@ -49,7 +49,7 @@ Set `updatedAt` to the last update, in ISO 8601 UTC.
 | episode | 97 | 96 individual episodes and one annotated Testul Poligraf Best Of compilation. Record each episode’s actual host for hosted series. One BT Talks episode is held for host verification. |
 | festival and live_show | 84 | NIBIRU and 79 programs, Beach, Please! and its two editions, and the 2024 Bucharest Gaming Week broadcast. |
 | song, music_video, film | 146 | Includes 34 songs, 93 music videos and 19 films. |
-| Total | 354 | 855 Project–Talent credits. |
+| Total | 354 | 874 Project–Talent credits. |
 
 The L6 API control that includes the Testul Poligraf compilation in the
 guest list now needs a history filter without `types: ["episode"]` to
@@ -204,7 +204,11 @@ Talents currently have Persona populated (43 new Talents proposed for review).
    credited on an invented campaign.
 4. The four scenarios of the January demo give the expected answers.
 
-The cumulative export contains 855 Project credits, 476 Project–Platform links and 492 Talent–Skill links. The current seed has 493 Talent–Skill links after adding adventure reality competition experience for Adrian Elicopter, credited alongside Iorga on Fugiți de acasă (season 3). Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
+The cumulative export contains 855 Project credits, 476 Project–Platform links and 492 Talent–Skill links. The reviewed seed has 874 Project credits and 525 Talent–Skill links. It includes adventure reality experience for Adrian Elicopter on Fugiți de acasă (season 3), 19 additional credits and 32 further Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
+
+For reviewed film additions, use lead for documented principals and featured for other verified cast. Keep one Role per Project and Talent. Prefer cast to producer when adding a new link. Preserve existing credits.
+
+On a valid cumulative preview, `db:import` reports advisory `consistency` findings separately from reconciliation `review`. Check realized credits against episode guest and host, featured musical performance, film cast and production, music video direction and reviewed adventure reality Skills. Compilations are excluded. Review unlinked full names in guest and director descriptions against the original source. A mention alone cannot establish a credit. Check historical Roles missing from casting profiles separately. Check Reach against dated channel snapshots, shared channels and incomplete channel links. These flags never grant eligibility, infer a Skill or rewrite Reach.
 
 Talent gender is optional. Record only documented or confirmed values
 (female, male, non_binary). An unclassified Talent stays eligible for

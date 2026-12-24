@@ -23,6 +23,7 @@ it("compares all baseline rankings, factual results and musical evidence", () =>
   const sample = structuredClone(data);
   sample.talentSkills = sample.talentSkills.filter((r) => r.skillId !== "skl_interviewing");
   const report = catalogueReport(data, sample, date);
+  expect(report.consistency.missingSkills).toEqual([]);
   expect(report.factsChecked).toBe(90);
   expect(report.rankingsChecked).toBe(data.talents.length);
   expect(report.changedFacts[0]).toMatchObject({ number: 1, after: [] });

@@ -19,10 +19,10 @@ describe("readSeedFiles", () => {
     expect(data.brands).toHaveLength(0);
     expect(data.projects).toHaveLength(354);
     expect(data.projects.filter((project) => project.status === "proposed")).toHaveLength(0);
-    expect(data.projectTalents).toHaveLength(855);
+    expect(data.projectTalents).toHaveLength(874);
     expect(data.projectPlatforms).toHaveLength(476);
     expect(data.projectRoles).toHaveLength(3);
-    expect(data.talentSkills).toHaveLength(493);
+    expect(data.talentSkills).toHaveLength(525);
     expect(data.talents.filter((talent) => talent.fee !== null)).toHaveLength(0);
     expect(data.projects.filter((project) => project.budget !== null)).toHaveLength(0);
     expect(data.restrictions).toHaveLength(0);
