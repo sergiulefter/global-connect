@@ -1784,6 +1784,10 @@
     "skillId": "skl_reality_race"
   },
   {
+    "talentId": "tal_adrian_elicopter",
+    "skillId": "skl_reality_race"
+  },
+  {
     "talentId": "tal_iorga",
     "skillId": "skl_episode_guest"
   },
