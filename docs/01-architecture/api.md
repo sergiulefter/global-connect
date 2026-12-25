@@ -228,7 +228,13 @@ Return the initial ideaConstraints with the Pitch as editable constraints.
 The out_of_scope warning can include a `reason` in params, the Scope
 Reason: `past_projects`, `one_talent`, `clarify`, `missing_episode`,
 `missing_credits`, `selection`, `pair_history`, `pair_period`, `feasibility`, `capacity`,
-`price`, `plan`, `popularity`, `chat`, `campaign_brief` or `idea_request`.
+`price`, `plan`, `popularity`, `chat`, `campaign_brief`, `idea_request`,
+`opponent_fit`, `pair_fit`, `producer_absence`, `live_performance`,
+`experience_measure`, `campaign_target`, `collaboration_unit` or `collaborator_count`.
+For future opponents and general fit, `nearest` may offer an optional
+relationship search. For `collaboration_unit` return the Project count
+Query followed by the distinct collaborator count Query. For
+`campaign_target`, wait for targeting before returning a budgeted ranking.
 No AI prose crosses this boundary.
 
 An Opportunity for a ranked Query with pairHistory includes pairEvidence.

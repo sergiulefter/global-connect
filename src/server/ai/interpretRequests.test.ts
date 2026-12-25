@@ -96,7 +96,7 @@ it("monthTable has the next and the last occurrence of each month", () => {
 
 describe("two Talents named in the question", () => {
   it("are never a result on screen: selection becomes their relationship", async () => {
-    const { answer, sent } = await ask("se potrivesc Delia și Connect-R?", { outOfScope: "selection" });
+    const { answer, sent } = await ask("Ce legătură există între Delia și Connect-R?", { outOfScope: "selection" });
     expect(sent).toHaveLength(1);
     expect(answer.warnings).toEqual([]);
     expect(answer.query).toMatchObject({ intent: "facts", projectFacts: { kind: "relationship" } });

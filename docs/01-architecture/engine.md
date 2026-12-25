@@ -484,6 +484,8 @@ Unknowns: `availability_not_checked`.
 4. With 60 Talents and `groupSize` 3 without an Anchor it returns in under
    300 ms on a laptop.
 
+For a distinct collaborator count, take the union of direct teammates across qualifying Projects and exclude the Talent. A maximum alone includes zero. Show the credited collaborators on each Project and the distinct total for a standalone count. A single Project may satisfy a minimum of several collaborators.
+
 For campaign history scoped to a Project, require recorded campaign coverage in that scope. Otherwise return campaign_history_unavailable even under negation. A direct collaboration requires another credited Talent. A Talent cannot count as their own collaborator, including in an absence test.
 
 For factual answers collect evidence only from branches that qualify, including positive evidence under negation. Equivalent conditions such as double negation and a positive test give the same supporting credits.

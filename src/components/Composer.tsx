@@ -7,13 +7,14 @@ import { ProgressLine } from "./ProgressLine";
 import type { SearchProgress } from "./search-progress";
 import { SendIcon } from "./SendIcon";
 
-export function Composer({ t, busy, progressKind, recent, onSubmit, active, status, context, text, change }: {
+export function Composer({ t, busy, progressKind, recent, onSubmit, active, replying, status, context, text, change }: {
   t: Translate;
   busy: boolean;
   progressKind: SearchProgress | null;
   recent: string[];
   onSubmit: (text: string) => void;
   active: boolean;
+  replying?: boolean;
   context?: ReactNode;
   status?: ReactNode;
   text: string;
@@ -53,7 +54,7 @@ export function Composer({ t, busy, progressKind, recent, onSubmit, active, stat
         <div className="flex items-end gap-2 pl-2">
           <label htmlFor="composer" className="sr-only">{t("ask.composerLabel")}</label>
           <textarea id="composer" ref={ref} value={text} rows={1} maxLength={500}
-            readOnly={busy} placeholder={t(active ? "chat.follow" : "ask.homePlaceholder")}
+            readOnly={busy} placeholder={t(replying ? "chat.reply" : active ? "chat.follow" : "ask.homePlaceholder")}
             onChange={(e) => change(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

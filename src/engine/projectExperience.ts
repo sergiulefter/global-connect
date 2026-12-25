@@ -57,7 +57,7 @@ export function experienceProof(id: string, group: Group, index: DataIndex): Pro
       }
       const h = c.history;
       const found = credits(id, h, index);
-      const n = creditCount(found, h, index);
+      const n = creditCount(found, h, index, id);
       if (n >= (h.min ?? 1) && (h.max === undefined || n <= h.max)) {
         found.forEach(key => keys.add(key));
       }
@@ -66,7 +66,7 @@ export function experienceProof(id: string, group: Group, index: DataIndex): Pro
     // An episode count is checked on actual episodes. Do not turn two
     // episodes on one show into a requirement for two different shows.
     const single = test.length === 1 && "history" in test[0] ? test[0].history : undefined;
-    const minimum = series && !single?.types?.includes("video_series") ? 1 : single?.min ?? 1;
+    const minimum = single?.countBy || (series && !single?.types?.includes("video_series")) ? 1 : single?.min ?? 1;
     return { kind: kinds.sort().join("|"), keys, minimum };
   });
   if (group.sameProject) {

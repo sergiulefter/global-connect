@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Answer } from "@/shared/api";
 import { limit, readConversation, sameQuery, sameResults, saveConversation, snapshot, type Turn } from "./conversation-state";
 
-type Pending = { question: string; note?: string; notApplied?: string[]; restore?: Turn; expectedVersion?: number };
+type Pending = { clarification?: Turn["clarification"]; question: string; note?: string; notApplied?: string[]; restore?: Turn; expectedVersion?: number };
 
 export function useConversation() {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -36,6 +36,7 @@ export function useConversation() {
     const turn: Turn = {
       expanded: previous?.expanded ?? false, replies: previous?.replies ?? [], answer: data,
       ...snapshot(data), query: data.query, paused: !!data.query.unverified.length || data.warnings.includes("campaign_history_unavailable"),
+      clarification: resume?.clarification ?? next?.clarification,
       question: resume?.question ?? next?.question ?? "",
       notApplied: resume?.notApplied ?? next?.notApplied ?? [],
       note: resume?.note ?? next?.note, pinned, picked: previous?.picked ?? [], page: previous?.page ?? 0,

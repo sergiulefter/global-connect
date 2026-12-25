@@ -12,6 +12,7 @@ export const historySchema = z.strictObject({
   brandId: idSchema.optional(),
   withTalentId: idSchema.optional(),
   withRoles: z.array(roleSchema).min(1).optional(),
+  countBy: z.literal("collaborators").optional(),
   link: z.enum(["direct", "lineup"]).optional(),
   status: z.enum(["active", "finished"]).optional(),
   from: dateSchema.optional(),
@@ -20,6 +21,7 @@ export const historySchema = z.strictObject({
   max: z.int().nonnegative().optional(),
 }).superRefine((h, ctx) => {
   const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (h.countBy && (h.link !== "direct" || h.withTalentId)) fail("Counting collaborators requires direct work without a fixed partner");
   if (h.scope && !h.projectId) fail("scope requires projectId");
   if (h.withRoles && !h.withTalentId) fail("withRoles requires withTalentId");
   if (h.from && h.to && h.from > h.to) fail("from must not be after to");

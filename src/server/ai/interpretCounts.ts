@@ -29,8 +29,26 @@ function bounds(text: string, histories: HistoryFilter[], data: ActiveData) {
     if (!Number.isSafeInteger(n)) return [];
     const relevant = /^(film|movie)/.test(noun) ? histories.filter(h => h.types?.includes("film")) : histories;
     const lower = minimum ? counts[minimum] ?? Number(minimum) : 0;
-    return [{ phrase, n, relevant, lower, exact: operator.startsWith("exact"), upper: /^(cel mult|maximum|at most)$/.test(operator) }];
+    const direct = /^(?:colaborar|collaboration)/.test(noun);
+    return [{ phrase, n, relevant, lower, direct, exact: operator.startsWith("exact"), upper: /^(cel mult|maximum|at most)$/.test(operator) }];
   });
+}
+
+// A campaign refusal can hide a fully specified request for a Project
+// count or a date. Only recover a whole question, never a partial filter.
+export function simpleParticipation(text: string, data: ActiveData): HistoryFilter | undefined {
+  const clean = text.replace(/[?.!]+$/, "").trim();
+  const year = /^(?:who (?:participated|appeared) after|cine a (?:participat|aparut) dupa) ((?:19|20)\d\d)$/.exec(clean);
+  if (year) return { from: String(Number(year[1]) + 1) + "-01-01" };
+  const quantity = /^(?:who has|cine are) (.+ (?:appearances?|aparitii|aparitie|participari|participare|collaborations?|colaborari|colaborare))$/.exec(clean)?.[1];
+  if (!quantity) return;
+  const [count] = bounds(quantity, [], data);
+  if (!count || count.phrase !== quantity) return;
+  const filter: HistoryFilter = count.direct ? { link: "direct" } : {};
+  if (count.exact || !count.upper) filter.min = count.n;
+  else if (count.lower) filter.min = count.lower;
+  if (count.exact || count.upper) filter.max = count.n;
+  return filter;
 }
 
 // With a maximum alone the Engine includes zero. Fill the missing lower
@@ -41,8 +59,10 @@ export function exactCount(text: string, fields: QueryInput, data: ActiveData) {
   if (histories.length !== 1) return;
   const requested = bounds(text, histories, data);
   if (requested.length !== 1) return;
-  const [{ exact, n, relevant: [h] }] = requested;
-  if (!exact || !h) return;
+  const [{ exact, n, direct, relevant: [h] }] = requested;
+  if (!h) return;
+  if (direct && !h.link) h.link = "direct";
+  if (!exact) return;
   if ((h.max === n && !h.min) || (n === 1 && h.max === undefined && (h.min ?? 1) === 1)) {
     h.min = n;
     h.max = n;
@@ -50,7 +70,8 @@ export function exactCount(text: string, fields: QueryInput, data: ActiveData) {
 }
 
 export function countProblems(text: string, histories: HistoryFilter[], data: ActiveData) {
-  return bounds(text, histories, data).flatMap(({ phrase, n, relevant, lower, exact, upper }) => {
+  return bounds(text, histories, data).flatMap(({ phrase, n, relevant, lower, exact, upper, direct }) => {
+    if (direct) relevant = relevant.filter(h => h.link === "direct");
     const matches = relevant.some(h => exact ? h.min === n && h.max === n :
       upper ? h.max === n && (h.min ?? 0) === lower : (h.min ?? 1) === n && h.max === undefined);
     return matches ? [] : ['history: preserve the requested project count "' + phrase + '" with the correct min and max'];

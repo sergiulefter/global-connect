@@ -198,6 +198,7 @@ export const warningCodeSchema = z.enum(["anchor_unavailable", "campaign_history
 export type WarningCode = z.infer<typeof warningCodeSchema>;
 
 export const factsSchema = z.array(z.strictObject({
+  collaboratorCount: z.int().nonnegative().optional(),
   talentId: idSchema,
   skillIds: z.array(idSchema),
   audienceSegmentIds: z.array(idSchema),

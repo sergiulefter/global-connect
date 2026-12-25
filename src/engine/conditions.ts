@@ -46,10 +46,16 @@ export function evaluate(
     if (h.withTalentId === id) return null;
     const keys = credits(id, h, index);
     const min = h.min ?? (h.max === undefined ? 1 : 0);
-    const count = creditCount(keys, h, index);
+    const count = creditCount(keys, h, index, id);
     const within = count >= min && (h.max === undefined || count <= h.max);
     if (within === negated) return false;
-    if (evidence) for (const projectId of keys) evidence.push({ projectId, withTalentId: h.withTalentId });
+    if (evidence) for (const projectId of keys) {
+      if (h.countBy) {
+        for (const other of index.teamOn(projectId)) {
+          if (other !== id) evidence.push({ projectId, withTalentId: other });
+        }
+      } else evidence.push({ projectId, withTalentId: h.withTalentId });
+    }
     return true;
   }
   // A positive casting Role binds the opening. Exclusions still apply to the whole profile.
@@ -114,6 +120,9 @@ export function evidenceFor(talentId: string, query: Query, index: DataIndex): F
   }).sort((a, b) => b.startDate.localeCompare(a.startDate) || a.projectId.localeCompare(b.projectId));
   return {
     talentId, credits,
+    ...(query.condition && "history" in query.condition && query.condition.history.countBy && {
+      collaboratorCount: new Set(credits.flatMap(c => c.collaborators.map(t => t.talentId))).size,
+    }),
     skillIds: [...skills].filter((id) => index.skillsOf(talentId).has(id)),
     audienceSegmentIds: [...segments].filter((id) => index.segmentsOf(talentId).has(id)),
   };

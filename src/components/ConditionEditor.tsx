@@ -61,18 +61,21 @@ function HistoryEditor({ h, update, labels }: {
         name={(v) => names.enumLabel("projectType", v)} onChange={(types) => update({ types })} />
       <Many label={t("history.role")} values={roleSchema.options} active={h.roles} name={role} onChange={(roles) => update({ roles })} />
       <Choice label={t("history.with")} value={h.withTalentId} items={[any, ...options("talentId", labels)]}
-        change={(v) => update(v ? { withTalentId: v } : { withTalentId: undefined, withRoles: undefined })} />
+        change={(v) => update(v ? { withTalentId: v, countBy: undefined } : { withTalentId: undefined, withRoles: undefined })} />
       {h.withTalentId && <Many label={t("history.theirRole")} values={roleSchema.options} active={h.withRoles}
         name={role} onChange={(withRoles) => update({ withRoles })} />}
-      <Choice label={t("history.link")} value={h.link} change={(v) => update({ link: (v || undefined) as HistoryFilter["link"] })}
+      <Choice label={t("history.link")} value={h.link} change={(v) => update({ countBy: undefined, link: (v || undefined) as HistoryFilter["link"] })}
         items={[any, ["direct", t("history.direct")], ["lineup", t("history.lineup")]]} />
+      {h.link === "direct" && !h.withTalentId && <Choice label={t("history.countBy")} value={h.countBy ?? "projects"}
+        change={(v) => update({ countBy: v === "collaborators" ? v : undefined })}
+        items={[["projects", t("history.sharedProjects")], ["collaborators", t("history.partners")]]} />}
       <Choice label={t("history.status")} value={h.status} change={(v) => update({ status: (v || undefined) as HistoryFilter["status"] })}
         items={[any, ["active", t("enum.projectStatus.active")], ["finished", t("enum.projectStatus.finished")]]} />
       {(["from", "to"] as const).map((k) =>
         <TextInput key={k} label={t(`filters.${k}`)} type="date" value={h[k] ?? ""}
           onChange={(e) => update({ [k]: e.target.value || undefined })} />)}
       {(["min", "max"] as const).map((k) =>
-        <TextInput key={k} label={t(`history.${k}`)} type="number" min={0} step={1} value={h[k] ?? ""}
+        <TextInput key={k} label={t(h.countBy ? `partners.${k}` : `history.${k}`)} type="number" min={0} step={1} value={h[k] ?? ""}
           onChange={(e) => update({ [k]: e.target.value === "" ? undefined : e.target.valueAsNumber })} />)}
     </div>
   );

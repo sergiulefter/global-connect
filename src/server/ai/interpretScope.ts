@@ -28,7 +28,9 @@ function validNearest(inputs: QueryInput[], data: ActiveData, today: string): Qu
     const parsed = querySchema.safeParse(fillQueryDefaults(input));
     if (!parsed.success || findUnknownQueryIds(parsed.data, data).length > 0) continue;
     const answer = runEngine(parsed.data, data, today);
-    const count = answer.opportunities.length + (answer.facts?.length ?? 0) + (answer.projectFacts?.credits.length ?? 0);
+    const projects = answer.projectFacts;
+    const count = answer.opportunities.length + (answer.facts?.length ?? 0) + (projects?.credits.length ?? 0)
+      + (projects?.via?.credits.length ?? 0) + (projects?.lineups.length ?? 0);
     if (count > 0) kept.push(parsed.data);
     if (kept.length >= NEAREST_MAX) break;
   }
@@ -38,6 +40,13 @@ function validNearest(inputs: QueryInput[], data: ActiveData, today: string): Qu
 /** Fixed valid fallback Queries with results for supported refusal reasons (`ai.md`, Out of scope). */
 export function nearestQueries(question: string, reason: ScopeReason | undefined, data: ActiveData, today: string): Query[] {
   if (reason === "chat") return validNearest(DEMO_NEAREST, data, today);
+  if (reason === "opponent_fit" || reason === "pair_fit") {
+    const ids = [...talentMentions(question, data).ids];
+    if (ids.length !== 2) return [];
+    const [talentId, withTalentId] = ids;
+    return validNearest([{ intent: "facts", resultType: "projects",
+      projectFacts: { kind: "relationship", talentId, withTalentId } }], data, today);
+  }
   if (reason === "price") {
     const ids = [...talentMentions(question, data).ids];
     if (ids.length !== 1) return [];

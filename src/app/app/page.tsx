@@ -16,7 +16,8 @@ import { DetailPane, DetailSteps } from "@/components/DetailPane";
 import { useFullChat } from "@/components/useFullChat";
 import { followUp, previousRoster } from "@/components/followUp";
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
-import { AskStatus, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
+import { campaignReply, clarificationReply, scopeReason } from "@/components/clarification";
+import { AskStatus, Clarification, ReplyOption, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
 import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
 import { Composer } from "@/components/Composer";
 import { queryProgress, searchProgress } from "@/components/search-progress";
@@ -313,9 +314,16 @@ export default function AskPage() {
   const message = ask.status === "busy" || loading ? submittedText : "";
   const history = data && !message ? chat.turns.slice(0, -1) : chat.turns;
   const replyCount = chat.current?.replies.length ?? 0;
+  const pending = ask.status === "idle" && ask.refusedQuestion ? ask : null;
+  const inline = pending?.refusedQuestion ?? (chat.notice === "chat.clarify" ? submittedText : null);
+  const clarificationRef = useRef<HTMLDivElement>(null);
   const activeTurn = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = listPanelRef.current;
+    if (el && inline && clarificationRef.current) {
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
     const latest = activeTurn.current;
     if (el && latest && (answer || message)) {
       if (!message && replyCount) {
@@ -325,10 +333,10 @@ export default function AskPage() {
       const peek = latest.previousElementSibling ? Math.min(96, el.clientHeight / 5) : 0;
       el.scrollTop += latest.getBoundingClientRect().top - el.getBoundingClientRect().top - 20 - peek;
     }
-  }, [answer, message, replyCount]); // Keep manual scrolling and detail navigation independent.
+  }, [answer, message, replyCount, inline]); // Keep manual scrolling and detail navigation independent.
 
   function setQuery(next: Query, question = "", options: {
-    restore?: Turn; note?: string; notApplied?: string[]; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
+    restore?: Turn; clarification?: Turn["clarification"]; note?: string; notApplied?: string[]; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
   } = {}) {
     questionId.current++;
     setChecking(false);
@@ -394,25 +402,42 @@ export default function AskPage() {
     void verified(() => setQuery(next, question, { note, expectedVersion: data?.dataVersion, idea: next.resultType === "ideas" }));
   }
 
+  function chooseReply(next: Query, reply: string) {
+    chat.setDraft("");
+    setSeason(null);
+    const reason = pending ? scopeReason(pending) : undefined;
+    const clarification = reason && { prompt: t(`warnings.${reason}`), reply };
+    const warnings = reason === "campaign_target" ? pending?.warnings.filter(w => w.code === "unknown_name") : [];
+    setQuery(next, pending?.refusedQuestion, { idea: next.resultType === "ideas", clarification, warnings });
+  }
+
   const submitQuestion = (text: string) => {
     if (busy) return;
     chat.notify(null);
     setAsk({ status: "idle", warnings: [] });
-    addRecentQuestion(text);
-    const roster = data && previousRoster(text, chat.turns);
+    const reply = pending && meta && clarificationReply(pending, text, meta);
+    if (reply) return chooseReply(reply, text);
+    const campaign = pending && campaignReply(pending, text);
+    addRecentQuestion(campaign || text);
+    const roster = !campaign && data && previousRoster(text, chat.turns);
     if (roster) {
       setSeason(null);
       return setQuery(roster.query, text, { restore: { ...roster, question: text, replies: [] } });
     }
-    const command = data && meta && followUp(text, data, pinned, meta);
+    const command = !campaign && data && meta && followUp(text, data, pinned, meta);
     if (command && data) {
+      const clarify = () => {
+        chat.setDraft("");
+        setSubmittedText(text);
+        chat.notify("chat.clarify");
+      };
       const reply = (labels: string[]) => [...(chat.current?.replies ?? []), { text, labels }];
-      if (command.kind === "clarify") return chat.notify("chat.clarify");
+      if (command.kind === "clarify") return clarify();
       if (command.kind === "choose") {
         const index = command.index;
         const fact = index < factPageSize ? data.facts?.[page * factPageSize + index] : undefined;
         const card = list[index];
-        if (!card && !fact) return chat.notify("chat.clarify");
+        if (!card && !fact) return clarify();
         return void verified(() => {
           chat.setDraft("");
           setOpenId(null);
@@ -426,7 +451,7 @@ export default function AskPage() {
         });
       }
       if (command.kind === "compare") {
-        if (view === "filtered") return chat.notify("chat.clarify");
+        if (view === "filtered") return clarify();
         return void verified(() => {
           chat.select({ expanded: expanded || command.indices.some((i) => i >= previewCount),
             replies: reply(names ? command.indices.map((i) => opportunityName(list[i], names)) : []) });
@@ -438,23 +463,38 @@ export default function AskPage() {
         return applySelection(replaceMember(data, command.card, command.id, command), text);
       }
       const ids = pinned ? displayedMembers(pinned).map((m) => m.id) : picked;
-      if (!ids.length || (command.count && ids.length !== command.count)) return chat.notify("chat.clarify");
+      if (!ids.length || (command.count && ids.length !== command.count)) return clarify();
       return applySelection(selectedQuery(data, ids, command.kind), text);
     }
     const id = ++questionId.current;
     setOpenId(null);
     setSubmittedText(text);
     setAsk({ status: "busy", progress: searchProgress(text, query) });
-    interpret(text, lang, query ?? undefined)
+    interpret(campaign || text, lang, campaign ? undefined : query ?? undefined)
       .then((r) => {
         if (id !== questionId.current) return;
         if (isRefusal(r)) {
-          setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest, refusedQuestion: text });
+          chat.setDraft("");
+          setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest, refusedQuestion: campaign || text, submitted: r.query });
           return;
         }
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
+        if (campaign && pending?.submitted && r.query.intent === "rank" && r.query.resultType === "people") {
+          if (!r.query.platforms.length && !r.query.audienceSegmentIds.length && r.query.anchorType !== "segment") {
+            chat.setDraft(text);
+            setAsk(pending);
+            return;
+          }
+          const reason = scopeReason(pending)!;
+          const warnings = r.warnings.slice();
+          for (const w of pending.warnings) {
+            if (w.code === "unknown_name" && !warnings.some(other => other.params.name === w.params.name)) warnings.push(w);
+          }
+          return setQuery({ ...r.query, projectType: "brand_campaign", budget: r.query.budget ?? pending.submitted.budget },
+            pending.refusedQuestion, { warnings, notApplied: r.notApplied, clarification: { prompt: t(`warnings.${reason}`), reply: text } });
+        }
         setQuery(r.query, text, { warnings: r.warnings, notApplied: r.notApplied, idea: r.query.resultType === "ideas" });
       })
       .catch((e) => {
@@ -637,6 +677,12 @@ export default function AskPage() {
       </>
     ) : null;
 
+  function editQuestion() {
+    chat.setDraft(inline ?? "");
+    chat.notify(null);
+    setAsk({ status: "idle", warnings: [] });
+    document.getElementById("composer")?.focus();
+  }
   const hasAskStatus = ask.status === "error" || (ask.status === "idle" && ask.warnings.length > 0);
   const askStatus = hasAskStatus ? (
     <AskStatus
@@ -644,11 +690,9 @@ export default function AskPage() {
       meta={meta}
       names={names}
       t={t}
-      onChooseNearest={(next) => {
-        chat.setDraft("");
-        setSeason(null);
-        setQuery(next, "", { idea: next.resultType === "ideas" });
-      }}
+      onChooseNearest={chooseReply}
+      onReply={submitQuestion}
+      edit={editQuestion}
     />
   ) : null;
 
@@ -775,7 +819,7 @@ export default function AskPage() {
                 {/nibiru/i.test(text) && /campa/i.test(text) && <p>{t("history.missingCampaign")}</p>}
                 {t("history.unverified", { text })}
               </Notice>)}
-              <Button onClick={() => setFiltersOpen(true)}>{t("ask.filters")}</Button>
+              <div><ReplyOption choose={() => setFiltersOpen(true)}>{t("ask.filters")}</ReplyOption></div>
             </div>
           ) : data.projectFacts && request ? (
             <ProjectFactList key={answer?.key} result={data.projectFacts} request={request} names={names} t={t} all={focusMode} />
@@ -828,7 +872,7 @@ export default function AskPage() {
         chat.select({ pinned: null, picked: [] });
       }} />
   ) : null;
-  const status = chat.notice ? <Notice kind="info">{t(chat.notice)}</Notice> : askStatus;
+  const status = inline ? null : chat.notice ? <Notice kind="info">{t(chat.notice)}</Notice> : askStatus;
 
   return (
     <div
@@ -933,7 +977,12 @@ export default function AskPage() {
                     {!message && data && names && chat.current &&
                       <Replies turn={chat.current} t={t} names={names} />}
                   </div>
-                  {exploring && !message && <Welcome t={t} aiOn={aiOn} resume={resume} meta={meta} filters={() => setFiltersOpen(true)}
+                  {inline && !message && <div ref={clarificationRef}>
+                    {pending ? askStatus : <Clarification question={inline} t={t} edit={editQuestion}>
+                      <p className="text-base">{t("chat.clarify")}</p>
+                    </Clarification>}
+                  </div>}
+                  {exploring && !message && !inline && <Welcome t={t} aiOn={aiOn} resume={resume} meta={meta} filters={() => setFiltersOpen(true)}
                     fill={(text) => { chat.setDraft(text); document.getElementById("composer")?.focus(); }} />}
                 </div>
               </section>
@@ -954,12 +1003,12 @@ export default function AskPage() {
             <div className="relative z-10 shrink-0 border-t border-line p-3 md:p-4">
               <div className="mx-auto max-w-[45rem]">
               {aiOn ? <>
-                {!busy && !status && chat.comparing.length === 1 &&
+                {!busy && !inline && !status && chat.comparing.length === 1 &&
                   <p className="mb-2 px-1 text-xs text-text-muted">{t("chat.comparing")}</p>}
-                {!context && !busy && !status && !chat.comparing.length && (list.length > 1 || !!data?.facts?.length) &&
+                {!context && !busy && !inline && !status && !chat.comparing.length && (list.length > 1 || !!data?.facts?.length) &&
                   <p className="mb-2 px-1 text-xs text-text-subtle">{t(data?.facts ? "chat.factHint" : "chat.hint")}</p>}
-                <Composer t={t} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
-                  recent={recentQuestions} onSubmit={submitQuestion} context={message ? null : context} status={status} />
+                <Composer t={t} replying={!!inline} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
+                  recent={recentQuestions} onSubmit={submitQuestion} context={message || inline ? null : context} status={status} />
               </> : <>{chat.notice && status}{context}</>}
               </div>
             </div>}
