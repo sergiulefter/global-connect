@@ -1,6 +1,14 @@
 import type { ConnectionPreference } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
+// A rejection of new partners is an eligibility rule, even with "prefer".
+// Require a complete clause so a qualifier like "for this tour only" survives.
+export function previousOnly(question: string) {
+  const text = plain(question).replace(/[.!?]+$/, "");
+  const rule = /\b(?:nu (?:vreau|prefer) (?:colaboratori|parteneri) noi|(?:i |we )?(?:don't|dont|do not) (?:want|prefer) new (?:collaborators|partners))$/.exec(text);
+  if (rule) return rule.index === 0 ? "standalone" : "clause";
+}
+
 // These markers explicitly change ranking. A reference to previous work
 // or a mutual collaborator without a marker can be a hard requirement.
 const preferenceVerb = /^(?:(?:(?:i|we|as) )?prefer(?:a|am)?|prioriti[sz](?:e(?:aza)?|ing)|favou?r(?:ing)?|favoriz(?:eaza|and)|preferably|de preferat|pune accent pe|use|foloseste|switch to|treci pe|revino la) /;

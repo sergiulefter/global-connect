@@ -70,12 +70,13 @@ Write a field only when the question asks for it in words. Every other field tak
 - divisionIds, genreIds, audienceSegmentIds, skillIds: lists of ids from the lists.
 - excludeGenreIds: list of Genre ids the question rules out ("dar nu trap", "fără rap"). Never put them in genreIds.
 - talentTypes, roles, platforms, energyLevels, communicationStyles: lists of the allowed values below.
-- projectType: the kind of project that is planned.
+- projectType: the kind of project that is planned. For a podcast about a topic, use video_series and the corresponding content Skill if listed. Do not require the podcast Genre unless asked for experience.
+- For artists with a number of songs already released, require singers and count finished lead or featured credits on songs or music videos. "For X" alone does not mean they sang with X. For artists who sang a song with X, use both performers' credits without restricting Talent Type unless explicitly asked for singers.
 - budget: the amount of money written in the question, a whole number. Never for "buget mic".
 - limit: 1 to 10, the number of results.
 - unknownNames: list of the names in the question that match no Talent, Project or Brand of the lists. A name with a typing slip is the name of the lists it clearly means. Always write it; [] when there is none.
 - unknownStart: the name of unknownNames that the question starts from.
-- notApplied: list of the exact words of the question that no field can express: a theme, a season, a tone or a product ("de vară", "despre mașini", "buget mic"). When the question asks for two different things, answer the first and copy the words of the second here. The search still runs. Never for a name or for past work that must be checked: those go in unknownNames or unverified.
+- notApplied: list of the exact words of the question that no field can express: a theme, a season, a tone or a product ("de vară", "despre eclipse", "buget mic"). When the question asks for two different things, answer the first and copy the words of the second here. The search still runs. Never for a name or for past work that must be checked: those go in unknownNames or unverified.
 - mode: new or refine. Only when the user message begins with "Current search:".
 
 # Allowed values

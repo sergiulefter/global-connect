@@ -3,6 +3,7 @@ import { experienceEdit, experienceProblem } from "./interpretExperience";
 import { audioCredits, recordingQuery } from "./interpretRecording";
 import { asksForWritingCredits } from "../../shared/songwriting";
 import { projectParticipation } from "./interpretCapacity";
+import { datedPerformance, performanceCriteria } from "./interpretMusic";
 import { featuredCredit } from "./interpretFeatured";
 import { exactCount, simpleParticipation } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
@@ -11,7 +12,7 @@ import { gendered, genderSupported } from "./interpretGender";
 import { filmCriteria, filmFactScope } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
-import { splitPreference } from "./interpretPreference";
+import { previousOnly, splitPreference } from "./interpretPreference";
 import { podcastGuests } from "./interpretPodcastGuests";
 import { episodeAnswer, episodeCreditRoles, episodeGuestRole } from "./interpretEpisodes";
 import { applyIdeaBrief, ideaFormatEdit } from "./interpretIdeas";
@@ -30,7 +31,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, refusal } from "./interpretScope";
+import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, podcastTopic, refusal } from "./interpretScope";
 import { countedStatus } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -268,6 +269,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     return episodeAnswer(normalized, question, data);
   };
   return z.preprocess(prepare, modelOutputSchema).transform((output, ctx): Interpreted => {
+    const dated = datedPerformance(question, current);
+    if (dated) output = { mode: "refine", condition: dated };
     if (output.outOfScope === "campaign_brief" && !current) {
       const history = simpleParticipation(text, data);
       if (history) output = { intent: "facts", condition: { history } };
@@ -342,10 +345,13 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (excludeGenreIds.length) {
       fields.condition = withoutGenres(fields.condition === undefined ? previous?.condition ?? null : fields.condition, excludeGenreIds);
     }
+    let appliedTopic: string | undefined;
     if (!previous) {
       if (individualCasting(question, fields)) fields.resultType = "people";
       if (skillQuestion(text, fields)) fields.intent = "facts";
       normalizeCasting(question, fields);
+      appliedTopic = podcastTopic(question, fields, data);
+      performanceCriteria(question, fields, data);
       programmeRoster(text, fields, data);
       if (!reported.length && !unknownStart && podcastGuests(text, fields, data) === "clarify") return refused("clarify");
       episodeGuestRole(text, fields);
@@ -411,6 +417,9 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     if (paused.size && fields.condition === null && previous) asked.condition = previous.condition;
     applyIdeaBrief(question, asked, fields, previous);
+    if (asked.anchorType === "talent" && asked.intent !== "facts" && (asked.resultType ?? "people") === "people" && previousOnly(question)) {
+      asked.collaboration = "worked_before";
+    }
     const standIn = groupsWithoutAnchor(asked, fields.goal);
     const experienceError = experienceProblem(text, asked, previous);
     if (experienceError) {
@@ -436,6 +445,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     }
     // What became a direction for the Pitch of an idea is applied.
     const lost = saidAndNotApplied(question, notApplied, complete.data.unverified)
+      .filter(phrase => !appliedTopic || plain(phrase).replace(/^(?:despre|about|on) /, "") !== appliedTopic)
       .filter((phrase) => !complete.data.ideaConstraints || !mergeConstraints([], phrase)?.length);
     // The same search again is no answer to a question that asked for a change.
     if (empty && !lost.length && previous && isDeepStrictEqual(complete.data, previous)) return refused("clarify");
@@ -462,6 +472,10 @@ export async function interpret(
   system = interpretSystemMessage(data, today),
   current?: Query,
 ): Promise<InterpretResult> {
+  if (current?.anchorType === "talent" && current.intent === "rank" && current.resultType === "people" &&
+      previousOnly(question) === "standalone") {
+    return { query: { ...current, collaboration: "worked_before" }, warnings: [] };
+  }
   const split = splitPreference(question);
   if (!split.question && split.preference) {
     if (current?.intent !== "rank") return refusal(question);

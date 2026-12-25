@@ -3,7 +3,7 @@ import { leaves, type HistoryFilter } from "../../shared/condition";
 import type { QueryInput } from "../../shared/query";
 import { plain, wordPattern } from "./interpretEvidence";
 
-const counts: Record<string, number> = {
+export const counts: Record<string, number> = {
   zero: 0, un: 1, o: 1, one: 1, doi: 2, doua: 2, two: 2, trei: 3, three: 3,
   patru: 4, four: 4, cinci: 5, five: 5, sase: 6, six: 6, sapte: 7, seven: 7,
   opt: 8, eight: 8, noua: 9, nine: 9, zece: 10, ten: 10,

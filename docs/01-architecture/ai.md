@@ -169,6 +169,11 @@ leaves every other field to its default. In particular:
   Skill, a Platform, a Role or a Project Type is not a Talent Type: "can
   sing live" is a Skill, "on TikTok" is a Platform, "comedians" is a Role,
   "for a song" is a Project Type.
+- In casting for a podcast, an explicit topic that corresponds to a
+  catalogue content Skill requires that Skill. For example, “despre mașini”
+  and “about cars” use automotive content. The podcast is the planned
+  format. Only require podcast experience when requested. An unmapped
+  theme still belongs in `notApplied`.
 - `limit` only when the question asks for a number of results. "Three
   people who ..." with no Anchor is one group of 3 (`groupSize`), and so
   is a number of people asked for together for a Project Anchor.
@@ -522,7 +527,10 @@ or “prefer proven chemistry” separately from the casting request. A standalo
 preference refines the current ranked Query. Keep the preference on unrelated
 refinements and reset it for a new search or Facts. “Only previous collaborators”
 and “never worked together” remain eligibility constraints. An audience goal
-does not select a connection preference.
+does not select a connection preference. In an individual search for a
+Talent, “nu vreau colaboratori noi”, “nu prefer colaboratori noi” and
+“I don't prefer new collaborators” require past direct collaboration
+(`worked_before`). This also applies to a follow-up.
 
 ## Historical questions
 
@@ -677,6 +685,12 @@ or inherited from a refinement.
 ### Role-specific collaborations
 
 Interpret distinguishes performing together from production and direction.
+For “artists who sang a song with X”, require finished song or music video
+credits with both performers in lead or featured Roles. Accept any Talent
+Type unless the user specifically asks for singers. For “find artists with
+two songs already released”, require singers with at least two finished
+lead or featured song or music video credits. “For X” names the ranking
+Anchor. Require X on a credit only when the question asks for joint work.
 For factual questions about a producer and a named performer, bind their
 Roles to the same song or music video. An explicit exclusion of joint vocals
 is a separate absence condition. For ranked pairs, use pairHistory. Keep

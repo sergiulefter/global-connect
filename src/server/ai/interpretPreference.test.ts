@@ -62,6 +62,18 @@ it.each([
   expect(splitPreference(text)).toEqual({ question: text });
 });
 
+it.each(["Nu vreau colaboratori noi", "Nu prefer colaboratori noi", "I don’t prefer new collaborators"])(
+  "requires previous work on initial search and refinement for %s", async clause => {
+    const anchor = { resultType: "people", anchorType: "talent", anchorId: "tal_delia" } as const;
+    const model = fakeModel({ ...anchor, collaboration: "any" });
+    const { query } = await interpret("Who fits Delia? " + clause, data, date, model.callModel);
+    expect(query).toEqual(fillQueryDefaults({ ...anchor, collaboration: "worked_before" }));
+    const current = fillQueryDefaults({ ...anchor, collaboration: "never_worked", platforms: ["instagram"] });
+    const next = await interpret(clause, data, date, model.callModel, undefined, current);
+    expect(next.query).toEqual({ ...current, collaboration: "worked_before" });
+    expect(model.sent).toHaveLength(1);
+  });
+
 it("accepts a hard exclusion against the correct Anchor alongside a soft preference", async () => {
   const request = "Find someone Delia has never worked with, favouring a mutual collaborator.";
   const anchor = { resultType: "people", anchorType: "talent", anchorId: "tal_delia" };

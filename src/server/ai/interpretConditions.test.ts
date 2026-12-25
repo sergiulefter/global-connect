@@ -14,10 +14,10 @@ const current = fillQueryDefaults({ intent: "facts", condition: programme });
 
 it.each(["Recommend singers for a new campaign who appeared in NIBIRU programmes.",
   "Recomandă interpreți pentru o campanie nouă care au apărut în programele NIBIRU."])(
-  "ranks individuals when the model omits Result Type for %s", async (text) => {
-    const model = fakeModel({ intent: "rank", condition: programme, talentTypes: ["singer"], projectType: "brand_campaign" });
+  "keeps the planned campaign when the model returns only the previous appearance for %s", async (text) => {
+    const model = fakeModel({ intent: "rank", condition: programme, talentTypes: ["singer"] });
     const { query } = await interpret(text, data, today, model.callModel);
-    expect(query.resultType).toBe("people");
+    expect(query).toMatchObject({ resultType: "people", projectType: "brand_campaign", condition: programme });
     const rows = runEngine(query, data, today).opportunities;
     expect(rows).toHaveLength(10);
     expect(rows.every((row) => row.members.length === 1)).toBe(true);
