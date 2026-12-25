@@ -2,7 +2,7 @@ import { displayedMembers } from "@/components/displayedMembers";
 import type { Answer, Meta } from "@/shared/api";
 import type { Condition } from "@/shared/condition";
 import type { Opportunity } from "@/shared/opportunity";
-import { sameQuery, type Turn } from "./conversation-state";
+import { replaceMember, sameQuery, type Turn } from "./conversation-state";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
   .replace(/[,.!?;:]/g, " ").replace(/\s+/g, " ").trim();
@@ -73,6 +73,17 @@ export function followUp(input: string, data: Answer, selected: Opportunity | nu
   };
 
   return replacement(text, selected, meta);
+}
+
+// Offer only cards on which the entire edit can be applied. Nothing is
+// ranked until the user taps a choice and Ask verifies the snapshot.
+export function replacementChoices(input: string, data: Answer, meta: Meta) {
+  return data.opportunities.flatMap(card => {
+    const command = followUp(input, data, card, meta);
+    if (command?.kind !== "replace" || command.card !== card) return [];
+    const query = replaceMember(data, card, command.id, command);
+    return query ? [{ card, query }] : [];
+  });
 }
 
 function replacement(text: string, selected: Opportunity | null, meta: Meta): FollowUp | null {

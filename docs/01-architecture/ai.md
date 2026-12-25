@@ -625,7 +625,18 @@ question (films, rosters, counts, group sizes). Two exceptions remain until the 
 `pairHistory` or `connectionPreference`.
 
 After the model call, check that the requested claim can be verified.
+An ordinal member replacement requires a selected result. Interpret
+receives only a Query. Enforce `selection` even when the model offers a
+filter instead. Ask handles a chosen card locally, without another model
+call. Never infer the members of a card from the search.
+
 Only the server sets the following reasons.
+
+- `missing_context` pauses a reference to a previous list (“among them”,
+  “dintre ei”) or an isolated “in the same episode” when the search it
+  refers to is missing. Do not offer a catalogue-wide alternative.
+  With a current list, require a refinement for “among them”. If the
+  model loses the prior scope, ask for clarification.
 
 - `producer_absence` pauses a search for songs without a producer. An
   incomplete credit list cannot establish absence. A question about who

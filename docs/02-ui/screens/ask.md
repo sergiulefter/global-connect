@@ -306,6 +306,16 @@ qualifying pairs. Describe a negative result as missing recorded history.
 
 ## Clarifications in the conversation
 
+When a follow-up needs a previous list that is missing, explain what
+is missing and offer Edit question. Do not run a broader search.
+
+For a supported member replacement without a selection, ask which group
+to edit inline. Show the groups by name in displayed order, starting with
+the same preview as the results. Only a tap on a named choice applies the
+pending edit. A typed option number cannot confirm it. Verify the list
+again before applying the original request, and keep both the request and
+the chosen names in the conversation. A new search leaves the edit behind.
+
 When a song and music video could apply to both guests or to separate
 guests, ask inline before showing groups. Offer both choices, accept a
 typed answer and keep the original question and choice in the conversation.

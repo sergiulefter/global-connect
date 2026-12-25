@@ -81,8 +81,10 @@ export async function measure(item: EvaluationCase, request: RequestApp, version
     const result = await ask(item.text, previous && !paused(previous) ? previous.query : undefined);
     query = result.query;
     if (item.kind === "pause") {
-      const pass = paused(result);
-      return finish({ pass, paused: pass, ...(!pass && { actual: query }) });
+      const limitation = result.warnings.find(w => w.code === "out_of_scope")?.params.reason;
+      const pass = paused(result) && (item.reason !== "selected members" ||
+        (limitation === "selection" && query.unverified.includes(item.text) && !result.nearest?.length));
+      return finish({ pass, paused: paused(result), limitation, ...(!pass && { actual: query }) });
     }
     if (paused(result)) return finish({ pass: false, falseRefusal: true, actual: query,
       results: false, warnings: result.warnings.map(w => w.code) });

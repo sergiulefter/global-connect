@@ -17,6 +17,35 @@ export function refusal(question: string, reason?: ScopeReason, nearest: Query[]
   };
 }
 
+// Interpret sees a Query, never the displayed members or their order.
+// A filter offered by the model cannot stand in for a member replacement.
+function needsSelection(question: string) {
+  const text = plain(question);
+  return /\b(?:replace|swap|change|switch) (?:out )?(?:only )?(?:the )?(?:first|second|third|1st|2nd|3rd)(?: (?:guest|member|person|one))?(?=$|[,.!?;:]| (?:and|but|with|without|only|please)\b)/.test(text) ||
+    /\b(?:schimba|inlocuieste)(?:-[lo])? (?:doar |numai )?(?:pe )?(?:ce[la] de[- ])?(?:primul|prima|al doilea|a doua|al treilea|a treia)(?: (?:invitat|invitata|membru|persoana))?(?=$|[,.!?;:]| (?:si|dar|cu|fara|te rog)\b)/.test(text);
+}
+
+// A reference to an earlier list can also end the question in Romanian.
+export function followUpScope(question: string, current?: Query): ScopeReason | undefined {
+  if (needsSelection(question)) return "selection";
+  const text = words(question);
+  if (!current && /^(?:in acelasi episod|in the same episode)$/.test(text)) return "missing_context";
+  if (amongThem(text) && (!current || current.unverified.length || current.projectFacts)) return "missing_context";
+}
+
+export function amongThem(text: string) {
+  return /\b(?:among them|dintre (?:ei|ele|acestia|acestea))\b/.test(text);
+}
+
+// Even mode refine can overwrite an entire condition. A factual follow-up
+// cannot introduce a Talent who was outside the original set.
+export function broadensFacts(previous: Query, next: Query, data: ActiveData, today: string) {
+  if (previous.intent !== "facts" || previous.projectFacts || next.unverified.length) return false;
+  if (next.intent !== "facts" || next.projectFacts) return true;
+  const ids = new Set(runEngine(previous, data, today).facts?.map(f => f.talentId));
+  return runEngine(next, data, today).facts?.some(f => !ids.has(f.talentId));
+}
+
 const DEMO_NEAREST: QueryInput[] = [
   { intent: "facts", resultType: "projects", projectFacts: { kind: "relationship", talentId: "tal_smiley", withTalentId: "tal_alex_velea" } },
   { anchorType: "project", anchorId: "prj_testul_poligraf", roles: ["guest"] },

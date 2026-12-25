@@ -24,6 +24,52 @@ async function check(n: number, text: string, response: object) {
   return row;
 }
 
+it.each([
+  "Keep the first guest, replace only the second and avoid stand-up comedy.",
+  "Păstrează primul invitat, schimbă doar al doilea și evită comedia de stand-up.",
+  "schimbă-l pe al doilea", "Înlocuiește-o pe a doua", "Swap out the third member",
+])("cannot infer a displayed group from the last Query for %s", async text => {
+  const current = fillQueryDefaults({ anchorType: "project", anchorId: "prj_testul_poligraf", resultType: "groups", roles: ["guest"] });
+  const model = fakeModel({ mode: "refine", condition: { not: { field: "skillIds", value: "skl_standup" } } });
+  const reply = await interpret(text, data, date, model.callModel, undefined, current);
+  expect(model.sent).toHaveLength(1);
+  expect(reply.query.unverified).toEqual([text]);
+  expect(reply.warnings).toEqual([{ code: "out_of_scope", params: { reason: "selection" } }]);
+  expect(reply.nearest).toBeUndefined();
+});
+
+it.each([
+  [15, "Dintre ei, cu cine a lansat după 2023?"],
+  [117, "Among them, which are internal?"],
+  [127, "Acum cine are experiență în gaming dintre ei?"],
+  [180, "În același episod."],
+  [202, "Among them, who was a guest on both Fain & Simplu and Acasă la Măruță?"],
+] as const)("asks for missing context before returning a catalogue-wide answer for %s", async (n, text) => {
+  const row = await check(n, text, n === 15 ? { outOfScope: "selection" } : { intent: "facts", skillIds: ["skl_gaming_content"] });
+  expect(row.parsed.nearest).toEqual([]);
+  row.parsed.warnings = [];
+  expect(scoreClaim(row, 0, data, date).pass).toBe(false);
+});
+
+it.each(["new", "refine"])("rejects a broader list even when the model sets mode %s", async mode => {
+  const current = fillQueryDefaults({ intent: "facts", condition: { history: { withTalentId: "tal_mira" } } });
+  const reply = { mode, intent: "facts", includeExternal: false, condition: null };
+  const model = fakeModel(reply, reply);
+  const text = "Among them, which are internal?";
+  const result = await interpret(text, data, date, model.callModel, undefined, current);
+  expect(model.sent).toHaveLength(mode === "new" ? 1 : 2);
+  expect(result.query.unverified).toEqual([text]);
+  expect(result.warnings[0].params).toEqual({ reason: "clarify" });
+});
+
+it("retries an accidental reset and respects the original list", async () => {
+  const current = fillQueryDefaults({ intent: "facts", skillIds: ["skl_gaming_content"] });
+  const model = fakeModel({ mode: "refine", skillIds: [], includeExternal: false }, { mode: "refine", includeExternal: false });
+  const narrowed = await interpret("Dintre ei, cine este intern?", data, date, model.callModel, undefined, current);
+  expect(narrowed.query).toEqual({ ...current, includeExternal: false });
+  expect(model.sent).toHaveLength(2);
+});
+
 it("does not use a Talent's production history to answer which songs have no producer", async () => {
   const song = { types: ["song"], roles: ["lead", "featured"], withTalentId: "tal_delia" };
   const condition = { and: [{ history: song }, { not: { history: { roles: ["producer"] } } }] };
