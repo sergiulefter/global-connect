@@ -306,6 +306,10 @@ qualifying pairs. Describe a negative result as missing recorded history.
 
 ## Clarifications in the conversation
 
+When a song and music video could apply to both guests or to separate
+guests, ask inline before showing groups. Offer both choices, accept a
+typed answer and keep the original question and choice in the conversation.
+
 Ask how to count collaborations inline. Offer shared Projects and distinct
 partners as separate actions, with an example of repeated work. Support
 both units in direct history Filters. For general fit or future opponents,

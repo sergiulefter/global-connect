@@ -180,6 +180,7 @@ export function AskStatus({
   const choices = <div className="flex flex-wrap gap-2">
     {meta && names && ask.nearest?.map((q, i) => {
       const label = reason === "collaboration_unit" ? t(i ? "history.partners" : "history.sharedProjects")
+        : reason === "guest_credits" ? t(i ? "chat.creditsSplit" : "chat.creditsEach")
         : reason === "pair_fit" || reason === "opponent_fit" ? t("chat.connections") : querySentence(q, names, meta, t);
       return <ReplyOption key={i} choose={() => onChooseNearest(q, label)}>{label}</ReplyOption>;
     })}

@@ -204,3 +204,20 @@ it("labels both collaboration choices and accepts replies without applying them 
     for (const key of ["history.sharedProjects", "history.partners", "chat.countExample"] as const) expect(html).toContain(t(key));
   }
 });
+
+it.each(["ro", "en"] as const)("offers the same guest choices by button and typed reply in %s", lang => {
+  const nearest = [fillQueryDefaults({ roles: ["guest"] }), fillQueryDefaults({ positions: [{ history: { types: ["song"] } }] })];
+  const ask = { ...simulatedRefusal("guest_credits", nearest), refusedQuestion: "Find two guests with one song and another video." };
+  const t: Translate = (key, params) => translate(lang, key, params);
+  const html = renderToStaticMarkup(createElement(AskStatus, {
+    ask: { status: "idle", ...ask }, meta, names: makeNames(meta, lang), t, onChooseNearest: () => {},
+  }));
+  expect(html).toContain(t("warnings.guest_credits"));
+  for (const [i, label] of [t("chat.creditsEach"), t("chat.creditsSplit")].entries()) {
+    expect(html).toContain(label);
+    expect(clarificationReply(ask, label, meta)).toEqual(ask.nearest[i]);
+    expect(clarificationReply(ask, String(i + 1), meta)).toEqual(ask.nearest[i]);
+  }
+  expect(clarificationReply(ask, "a doua", meta)).toEqual(ask.nearest[1]);
+  expect(clarificationReply(ask, "Who fits Delia?", meta)).toBeUndefined();
+});

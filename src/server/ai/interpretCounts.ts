@@ -42,6 +42,10 @@ export function simpleParticipation(text: string, data: ActiveData): HistoryFilt
   if (year) return { from: String(Number(year[1]) + 1) + "-01-01" };
   const quantity = /^(?:who has|cine are) (.+ (?:appearances?|aparitii|aparitie|participari|participare|collaborations?|colaborari|colaborare))$/.exec(clean)?.[1];
   if (!quantity) return;
+  return creditCount(quantity, data);
+}
+
+export function creditCount(quantity: string, data: ActiveData): HistoryFilter | undefined {
   const [count] = bounds(quantity, [], data);
   if (!count || count.phrase !== quantity) return;
   const filter: HistoryFilter = count.direct ? { link: "direct" } : {};

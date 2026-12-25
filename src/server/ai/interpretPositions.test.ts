@@ -16,7 +16,7 @@ const counted = pair.positions.map((condition) => ({ operator: "at_least", count
 
 it.each(["Vreau o pereche. Unul să cânte live și celălalt să facă improvizație.",
   "Find a pair, one must sing live and the other must improvise."])("keeps the two positions distinct for %s", async (text) => {
-  const { query } = await interpret(text, data, date, fakeModel(pair).callModel);
+  const { query } = await interpret(text, data, date, fakeModel({ resultType: "groups", groupConditions: counted }).callModel);
   expect(query).toEqual(current);
   const groups = runEngine(query, data, date).opportunities;
   expect(groups.length).toBeGreaterThan(0);
@@ -26,10 +26,7 @@ it.each(["Vreau o pereche. Unul să cânte live și celălalt să facă improviz
 it("keeps independent counts free to overlap", () => {
   const schema = interpretedSchema(data, "Vreau o pereche. Cel puțin unul să cânte live și cel puțin unul să improvizeze.");
   expect(schema.parse({ resultType: "groups", groupConditions: counted }).query.positions).toEqual([]);
-  const credits = interpretedSchema(data, "Find two guests with one song and another video.");
-  expect(credits.safeParse({ resultType: "groups", condition: { and: [
-    { history: { types: ["song"] } }, { history: { types: ["music_video"] } },
-  ] } }).success).toBe(true);
+  expect(schema.parse(pair).query.groupConditions).toEqual(counted);
 });
 
 it("finds groups for two separately described profiles", () => {
