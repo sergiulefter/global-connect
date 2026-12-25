@@ -42,7 +42,7 @@ export function snapshot(data: Answer) {
   return {
     version: data.dataVersion,
     order: data.facts?.map((row) => [row.talentId]) ??
-      data.projectFacts?.credits.map((row) => [row.projectId]) ??
+      (data.projectFacts?.recording ? [[data.projectFacts.recording.projectId]] : data.projectFacts?.credits.map((row) => [row.projectId])) ??
       data.opportunities.map((o) => [o.id, ...displayedMembers(o).map((m) => m.id)]),
   };
 }

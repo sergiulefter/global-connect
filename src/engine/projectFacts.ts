@@ -2,6 +2,7 @@ import { filmCastRoles } from "../shared/enums";
 import type { ProjectCredit, ProjectFacts } from "../shared/opportunity";
 import type { ProjectFactRequest } from "../shared/query";
 import { creditSources, inWindow } from "./conditions";
+import { recording } from "./recording";
 import { connectionPath } from "./connection";
 import type { DataIndex } from "./indexData";
 
@@ -54,9 +55,13 @@ function recordings(rows: ProjectCredit[], index: DataIndex) {
 }
 
 export function projectFacts(request: ProjectFactRequest, index: DataIndex): ProjectFacts {
+  const result: ProjectFacts = { credits: [], archive: [], lineups: [] };
+  if (request.kind === "recording") {
+    const row = recording(request.projectId, index);
+    return row ? { ...result, recording: row } : result;
+  }
   const { talentId: a, withTalentId: b, kind, guestOnly } = request;
   const ids = b ? [a, b] : [a];
-  const result: ProjectFacts = { credits: [], archive: [], lineups: [] };
   const shared = b && new Set(index.sharedProjects(a, b));
   const keys = [...index.projectsOf(a)].filter((id) => inWindow(id, request, index))
     .sort((x, y) => index.project(y).startDate.localeCompare(index.project(x).startDate) || x.localeCompare(y));

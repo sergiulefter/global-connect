@@ -36,6 +36,7 @@ export function globeFocus({
 
   if (busy && !data) {
     if (query?.projectFacts) {
+      if (query.projectFacts.kind === "recording") return { named: [query.projectFacts.projectId], dive: null, turning: false };
       const subjects = [query.projectFacts.talentId, ...(query.projectFacts.withTalentId ? [query.projectFacts.withTalentId] : [])];
       const set = new Set(subjects);
       const glow: [string, string][] = [];
@@ -72,6 +73,10 @@ export function globeFocus({
   if (data) {
     const req = data.query.projectFacts;
     if (data.projectFacts && req) {
+      if (req.kind === "recording") {
+        const ids = data.projectFacts.recording?.performers ?? [];
+        return { named: [req.projectId, ...ids], glow: ids.map(id => [req.projectId, id]), dive: null, turning: false };
+      }
       const subjects = [req.talentId, ...(req.withTalentId ? [req.withTalentId] : [])];
       const viaId = data.projectFacts.via?.talentId;
       const talentSet = new Set([...subjects, ...(viaId ? [viaId] : [])]);

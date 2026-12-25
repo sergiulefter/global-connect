@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillQueryDefaults, type ProjectFactRequest } from "../shared/query";
+import { fillQueryDefaults, type TalentProjectRequest } from "../shared/query";
 import { runEngine } from "./engine";
 import { testData } from "./testData";
 
@@ -21,7 +21,7 @@ const data = testData({
 data.projects[1].source = "https://youtu.be/abcd1234";
 data.projects[2].source = "https://www.youtube.com/watch?v=abcd1234";
 data.projects[3].source = "http://example.org; https://example.org/credit; not a URL";
-const result = (r: Omit<ProjectFactRequest, "talentId">) =>
+const result = (r: Omit<TalentProjectRequest, "talentId">) =>
   runEngine(fillQueryDefaults({ intent: "facts", projectFacts: { talentId: "a", ...r } }), data, "2026-12-18").projectFacts!;
 
 describe("Project facts", () => {

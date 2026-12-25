@@ -1,7 +1,7 @@
 import type { Language, ScopeReason } from "../../shared/api";
 import type { Condition, HistoryFilter } from "../../shared/condition";
 import type { PitchConstraint } from "../../shared/pitchConstraints";
-import { parseQuery, type Query, type ProjectFactRequest } from "../../shared/query";
+import { parseQuery, type Query, type TalentProjectRequest } from "../../shared/query";
 
 type Input = Partial<Query>;
 type Scenario = [Language, string, Input | ScopeReason, string?];
@@ -14,7 +14,7 @@ export type Brief = {
 const facts = (input: Input): Input => ({ intent: "facts", ...input });
 const history = (h: HistoryFilter): Condition => ({ history: h });
 const credits = (h: HistoryFilter) => facts({ condition: history(h) });
-const projects = (talentId: string, kind: ProjectFactRequest["kind"], extra: Partial<ProjectFactRequest> = {}) =>
+const projects = (talentId: string, kind: TalentProjectRequest["kind"], extra: Partial<TalentProjectRequest> = {}) =>
   facts({ projectFacts: { talentId, kind, ...extra } });
 const anchor = (anchorId: string, input: Input = {}): Input => ({ anchorType: "talent", anchorId, ...input });
 const groups = (input: Input): Input => ({ resultType: "groups", ...input });

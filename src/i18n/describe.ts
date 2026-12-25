@@ -93,6 +93,11 @@ export function describeQuery(query: Query, names: Names, meta: Meta, t: Transla
   if (query.projectFacts) {
     covered.add("intent");
     const pf = query.projectFacts;
+    if (pf.kind === "recording") {
+      const project = names.title(pf.projectId).short;
+      return { text: pf.talentId ? t("recording.subject", { project, name: names.talent(pf.talentId) })
+        : t("recording.title", { project }), covered };
+    }
     const subjects = names.list([names.talent(pf.talentId), ...(pf.withTalentId ? [names.talent(pf.withTalentId)] : [])]);
     const parts: string[] = [
       pf.withTalentId && (pf.kind === "relationship" || pf.kind === "projects")

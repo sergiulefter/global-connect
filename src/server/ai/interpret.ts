@@ -1,3 +1,5 @@
+import { audioCredits, recordingQuery } from "./interpretRecording";
+import { asksForWritingCredits } from "../../shared/songwriting";
 import { projectParticipation } from "./interpretCapacity";
 import { featuredCredit } from "./interpretFeatured";
 import { exactCount } from "./interpretCounts";
@@ -17,7 +19,7 @@ import { mergeConstraints } from "../../shared/pitchConstraints";
 import { NOT_APPLIED_MAX, scopeReasonSchema, type InterpretResult, type ScopeReason } from "../../shared/api";
 import { idSchema } from "../../shared/enums";
 import {
-  type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields,
+  type ProjectFactRequest, type QueryInput as QueryFields, fillQueryDefaults, findUnknownQueryIds, fixedIdea, projectFactFields, recordingRequest,
   queryInputSchema, querySchema, type Query,
 } from "../../shared/query";
 import { campaignCreditsMissing, individualCasting, podcastHistory, programmeRoster, realityExperience, separateHistory, skillQuestion } from "./interpretConditions";
@@ -54,7 +56,7 @@ const modelFactsSchema = projectFactFields.extend({
  * whether the question refines it.
  */
 const modelOutputSchema = queryInputSchema.omit({ pairHistory: true, connectionPreference: true, nonMusic: true, ideaConstraints: true }).extend({
-  projectFacts: modelFactsSchema.optional(),
+  projectFacts: modelFactsSchema.or(recordingRequest).optional(),
   excludeGenreIds: z.array(idSchema).optional(),
   notApplied: z.array(z.string().trim().min(1)).optional(),
   outOfScope: z.union([z.boolean(), modelReasonSchema]).optional(),
@@ -115,10 +117,11 @@ function factRequest(written: z.infer<typeof modelFactsSchema>, data: ActiveData
 
 /** Both Talents of a fact request come from the question, and no Talent named there is left out. */
 function factProblems(question: string, facts: ProjectFactRequest, data: ActiveData, current?: Query): string[] {
+  if (facts.kind === "recording") return [];
   const asked = [facts.talentId, ...(facts.withTalentId ? [facts.withTalentId] : [])];
   const known = talentReferences(question, data);
   const before = current?.projectFacts;
-  const prior = before ? [before.talentId, ...(before.withTalentId ? [before.withTalentId] : [])] : [];
+  const prior = before?.talentId ? [before.talentId, ...(before.withTalentId ? [before.withTalentId] : [])] : [];
   // A refinement without a named recast must retain every original subject.
   const recast = asked.every((id) => known.has(id)) && talentMentions(question, data).ids.size > 0;
   if (!recast && prior.some((id) => !asked.includes(id))) {
@@ -273,6 +276,14 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     let fields: QueryFields = rest;
     const refused = (reason?: ScopeReason): Interpreted => (
       { outOfScope: true, ...(reason && { reason }), query: pausedQuery(question), unknownNames: [], unknownStart: null });
+    const audio = audioCredits(question, data);
+    if (audio) return { query: audio, unknownNames: [], unknownStart: null };
+    // A valid performance lookup can still omit a required writing credit.
+    if (asksForWritingCredits(question) || projectFacts?.kind === "recording") {
+      const query = recordingQuery(question, data, current);
+      if (!query || reported.length || unknownStart) return refused("missing_credits");
+      return { query, unknownNames: [], unknownStart: null };
+    }
     const empty = !reported.length && !unknownStart && !Object.keys(fields).length && !excludeGenreIds.length && !projectFacts;
     if (outOfScope || (mode !== "refine" && empty)) {
       // Only an idea on screen has a box for its style.
@@ -456,7 +467,11 @@ async function interpretCasting(
     if (error instanceof AiError && error.code === "ai_invalid_output") return null;
     throw error;
   });
-  if (!read) return refusal(question, "clarify");
+  if (!read) {
+    const writing = asksForWritingCredits(question);
+    const query = audioCredits(question, data) ?? (writing ? recordingQuery(question, data, current) : undefined);
+    return query ? { query, warnings: [] } : refusal(question, writing ? "missing_credits" : "clarify");
+  }
   const { outOfScope, reason, refinement, query, unknownNames, unknownStart, standIn, notApplied } = read;
   if (outOfScope) {
     // Two Talents named in the question are the subject, not a result on screen.

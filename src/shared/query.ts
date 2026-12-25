@@ -61,11 +61,17 @@ export const projectFactFields = z.strictObject({
   from: dateSchema.optional(),
   to: dateSchema.optional(),
 });
+export const recordingRequest = z.strictObject({
+  kind: z.literal("recording"), projectId: idSchema, talentId: idSchema.optional(),
+  withTalentId: z.never().optional(), guestOnly: z.never().optional(), castOnly: z.never().optional(),
+  from: z.never().optional(), to: z.never().optional(),
+});
 const projectFactRequest = projectFactFields.refine((r) => r.talentId !== r.withTalentId && (!r.from || !r.to || r.from <= r.to) &&
   (!r.guestOnly || r.kind === "episodes") &&
   (!r.castOnly || r.kind === "films") &&
   (r.kind !== "relationship" || (r.withTalentId && !r.projectId && !r.from && !r.to)),
-  "choose distinct Talents and a valid Project scope");
+  "choose distinct Talents and a valid Project scope").or(recordingRequest);
+export type TalentProjectRequest = z.infer<typeof projectFactFields>;
 export type ProjectFactRequest = z.infer<typeof projectFactRequest>;
 
 const queryFields = z.strictObject({
@@ -321,7 +327,7 @@ export function findUnknownQueryIds(query: Query, lists: QueryIdLists): string[]
   ];
   if (query.projectFacts) {
     const { talentId, withTalentId, projectId } = query.projectFacts;
-    checks.push(["projectFacts.talentId", [talentId], lists.talents]);
+    if (talentId) checks.push(["projectFacts.talentId", [talentId], lists.talents]);
     if (withTalentId) checks.push(["projectFacts.withTalentId", [withTalentId], lists.talents]);
     if (projectId) checks.push(["projectFacts.projectId", [projectId], lists.projects]);
   }

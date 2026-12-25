@@ -191,10 +191,21 @@ Omit series that exclude a participant as a returning guest from possible
 Pitch destinations. Retry proposals to place them back on that show.
 
 For a question about who directed a video and who produced its song, the
-model writes both Roles on the video. It refuses, with a reason, requests to
-replace a selected member, unsupported pair comparisons, writing credits or
-commercial confirmation. An explicit
-same-episode request that exceeds the documented guest openings receives a
+model writes both Roles on the video. After the call, recover those Roles
+for an explicit, unambiguous title even if the model returned writing credits
+or refused. Audio production alone uses the producer Role. Video production
+still has no corresponding Role. The model refuses requests to
+replace a selected member, unsupported pair comparisons, catalogue-wide
+writing requirements without coverage or commercial confirmation.
+For songwriting on one identified song or music video, including a comparison
+with singing, request `projectFacts` of kind `recording`. Include the Talent if
+named. After interpretation, verify the title and subject against Active Data.
+Recover an unambiguous request even if the model refused or only returned
+performances. A short follow-up can refer to a single recording on screen.
+Never convert an unknown title, additional criteria or a request for multiple
+recordings into a partial lookup. A profile Skill remains a separate question.
+
+An explicit same-episode request that exceeds the documented guest openings receives a
 capacity warning. Set simultaneous for explicit participation together or
 a request for documented openings, including on refinements. Clear it for
 separate appearances. A number of individual options gives a people limit.

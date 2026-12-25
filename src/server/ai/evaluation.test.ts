@@ -177,3 +177,17 @@ it.each(["ro", "plain", "en"] as const)("checks dated pair evidence in scenarios
     expect(await run()).toMatchObject({ pass: false, results: false });
   }
 });
+
+it("fails scenario 5 on a refusal or a missing writing credit even if the Engine reference agrees", async () => {
+  const item = scenarios[4];
+  if (item.kind !== "projects") throw Error("Expected a recording");
+  const paused = await measure(item, async () => ({ query: fillQueryDefaults({ unverified: [item.text] }),
+    warnings: [{ code: "out_of_scope", params: { reason: "missing_credits" } }] }), 6, true);
+  expect(paused).toMatchObject({ pass: false, falseRefusal: true });
+  const result = runEngine(item.query, data, "2026-12-24");
+  const run = () => measure(item, async path => path === "/api/ai/interpret"
+    ? { query: item.query, warnings: [] } : { ...result, anchor: null, dataVersion: 6, query: item.query }, 6, true);
+  expect(await run()).toMatchObject({ pass: true, results: true });
+  result.projectFacts!.recording!.lyrics = [];
+  expect(await run()).toMatchObject({ pass: false, results: false });
+});

@@ -204,6 +204,14 @@ other questions, Interpret receives only the current Query and new text.
   group size explicitly runs a Query. Clearing the last Anchor with no
   remaining criteria returns to Explore.
 
+### Recording credits
+
+Offer a song or music video selector and optional Talent in Project facts.
+Show one dated card with a source link. Distinguish performers, music,
+lyrics and unspecified writing. Address a named Talent directly, including
+when a performance is undocumented. Label gaps without implying that an
+uncredited person did not contribute. Preserve the card in the conversation.
+
 ## Done means
 
 1. Demo steps 0, 1, 3, 5 and 6 can be done on this screen.

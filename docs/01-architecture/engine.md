@@ -557,6 +557,15 @@ For film appearances, count each realized film once. A cast-only list
 requires a lead, featured or guest Role for every requested Talent.
 A general list of film work also includes other credited Roles.
 
+A recording lookup addresses one realized song or music video directly.
+List the lead and featured performers even when a named writer has no
+performance credit. Read music, lyrics and unspecified authorship separately
+from reviewed statements in the current Project description backed by the
+reviewed source. Omit unsupported writing credits if the evidence changes.
+These annotations never add a participation, collaboration or ranking signal.
+Skills and production roles cannot establish writing. Missing evidence is
+an unknown, including for a named Talent.
+
 For songs, require lead or featured credits on a song or music video for
 each named Talent. Count a recording once when linked by a song parent
 or the same YouTube video id. Prefer the song entry. Similar titles alone

@@ -135,7 +135,11 @@ Reset the switch when leaving the Project context.
 
 ## Projects for a Talent
 
-For factual `projects`, provide `projectFacts` with talentId and kind (projects,
+For the credits of one recording use factual `projects` with `projectFacts`
+of kind `recording`, a required projectId and optionally a single talentId
+to highlight. No dates, partner or other filters apply.
+
+For other factual `projects`, provide `projectFacts` with talentId and kind (projects,
 songs, videos, episodes, films, festivals or relationship). Optional withTalentId
 selects a distinct second Talent. Relationship requires both Talents and uses
 the full catalogue. Other kinds allow inclusive from/to dates and an optional
