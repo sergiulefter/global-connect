@@ -41,7 +41,7 @@ it("documents each step of an indirect link", async () => {
   const r = await ask("Ce legătură există între MIRA și Alina Eremia?", { talentId: "tal_mira", withTalentId: "tal_alina_eremia" });
   expect(r.credits).toEqual([]);
   expect(r.via?.talentId).toBe("tal_mario_fresh");
-  expect(r.via?.credits.map((row) => row.projectId)).toEqual(["prj_mira_deziubeste_ma", "prj_alina_mario_ai_fost"]);
+  expect(r.via?.credits.map((row) => row.projectId)).toEqual(["prj_mentorii", "prj_alina_mario_ai_fost"]);
   expect(r.via?.credits.map((c) => c.lineup)).toEqual([false, false]);
 });
 

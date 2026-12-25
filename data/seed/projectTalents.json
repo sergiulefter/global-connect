@@ -4273,5 +4273,100 @@
     "projectId": "prj_am_269",
     "talentId": "tal_feli",
     "role": "guest"
+  },
+  {
+    "projectId": "prj_afg_ep59",
+    "talentId": "tal_radu_bucalae",
+    "role": "guest"
+  },
+  {
+    "projectId": "prj_combinatia",
+    "talentId": "tal_david_mogan",
+    "role": "director"
+  },
+  {
+    "projectId": "prj_de_nu_mi_dai_iubirea_ta",
+    "talentId": "tal_david_mogan",
+    "role": "director"
+  },
+  {
+    "projectId": "prj_5gang_un_altfel_de_craciun",
+    "talentId": "tal_alex_bogdan",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "talentId": "tal_anca_dinicu",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_haita_de_actiune",
+    "talentId": "tal_costi_max",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_klaus_si_barroso",
+    "talentId": "tal_adrian_nicolae",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_andi_moisescu",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_mario_fresh",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_mentorii",
+    "talentId": "tal_radu_bucalae",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_ramon",
+    "talentId": "tal_ionut_rusu",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_romina_vtm",
+    "talentId": "tal_costel_biju",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_romina_vtm",
+    "talentId": "tal_tzanca_uraganu",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_taximetristi",
+    "talentId": "tal_adrian_nicolae",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_teambuilding_2022",
+    "talentId": "tal_adrian_nicolae",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_teambuilding_2022",
+    "talentId": "tal_ionut_rusu",
+    "role": "featured"
+  },
+  {
+    "projectId": "prj_vacanta_all_inclusive",
+    "talentId": "tal_pavel_bartos",
+    "role": "lead"
+  },
+  {
+    "projectId": "prj_tati_part_time",
+    "talentId": "tal_bromania",
+    "role": "producer"
+  },
+  {
+    "projectId": "prj_dragoste_la_tara",
+    "talentId": "tal_bromania",
+    "role": "producer"
   }
 ]

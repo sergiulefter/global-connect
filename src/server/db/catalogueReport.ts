@@ -4,6 +4,7 @@ import { runEngine } from "../../engine/engine";
 import { projectHistory } from "../../engine/history";
 import { ACTIVE_DATA_TABLES, type ActiveData } from "../../shared/activeData";
 import { fillQueryDefaults, findUnknownQueryIds, parseQuery } from "../../shared/query";
+import { reviewProfiles, reviewReach } from "./catalogueConsistency";
 import { pitchFacts } from "../ai/pitchFacts";
 
 // Exact duplicate keys are rejected by loadDataset. These are editorial
@@ -21,25 +22,17 @@ const music = (type: string) => type === "song" || type === "music_video";
 
 export function reviewCredits(data: ActiveData, date: string) {
   const history = projectHistory(data.projects, date);
-  const projects = new Map(data.projects.map((p) => [p.id, p]));
+  const profiles = reviewProfiles(data, history);
   const credited = new Set(data.projectTalents.map((r) => r.projectId));
-  const featured = new Set<string>();
-  for (const { talentId, projectId, role } of data.projectTalents) {
-    if (!history.realized(projectId)) continue;
-    const type = projects.get(projectId)!.type;
-    if (music(type) && role === "featured") {
-      featured.add(talentId);
-    }
-  }
-  const skill = "skl_music_feature_credit";
-  const tagged = new Set(data.talentSkills.filter((s) => s.skillId === skill).map((s) => s.talentId));
   return {
     similarTalents: repeated(data.talents.map((t) => [normalize(t.name), t.id])),
     similarProjects: repeated(data.projects.map((p) => [normalize(p.title), p.id])),
     repeatedSources: repeated(data.projects.map((p) => [/^https?:\/\/\S+$/.test(p.source) ? p.source : "", p.id])),
     missingCredits: data.projects.filter((p) => history.realized(p.id) && !credited.has(p.id)).map((p) => p.id),
-    featuredWithoutSkill: [...featured].filter((id) => !tagged.has(id)).sort(),
-    skillWithoutFeatured: [...tagged].filter((id) => !featured.has(id)).sort(),
+    ...profiles,
+    reach: reviewReach(data.talents),
+    featuredWithoutSkill: profiles.missingSkills.filter(s => s.skillId === "skl_music_feature_credit").map(s => s.talentId).sort(),
+    skillWithoutFeatured: profiles.skillsWithoutCredits.filter(s => s.skillId === "skl_music_feature_credit").map(s => s.talentId).sort(),
   };
 }
 
@@ -87,7 +80,7 @@ export function catalogueReport(before: ActiveData, after: ActiveData, date: str
   return {
     date,
     tables: Object.fromEntries(ACTIVE_DATA_TABLES.map((k) => [k, [before[k].length, after[k].length]])),
-    review: reviewCredits(after, date),
+    consistency: reviewCredits(after, date),
     factsChecked: cases.length,
     changedFacts: cases.flatMap(({ number, prompt }, i) => isDeepStrictEqual(a.facts[i], b.facts[i]) ? [] :
       [{ number, prompt, before: a.facts[i], after: b.facts[i] }]),

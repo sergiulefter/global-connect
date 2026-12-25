@@ -84,7 +84,7 @@ describe("Talent page", () => {
       { id: "tal_selly", name: "Selly", sharedProjectCount: 1 },
     ]);
     const selly = page("tal_selly").collaborators;
-    expect(selly).toHaveLength(49);
+    expect(selly).toHaveLength(50);
     expect(selly.slice(0, 7).map((c) => `${c.name} ${c.sharedProjectCount}`)).toEqual([
       "Adrian Elicopter 7", "Costi Max 7", "Drăcea 5", "Albert NBN 4", "BRomania 4", "Iorga 4", "Gheboasă 3",
     ]);

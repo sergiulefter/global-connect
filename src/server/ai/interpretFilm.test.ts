@@ -24,7 +24,7 @@ it.each([filmControl.prompt, "Who in our group is on TikTok and has appeared in 
     const rows = runEngine(query, sample, date).facts!;
     // Most film credits first, then the latest one.
     const ids = rows.map((r) => r.talentId);
-    expect(ids).toEqual(["tal_bromania", "tal_selly", "tal_alex_velea", "tal_cezara_cristescu", "tal_erika_isac", "tal_antonia"]);
+    expect(ids).toEqual(["tal_bromania", "tal_selly", "tal_alex_velea", "tal_mario_fresh", "tal_cezara_cristescu", "tal_erika_isac", "tal_antonia"]);
     expect([...ids].sort()).toEqual(filmControl.expected);
     for (const row of rows) {
       expect(row.credits.length).toBeGreaterThan(0);
