@@ -11,7 +11,8 @@ import { filmCriteria, filmFactScope } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { splitPreference } from "./interpretPreference";
-import { episodeGuestRole } from "./interpretEpisodes";
+import { podcastGuests } from "./interpretPodcastGuests";
+import { episodeAnswer, episodeCreditRoles, episodeGuestRole } from "./interpretEpisodes";
 import { applyIdeaBrief, ideaFormatEdit } from "./interpretIdeas";
 import { z } from "zod";
 import { leaves, type Condition } from "../../shared/condition";
@@ -261,7 +262,10 @@ export function interpretUserMessage(question: string, current?: Query, forModel
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, today?: string) {
   const text = plain(question);
-  const prepare = (answer: unknown) => realityExperience(podcastHistory(answer, data), text);
+  const prepare = (answer: unknown) => {
+    const normalized = realityExperience(podcastHistory(answer, data), text);
+    return episodeAnswer(normalized, question, data);
+  };
   return z.preprocess(prepare, modelOutputSchema).transform((output, ctx): Interpreted => {
     if (output.outOfScope === "idea_request" && current?.resultType === "ideas") {
       const projectType = ideaFormatEdit(text);
@@ -329,7 +333,9 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       if (skillQuestion(text, fields)) fields.intent = "facts";
       normalizeCasting(question, fields);
       programmeRoster(text, fields, data);
+      if (!reported.length && !unknownStart && podcastGuests(text, fields, data) === "clarify") return refused("clarify");
       episodeGuestRole(text, fields);
+      episodeCreditRoles(question, fields, data);
     }
     projectAbsence(text, fields, data, !!previous);
     featuredCredit(text, fields, previous);

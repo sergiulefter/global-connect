@@ -1,6 +1,6 @@
 import { countProblems } from "./interpretCounts";
 import { filmProblem } from "./interpretFilm";
-import { hasAskedNumber, numberedEpisode } from "./interpretEpisodes";
+import { numberedEpisode } from "./interpretEpisodes";
 import { isCompilation } from "../../shared/appearance";
 import type { ActiveData } from "../../shared/activeData";
 import { leaves, queryConditions, type Condition, type HistoryFilter } from "../../shared/condition";
@@ -122,8 +122,7 @@ export function constraintProblems(question: string, q: Query, data: ActiveData,
         if (!ids.includes(episode.id)) problems.push(`project: use the numbered episode ${episode.id}`);
         continue;
       }
-      // The number is in the question but its series was not resolved: the model may, never with another number.
-      if (episode === null && !ids.some((id) => hasAskedNumber(question, data.projects.find((p) => p.id === id), data))) {
+      if (episode === null) {
         problems.push("project: use the id of the episode with the requested number, or copy the words into unverified");
         continue;
       }
