@@ -29,7 +29,7 @@ export function featuredCredit(text: string, fields: QueryInput, previous?: Quer
     history: { types, roles: ["featured"], ...(absent && !negated && { max: 0 }) },
   });
   function transform(c: Condition, negated = false): Condition {
-    if ("and" in c) return { and: c.and.map(part => transform(part, negated)) };
+    if ("and" in c) return { ...c, and: c.and.map(part => transform(part, negated)) };
     if ("or" in c) return { or: c.or.map(part => transform(part, negated)) };
     if ("not" in c) return { not: transform(c.not, !negated) };
     if ("field" in c && ((c.field === "skillIds" && c.value === tag) ||

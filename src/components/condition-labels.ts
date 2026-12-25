@@ -26,7 +26,8 @@ export function conditionLabel(c: Condition, labels: Labels): string {
     const parts = "and" in c ? c.and : c.or;
     const join = " " + t("and" in c ? "history.andJoin" : "history.orJoin") + " ";
     // Brackets only around a group inside another one.
-    return parts.map((child) => "and" in child || "or" in child ? "(" + conditionLabel(child, labels) + ")" : conditionLabel(child, labels)).join(join);
+    const text = parts.map((child) => "and" in child || "or" in child ? "(" + conditionLabel(child, labels) + ")" : conditionLabel(child, labels)).join(join);
+    return "and" in c && c.sameProject ? t("history.same") + " · " + text : text;
   }
   if ("not" in c) return t("history.phrase.not", { text: conditionLabel(c.not, labels) });
   if ("field" in c) {

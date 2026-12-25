@@ -74,7 +74,7 @@ export function pairQuestion(question: string, data: ActiveData, today: string, 
     const prior = current.condition;
     const keep = prior && "and" in prior ? prior.and : prior ? [prior] : [];
     const others = keep.filter((c) => !("field" in c && c.field === "gender"));
-    const next = others.length ? { and: [...others, condition] } : condition;
+    const next = others.length ? { ...(prior && "and" in prior && prior), and: [...others, condition] } : condition;
     const parsed = querySchema.safeParse({ ...current, talentTypes: talentTypes ?? current.talentTypes, condition: next });
     return parsed.success ? answer(parsed.data) : undefined;
   }

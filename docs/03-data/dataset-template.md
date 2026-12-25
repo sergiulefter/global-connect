@@ -204,7 +204,7 @@ Talents currently have Persona populated (43 new Talents proposed for review).
    credited on an invented campaign.
 4. The four scenarios of the January demo give the expected answers.
 
-The cumulative export contains 855 Project credits, 476 Project–Platform links and 492 Talent–Skill links. Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
+The cumulative export contains 855 Project credits, 476 Project–Platform links and 492 Talent–Skill links. The current seed has 493 Talent–Skill links after adding adventure reality competition experience for Adrian Elicopter, credited alongside Iorga on Fugiți de acasă (season 3). Skills are curated labels. Recheck their evidence when credits change. Use the full 23 JSON files once. Never apply the separate delta on top.
 
 Talent gender is optional. Record only documented or confirmed values
 (female, male, non_binary). An unclassified Talent stays eligible for

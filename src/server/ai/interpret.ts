@@ -1,3 +1,4 @@
+import { experienceEdit, experienceProblem } from "./interpretExperience";
 import { audioCredits, recordingQuery } from "./interpretRecording";
 import { asksForWritingCredits } from "../../shared/songwriting";
 import { projectParticipation } from "./interpretCapacity";
@@ -101,7 +102,7 @@ function withoutGenres(condition: Condition | null, genreIds: string[]): Conditi
   const excluded = [...new Set(genreIds)].map((value): Condition => ({ not: { field: "genreIds", value } }));
   const kept = condition === null ? [] : "and" in condition ? condition.and : [condition];
   const all = [...kept, ...excluded.filter((c) => !kept.some((k) => isDeepStrictEqual(k, c)))];
-  return all.length === 1 ? all[0] : { and: all };
+  return all.length === 1 ? all[0] : { ...(condition && "and" in condition && condition), and: all };
 }
 
 /** `relationship` takes two Talents and no date or Project; with one of those the question is about their Projects. */
@@ -391,6 +392,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (paused.size && fields.condition === null && previous) asked.condition = previous.condition;
     applyIdeaBrief(question, asked, fields, previous);
     const standIn = groupsWithoutAnchor(asked, fields.goal);
+    const experienceError = experienceProblem(text, asked, previous);
+    if (experienceError) {
+      problem(experienceError);
+      return z.NEVER;
+    }
     const complete = querySchema.safeParse(fillQueryDefaults(withoutRepeatedAnchor(asked)));
     if (!complete.success) {
       for (const issue of complete.error.issues) problem(`${issue.path.join(".")}: ${issue.message}`);
@@ -452,6 +458,8 @@ async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretResult> {
   if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
+  const edit = experienceEdit(question, current);
+  if (edit) return { query: edit, warnings: [] };
   const pair = pairQuestion(question, data, today, current);
   if (pair) return pair;
   const read = await call({

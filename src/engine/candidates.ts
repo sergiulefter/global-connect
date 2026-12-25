@@ -1,3 +1,4 @@
+import { experienceCondition } from "./projectExperience";
 import { evaluate } from "./conditions";
 import type { Hidden } from "../shared/opportunity";
 import type { Query } from "../shared/query";
@@ -98,6 +99,7 @@ export function selectCandidates(
 
   const attached = attachedToAnchor(query, index);
   const excluded = new Set(query.excludeTalentIds);
+  const condition = experienceCondition(query);
   const ids: string[] = [];
 
   for (const id of candidateIds) {
@@ -105,7 +107,7 @@ export function selectCandidates(
     if (attached.has(id)) continue; // rule 1
     if (excluded.has(id)) continue; // rule 2
     if (!query.includeExternal && talent.isExternal) continue; // rule 3
-    if (query.condition && !evaluate(id, query.condition, index)) continue;
+    if (condition && !evaluate(id, condition, index)) continue;
     if (!passesFilters(talent, query, index)) continue; // rule 4
     if (query.anchorType === "genre" && !index.genresOf(id).has(query.anchorId ?? "")) continue; // rule 5
     if (query.anchorType === "segment" && !index.segmentsOf(id).has(query.anchorId ?? "")) continue;

@@ -39,6 +39,9 @@ function term(c: Condition, negative = false): Term {
   if ("not" in c) return term(c.not, !negative);
   if ("history" in c) return history(c.history, negative);
   if ("field" in c) return JSON.stringify([c.field, negative, c.value]);
+  if ("and" in c && c.sameProject) {
+    return JSON.stringify(["sameProject", negative, combine("and", c.and.map(child => term(child)))]);
+  }
   const children = "and" in c ? c.and : c.or;
   return combine(("and" in c) !== negative ? "and" : "or", children.map(child => term(child, negative)));
 }

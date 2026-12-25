@@ -22,7 +22,7 @@ describe("readSeedFiles", () => {
     expect(data.projectTalents).toHaveLength(855);
     expect(data.projectPlatforms).toHaveLength(476);
     expect(data.projectRoles).toHaveLength(3);
-    expect(data.talentSkills).toHaveLength(492);
+    expect(data.talentSkills).toHaveLength(493);
     expect(data.talents.filter((talent) => talent.fee !== null)).toHaveLength(0);
     expect(data.projects.filter((project) => project.budget !== null)).toHaveLength(0);
     expect(data.restrictions).toHaveLength(0);

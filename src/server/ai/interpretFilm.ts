@@ -33,7 +33,7 @@ export function filmCriteria(text: string, fields: QueryInput, data: ActiveData)
   const narrow = /\b(?:lead|featured|guest|principal\w*|invitat\w*)\b/.test(text);
   const crew = /\b(?:director\w*|producator\w*|producer\w*|regiz\w*|directed|produced)\b/.test(text);
   function transform(c: Condition): Condition {
-    if ("and" in c) return { and: c.and.map(transform) };
+    if ("and" in c) return { ...c, and: c.and.map(transform) };
     if ("or" in c) return { or: c.or.map(transform) };
     if ("not" in c) return { not: transform(c.not) };
     if ("field" in c) return c.field === "skillIds" && tag(c.value) ? criterion() : c;

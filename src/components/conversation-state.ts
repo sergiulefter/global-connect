@@ -63,7 +63,7 @@ const identity = (value: string): Condition => ({ field: "talentId", value });
 const isLock = (c: Condition, id: string) => "field" in c && c.field === "talentId" && c.value === id;
 function constrain(c: Condition | undefined, extra: Condition): Condition {
   if (!c) return extra;
-  return { and: [...("and" in c ? c.and : [c]), extra] };
+  return "and" in c ? { ...c, and: [...c.and, extra] } : { and: [c, extra] };
 }
 
 // Use the actual assignment, which can differ from card order. Releasing
@@ -72,7 +72,7 @@ function release(c: Condition, id: string): Condition | undefined {
   if (isLock(c, id)) return;
   if (!("and" in c)) return c;
   const rest = c.and.filter((item) => !isLock(item, id));
-  return rest.length > 1 ? { and: rest } : rest[0];
+  return rest.length > 1 ? { ...c, and: rest } : rest[0];
 }
 
 export function replaceMember(data: Answer, o: Opportunity, leaving: string,

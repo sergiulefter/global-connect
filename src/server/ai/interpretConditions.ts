@@ -4,7 +4,7 @@ import { idSchema, platformSchema } from "../../shared/enums";
 import { missingCampaignHistory } from "../../engine/conditions";
 import { indexData, type DataIndex } from "../../engine/indexData";
 import type { ActiveData } from "../../shared/activeData";
-import { leaves, type Condition } from "../../shared/condition";
+import { leaves, realitySkill, type Condition } from "../../shared/condition";
 import type { QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
 
@@ -34,7 +34,7 @@ function omit(node: Condition, blocked: Set<Condition>): Condition | null {
     const kept = children.map((child) => omit(child, blocked)).filter((c) => c !== null);
     if (children.length === kept.length && kept.every((child, i) => child === children[i])) return node;
     if (kept.length <= 1) return kept[0] ?? null;
-    return "and" in node ? { and: kept } : { or: kept };
+    return "and" in node ? { ...node, and: kept } : { or: kept };
   }
   return node;
 }
@@ -106,13 +106,12 @@ export function skillQuestion(text: string, fields: QueryInput) {
     criteria.every((c) => "field" in c && c.field === "skillIds");
 }
 
-const realitySkill = "skl_reality_race";
 const experience = { history: { skillIds: [realitySkill] } };
 const factFilters = z.looseObject({
   intent: z.literal("facts"), condition: z.unknown(), skillIds: z.array(idSchema).optional(),
   platforms: z.array(platformSchema).optional(),
 });
-const conjunction = z.strictObject({ and: z.array(z.unknown()).min(1).max(63) });
+const conjunction = z.strictObject({ sameProject: z.literal(true).optional(), and: z.array(z.unknown()).min(1).max(63) });
 const platform = z.strictObject({ field: z.literal("platforms"), value: platformSchema });
 
 // Adventure reality experience is recorded as a Skill. The model sometimes
@@ -136,7 +135,7 @@ export function realityExperience(answer: unknown, text: string) {
     fields.platforms = [single.data.value];
     fields.condition = null;
   } else {
-    fields.condition = rest.length ? { and: rest } : null;
+    fields.condition = rest.length ? { ...(group.success && group.data), and: rest } : null;
   }
   return fields;
 }

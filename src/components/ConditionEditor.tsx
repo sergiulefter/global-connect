@@ -1,4 +1,4 @@
-import { fieldNames, type Condition, type Field, type HistoryFilter } from "@/shared/condition";
+import { experienceTests, fieldNames, type Condition, type Field, type HistoryFilter } from "@/shared/condition";
 import { projectTypeSchema, roleSchema } from "@/shared/enums";
 import { options, type Labels } from "./condition-labels";
 import { TextInput } from "./TextInput";
@@ -84,7 +84,9 @@ export function ConditionEditor({ node, change, labels, depth = 1, section = "hi
   const { t } = labels;
   const leaf = (field: Field): Condition => ({ field, value: options(field, labels)[0]?.[0] ?? "" });
   const children = node && ("and" in node ? node.and : "or" in node ? node.or : null);
-  const replace = (list: Condition[]) => change(!list.length ? null : node && "or" in node ? { or: list } : { and: list });
+  const replace = (list: Condition[]) => change(!list.length ? null : node && "or" in node ? { or: list } : {
+    and: list, ...(node && "and" in node && node.sameProject && experienceTests({ and: list }).length > 1 && { sameProject: true }),
+  });
   const append = (c: Condition) => children ? replace([...children, c]) : change(node ? { and: [node, c] } : c);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 border-l border-line-strong pl-2">
@@ -102,6 +104,10 @@ export function ConditionEditor({ node, change, labels, depth = 1, section = "hi
       {node && children && <>
         <Choice label={t("history.group")} items={[["and", t("history.and")], ["or", t("history.or")]]}
           value={"and" in node ? "and" : "or"} change={(v) => change(v === "and" ? { and: children } : { or: children })} />
+        {"and" in node && experienceTests(node).length > 1 &&
+          <Choice label={t("history.projects")} value={node.sameProject ? "same" : "auto"}
+            items={[["auto", t("history.separate")], ["same", t("history.same")]]}
+            change={(v) => change(v === "same" ? { and: children, sameProject: true } : { and: children })} />}
         {children.map((child, i) => <ConditionEditor key={i} node={child} labels={labels} depth={depth + 1}
           change={(next) => replace(children.flatMap((c, j) => i !== j ? [c] : next ? [next] : []))} />)}
       </>}
