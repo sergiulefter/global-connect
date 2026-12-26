@@ -96,7 +96,7 @@ export function pairQuestion(question: string, data: ActiveData, today: string, 
   const first = firstSong(text);
   if (first) {
     const anchorId = named(first.name);
-    if (!anchorId) return;
+    if (!anchorId) return refusal(question, "clarify");
     return answer({ ...casting(first.profile), anchorType: "talent", anchorId, projectType: "song", pairHistory: [newPerformance] });
   }
 
@@ -109,7 +109,7 @@ export function pairQuestion(question: string, data: ActiveData, today: string, 
     const reference = name ?? (subject.condition && forTalent?.[1]);
     if (reference) {
       const anchorId = named(reference);
-      if (!anchorId) return;
+      if (!anchorId) return name ? refusal(question, "clarify") : undefined;
       return answer({ ...subject, anchorType: "talent", anchorId,
         ...(name && { projectType: "song", pairHistory: [newPerformance] }) });
     }

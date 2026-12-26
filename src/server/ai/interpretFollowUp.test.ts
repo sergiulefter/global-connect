@@ -42,8 +42,8 @@ describe("Interpret: a question that starts from a name the data does not have",
   });
 
   it("a name the model does not know gives unknown_start and no Anchor; other names stay unknown_name", async () => {
-    const { answer } = ask("Cine merge la o campanie Solara Fest, fără Sam Nobody?", [
-      { unknownNames: ["Solara Fest", "Sam Nobody"], unknownStart: "Solara Fest" },
+    const { answer } = ask("Cine merge la o campanie Solara Fest pe TikTok, fără Sam Nobody?", [
+      { platforms: ["tiktok"], unknownNames: ["Solara Fest", "Sam Nobody"], unknownStart: "Solara Fest" },
     ]);
     const { query, warnings } = await answer;
     expect(query.anchorType).toBeNull();

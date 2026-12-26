@@ -14,12 +14,12 @@ const date = "2026-12-25";
 const request = localRegression({ data, dataVersion: 11, pendingProposalCount: 0 }, date, false);
 const pair = { talentId: "tal_albert_nbn", withTalentId: "tal_speak", kind: "relationship" };
 
-async function check(n: number, text: string, response: object) {
+async function check(n: number, text: string, response: object, calls = 1) {
   const model = fakeModel(response);
   const item = { id: "reguli-teste-" + n, text, family: "claims", reference: fillQueryDefaults({}) };
   const row = await inspectQuestion(item, (path, body) => path.endsWith("interpret")
     ? interpret(text, data, date, model.callModel) : request(path, body), 11);
-  expect(model.sent).toHaveLength(1);
+  expect(model.sent).toHaveLength(calls);
   expect(scoreClaim(row, 0, data, date).pass).toBe(true);
   return row;
 }
@@ -84,6 +84,28 @@ it.each(["În câte episoade a apărut Selly?", "Was Selly on M.C.N. Podcast?", 
   "keeps general, named and prospective podcast searches available for %s", text => {
     expect(unsupportedClaim(text)).toBeUndefined();
   });
+
+it.each([
+  [96, "Cine merge la o campanie Solara Fest, fără Sam Nobody?"],
+  [96, "Who fits a Solara Fest campaign, excluding Sam Nobody?"],
+  [129, "Recomandă-mi o artistă cu care Necunoscut nu a lansat nicio piesă"],
+  [130, "Cu ce artistă ar putea Unknown să scoată prima lor piesă împreună?"],
+  [130, "Which female artist could record her first song with Jane Example?"],
+] as const)("clarifies an unresolved brief before inference for %s", async (n, text) => {
+  await check(n, text, {}, 0);
+});
+
+it.each([
+  "Who fits a TikTok campaign, excluding John Example?",
+  "Who fits a Summer Fest campaign, excluding Smiley?",
+  "Cine merge la o campanie Summer Fest pe Instagram, fără Ana Exemplu?",
+  "Cine merge la o campanie Summer Fest, fără Ana Exemplu?\nAdolescenți",
+  "Who fits a Summer Fest campaign, excluding John Example, for €5000?",
+])("leaves actual targeting and recognized exclusions to Interpret for %s", async text => {
+  const model = fakeModel({ outOfScope: true });
+  await interpret(text, data, date, model.callModel);
+  expect(model.sent.length).toBeGreaterThan(0);
+});
 
 it("does not use a Talent's production history to answer which songs have no producer", async () => {
   const song = { types: ["song"], roles: ["lead", "featured"], withTalentId: "tal_delia" };
