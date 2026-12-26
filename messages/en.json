@@ -135,6 +135,7 @@
   "warnings.missing_episode": "I can’t verify an individual episode for this search. A compilation or series credit alone can’t establish who appeared together.",
   "warnings.songwriting": "I can check music and lyrics for one recording at a time. Please specify the song title and, if needed, the performer.",
   "warnings.missing_credits": "The available credits don’t confirm every requested role. For a music video I can check who directed it, but I can’t verify who produced the video.",
+  "warnings.missing_podcast": "Which podcast do you mean? Add its name to your question so I can check the appearances.",
   "warnings.missing_context": "I don’t have a previous list to use. Edit your question to say who you mean, or start with a search.",
   "warnings.selection": "Choose a result from the list first, then use the buttons below the conversation.",
   "warnings.pair_period": "I couldn’t determine the collaboration period. Specify a year for each shared activity or choose dates in Filters.",

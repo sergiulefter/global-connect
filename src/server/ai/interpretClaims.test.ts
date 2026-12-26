@@ -70,6 +70,21 @@ it("retries an accidental reset and respects the original list", async () => {
   expect(model.sent).toHaveLength(2);
 });
 
+it.each([
+  ["De câte ori a fost Selly la un podcast necunoscut?", ["podcast necunoscut"]],
+  ["How many times did Selly appear on an unnamed podcast?", []],
+])("asks for the show instead of counting every episode for %s", async (text, notApplied) => {
+  const projectFacts = { talentId: "tal_selly", kind: "episodes" };
+  const row = await check(143, text, { projectFacts, unknownNames: [], notApplied });
+  expect(row.parsed.nearest).toEqual([]);
+  expect(row.parsed.query.projectFacts).toBeUndefined();
+});
+
+it.each(["În câte episoade a apărut Selly?", "Was Selly on M.C.N. Podcast?", "Suggest guests for an unknown podcast."])(
+  "keeps general, named and prospective podcast searches available for %s", text => {
+    expect(unsupportedClaim(text)).toBeUndefined();
+  });
+
 it("does not use a Talent's production history to answer which songs have no producer", async () => {
   const song = { types: ["song"], roles: ["lead", "featured"], withTalentId: "tal_delia" };
   const condition = { and: [{ history: song }, { not: { history: { roles: ["producer"] } } }] };

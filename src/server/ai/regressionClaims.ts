@@ -28,6 +28,7 @@ const pauses = new Map([
   ["reguli-teste-59", "opponent_fit"],
   ["reguli-teste-125", "experience_measure"],
   ["reguli-teste-142", "producer_absence"],
+  ["reguli-teste-143", "missing_podcast"],
   ["reguli-teste-161", "pair_fit"],
   ["reguli-teste-173", "collaboration_unit"],
   ["reguli-teste-186", "campaign_target"],
@@ -43,7 +44,7 @@ export function scoreClaim(row: Awaited<ReturnType<typeof inspectQuestion>>, ms:
   if (expected) {
     const limitation = parsed.warnings.find(w => w.code === "out_of_scope")?.params.reason;
     let pass = paused && !answer && actual.unverified.includes(row.text) && limitation === expected;
-    if (expected === "selection" || expected === "missing_context") {
+    if (expected === "selection" || expected === "missing_context" || expected === "missing_podcast") {
       pass &&= !parsed.nearest.length;
     } else if (expected === "pair_fit" || expected === "opponent_fit") {
       const pair = parsed.nearest[0]?.projectFacts;
