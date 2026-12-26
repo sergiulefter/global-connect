@@ -532,6 +532,17 @@ Talent, “nu vreau colaboratori noi”, “nu prefer colaboratori noi” and
 “I don't prefer new collaborators” require past direct collaboration
 (`worked_before`). This also applies to a follow-up.
 
+## Casting groups
+
+A host and a guest need two different people, even without the word
+“group”. “Two guests with at least one credit” requires a credit for
+each guest. “At least one guest must have a credit” is a member count.
+Use distinct positions for “one … the other” and independent minima for
+“at least one … and at least one …”. Keep common requirements in both
+cases. A trap artist who sings live and a comedy creator on TikTok need
+two separate positions. Require the respective Genre plus Skill or
+Platform. Only add a Talent Type when the question specifies the job.
+
 ## Historical questions
 
 Interpret writes intent, condition, positions, groupConditions, profile, roleSlots and unverified as in query-spec.md. Distinguish listing known evidence from casting, and historical periods from future availability. Never use stand-ins for missing history. Copy unverifiable criteria verbatim for a localized notice. For a quantified subset of a group put the criterion in groupConditions only. “Unul să” and “one must” require at least one, while “doar unul” and “only one” require exactly one. Count historical credits inside the condition and members outside it. A changed list replaces the earlier list. Use positions for distinct people such as “one … the other” or two separately described profiles. Independent minimum counts may overlap. Only proposed partners satisfy positions and member counts. Preserve each position on refinement unless changed. Clear positions and group conditions on a new Anchor or when leaving groups and ideas. Refinements replace the full condition when changed. Pitch can use only realized credits as prior work and must respect assigned Roles.
@@ -630,6 +641,10 @@ Only the server sets the following reasons.
 - `experience_measure` asks for a measurable criterion when a superlative
   about experience is mistaken for a request about popularity. A Skill
   alone does not establish who has the most experience.
+- `guest_credits` asks how to distribute an ambiguous song and video
+  requirement between two guests. Offer both credits for each guest, or
+  a song credit for one and a music video credit for the other. Respect
+  an explicit distribution without asking again.
 - `collaboration_unit` asks whether to count shared Projects or distinct
   collaborators for an ambiguous count. Return both factual Queries with
   the same bounds, including zero for a maximum alone. Respect explicit

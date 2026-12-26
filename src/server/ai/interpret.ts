@@ -32,7 +32,7 @@ import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
 import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, podcastTopic, refusal } from "./interpretScope";
-import { countedStatus } from "./interpretGroups";
+import { countedStatus, guestCredits, memberScope, simpleGroup } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
 import { AiError, type callModel } from "./modelClient";
@@ -269,6 +269,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     return episodeAnswer(normalized, question, data);
   };
   return z.preprocess(prepare, modelOutputSchema).transform((output, ctx): Interpreted => {
+    const group = !current || output.mode === "new" ? simpleGroup(question, data) : undefined;
+    if (group) output = { ...group, mode: output.mode };
     const dated = datedPerformance(question, current);
     if (dated) output = { mode: "refine", condition: dated };
     if (output.outOfScope === "campaign_brief" && !current) {
@@ -361,6 +363,7 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     featuredCredit(text, fields, previous);
     filmCriteria(text, fields, data);
     exactCount(text, fields, data);
+    memberScope(question, fields);
     countedStatus(question, fields);
     const required = requiredNames(question, fields.intent ?? previous?.intent, reported, unknownStart);
     const history = fields.condition && separateHistory(fields.condition, data, today);
@@ -493,6 +496,8 @@ async function interpretCasting(
 ): Promise<InterpretResult> {
   const mentions = talentMentions(question, data);
   if (mentions.ambiguous) return refusal(question, "clarify");
+  const credits = guestCredits(question);
+  if (credits) return credits.query ? { query: credits.query, warnings: [] } : refusal(question, "guest_credits", credits.choices);
   const edit = experienceEdit(question, current);
   if (edit) return { query: edit, warnings: [] };
   const pair = pairQuestion(question, data, today, current);

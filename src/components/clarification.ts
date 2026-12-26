@@ -15,6 +15,11 @@ const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCa
 export function clarificationReply(ask: Pending, text: string, meta: Meta) {
   const reason = scopeReason(ask);
   const reply = plain(text).replace(/^(?:doar |only |pe |on |pentru |for )/, "");
+  if (reason === "guest_credits") {
+    const choice = reply.replace(/[,;]/g, "").replace(/\s+/g, " ");
+    if (/^(?:1|prima|first|each|both|both credits|both need a song and a music video|ambii|ambele|fiecare(?: cu o piesa si un videoclip)?)$/.test(choice)) return ask.nearest?.[0];
+    if (/^(?:2|a doua|second|split|one each|separat|cate una|unul cu o piesa celalalt cu un videoclip|one with a song the other with a music video)$/.test(choice)) return ask.nearest?.[1];
+  }
   if (reason === "collaboration_unit") {
     if (/^(?:1|prima|first|projects|shared projects|proiecte(?: comune)?)$/.test(reply)) return ask.nearest?.[0];
     if (/^(?:2|a doua|second|(?:distinct |different )?(?:people|partners|collaborators)|(?:persoane|parteneri|colaboratori)(?: diferit[ie])?)$/.test(reply)) return ask.nearest?.[1];

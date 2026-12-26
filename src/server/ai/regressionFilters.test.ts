@@ -29,3 +29,16 @@ it("checks release eligibility and ordering even when the visible people happen 
   row.answer!.opportunities[0].score--;
   expect(score()).toBe(false);
 });
+
+it("fails an otherwise correct ranking when a position is not filled by a distinct Talent", async () => {
+  const text = "Find a pair, one must sing live and the other must improvise.";
+  const item = { id: "reguli-teste-134", text, family: "groups", reference: fillQueryDefaults({}) };
+  const model = fakeModel({ resultType: "groups", groupConditions: ["skl_live_singing", "skl_improvisation"].map(value =>
+    ({ count: 1, operator: "at_least", condition: { field: "skillIds", value } })) });
+  const row = await inspectQuestion(item, (path, body) => path.endsWith("interpret")
+    ? interpret(text, data, date, model.callModel) : request(path, body), 11);
+  expect(scoreFilter(row, 0, data, date).pass).toBe(true);
+  const positions = row.answer!.opportunities[0].positionTalentIds!;
+  positions[1] = positions[0];
+  expect(scoreFilter(row, 0, data, date)).toMatchObject({ pass: false, results: true, evidence: false });
+});
