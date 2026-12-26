@@ -2,12 +2,10 @@ import type { Language, Pitch } from "../../shared/api";
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("’", "'");
 
-export function asksForAnother(request: string) {
-  const text = plain(request);
-  const another = /\b(?:alta idee|alt concept|(?:another|different) (?:idea|concept))\b/.exec(text);
-  if (!another) return false;
-  const before = text.slice(0, another.index).trim();
-  return !/\b(?:nu(?: vreau)?|fara|not|no|(?:don't|do not) want)(?: (?:o|un|a))?$/.test(before);
+// Punctuation, capitalization and diacritic changes alone are not new action.
+export function sameDraftText(a: string, b: string) {
+  const tokens = (s: string) => plain(s).match(/[\p{L}\p{N}]+/gu)?.join(" ");
+  return tokens(a) === tokens(b);
 }
 
 // A platform change or a new title alone can leave a draft almost intact.
@@ -49,6 +47,18 @@ export function popularityProblems(pitch: Pitch) {
   return [];
 }
 
+// Check only a named subject followed directly by a verb and an
+// unambiguous feminine adjective. Never infer agreement from a stage name.
+export function agreementProblem(text: string, name: string, gender?: string | null) {
+  if (gender !== "male") return;
+  const subject = plain(name.split(" (")[0]);
+  const parts = plain(text).split(subject);
+  if (parts.some((part, i) => i > 0 && !/[a-z]$/.test(parts[i - 1]) &&
+      /^ (?:ramane|raspunde|este|pare) (?:serioasa|uimita|surprinsa|blocata|confuza)\b/.test(part))) {
+    return "Verifică acordul pentru " + name + ". Folosește un verb simplu, fără adjectiv.";
+  }
+}
+
 export function languageProblems(pitch: Pitch, language: Language) {
   const problems: string[] = [];
   const text = plain(pitch.text);
@@ -79,6 +89,7 @@ export function languageProblems(pitch: Pitch, language: Language) {
   if (/\b(?:printr|intr)-un (?:casti|casca)\b/.test(text)) {
     problems.push("Scrie «în cască» sau «prin căști» și verifică acordul.");
   }
+  if (/(?:^|[.!?] )Piesă se /.test(pitch.text)) problems.push("Scrie «Piesa se» sau folosește un verb activ.");
   if (/\bii da vina\b/.test(text)) problems.push("Scrie «dă vina pe» urmat de numele celui acuzat.");
   // Limit agreement checks to unambiguous common nouns. A final vowel
   // alone cannot establish gender, especially for stage names.
@@ -93,7 +104,7 @@ export function languageProblems(pitch: Pitch, language: Language) {
     }
   }
   if ([pitch.title, pitch.text].some((s) =>
-    /\b(?:serioz(?:ios)?|rasoace|acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
+    /\b(?:liniile traseu|cu farsa in mana|pierde sfida|reclameaza|cu tot lumea|pune imediat baga|scuza este dezamagita|imbruscat\w*|neatentat\w*|un ecrane|unui stanca|o malta de nisip|versoala|beatbox-are|serioz(?:ios)?|rasoace|acompaniamantul|meio-tempo|unei mesaje|studio-ul|studiou|reinterpreta{2,}za|improvriz[a-z]*|pe escenario|(?:instrument|duet|concert|moment) acoustic|elemente de act)\b/.test(plain(s)))) {
     problems.push("Verifică ortografia și acordurile. Scrie în română firească, folosind forme precum «studioul», «reinterpretează» și «pe scenă».");
   }
   return problems;

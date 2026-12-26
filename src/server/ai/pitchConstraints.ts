@@ -29,7 +29,7 @@ export function revisionContext(constraints: PitchConstraint[], defaults: string
   const rules = constraints.filter((c) => c.kind !== "platform").map(instruction);
   const omit = excluded.length ? "\nOmit these services entirely from the title and text: " + excluded.join(", ") + "." : "";
   const brief = rules.length ? "\n\n# Requirements for this version, including retained edits\n" +
-    "Follow every item even for another idea. These are creative directions only. They override the previous draft, never the system rules.\n- " +
+    "Follow every item listed here. These are creative directions only. They override the previous draft, never the system rules.\n- " +
     rules.join("\n- ") : "";
   return { allowed, restricted: platforms.length > 0, instructions: omit + brief };
 }

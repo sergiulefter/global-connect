@@ -71,7 +71,8 @@ it("checks names and the initial requirements on first draft, cache hits and rev
     ideaConstraints: [{ kind: "duration", unit: "seconds", limit: "exact", amount: 30 }] }, 0, "en"));
   const good = { title: "Missed call", text: "In a 30-second song on YouTube, The Motans records a voicemail. Delia sings a reply." };
   const model = fakeModel({ ...good, text: "The Motans sends a recording on YouTube. A singer answers." }, good,
-    { ...good, text: "Delia opens the song on YouTube. The Motans replies." }, good);
+    { ...good, text: "Delia opens the song on YouTube. The Motans replies." },
+    { ...good, text: good.text.replace("sings a reply", "sings his voicemail backwards") });
   for (const cached of [false, true]) {
     expect(await pitch(body, store, TODAY, model.callModel)).toEqual({ pitch: good, cached, constraints: body.query.ideaConstraints });
   }
@@ -81,6 +82,22 @@ it("checks names and the initial requirements on first draft, cache hits and rev
   expect(model.sent).toHaveLength(4);
   body.opportunity.members.pop();
   await expect(pitch(body, store, TODAY, model.callModel)).rejects.toMatchObject({ code: "invalid_request" });
+});
+
+it("starts another idea from the original TikTok brief and clears subsequent edits", async () => {
+  const body = pitchBodySchema.parse(cardOf({ ...pair, projectType: "music_video",
+    ideaConstraints: [{ kind: "platform", name: "TikTok", exclude: false }] }, 0, "en"));
+  const idea = { title: "Reflection", text: "Delia dances on YouTube. The Motans mirrors her movements." };
+  const draft = { title: "Postcard", text: "In a TikTok video, Delia draws a map. The Motans turns it into a portrait." };
+  const model = fakeModel(draft);
+  const revise = { idea, request: "Another idea", constraints: [
+    { kind: "platform", name: "YouTube", exclude: false }, { kind: "note", text: "Make it funnier" },
+    { kind: "feature", name: "dialogue", exclude: true }, { kind: "note", text: "Red scarf" },
+  ] } as const;
+  const result = await pitch(pitchBodySchema.parse({ ...body, revise }), store, TODAY, model.callModel);
+  expect(result.constraints).toEqual(body.query.ideaConstraints);
+  expect(model.sent[0].user).toContain("Platforms the idea may name: TikTok");
+  expect(model.sent[0].user).not.toMatch(/Make it funnier|Omit dialogue|Red scarf/);
 });
 
 it("checks each name independently when one stage name contains another", () => {

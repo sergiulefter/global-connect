@@ -27,6 +27,20 @@ export const pitchConstraintsSchema = z.array(constraintSchema).max(services.len
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’‘]/g, "'");
 
+export function asksForAnother(request: string) {
+  const text = plain(request).trim();
+  const another = /\b(?:alta idee|alt concept|idee noua|(?:another|different|new) (?:idea|concept))\b/.exec(text);
+  if (!another) return false;
+  const before = text.slice(0, another.index).trim();
+  return !/\b(?:nu(?: vreau)?|fara|not|no|(?:don't|do not) want)(?: (?:o|un|a))?$/.test(before);
+}
+
+// Store a standalone tone edit as a removable note. A later tone
+// replaces it without discarding other pinned directions.
+function tone(request: string) {
+  return /^(?:(?:make it )?(?:funnier|funny|(?:more )?serious)|mai (?:amuzant[ae]?|serios|serioasa))[.!]?$/.test(plain(request).trim());
+}
+
 export function durations(text: string): Duration[] {
   const pattern = /(?<![\w.,])(?:(\d{1,4})[ -]*|(?:un|one|a) (?=minut))(?:de )?(secunde?|secunda|seconds?|sec|s|minutes?|minut|min)\b/g;
   const normalized = plain(text);
@@ -93,7 +107,8 @@ export function creativeDirectionOnly(phrase: string) {
 
 /** Only explicit edits replace an inherited constraint. Conflicting
  * directions within the same request require clarification. */
-export function mergeConstraints(previous: PitchConstraint[], request: string): PitchConstraint[] | null {
+export function mergeConstraints(previous: PitchConstraint[], request: string, initial: PitchConstraint[] = []): PitchConstraint[] | null {
+  if (asksForAnother(request)) previous = initial;
   // “45 seconds instead of 30 seconds” gives a replacement, not two
   // competing durations. Preserve genuine conflicts for clarification.
   const text = plain(request);
@@ -114,10 +129,16 @@ export function mergeConstraints(previous: PitchConstraint[], request: string): 
     }
   }
   const changes = [...times, ...items];
-  const unique = [...new Map(changes.map((c) => [JSON.stringify(c), c])).values()];
+  const unique: PitchConstraint[] = [...new Map(changes.map((c) => [JSON.stringify(c), c])).values()];
   const addsPlatform = unique.some((c) => c.kind === "platform" && !c.exclude &&
     new RegExp("\\b(?:add|also on|adauga|si pe) (?:si )?" + plain(c.name) + "\\b").test(text));
   const replacesPlatforms = !addsPlatform && unique.some((c) => c.kind === "platform" && !c.exclude);
+  if (tone(request)) {
+    previous = previous.filter(c => c.kind !== "note" || !tone(c.text));
+    if (previous.filter(c => c.kind === "note").length < maxPitchNotes) {
+      unique.push({ kind: "note", text: request.trim() });
+    }
+  }
   const keep = previous.filter((c) => {
     if (c.kind === "platform" && !c.exclude && replacesPlatforms) return false;
     return !unique.some((next) => next.kind === c.kind && key(c) === key(next));

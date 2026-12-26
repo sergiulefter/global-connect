@@ -481,13 +481,27 @@ request. The model writes a new version for the same people that does what
 the request asks; every rule and check above still holds, and a request
 that asks for something a rule forbids gets the rest done without it.
 
+Revise the existing scene in place unless the team requests a new idea.
+Keep the setup, individual actions, joke and payoff wherever compatible
+with the change. A Platform edit changes distribution. A one-take edit
+restages the action in real time. For a silent scene, “no dialogue” adds
+a concrete visual reaction. Retry a verbatim body on a creative edit
+through the existing validation retry. Keep title-only edits possible.
+For history-based Pitches vary the setting and interaction by cast and
+brief, and give both performers a decision that affects the outcome.
+
 Each version retains the explicit requirements for the next revision of
 that version. Derive them from team instructions in Romanian or English.
 Never infer requirements from generated prose. Keep duration, Platform
 choices and exclusions, and recognized creative instructions such as one
 take, voiceover, singing, dialogue, audience, voting and improvisation.
 An explicit new value replaces an older value for the same requirement.
-Preserve unrelated requirements even for another idea. Resolve conflicting
+Ordinary edits keep unrelated requirements, including an explicit request
+for a funnier or more serious tone. A request for another idea starts a
+new premise and clears the previous version's edits and pinned notes.
+Restore the original search requirements, cast and format before applying
+any new directions in that request. Keep earlier versions intact.
+Resolve conflicting
 instructions in the same request before making a model call. The team can
 also pin a custom direction. Pass it as creative guidance, with no claim
 that the app can verify arbitrary wording.

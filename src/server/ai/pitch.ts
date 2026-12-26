@@ -4,14 +4,14 @@ import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
 import { PITCH_SENTENCES, pitchSchema, type Language, type Pitch, type PitchAnswer, type PitchBody } from "../../shared/api";
-import { mergeConstraints } from "../../shared/pitchConstraints";
+import { asksForAnother, directions, mergeConstraints } from "../../shared/pitchConstraints";
 import { constraintProblems, revisionContext } from "./pitchConstraints";
 import { canPitch, type Opportunity } from "../../shared/opportunity";
 import { findUnknownQueryIds, projectPlacement } from "../../shared/query";
 import { currentProvider, type callModel } from "./modelClient";
 import { fixedCastProblems, claimProblems, ideaProblems, nextStepsProblems, platformProblems } from "./pitchChecks";
 import { anotherDirection } from "./pitchDirection";
-import { asksForAnother, languageProblems, popularityProblems, repeatsIdea } from "./pitchQuality";
+import { agreementProblem, languageProblems, popularityProblems, repeatsIdea, sameDraftText } from "./pitchQuality";
 import { PitchRefusal, pitchFacts } from "./pitchFacts";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { PITCH_INSTRUCTIONS } from "./pitchPrompt";
@@ -154,7 +154,7 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
 
   const initial = input.query.ideaConstraints;
   const revision = input.revise;
-  const constraints = revision ? mergeConstraints(revision.constraints ?? initial ?? [], revision.request) : initial;
+  const constraints = revision ? mergeConstraints(revision.constraints ?? initial ?? [], revision.request, initial) : initial;
   if (constraints === null) throw new PitchRefusal("invalid_request", "Resolve contradictory Pitch requirements first");
   const { allowed, restricted, instructions } = revisionContext(constraints ?? [], ideaPlatformNames(input, store.data));
   const platforms = allowed.length ? allowed.join(", ") : "none (write the idea without a platform)";
@@ -163,19 +163,31 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
   const duration = fixed && constraints?.some((c) => c.kind === "duration")
     ? "\nStart the text with the duration in digits of the WHOLE piece, never just a verse, scene or action." : "";
   const continuity = fixed && constraints?.some((c) => c.kind === "feature" && c.name === "oneTake" && !c.exclude)
-    ? "\nKeep the action physically possible in one place in real time. Follow the artists along a continuous path. No instant relocations, doubles, cuts or special effects." : "";
+    ? "\nKeep the action physically possible in one place in real time. Keep the previous action, object and punchline in frame. No instant relocations, doubles, cuts or special effects." : "";
   const another = revision && asksForAnother(revision.request);
+  const reset = another ? "\nThe previous draft is shown only to avoid repeating it. Discard its edits, tone and scene. Apply only the current requirements." : "";
   const change = another ? fixedVideo(input)
     ? "\nChange the interaction and title completely. Leave the old game behind. Keep all explicit requirements."
     : anotherDirection(input, revision.idea) : "";
+  const silent = revision && directions(revision.request).some(c => c.kind === "feature" && c.name === "dialogue" && c.exclude);
+  const reaction = !silent ? "" : body.language === "ro"
+    ? "\nAdaugă un gest nou, vizibil, prin care unul răspunde celuilalt fără cuvinte. Păstrează gluma și finalul."
+    : "\nAdd one new visible gesture in response to the other person. Preserve the joke and ending.";
+  const preserve = revision && !another
+    ? "\nEdit this draft in place. Keep its title, setting, roles and ending unless explicitly changed. Keep any comic reaction. A change of platform or length must leave the story intact."
+    : "";
   const message = revision
-    ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}\n\n# What the team asks\n${revision.request}${duration}${continuity}${change}`
+    ? `${base}\n\n# The idea the team sees now\nTitle: ${revision.idea.title}\nText: ${revision.idea.text}${instructions}${preserve}${reaction}\n\n# What the team asks\n${revision.request}${duration}${continuity}${reset}${change}`
     : base + instructions + duration + continuity;
   const format = opportunity.ideaType ?? (input.query.projectType === "song" ? "song" : undefined);
   const schema = pitchOutputSchema(message, body.language, names, allowed, restricted, format).superRefine((draft, ctx) => {
     const problems = constraintProblems(draft, constraints ?? []);
     if (proposesReturn(draft, blocked)) {
       problems.push("A guest has already been on that series and cannot return. Invent a new format with a different name.");
+    }
+    if (revision && !another && sameDraftText(draft.text, revision.idea.text) &&
+        !/\b(?:titlu\w*|title|rename|retitle)\b/i.test(revision.request)) {
+      problems.push("You copied the previous text. Apply the edit to the same scene. Add a specific reaction if the requirement is already met.");
     }
     if (another && repeatsIdea(draft, revision.idea)) {
       problems.push("Change both the title and the idea. Invent a different action and payoff for these participants.");
@@ -185,6 +197,12 @@ export async function pitch(body: PitchBody, store: Lists, today: string, call: 
       if (problem) problems.push(problem);
     }
     if (fixed) {
+      if (body.language === "ro") {
+        for (const { id, name } of opportunity.members) {
+          const problem = agreementProblem(draft.text, name, talents.find(t => t.id === id)?.gender);
+          if (problem) problems.push(problem);
+        }
+      }
       problems.push(...fixedCastProblems(draft, opportunity.members, input.query.nonMusic));
     }
     for (const problem of problems) {

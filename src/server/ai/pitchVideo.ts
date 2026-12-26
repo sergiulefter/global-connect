@@ -1,10 +1,9 @@
-import { creativeDirectionOnly, directions } from "../../shared/pitchConstraints";
+import { asksForAnother, creativeDirectionOnly, directions } from "../../shared/pitchConstraints";
 import type { ActiveData } from "../../shared/activeData";
 import type { Pitch, PitchBody } from "../../shared/api";
 import { ideaPlatformNames } from "./pitchPlatforms";
 import { pitchWords } from "./pitchWords";
 import { games, alternatives } from "./pitchGames";
-import { asksForAnother } from "./pitchQuality";
 
 export function fixedVideo({ opportunity, query }: PitchBody) {
   return opportunity.ideaType === "video_series" && query.additionalTalentIds.length > 0;
@@ -56,7 +55,7 @@ function interaction({ opportunity, revise, query, language }: PitchBody, data: 
     return "Keep the exact premise, roles and reveal unless explicitly changed by the team." +
       (editOnly(revise.request) ? " Edit the existing sentences in place. For humour, sharpen a reaction to the same evidence. Do not add a new activity or a performance." : "");
   }
-  if ([...(query.ideaConstraints ?? []), ...(revise?.constraints ?? [])].some(c => c.kind === "feature" || c.kind === "note")) return "";
+  if ((query.ideaConstraints ?? []).some(c => c.kind === "feature" || c.kind === "note")) return "";
   const { members, connectionPaths } = opportunity;
   const skilled = (id: string, skill: string) => data.talentSkills.some(c => c.talentId === id && c.skillId === skill);
   // Hold a brief steady for the life of its cache entry, rotate it
@@ -130,7 +129,8 @@ export function videoBrief(body: PitchBody, data: ActiveData, today: string) {
   return [
     "Language to write in: " + (language === "ro" ? "Romanian" : "English"),
     "Today: " + today,
-    "NEW CONCEPT ONLY. One episode of a new video series. Goal: " + w.word("goal", query.goal),
+    (body.revise && !asksForAnother(body.revise.request) ? "Revise this episode." : "NEW CONCEPT ONLY. One episode of a new video series.") +
+      " Goal: " + w.word("goal", query.goal),
     "Use this exact cast. Include each full stage name in the text, once is enough. No other participants. Abilities are options, never compulsory jobs.",
     ...cast,
     links.length > 0 && "Direct credits between these participants: " + w.listed(links),
@@ -140,7 +140,7 @@ export function videoBrief(body: PitchBody, data: ActiveData, today: string) {
     interaction(body, data, today),
     ...(query.nonMusic ? ["Entirely non-musical. No music, singing, musical clues or performances."] : []),
     language === "ro"
-      ? "Scrie în română simplă, ca între prieteni. Păstrează formulările firești din exemplu și replica exactă dacă există. Trei fraze scurte. În prima pune numele și platforma. În a doua arată cum reacționează celălalt, în ultima dă poanta. Evită comentariile, limbajul de prezentator și jargonul. Dă un titlu scurt și concret."
+      ? "Scrie în română simplă, ca între prieteni. Păstrează formulările firești din exemplu și replica exactă dacă există. Trei propoziții scurte, în total maximum 45 de cuvinte. Folosește numele fiecăruia exact cum apare mai sus. În prima pune numele și platforma. În a doua arată cum reacționează celălalt, în ultima dă poanta. Evită comentariile, limbajul de prezentator și jargonul. Dă un titlu scurt și concret."
       : "Tell a friend what happens in three short sentences, at most 65 words. Open with the action on the platform. Quote the funny line or show the exact gesture. End with the reaction itself. No vague surprise or conditional ending. Make the title the question viewers want answered.",
     "Platforms the idea may name: " + (platforms.join(", ") || "none (write the idea without a platform)"),
   ].filter(Boolean).join("\n");

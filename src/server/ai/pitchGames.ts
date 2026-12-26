@@ -22,7 +22,7 @@ export const games = {
     en: "Freeze a match replay a second before a blunder. They blame each other until the audio reveals who gave the wrong order. The player who denied giving the order is caught shouting “pass it back!” just before an own goal. Include the exact command and outcome.",
   },
   lose: {
-    ro: "Într-o cursă virtuală, fiecare primește în secret aceeași misiune, să termine pe ultimul loc. Nimeni nu știe ce a primit celălalt. Chiar înainte de sosire, toți bagă în marșarier. Cum se prind că au aceeași misiune?",
+    ro: "Într-o cursă virtuală, fiecare primește în secret aceeași misiune, să termine pe ultimul loc. Nimeni nu știe ce a primit celălalt. Chiar înainte de sosire, unul frânează, iar celălalt dă înapoi. Cum se prind că au aceeași misiune?",
     en: "In a racing game each player secretly gets the same mission, finish last. Neither knows the other's task. Show the standoff a metre from the finish.",
   },
   alibi: {
@@ -40,12 +40,20 @@ export const games = {
 } as const;
 
 export const alternatives: Partial<Record<keyof typeof games, Record<"ro" | "en", string>>> = {
+  blind: {
+    ro: "Unul spune «Mi-a fost dor de tine» de două ori. Celălalt ghicește după voce când vorbește cu un cățel și când vorbește cu o pizza. Reiau ambele cadre cu imagine.",
+    en: "Record “I missed you” twice. Guess from the voice alone which take was addressed to a puppy and which to a pizza. Replay both with video.",
+  },
+  alibi: {
+    ro: "Doi spun că au întârziat fiindcă au făcut pană. Al treilea îi întreabă separat ce roată au schimbat. Unul arată spre stânga, celălalt spre dreapta.",
+    en: "Two blame a flat tyre for being late. Ask them separately which tyre they changed. One points left, the other right.",
+  },
   prediction: {
     ro: "Pe bilet scrie «nu se pune». Ca să provoace exact replica, cel care a scris-o încearcă să câștige o rundă de piatră, hârtie, foarfecă arătând ambele mâini. Deschide biletul când aude protestul.",
     en: "The hidden prediction says “that doesn’t count”. The writer plays both hands at rock paper scissors to bait that exact protest. Show the note.",
   },
   complaint: {
-    ro: "Unul sună la recepție să reclame că nu poate ieși din cameră. Pe o ușă scrie «Nu deranjați», iar cealaltă duce în baie. Cine răspunde la telefon trebuie să rezolve problema fără să râdă.",
+    ro: "Unul sună la recepție și spune că nu poate ieși din cameră. O ușă duce în baie, iar pe cealaltă scrie «Nu deranjați». Celălalt răspunde fără să râdă «Aveți voie să vă deranjați singur».",
     en: "Call reception to complain about being locked in. One door leads to the bathroom and the other says Do Not Disturb. Whoever handles the call must keep a straight face.",
   },
   replay: {

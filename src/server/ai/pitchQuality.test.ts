@@ -4,6 +4,7 @@ import { clearPitchCache, pitch, pitchOutputSchema } from "./pitch";
 import { cardOf, data, STEP_1, TODAY } from "./pitchCards";
 import { anotherDirection, historyDirection } from "./pitchDirection";
 import { pitchFacts } from "./pitchFacts";
+import { agreementProblem } from "./pitchQuality";
 import { l6Cases } from "./evaluationL6Cases";
 
 const store = { data, dataVersion: 1 };
@@ -73,6 +74,36 @@ it.each(["Pe TikTok", "Nu vreau altă idee, doar pe TikTok", "Keep it on TikTok,
     expect(answer.pitch).toEqual(edited);
   });
 
+it.each(["Fără dialog.", "No dialogue."])("retries a copied silent scene for %s", async request => {
+  const visual = { ...idea, text: idea.text.replace("Gazdele ghicesc întrebarea după răspunsul invitatului.",
+    "Drăcea ridică plicul și descoperă că gazdele i-au lipit întrebarea pe frunte.") };
+  const model = fakeModel({ ...idea, text: idea.text.replaceAll("ă", "a") }, visual);
+  const answer = await pitch({ ...body, revise: { idea, request } }, store, TODAY, model.callModel);
+  expect(answer.pitch).toEqual(visual);
+  expect(model.sent[1].user).toContain("copied the previous text");
+  expect(model.sent[0].user).toContain("Keep any comic reaction");
+});
+
+it("allows a title-only revision to preserve every word of the body", async () => {
+  const renamed = { ...idea, title: "Plicul" };
+  const model = fakeModel(renamed);
+  const answer = await pitch({ ...body, revise: { idea, request: "Schimbă doar titlul" } }, store, TODAY, model.callModel);
+  expect(answer.pitch).toEqual(renamed);
+});
+
+it.each(["cu tot lumea", "reclamează", "o față îmbrușcată", "cu farsă în mână", "pe un ecrane", "pe o malta de nisip", "unui stâncă"])(
+  "rejects malformed Romanian in %s", phrase => {
+    expect(pitchOutputSchema("", "ro").safeParse({ ...idea, text: idea.text + " Apare " + phrase + "." }).success).toBe(false);
+  });
+
+it("checks Romanian agreement only with a documented subject", () => {
+  const text = "Selly răspunde serioasă la telefon.";
+  expect(agreementProblem(text, "Selly", "male")).toContain("Selly");
+  expect(agreementProblem(text, "Selly", null)).toBeUndefined();
+  expect(agreementProblem("Bie Adam răspunde serioasă.", "Bie Adam", "female")).toBeUndefined();
+  expect(agreementProblem("Selly o sună pe Delia. Ea pare serioasă.", "Selly", "male")).toBeUndefined();
+});
+
 it("never caches a claim that fails both attempts", async () => {
   const bad = { ...idea, title: "Hiturile lor" };
   const model = fakeModel(bad, bad, fresh);
@@ -96,12 +127,13 @@ it("gives a joint performance and a broader search different starting points wit
 });
 
 it("keeps creative guidance stable across requests and varies it for independent pairs", () => {
-  const cases = l6Cases.filter((item) => item.set === "diagnostic" && item.kind === "strict");
+  const cases = l6Cases.filter(item => item.kind === "strict" || item.kind === "worked");
   const cues = cases.map((item) => {
-    if (item.kind !== "strict") throw Error();
+    if (item.kind === "pause") throw Error();
     const card = cardOf(item.query);
-    const first = historyDirection(card, true);
-    expect(historyDirection(card, true)).toEqual(first);
+    const musical = item.kind === "strict";
+    const first = historyDirection(card, musical, TODAY);
+    expect(historyDirection(card, musical, TODAY)).toEqual(first);
     expect(historyDirection({ ...card, query: { ...card.query, ideaConstraints: [
       { kind: "note", text: "On the moon" },
     ] } }, true)).toEqual([]);

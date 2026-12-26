@@ -2,7 +2,7 @@ import { ArrowUp, X } from "lucide-react";
 import { useState } from "react";
 import type { Translate } from "@/app/providers";
 import { PITCH_REQUEST_MAX } from "@/shared/api";
-import { mergeConstraints, maxPitchNotes, type PitchConstraint } from "@/shared/pitchConstraints";
+import { asksForAnother, mergeConstraints, maxPitchNotes, type PitchConstraint } from "@/shared/pitchConstraints";
 import { Button } from "./Button";
 
 export type Revise = (request: string, constraints: PitchConstraint[]) => void;
@@ -31,7 +31,7 @@ export function PitchRequests({ t, disabled, onRevise, newIdea, constraints }: {
   const durationConflict = detected !== null && mergeConstraints(retained, request) === null;
   const conflict = detected === null || durationConflict;
   const notes = retained.filter((c) => c.kind === "note");
-  const canPin = request && detected?.length === 0 && notes.length < maxPitchNotes && !notes.some((c) => c.text === request);
+  const canPin = request && !asksForAnother(request) && detected?.length === 0 && notes.length < maxPitchNotes && !notes.some((c) => c.text === request);
   const send = () => {
     if (!request || disabled || conflict) return;
     onRevise?.(request, canPin && pin ? [...retained, { kind: "note", text: request }] : retained);

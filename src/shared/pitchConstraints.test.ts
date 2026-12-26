@@ -17,10 +17,24 @@ describe("Pitch version requirements", () => {
     ]);
     expect(short).toEqual(final.slice(0, 3));
     expect(filmed).toEqual(final.slice(0, 4));
-    expect(next("Another idea", short)).toEqual(short);
+    expect(next("Another idea", short)).toEqual([]);
     expect(next("Mai îndrăzneț", final)).toEqual(final);
     expect(next("In an existing format", final)).toEqual(final);
     expect(next("30-second TikTok video without voice-over.")).toEqual(short);
+  });
+
+  it("keeps a requested tone through edits and resets on a new idea", () => {
+    const comic = next("Make it funnier.", short);
+    const later = next("No dialogue.", comic);
+    const note = { kind: "note", text: "Make it funnier." };
+    expect(next("In one take.", later)).toContainEqual(note);
+    expect(next("Mai serios", later)).not.toContainEqual(note);
+    expect(next("Altă idee", later)).toEqual([]);
+    expect(mergeConstraints(later, "Altă idee", short)).toEqual(short);
+    expect(mergeConstraints(later, "Another idea on Instagram", short)).toEqual(next("On Instagram", short));
+    expect(next("Another idea, on Instagram", later)).toEqual(next("On Instagram"));
+    expect(next("Nu vreau altă idee", later)).toEqual(later);
+    expect(later).toContainEqual(note);
   });
 
   it("overrides duration, platform and voiceover independently", () => {
