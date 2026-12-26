@@ -142,6 +142,13 @@ export function realityExperience(answer: unknown, text: string) {
 
 const podcastGenre = "gen_podcast_interview";
 
+export function podcastRoots(data: ActiveData) {
+  const tagged = new Set(data.projectGenres.filter((g) => g.genreId === podcastGenre).map((g) => g.projectId));
+  const parents = new Map(data.projects.map((p) => [p.id, p.parentId]));
+  const under = (id: string | null | undefined): boolean => !!id && (tagged.has(id) || under(parents.get(id)));
+  return [...tagged].filter((id) => parents.has(id) && !under(parents.get(id))).sort();
+}
+
 /**
  * The model writes "on a podcast" as the podcast Genre inside a history test,
  * which has no such field (ai.md, checks before presenting a search). The
@@ -149,10 +156,7 @@ const podcastGenre = "gen_podcast_interview";
  * A Project named next to the Genre is already the podcast.
  */
 export function podcastHistory(answer: unknown, data: ActiveData): unknown {
-  const tagged = new Set(data.projectGenres.filter((g) => g.genreId === podcastGenre).map((g) => g.projectId));
-  const parents = new Map(data.projects.map((p) => [p.id, p.parentId]));
-  const under = (id: string | null | undefined): boolean => !!id && (tagged.has(id) || under(parents.get(id)));
-  const podcasts = [...tagged].filter((id) => parents.has(id) && !under(parents.get(id))).sort();
+  const podcasts = podcastRoots(data);
   return JSON.parse(JSON.stringify(answer ?? null), (_, node) => {
     const history = node?.history;
     if (!isDeepStrictEqual(history?.genreIds, [podcastGenre])) return node;

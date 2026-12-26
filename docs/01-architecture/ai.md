@@ -609,6 +609,20 @@ podcast/interview Genre, or a Project under one. The model writes that
 Genre inside the history test and the server replaces it with the podcasts
 of the catalogue.
 
+For a guest lookup by host name, accept any podcast hosted by that Talent.
+Require a guest credit and a host or co-host credit for the named Talent
+on the same episode. Apply this test for each requested host, preserving
+AND and OR. A named show limits the search to that show. A series roster
+or a compilation cannot establish the shared episode.
+
+A question about who appeared in a numbered episode lists Talents. Check
+the number, season when given, and show against the catalogue. A number
+alone must identify one episode. Ask for clarification if the reference
+is ambiguous or missing. Use the episode credits for the requested Role
+(guest, or host including co-host). With no Role, include everyone credited.
+If the model puts the identified episode in the Project list field, move
+it to a history condition and retain the other requested filters.
+
 Check names against the ids resolved from the question, never against the
 words of a name list. A group count that differs from the question is not
 an error. A placement requires one to three

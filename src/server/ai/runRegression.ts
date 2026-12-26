@@ -14,6 +14,7 @@ import { briefs } from "./evaluationBriefs";
 import { measureBrief, selectBriefs } from "./measureBrief";
 import { measureL6 } from "./evaluationL6";
 import { l6Cases, l6Dataset } from "./evaluationL6Cases";
+import { episodeChecks, scoreEpisode } from "./regressionEpisodes";
 import { archive, inspectQuestion } from "./regressionArchive";
 import { checkProbe, conversation, probes, revisionChain } from "./regressionFlows";
 import { localRegression } from "./regressionLocal";
@@ -132,6 +133,15 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
     await inspect("demo-" + (i + 1), async () => (await conversation(texts, meta, request)).transcript);
   }
   for (const item of handoff.items) {
+    if (live && episodeChecks.has(item.id)) {
+      await check(item.id, async () => {
+        const begin = performance.now();
+        const comparison = await inspectQuestion(item, request, version);
+        trace.push({ comparison });
+        return scoreEpisode(comparison, Math.round(performance.now() - begin));
+      });
+      continue;
+    }
     await inspect(item.id, async () => {
       if (live) return inspectQuestion(item, request, version);
       if (item.reference.unverified.length) return { historicalPause: true };
@@ -140,6 +150,7 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
         credits: answer.projectFacts?.credits.length };
     });
   }
+  if (live) await section("reviewed-episodes");
   await verify();
   if (start.revision !== revision() || today() !== date) throw Error("Revision or date changed");
   const end = { complete: true, count, failed, review, archive: handoff.items.length };
