@@ -65,6 +65,51 @@ it("requires a guest credit in both shows", async () => {
   expect(rows.map((r) => [r.talentId, r.credits.map((c) => c.projectId).sort()])).toEqual([["tal_irina_rimes", ["prj_am_12", "prj_fs_143"]]]);
 });
 
+it.each([
+  ["Who hosted at least two episodes?", ["host", "co_host"], true],
+  ["Cine a prezentat cel puțin două episoade?", ["host", "co_host"], true],
+  ["Who was the main host of at least two episodes?", ["host"], false],
+  ["Cine a fost gazda principală în cel puțin două episoade?", ["host"], false],
+  ["Who co-hosted at least two episodes?", ["co_host"], true],
+] as const)("checks credited hosting roles for %s", async (text, roles, includesDan) => {
+  const output = { ...facts({ types: ["episode"], roles: ["host"], min: 2 }), roles: ["host"] };
+  const schema = interpretedSchema(data, text);
+  const { query } = schema.parse(output);
+  expect(query.condition).toEqual({ history: { types: ["episode"], min: 2, roles } });
+  expect(query.roles).toEqual([]);
+  const dan = runEngine(query, data, date).facts!.find(t => t.talentId === "tal_dan_badea");
+  expect(!!dan).toBe(includesDan);
+  if (dan) {
+    const coHosted = dan.credits.filter(c => c.role === "co_host");
+    expect(coHosted.map(c => c.projectId).sort()).toEqual(["prj_iumor_s14_ep07", "prj_iumor_s14_ep08"]);
+    const hosted = dan.credits.filter(c => c.role === "host");
+    expect(hosted.map(c => c.projectId)).toEqual(roles.length === 2 ? ["prj_iumor_s14_iroast_victorie"] : []);
+  }
+});
+
+it("restores the episode unit when a hosting count omits it", () => {
+  const text = "Who was the main host of at least two episodes?";
+  const { query } = interpretedSchema(data, text).parse(facts({ roles: ["host", "co_host"], min: 2 }));
+  expect(query.condition).toEqual({ history: { types: ["episode"], roles: ["host"], min: 2 } });
+});
+
+it("includes a started active episode and respects an explicit status", () => {
+  const sample = structuredClone(data);
+  const episode = sample.projects.find(p => p.id === "prj_fs_292")!;
+  episode.status = "active";
+  const history = { projectId: "prj_fain_si_simplu", scope: "descendants", types: ["episode"],
+    withTalentId: "tal_smiley", status: "finished" };
+  const ask = (text: string) => interpretedSchema(sample, text).parse(facts(history)).query;
+  const question = ask("Cu cine a fost Smiley în același episod Fain & Simplu?");
+  const finished = ask("Who was in the same episode of Fain & Simplu with Smiley? Finished episodes only.");
+  expect(runEngine(question, sample, date).facts!.map(f => f.talentId).sort()).toEqual([
+    "tal_alex_velea", "tal_connect_r", "tal_mihai_morar",
+  ]);
+  expect(runEngine(finished, sample, date).facts).toEqual([]);
+  episode.startDate = "2027-01-01";
+  expect(runEngine(question, sample, date).facts).toEqual([]);
+});
+
 it("counts a guest Role on the episode even if the model supplied a profile Role", async () => {
   const question = "Ce invitați au apărut în cel puțin două episoade din DA BRAVO?";
   const model = fakeModel({ roles: ["guest"], ...facts({ projectId: "prj_da_bravo_bobonete", scope: "descendants", types: ["episode"], min: 2 }) });

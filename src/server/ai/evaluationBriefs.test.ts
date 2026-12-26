@@ -61,6 +61,20 @@ it("passes the real prior query and rejects correct names with incorrect credit 
   expect(result).toMatchObject({ pass: false, results: true, evidence: false, refinement: false });
 });
 
+it("distinguishes reversed Skill evidence from missing evidence without relaxing exact Query checks", async () => {
+  const item = briefs[21];
+  if (item.kind !== "brief" || !item.query.condition || !("or" in item.query.condition)) throw Error();
+  const query = { ...item.query, condition: { or: [...item.query.condition.or].reverse() } };
+  const search = (drop: boolean) => measureBrief(item, async path => {
+    if (path.endsWith("interpret")) return { query, warnings: [] };
+    const response = answer(query);
+    if (drop) response.facts!.find(f => f.skillIds.length === 2)!.skillIds.pop();
+    return response;
+  }, live);
+  expect(await search(false)).toMatchObject({ exactQuery: false, pass: false, sameFilters: true, evidence: true });
+  expect(await search(true)).toMatchObject({ results: true, pass: false, evidence: false });
+});
+
 it("requires both the right reason and an explicit pause for a fee", async () => {
   const item = briefs[90];
   for (const reason of ["price", "chat"]) {
