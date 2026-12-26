@@ -1,13 +1,15 @@
 import { isDeepStrictEqual } from "node:util";
 import { runEngine } from "../../engine/engine";
 import type { ActiveData } from "../../shared/activeData";
+import type { HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults } from "../../shared/query";
 import type { Measurement } from "./evaluation";
 import type { inspectQuestion } from "./regressionArchive";
 
 // These expectations were checked against the catalogue independently of
 // the archived model outputs. Score the actual evidence, including zero.
-const history = new Map([
+const history = new Map<string, HistoryFilter>([
+  ["reguli-teste-86", { types: ["film"], roles: ["lead", "featured", "guest"] }],
   ["reguli-teste-172", { min: 2, max: 2 }],
   ["reguli-teste-174", { from: "2024-01-01" }],
 ]);

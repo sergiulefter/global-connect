@@ -810,7 +810,9 @@ competition Skill and a series history test. Check both requirements after
 Interpret and retain the distinction on refinements.
 
 For “who appeared in films?” use realized film history with cast Roles
-(lead, featured or guest). Preserve narrower billing, dates, counts and
+(lead, featured or guest). For an unqualified standalone question such
+as “Who acted in films?”, use those Roles even when the model gives an
+invalid Role like “actor”. Preserve narrower billing, dates, counts and
 Boolean conditions. Count distinct Projects. A Skill or a crew credit
 alone cannot establish an appearance. Keep explicit profile Skill lookups
 and general film production or directing questions separate.
