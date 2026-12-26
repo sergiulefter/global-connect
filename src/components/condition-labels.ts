@@ -53,11 +53,12 @@ function historyPhrase(h: Extract<Condition, { history: unknown }>["history"], {
   const either = (name: string, values: readonly string[]) =>
     values.map((v) => names.enumLabel(name, v).toLowerCase()).join(" " + t("history.orJoin") + " ");
   const { min, max } = h;
-  const count = max === 0 ? t("history.phrase.none")
-    : min !== undefined && min === max ? t("history.phrase.exact", { n: min })
-    : min !== undefined && max !== undefined ? t("history.phrase.range", { min, max })
-    : max !== undefined ? t("history.phrase.max", { n: max })
-    : (min ?? 1) > 1 ? t("history.phrase.min", { n: min! }) : t("history.phrase.one");
+  const unit = h.countBy ? "partners" : "history";
+  const count = max === 0 ? t(`${unit}.phrase.none`)
+    : min !== undefined && min === max ? t(`${unit}.phrase.exact`, { n: min })
+    : min !== undefined && max !== undefined ? t(`${unit}.phrase.range`, { min, max })
+    : max !== undefined ? t(`${unit}.phrase.max`, { n: max })
+    : (min ?? 1) > 1 ? t(`${unit}.phrase.min`, { n: min! }) : t(`${unit}.phrase.one`);
   const place = h.projectId ? " " + t("history.phrase.at", { project: names.title(h.projectId).short }) : "";
   return [
     met && place && max === undefined && (min ?? 1) <= 1 ? place.trim() : count + place,

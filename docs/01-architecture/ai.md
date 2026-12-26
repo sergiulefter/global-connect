@@ -245,14 +245,23 @@ in no list ("o campanie eMAG"), the model writes that name in
   in the data and asks for the public or the genre instead. It never shows
   results for a search the question did not ask for.
 
-The server refuses (validation failure) an `unknownStart` that is not in
+For a budgeted campaign with an unknown Brand and no usable targeting,
+ask for an audience or platform before ranking. On a targeting reply,
+carry forward the Budget and report the Brand as `unknown_name`. Keep the
+missing Fee notice. A Budget cannot verify affordability.
+
+For a targeted budgeted campaign only, if the model gives an empty
+`unknownNames` list but copies the unknown Brand in `unknownStart`, restore
+the name to the list and apply the usual name and Anchor validation.
+Otherwise the server refuses (validation failure) an `unknownStart` that is not in
 `unknownNames`, and an `unknownStart` with an Anchor that is not a Segment
 or a Genre. Other names of `unknownNames` give `unknown_name` as before.
 
 ### Refining the search on screen
 
-The conversation is what is on screen: the model is given the current
-search, never the previous questions. After an answer, the Interface sends
+The model receives the current search. A reply describing the missing
+campaign target completes that one unfinished question. Send the two
+parts together without unrelated conversation history. After an answer, the Interface sends
 the current Query with the next question. The model writes `mode`:
 - `new` when the question names another starting point or asks something
   that does not build on the current search. The fields written are a
@@ -531,10 +540,11 @@ for such requests in the words of the question. An empty interpretation of a new
 question also fails closed. Never repurpose a request for a different task
 as casting. A related search with an unverifiable filter still uses
 `unverified`. Only the Interface supplies the wording. The server adds
-`nearest` by fixed rules, never from the model, and only Queries that return
-at least one result:
+`nearest` by fixed rules, never from the model, with at least one result except when choosing a count unit:
 - `price` with a named Talent: who they worked with and their songs;
-- `chat`: three fixed demo questions.
+- `chat` gives three fixed demo questions.
+- `opponent_fit` or `pair_fit` offers the documented relationship for two named Talents
+  when there is evidence, including a common collaborator.
 
 For placement in existing Projects ("În ce proiect îl putem pune pe X?",
 "Where would X fit?") write `projects` and the named Talent Anchor.
@@ -595,13 +605,37 @@ question (films, rosters, counts, group sizes). Two exceptions remain until the 
 [decision D9](../../pregatire/PREDARE.md#7-decizii-deschise). The model may not write
 `pairHistory` or `connectionPreference`.
 
-A question about what two named Talents did together, how they are linked or
-whether they fit is `projectFacts` with both Talents and kind
+After the model call, check that the requested claim can be verified.
+Only the server sets the following reasons.
+
+- `producer_absence` pauses a search for songs without a producer. An
+  incomplete credit list cannot establish absence. A question about who
+  produced a recording still uses the available audio credits.
+- `live_performance` pauses a question about singing live together.
+  A recording, shared billing or a Skill cannot prove a live duet. Keep
+  casting and live singing Skill questions separate. Explain the missing
+  setlists and per-song live credits.
+- `opponent_fit` pauses an assessment of prospective opponents. Prior
+  opponents still use `pair_history`. General compatibility uses `pair_fit`.
+  Explain the limitation before offering any relationship search.
+- `campaign_target` requests targeting for a budgeted campaign.
+- `experience_measure` asks for a measurable criterion when a superlative
+  about experience is mistaken for a request about popularity. A Skill
+  alone does not establish who has the most experience.
+- `collaboration_unit` asks whether to count shared Projects or distinct
+  collaborators for an ambiguous count. Return both factual Queries with
+  the same bounds, including zero for a maximum alone. Respect explicit
+  units. Use `collaborator_count` to clarify an unsupported partner count.
+  Appearance counts allow solo credits. Recover a complete, unqualified
+  count or year question when mistaken for a campaign brief.
+
+A question about what two named Talents did together or how they are linked
+is `projectFacts` with both Talents and kind
 `relationship`. When it names a kind ("ce piese") or a date, use that kind,
 because `relationship` takes neither. A request for an idea or a placement
 with the same two stays `ideas` or `projects`. When the model answers
 `selection` but the question names exactly two Talents by their catalogue
-names, the server gives their `relationship`.
+names, the server gives their `relationship` for a factual request only.
 
 "Never appeared in a podcast" excludes every Role, the host included,
 unless the question names the Role. A podcast is a Project with the

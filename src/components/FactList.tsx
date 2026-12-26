@@ -19,16 +19,21 @@ export const factPageSize = 10;
 
 export function Evidence({ fact, names, t, compact = false }: Pick<Labels, "names" | "t"> & { fact: Facts[number]; compact?: boolean }) {
   const { credits, skillIds, audienceSegmentIds } = fact;
-  if (!credits.length && !skillIds.length && !audienceSegmentIds.length) return null;
+  const total = fact.collaboratorCount !== undefined && <p className="font-medium text-text">
+    {t("partners.total", { n: fact.collaboratorCount })}
+  </p>;
+  if (!total && !credits.length && !skillIds.length && !audienceSegmentIds.length) return null;
   const values = [[t("filters.skillIds"), skillIds.map(names.skill)], [t("filters.audienceSegmentIds"), audienceSegmentIds.map(names.segment)]] as const;
   if (compact) return (
     <div className="mt-2 grid gap-1 text-xs text-text-muted">
+      {total}
       {credits.length > 0 && <p className="text-pretty">{factLine(fact, names)}</p>}
       {values.map(([label, items]) => items.length > 0 && <p key={label}>{label} · {shortList(items, names)}</p>)}
     </div>
   );
   return (
     <div className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
+      {total}
       {values.map(([label, items]) => items.length > 0 && <p key={label}>{label} · {names.list([...items])}</p>)}
       {credits.length > 0 && <p className="font-medium">{t("history.credits", { n: credits.length })}</p>}
       {credits.map((credit) => (

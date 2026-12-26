@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 import { runEngine } from "../../engine/engine";
 import { loadDataset } from "../db/seedFiles";
-import { interpretedSchema } from "./interpret";
+import { fillQueryDefaults } from "../../shared/query";
+import { fakeModel } from "./fakeModel";
+import { interpret, interpretedSchema } from "./interpret";
 
 const data = loadDataset("data/seed");
 const base = { projectId: "prj_nibiru", scope: "descendants" };
@@ -40,4 +42,26 @@ it("retries an ambiguous count instead of changing an unrelated condition", () =
 it("does not mistake a planned single episode for a historical credit", () => {
   const fields = { intent: "rank", resultType: "people", projectType: "episode" };
   expect(interpretedSchema(data, "Recommend someone for a single episode.").parse(fields).query.condition).toBeNull();
+});
+
+it.each([
+  ["Who has exactly 2 appearances?", { min: 2, max: 2 }, 12],
+  ["Cine are exact două apariții?", { min: 2, max: 2 }, 12],
+  ["Cine a participat după 2023?", { from: "2024-01-01" }, 98],
+  ["Who participated after 2023?", { from: "2024-01-01" }, 98],
+] as const)("recovers a complete history question from a campaign refusal for %s", async (question, history, size) => {
+  const model = fakeModel({ outOfScope: "campaign_brief" });
+  const result = await interpret(question, data, "2026-12-25", model.callModel);
+  expect(model.sent).toHaveLength(1);
+  expect(result.warnings).toEqual([]);
+  expect(result.query).toEqual(fillQueryDefaults({ intent: "facts", condition: { history } }));
+  const rows = runEngine(result.query, data, "2026-12-25").facts!;
+  expect(rows).toHaveLength(size);
+  expect(rows.every(row => row.credits.length && row.credits.every(c => c.sources.length))).toBe(true);
+});
+
+it("never drops the rest of a question to recover a bare count", async () => {
+  const model = fakeModel({ outOfScope: "campaign_brief" });
+  const result = await interpret("Who has exactly 2 appearances on a brand campaign?", data, "2026-12-25", model.callModel);
+  expect(result.query.unverified).not.toEqual([]);
 });

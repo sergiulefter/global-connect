@@ -1,3 +1,4 @@
+import { campaignReply, clarificationReply } from "./clarification";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -168,4 +169,38 @@ describe("AskStatus refusals with simulated Interpret responses", () => {
     );
     expect(warnHtml).toContain(t("warnings.unknown_name", { name: "Xyz" }));
   });
+});
+
+it("keeps the original budget for a typed campaign target and releases it for a new question", () => {
+  const refusedQuestion = "Who fits a Brizzo Fizz campaign for €5000?";
+  const ask = { ...simulatedRefusal("campaign_target"), refusedQuestion,
+    submitted: fillQueryDefaults({ projectType: "brand_campaign", budget: 5000, unverified: [refusedQuestion] }) };
+  const segment = meta.audienceSegments[0];
+  const platform = clarificationReply(ask, "Pe TikTok", meta)!;
+  expect(platform).toMatchObject({ platforms: ["tiktok"], budget: 5000, unverified: [] });
+  expect(clarificationReply(ask, segment.nameEn, meta)).toMatchObject({ audienceSegmentIds: [segment.id], budget: 5000 });
+  expect(clarificationReply(ask, "Instagram and YouTube", meta)).toBeUndefined();
+  expect(campaignReply(ask, "Urban Gen Z festival fans")).toBe(refusedQuestion + "\nUrban Gen Z festival fans");
+  expect(campaignReply(ask, "Pe ce piese apare Delia?")).toBeUndefined();
+  expect(campaignReply(ask, "Recommend someone for a film")).toBeUndefined();
+  const response = answerQuery(platform, store, "2026-12-25");
+  expect(response.ok && response.value.opportunities.length).toBe(10);
+});
+
+it("labels both collaboration choices and accepts replies without applying them to older cards", () => {
+  const nearest = [undefined, "collaborators" as const].map(countBy => fillQueryDefaults({
+    intent: "facts", condition: { history: { link: "direct", countBy, max: 5 } },
+  }));
+  const ask = { ...simulatedRefusal("collaboration_unit", nearest), refusedQuestion: "Who has at most five collaborations?" };
+  expect(clarificationReply(ask, "proiecte comune", meta)).toEqual(ask.nearest[0]);
+  expect(clarificationReply(ask, "a doua", meta)).toEqual(ask.nearest[1]);
+  expect(clarificationReply(ask, "Distinct partners", meta)).toEqual(ask.nearest[1]);
+  expect(clarificationReply(ask, "Who worked with Delia?", meta)).toBeUndefined();
+  for (const lang of ["ro", "en"] as const) {
+    const t: Translate = (key, params) => translate(lang, key, params);
+    const html = renderToStaticMarkup(createElement(AskStatus, {
+      ask: { status: "idle", ...ask }, meta, names: makeNames(meta, lang), t, onChooseNearest: () => {},
+    }));
+    for (const key of ["history.sharedProjects", "history.partners", "chat.countExample"] as const) expect(html).toContain(t(key));
+  }
 });

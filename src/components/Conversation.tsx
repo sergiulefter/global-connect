@@ -9,7 +9,7 @@ import { asksForWritingCredits } from "@/shared/songwriting";
 import type { Query } from "@/shared/query";
 import { querySentence } from "@/i18n/describe";
 import { previewCount, type Turn } from "./conversation-state";
-import { Button } from "./Button";
+import { scopeReason } from "./clarification";
 import { Notice } from "./Notice";
 import { RankedCards } from "./RankedCards";
 import { ResultToggle } from "./ResultToggle";
@@ -111,6 +111,10 @@ export function TurnHeading({ turn }: { turn: Turn }) {
   if (!turn.question) return null;
   return <div className="mb-4">
     <Question text={turn.question} note={turn.note} />
+    {turn.clarification && <>
+      <p className="answer-text my-4 text-base">{turn.clarification.prompt}</p>
+      <Question text={turn.clarification.reply} />
+    </>}
   </div>;
 }
 
@@ -125,18 +129,39 @@ export function isRefusal(result: InterpretAnswer): boolean {
   return result.warnings.some((w) => w.code === "out_of_scope" || (w.code === "unknown_start" && !result.query.unverified.length));
 }
 
+export function ReplyOption({ children, choose }: { children: ReactNode; choose: () => void }) {
+  return <button type="button" onClick={choose}
+    className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-panel border border-line-strong px-3 py-2 text-left text-sm font-medium text-pretty transition-colors hover:bg-raised active:bg-highlight">
+    <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+    <ArrowUpRight aria-hidden className="size-4 shrink-0 text-text-subtle group-hover:text-text" />
+  </button>;
+}
+
+export function Clarification({ question, children, edit, t }: {
+  question: string; children: ReactNode; edit?: () => void; t: Translate;
+}) {
+  return <div className="answer-text mt-5 grid gap-4" aria-live="polite">
+    <Question text={question} />
+    {children}
+    {edit && <button type="button" className="min-h-11 w-fit text-sm text-text-subtle underline-offset-4 hover:text-text hover:underline"
+      onClick={edit}>{t("chat.editQuestion")}</button>}
+  </div>;
+}
+
 export function AskStatus({
   ask,
   meta,
   names,
   t,
-  onChooseNearest,
+  onChooseNearest, onReply, edit,
 }: {
   ask: AskState;
   meta: Meta | null;
   names: Names | null;
   t: Translate;
-  onChooseNearest: (query: Query) => void;
+  onChooseNearest: (query: Query, label: string) => void;
+  onReply?: (text: string) => void;
+  edit?: () => void;
 }) {
   if (ask.status === "error") {
     return (
@@ -146,39 +171,32 @@ export function AskStatus({
     );
   }
   if (ask.status !== "idle" || ask.warnings.length === 0) return null;
-  const nearest = ask.nearest ?? [];
+  const reason = scopeReason(ask);
   const writing = ask.refusedQuestion && asksForWritingCredits(ask.refusedQuestion);
-  return (
-    <div className="mt-2 flex flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        {ask.warnings.map((w, i) => (
-          <Notice key={`${w.code}|${w.params.name ?? ("reason" in w.params ? w.params.reason : "")}|${i}`} kind="info">
-            {w.code === "out_of_scope"
-              ? writing && w.params.reason === "missing_credits"
-                ? t("warnings.songwriting")
-                : t((w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope") as MessageKey)
-              : t(`warnings.${w.code}`, { name: w.params.name })}
-          </Notice>
-        ))}
-      </div>
-      {nearest.length > 0 && meta && names && (
-        <div className="flex flex-wrap gap-1.5">
-          {nearest.map((q, i) => {
-            const label = querySentence(q, names, meta, t);
-            return (
-              <Button
-                key={i}
-                variant="secondary"
-                size="sm"
-                className="h-auto min-h-11 py-1.5 text-left whitespace-normal lg:min-h-8"
-                onClick={() => onChooseNearest(q)}
-              >
-                {label}
-              </Button>
-            );
-          })}
-        </div>
-      )}
+  const messages = ask.warnings.map(w => w.code === "out_of_scope"
+    ? writing && w.params.reason === "missing_credits" ? t("warnings.songwriting")
+      : t((w.params.reason ? `warnings.${w.params.reason}` : "warnings.out_of_scope") as MessageKey)
+    : t(`warnings.${w.code}`, { name: w.params.name }));
+  const choices = <div className="flex flex-wrap gap-2">
+    {meta && names && ask.nearest?.map((q, i) => {
+      const label = reason === "collaboration_unit" ? t(i ? "history.partners" : "history.sharedProjects")
+        : reason === "pair_fit" || reason === "opponent_fit" ? t("chat.connections") : querySentence(q, names, meta, t);
+      return <ReplyOption key={i} choose={() => onChooseNearest(q, label)}>{label}</ReplyOption>;
+    })}
+    {(reason === "campaign_target" || reason === "campaign_brief") && !ask.nearest?.length && onReply && (["tiktok", "instagram", "youtube"] as const).map(platform => {
+      const label = t(`enum.platform.${platform}`);
+      return <ReplyOption key={platform} choose={() => onReply(label)}>{label}</ReplyOption>;
+    })}
+  </div>;
+  if (ask.refusedQuestion) return <Clarification question={ask.refusedQuestion} t={t} edit={edit}>
+    <div className="grid gap-1 text-base text-pretty">
+      {messages.map((message, i) => <p key={i} className={i ? "text-sm text-text-muted" : ""}>{message}</p>)}
+      {reason === "collaboration_unit" && <p className="text-sm text-text-subtle">{t("chat.countExample")}</p>}
     </div>
-  );
+    {choices}
+  </Clarification>;
+  return <div className="grid gap-1">
+    {messages.map((message, i) => <Notice key={i} kind="info">{message}</Notice>)}
+    {choices}
+  </div>;
 }

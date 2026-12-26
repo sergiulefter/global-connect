@@ -9,6 +9,7 @@ export const previewCount = 3;
 
 const turnSchema = z.object({
   query: querySchema, question: z.string(), paused: z.boolean(),
+  clarification: z.object({ prompt: z.string(), reply: z.string() }).optional(),
   version: z.number(), order: z.array(z.array(z.string())),
   pinned: z.string().nullable(), picked: z.array(z.string()).max(3),
   expanded: z.boolean().default(false),

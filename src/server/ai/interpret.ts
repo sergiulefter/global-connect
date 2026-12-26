@@ -1,9 +1,10 @@
+import { asksForFit, collaborationCount, unsupportedClaim } from "./interpretClaims";
 import { experienceEdit, experienceProblem } from "./interpretExperience";
 import { audioCredits, recordingQuery } from "./interpretRecording";
 import { asksForWritingCredits } from "../../shared/songwriting";
 import { projectParticipation } from "./interpretCapacity";
 import { featuredCredit } from "./interpretFeatured";
-import { exactCount } from "./interpretCounts";
+import { exactCount, simpleParticipation } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
 import { isDeepStrictEqual } from "node:util";
 import { gendered, genderSupported } from "./interpretGender";
@@ -267,6 +268,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     return episodeAnswer(normalized, question, data);
   };
   return z.preprocess(prepare, modelOutputSchema).transform((output, ctx): Interpreted => {
+    if (output.outOfScope === "campaign_brief" && !current) {
+      const history = simpleParticipation(text, data);
+      if (history) output = { intent: "facts", condition: { history } };
+    }
     if (output.outOfScope === "idea_request" && current?.resultType === "ideas") {
       const projectType = ideaFormatEdit(text);
       if (projectType && projectType !== current.projectType) output = { mode: "refine", projectType };
@@ -278,6 +283,12 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     const used = [rest.anchorId, ...(rest.additionalTalentIds ?? []), ...(rest.excludeTalentIds ?? []), projectFacts?.talentId, projectFacts?.withTalentId,
       ...(rest.condition ? leaves(rest.condition).map((leaf) => "history" in leaf ? leaf.history.withTalentId : leaf.value) : [])];
     const reported = written.filter((name) => !used.some((id) => id && misspells(name, id, data)));
+    // A duplicated unknownNames key can leave the final list empty.
+    // The usual name, Anchor and history checks still apply below.
+    if (!written.length && unknownStart && rest.budget != null && /\b(?:campaign|campanie)\b/.test(text) &&
+        (rest.platforms?.length || rest.audienceSegmentIds?.length || rest.anchorType === "segment")) {
+      reported.push(unknownStart);
+    }
     let fields: QueryFields = rest;
     const refused = (reason?: ScopeReason): Interpreted => (
       { outOfScope: true, ...(reason && { reason }), query: pausedQuery(question), unknownNames: [], unknownStart: null });
@@ -290,6 +301,9 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       return { query, unknownNames: [], unknownStart: null };
     }
     const empty = !reported.length && !unknownStart && !Object.keys(fields).length && !excludeGenreIds.length && !projectFacts;
+    if (outOfScope === "popularity" && /\b(?:most experience|most experienced|cea mai multa experienta)\b/.test(text)) {
+      return refused("experience_measure");
+    }
     if (outOfScope || (mode !== "refine" && empty)) {
       // Only an idea on screen has a box for its style.
       if (outOfScope === "idea_request" && current?.resultType !== "ideas") return refused("clarify");
@@ -463,7 +477,8 @@ export async function interpret(
 async function interpretCasting(
   question: string, data: ActiveData, today: string, call: typeof callModel, system: string, current?: Query,
 ): Promise<InterpretResult> {
-  if (talentMentions(question, data).ambiguous) return refusal(question, "clarify");
+  const mentions = talentMentions(question, data);
+  if (mentions.ambiguous) return refusal(question, "clarify");
   const edit = experienceEdit(question, current);
   if (edit) return { query: edit, warnings: [] };
   const pair = pairQuestion(question, data, today, current);
@@ -481,6 +496,10 @@ async function interpretCasting(
     if (error instanceof AiError && error.code === "ai_invalid_output") return null;
     throw error;
   });
+  const count = collaborationCount(question, data);
+  if (count) return count;
+  const claim = mentions.ids.size === 2 && asksForFit(mentions.rest) ? "pair_fit" : unsupportedClaim(question, current);
+  if (claim) return refusal(question, claim, nearestQueries(question, claim, data, today));
   if (!read) {
     const writing = asksForWritingCredits(question);
     const query = audioCredits(question, data) ?? (writing ? recordingQuery(question, data, current) : undefined);
@@ -499,9 +518,23 @@ async function interpretCasting(
   if (query.resultType === "ideas" && (unknownNames.length || unknownStart)) return refusal(question, "one_talent");
   const unsupportedAnswer = sameEpisodeLimit(question, query, data) ?? checkScope(question, query, data, refinement ? current : undefined);
   if (unsupportedAnswer) return unsupportedAnswer;
+  const campaign = !refinement && !standIn && query.resultType === "people" && query.intent === "rank" &&
+    query.budget !== null && unknownStart !== null &&
+    (query.projectType === "brand_campaign" || (!query.projectType && /\b(?:campaign|campanie)\b/i.test(question)));
+  if (campaign && !query.projectType) query.projectType = "brand_campaign";
+  if (campaign && bareCampaignBrief({ ...query, projectType: "brand_campaign", budget: null }, [], null)) {
+    const pause = refusal(question, "campaign_target");
+    pause.query.budget = query.budget;
+    pause.query.projectType = "brand_campaign";
+    pause.warnings.push({ code: "unknown_name", params: { name: unknownStart } });
+    return pause;
+  }
   const others = unknownNames.filter((name) => unknownStart === null || plain(name) !== plain(unknownStart));
   const warnings: InterpretResult["warnings"] = others.map((name) => ({ code: "unknown_name", params: { name } }));
-  if (unknownStart !== null) warnings.unshift({ code: query.anchorType === null && !standIn ? "unknown_start" : "stand_in", params: { name: unknownStart } });
+  if (unknownStart !== null) {
+    const code = campaign ? "unknown_name" : query.anchorType === null && !standIn ? "unknown_start" : "stand_in";
+    warnings.unshift({ code, params: { name: unknownStart } });
+  }
   return { query, warnings, ...(notApplied?.length && { notApplied }) };
 }
 

@@ -242,9 +242,13 @@ facts clears the preference.
 
 Offer factual and ranked intent, anchorless people, profile selection with resolved weights, nested conditions and group Role slots in Filters. Show editable criteria as chips. Pause on missing evidence and explain how to clear it. Paginate factual Talent cards with the number of supporting credits and the latest one, without Pitch or Score. All dated credits are in the detail. Explain limited ranking evidence when no Anchor supplies a Target.
 
-On `out_of_scope` show the text of its Scope Reason and one button per
-Nearest Query, named by its sentence. A button runs the Query without a
-model. Preserve the current filters and draft and skip the search.
+On `out_of_scope` keep the current filters and skip the search. Show the
+question, its Scope Reason and one button per Nearest Query in the
+conversation. Use the Query sentence or a short action for count units
+and connections. A button runs the Query without a model. Keep the
+original question available through Edit question and clear the Composer
+for the reply. Use the same layout for an unclear selection, unknown
+starting point or missing campaign brief.
 
 For a Project Anchor and for Projects for named Talents, offer a filter
 requiring documented openings for everyone together. Show it as a removable
@@ -299,3 +303,13 @@ required rule with dates, offer an option to exclude shared work of that
 kind outside the period. Show the selected rules as a removable chip. Card details show
 dates, Project titles, both credited Roles and available sources for the
 qualifying pairs. Describe a negative result as missing recorded history.
+
+## Clarifications in the conversation
+
+Ask how to count collaborations inline. Offer shared Projects and distinct
+partners as separate actions, with an example of repeated work. Support
+both units in direct history Filters. For general fit or future opponents,
+explain the limit first and run the relationship search only on request.
+For a budgeted unknown Brand without targeting, prompt for an audience or
+platform. Offer quick replies and accept a typed target. Preserve the
+original question, Budget and missing Fee warning on continuation.

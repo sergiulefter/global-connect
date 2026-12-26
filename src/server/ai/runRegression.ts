@@ -14,6 +14,7 @@ import { briefs } from "./evaluationBriefs";
 import { measureBrief, selectBriefs } from "./measureBrief";
 import { measureL6 } from "./evaluationL6";
 import { l6Cases, l6Dataset } from "./evaluationL6Cases";
+import { claimChecks, scoreClaim } from "./regressionClaims";
 import { episodeChecks, scoreEpisode } from "./regressionEpisodes";
 import { archive, inspectQuestion } from "./regressionArchive";
 import { checkProbe, conversation, probes, revisionChain } from "./regressionFlows";
@@ -133,12 +134,13 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
     await inspect("demo-" + (i + 1), async () => (await conversation(texts, meta, request)).transcript);
   }
   for (const item of handoff.items) {
-    if (live && episodeChecks.has(item.id)) {
+    if (live && (episodeChecks.has(item.id) || claimChecks.has(item.id))) {
       await check(item.id, async () => {
         const begin = performance.now();
         const comparison = await inspectQuestion(item, request, version);
         trace.push({ comparison });
-        return scoreEpisode(comparison, Math.round(performance.now() - begin));
+        const ms = Math.round(performance.now() - begin);
+        return episodeChecks.has(item.id) ? scoreEpisode(comparison, ms) : scoreClaim(comparison, ms, data, date);
       });
       continue;
     }
@@ -150,7 +152,7 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
         credits: answer.projectFacts?.credits.length };
     });
   }
-  if (live) await section("reviewed-episodes");
+  if (live) await section("reviewed-archive");
   await verify();
   if (start.revision !== revision() || today() !== date) throw Error("Revision or date changed");
   const end = { complete: true, count, failed, review, archive: handoff.items.length };

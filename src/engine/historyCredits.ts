@@ -13,7 +13,12 @@ export function seriesOf(key: string, index: DataIndex) {
   return series;
 }
 
-export function creditCount(keys: string[], h: HistoryFilter, index: DataIndex) {
+export function creditCount(keys: string[], h: HistoryFilter, index: DataIndex, id: string) {
+  if (h.countBy === "collaborators") {
+    const partners = new Set(keys.flatMap(key => [...index.teamOn(key)]));
+    partners.delete(id);
+    return partners.size;
+  }
   return h.types?.includes("video_series") && !h.types.includes("episode")
     ? new Set(keys.map(key => seriesOf(key, index) ?? key)).size : keys.length;
 }
@@ -74,7 +79,7 @@ export function credits(id: string, h: HistoryFilter, index: DataIndex) {
   // An archive entry establishes presence even without an identified episode.
   // Never let it inflate a count when searching across a series.
   const count = (h.min ?? 1) > 1 || (h.max ?? 0) > 0;
-  if (!count || h.scope === "self" || (h.types && !h.types.includes("episode"))) return keys;
+  if (h.countBy || !count || h.scope === "self" || (h.types && !h.types.includes("episode"))) return keys;
   return keys.filter((key) => {
     if (history.compilation(key)) return key === h.projectId;
     if (history.appearanceOnly(key, index.creditRole(key, id)!)) return false;
