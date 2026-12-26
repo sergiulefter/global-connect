@@ -40,8 +40,37 @@ it("excludeGenreIds becomes a negated condition", async () => {
 });
 
 it("notApplied keeps only words of the question", async () => {
-  const { answer } = await ask("Cine ar fi bun la un podcast despre mașini?", { resultType: "people", projectType: "episode", notApplied: ["despre mașini", "buget mic"] });
-  expect(answer.notApplied).toEqual(["despre mașini"]);
+  const { answer } = await ask("Cine ar fi bun la un podcast despre eclipse?", { resultType: "people", projectType: "episode", notApplied: ["despre eclipse", "buget mic"] });
+  expect(answer.notApplied).toEqual(["despre eclipse"]);
+});
+
+it.each([
+  ["Cine ar fi bun la un podcast despre mașini?", "despre mașini", "skl_auto_content"],
+  ["Who would fit a slot on a podcast about cars?", "about cars", "skl_auto_content"],
+  ["Who would be good for a podcast about gaming?", "gaming", "skl_gaming_content"],
+])("uses a documented content Skill for %s", async (text, topic, skill) => {
+  const { answer } = await ask(text, { resultType: "people", genreIds: ["gen_podcast_interview"], notApplied: [topic] });
+  expect(answer.query).toMatchObject({ projectType: "video_series", genreIds: [], skillIds: [skill] });
+  expect(answer.notApplied).toBeUndefined();
+  if (skill === "skl_auto_content") {
+    expect(runEngine(answer.query, data, TODAY).opportunities.map(o => o.id)).toEqual(["tal_zbir"]);
+  }
+});
+
+it("retains explicit podcast experience alongside the new topic", async () => {
+  const condition = { history: { projectId: "prj_fain_si_simplu", scope: "descendants" } };
+  const question = "Who previously appeared on Fain & Simplu and would be good for a podcast about cars?";
+  const { answer } = await ask(question, { resultType: "people", intent: "rank", condition, notApplied: ["about cars"] });
+  expect(answer.query).toMatchObject({ condition, skillIds: ["skl_auto_content"] });
+  expect(answer.notApplied).toBeUndefined();
+});
+
+it("leaves other missing criteria visible when applying a topic", async () => {
+  const { answer } = await ask("Cu buget mic, cine ar fi bun la un podcast despre mașini?", {
+    resultType: "people", skillIds: ["skl_auto_content"], notApplied: ["mașini", "buget mic"],
+  });
+  expect(answer.query.skillIds).toEqual(["skl_auto_content"]);
+  expect(answer.notApplied).toEqual(["buget mic"]);
 });
 
 describe("gender", () => {

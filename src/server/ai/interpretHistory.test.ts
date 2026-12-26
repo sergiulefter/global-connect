@@ -185,3 +185,26 @@ it.each(["Cine se pricepe la beauty pentru o campanie?", "Who has the most exper
     const fields = { intent: "rank", skillIds: ["skl_beauty_content"] };
     expect(interpretedSchema(data, text).parse(fields).query.intent).toBe("rank");
   });
+
+it.each([
+  ["Among them, who released music after 2023?", { from: "2024-01-01" }],
+  ["Dintre ei, cu cine a lansat după 2023?", { from: "2024-01-01" }],
+  ["Among them, who released music before 2024?", { to: "2023-12-31" }],
+] as const)("dates the same vocal credit in %s", async (text, date) => {
+  const separate = { history: { types: ["song", "music_video"], status: "finished", ...date } };
+  const model = fakeModel({ mode: "refine", condition: { and: [mira.condition, separate] } });
+  const result = await interpret(text, data, today, model.callModel, undefined, mira);
+  expect(result.query).toEqual({ ...mira, condition: { history: { ...vocal, ...date } } });
+  const rows = runEngine(result.query, data, today).facts!;
+  if ("from" in date) {
+    expect(rows.map(f => f.talentId)).toEqual(["tal_rares"]);
+    expect(rows[0].credits).toMatchObject([{ startDate: "2024-04-19", collaborators: [{ talentId: "tal_mira" }] }]);
+  }
+});
+
+it("keeps a second, explicitly independent release in a follow-up", () => {
+  const separate = { history: { types: ["song", "music_video"], status: "finished", from: "2024-01-01" } };
+  const condition = { and: [mira.condition, separate] };
+  const schema = interpretedSchema(data, "Among them, who released another song after 2023?", mira);
+  expect(schema.parse({ mode: "refine", condition }).query.condition).toEqual(condition);
+});

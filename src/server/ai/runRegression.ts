@@ -14,6 +14,7 @@ import { briefs } from "./evaluationBriefs";
 import { measureBrief, selectBriefs } from "./measureBrief";
 import { measureL6 } from "./evaluationL6";
 import { l6Cases, l6Dataset } from "./evaluationL6Cases";
+import { filterChecks, scoreFilter } from "./regressionFilters";
 import { claimChecks, scoreClaim } from "./regressionClaims";
 import { episodeChecks, scoreEpisode } from "./regressionEpisodes";
 import { archive, inspectQuestion } from "./regressionArchive";
@@ -134,13 +135,15 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
     await inspect("demo-" + (i + 1), async () => (await conversation(texts, meta, request)).transcript);
   }
   for (const item of handoff.items) {
-    if (live && (episodeChecks.has(item.id) || claimChecks.has(item.id))) {
+    const score = episodeChecks.has(item.id) ? scoreEpisode : claimChecks.has(item.id) ? scoreClaim
+      : filterChecks.has(item.id) ? scoreFilter : undefined;
+    if (live && score) {
       await check(item.id, async () => {
         const begin = performance.now();
         const comparison = await inspectQuestion(item, request, version);
         trace.push({ comparison });
         const ms = Math.round(performance.now() - begin);
-        return episodeChecks.has(item.id) ? scoreEpisode(comparison, ms) : scoreClaim(comparison, ms, data, date);
+        return score(comparison, ms, data, date);
       });
       continue;
     }

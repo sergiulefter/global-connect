@@ -5,6 +5,7 @@ import { NEAREST_MAX, type InterpretResult, type ScopeReason } from "../../share
 import { leaves, queryConditions } from "../../shared/condition";
 import { fillQueryDefaults, findUnknownQueryIds, querySchema, type Query, type QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
+import { words } from "./interpretSeries";
 
 export const pausedQuery = (question: string) => fillQueryDefaults({ unverified: [question] });
 
@@ -129,9 +130,43 @@ export function checkScope(question: string, query: Query, data: ActiveData, pre
   }
 }
 
+// Apply the same content Skill regardless of the size of its current roster.
+const topics = new Map([
+  ["skl_auto_content", /^(?:masini|automobile|auto|cars|automobiles)$/],
+  ["skl_sports_content", /^(?:sport|sports)$/],
+  ["skl_gaming_content", /^(?:gaming|jocuri video|video games)$/],
+  ["skl_beauty_content", /^(?:beauty|frumusete)$/],
+  ["skl_fashion_content", /^(?:moda|fashion)$/],
+  ["skl_lifestyle_content", /^lifestyle$/],
+]);
+
+export function podcastTopic(question: string, fields: QueryInput, data: ActiveData) {
+  if (fields.intent === "facts" || fields.resultType !== "people") return;
+  const text = words(question);
+  const topic = /\b(?:la|pentru|for|on|in) (?:un|a) podcast (?:despre|about|on) (.+)$/.exec(text)?.[1];
+  if (!topic || /\b(?:without|fara|except|nu|not)\b/.test(text)) return;
+  const skill = data.skills.find(s => topics.get(s.id)?.test(topic));
+  if (!skill) return;
+  fields.skillIds = [...new Set([...(fields.skillIds ?? []), skill.id])];
+  fields.projectType = "video_series";
+  if (/\b(?:experienta|experience|previous|already|fost|deja)\b/.test(text)) return topic;
+  fields.genreIds = fields.genreIds?.filter(id => id !== "gen_podcast_interview") ?? [];
+  if (fields.anchorType === "genre" && fields.anchorId === "gen_podcast_interview") {
+    delete fields.anchorId;
+    delete fields.anchorType;
+  }
+  return topic;
+}
+
 /** Normalize equivalent simple filters. Leave refinements and nested conditions intact. */
 export function normalizeCasting(question: string, fields: QueryInput) {
   if (fields.intent === "facts") return;
+  // A prior appearance can be the selection criterion for a new campaign.
+  // This format belongs to the planned work, never to the history filter.
+  if (!fields.projectType && !fields.anchorType && fields.resultType === "people" &&
+      /\b(?:for a new (?:brand )?campaign|pentru o (?:noua campanie|campanie noua))\b/.test(plain(question))) {
+    fields.projectType = "brand_campaign";
+  }
   const condition = fields.condition;
   if (condition && "field" in condition && condition.field !== "gender" && condition.field !== "external" && condition.field !== "talentId"
       && !fields[condition.field]?.length) {

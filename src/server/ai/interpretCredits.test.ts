@@ -38,11 +38,24 @@ it("does not include a film director solely because the question asks who appear
   expect(runEngine(query, data, date).facts!.every((r) => r.credits.every((c) => c.role !== "director" && c.role !== "producer"))).toBe(true);
 });
 
-it("does not assume the anchor performed on each of the requested songs", () => {
-  const history = { types: ["song"], min: 2 };
-  const question = "For Feli, find artists with two songs already released.";
-  const { query } = interpretedSchema(data, question).parse({ ...anchor, condition: { history } });
-  expect(query.condition).toEqual({ history });
+it.each([
+  "For Feli, find artists with two songs already released.",
+  "Pentru Feli, caută artiști cu două piese deja lansate.",
+  "Pentru Feli, propune interpreți cu cel puțin 2 melodii lansate.",
+])("requires singers but no shared credit for %s", question => {
+  const history = { ...music, min: 2, withRoles: ["lead", "featured"] };
+  const { query } = interpretedSchema(data, question).parse({ ...anchor, collaboration: "worked_before", condition: { history } });
+  expect(query).toMatchObject({ ...anchor, talentTypes: ["singer"], collaboration: "any" });
+  expect(query.condition).toEqual({ history: { types: ["song", "music_video"], roles: ["lead", "featured"], min: 2, status: "finished" } });
+  const cards = runEngine(query, data, date).opportunities;
+  expect(cards).toHaveLength(10);
+  expect(cards.every(c => data.talents.some(t => t.id === c.id && t.type === "singer"))).toBe(true);
+});
+
+it("retains explicit shared releases and featured billing", () => {
+  const history = { ...music, min: 2, roles: ["featured"], withRoles: ["lead"] };
+  const text = "For Feli, find artists with two songs already released with Feli as lead.";
+  expect(interpretedSchema(data, text).parse({ ...anchor, condition: { history } }).query.condition).toEqual({ history });
 });
 
 it("does not turn a negated performance into a required collaboration", () => {
@@ -52,9 +65,36 @@ it("does not turn a negated performance into a required collaboration", () => {
   expect(query.condition).toEqual(condition);
 });
 
+it("keeps a second music Role on its own credit", () => {
+  const performance = { ...music, roles: ["lead", "featured"], withRoles: ["lead", "featured"], status: "finished" };
+  const condition = { and: [{ history: performance }, { history: { ...music, roles: ["producer"] } }] };
+  const text = "Suggest artists who sang a song with Feli and produced another song with Feli.";
+  expect(interpretedSchema(data, text).parse({ ...anchor, condition }).query.condition).toEqual(condition);
+});
+
 it("keeps an explicit alternative and a separate history restriction intact", () => {
   const vocal = { ...music, roles: ["lead", "featured"], withRoles: ["lead", "featured"], status: "finished" };
   const condition = { or: [{ history: vocal }, { history: { types: ["film"] } }] };
   const schema = interpretedSchema(data, "Suggest artists who sang a song with Feli or worked on a film.");
   expect(schema.parse({ ...anchor, condition }).query.condition).toEqual(condition);
+});
+
+it.each([joint, "Suggest artists who sang a song with Feli.", "For Feli, suggest artists who have performed a song with Feli, excluding mere production credits."])(
+  "checks the vocal credits even when the model also requires a singer profile in %s", text => {
+    const { query } = interpretedSchema(data, text).parse({ ...anchor, talentTypes: ["singer"],
+      collaboration: "worked_before", condition: { history: music } });
+    expect(query.condition).toEqual({ history: { ...music, roles: ["lead", "featured"], withRoles: ["lead", "featured"], status: "finished" } });
+    expect(query.collaboration).toBe("any");
+    expect(query.talentTypes).toEqual([]);
+    expect(runEngine(query, data, date).opportunities.map(o => o.id).sort()).toEqual(["tal_smiley", "tal_speak"]);
+  },
+);
+
+it("preserves an explicit singer profile and the identity of a different historical partner", () => {
+  const { query } = interpretedSchema(data, "For Feli, suggest singers who performed a song with Smiley.").parse({
+    ...anchor, talentTypes: ["singer"], condition: { history: { ...music, withTalentId: "tal_smiley" } },
+  });
+  expect(query).toMatchObject({ ...anchor, talentTypes: ["singer"], condition: { history: {
+    withTalentId: "tal_smiley", roles: ["lead", "featured"], withRoles: ["lead", "featured"],
+  } } });
 });
