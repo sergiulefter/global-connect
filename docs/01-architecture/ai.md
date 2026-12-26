@@ -705,6 +705,11 @@ on the same episode. Apply this test for each requested host, preserving
 AND and OR. A named show limits the search to that show. A series roster
 or a compilation cannot establish the shared episode.
 
+For episode counts and individual episodes, hosting includes host and
+co-host credits. Main host means host only. An explicit co-host request
+uses only co-host credits. Shared episode history includes finished and
+started active episodes unless a status is explicitly requested.
+
 A question about who appeared in a numbered episode lists Talents. Check
 the number, season when given, and show against the catalogue. A number
 alone must identify one episode. Ask for clarification if the reference

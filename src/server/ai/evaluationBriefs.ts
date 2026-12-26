@@ -64,7 +64,7 @@ export const briefs = [
     ["ro", "Cine are rol de regizor pe cel puțin două videoclipuri?", credits({ types: ["music_video"], roles: ["director"], min: 2 })],
     ["en", "Who has a producer credit on a song released as a finished project?", credits({ types: ["song"], roles: ["producer"], status: "finished" })],
     ["ro", "Cine apare ca artist principal pe o piesă din 2025?", credits({ types: ["song"], roles: ["lead"], from: "2025-01-01", to: "2025-12-31" })],
-    ["en", "Who hosted at least four episodes?", credits({ types: ["episode"], roles: ["host"], min: 4 })],
+    ["en", "Who hosted at least four episodes?", credits({ types: ["episode"], roles: ["host", "co_host"], min: 4 })],
     ["ro", "Cine are un credit de invitat pe un episod înainte de 2024?", credits({ types: ["episode"], roles: ["guest"], to: "2023-12-31" })],
   ]),
   ...family(21, "factual", "profile logic", "diagnostic", [

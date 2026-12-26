@@ -47,7 +47,13 @@ export async function measureBrief(item: Brief, request: RequestApp,
     return answer.facts?.map(f => f.talentId) ?? answer.opportunities.map(o => o.id);
   };
   const results = equal(ids(response), ids(expected));
-  const evidence = equal({ ...response, query: item.query }, expected);
+  // An OR can return both requested Skills in either order. Align with
+  // catalogue evidence checks, retaining every credit and result position.
+  const comparable = (answer: typeof expected) => ({
+    ...answer, query: item.query,
+    facts: answer.facts?.map(f => ({ ...f, skillIds: [...f.skillIds].sort() })),
+  });
+  const evidence = equal(comparable(response), comparable(expected));
   const exactQuery = equal(query, item.query) && equal(response.query, query);
   const pass = exactQuery && evidence && !warnings?.length && !parsed?.notApplied.length &&
     !prior?.warnings.length && !prior?.notApplied.length;
