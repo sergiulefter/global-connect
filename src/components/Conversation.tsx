@@ -1,5 +1,5 @@
 import { ArrowUpRight, AudioLines, CornerDownRight, Orbit, UsersRound, Waypoints } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Translate } from "@/app/providers";
 import type { MessageKey } from "@/i18n/messages";
 import { countOf } from "@/i18n/cardText";
@@ -135,6 +135,21 @@ export function ReplyOption({ children, choose }: { children: ReactNode; choose:
     <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
     <ArrowUpRight aria-hidden className="size-4 shrink-0 text-text-subtle group-hover:text-text" />
   </button>;
+}
+
+export function GroupChoices({ choices, expanded, choose, t }: {
+  choices: { id: string; label: string; query: Query }[]; expanded: boolean;
+  choose: (query: Query, label: string) => void; t: Translate;
+}) {
+  const [all, showAll] = useState(expanded);
+  return <div>
+    <p className="mb-3 text-base text-pretty">{t("chat.changeGroup")}</p>
+    <div className="grid gap-2">
+      {(all ? choices : choices.slice(0, previewCount)).map(({ id, label, query }) =>
+        <ReplyOption key={id} choose={() => choose(query, label)}>{label}</ReplyOption>)}
+    </div>
+    <ResultToggle count={choices.length} expanded={all} change={showAll} t={t} />
+  </div>;
 }
 
 export function Clarification({ question, children, edit, t }: {

@@ -14,10 +14,10 @@ import { useConversation } from "@/components/useConversation";
 import { CardFlow } from "@/components/CardFlow";
 import { DetailPane, DetailSteps } from "@/components/DetailPane";
 import { useFullChat } from "@/components/useFullChat";
-import { followUp, previousRoster } from "@/components/followUp";
+import { followUp, previousRoster, replacementChoices } from "@/components/followUp";
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
 import { campaignReply, clarificationReply, scopeReason } from "@/components/clarification";
-import { AskStatus, Clarification, ReplyOption, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
+import { AskStatus, Clarification, GroupChoices, ReplyOption, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
 import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
 import { Composer } from "@/components/Composer";
 import { queryProgress, searchProgress } from "@/components/search-progress";
@@ -316,6 +316,11 @@ export default function AskPage() {
   const replyCount = chat.current?.replies.length ?? 0;
   const pending = ask.status === "idle" && ask.refusedQuestion ? ask : null;
   const inline = pending?.refusedQuestion ?? (chat.notice === "chat.clarify" ? submittedText : null);
+  const groupsToEdit = useMemo(() => {
+    if (!inline || pending || pinned || !data || !meta || !names) return [];
+    return replacementChoices(inline, data, meta).map(({ card, query }) =>
+      ({ id: card.id, label: opportunityName(card, names), query }));
+  }, [inline, pending, pinned, data, meta, names]);
   const clarificationRef = useRef<HTMLDivElement>(null);
   const activeTurn = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -397,9 +402,9 @@ export default function AskPage() {
     }
   }
 
-  function applySelection(next: Query | null, question: string, note?: string) {
+  function applySelection(next: Query | null, question: string, note?: string, clarification?: Turn["clarification"]) {
     if (!next) return chat.notify("chat.locked");
-    void verified(() => setQuery(next, question, { note, expectedVersion: data?.dataVersion, idea: next.resultType === "ideas" }));
+    void verified(() => setQuery(next, question, { note, clarification, expectedVersion: data?.dataVersion, idea: next.resultType === "ideas" }));
   }
 
   function chooseReply(next: Query, reply: string) {
@@ -413,6 +418,12 @@ export default function AskPage() {
 
   const submitQuestion = (text: string) => {
     if (busy) return;
+    // While a group edit is pending, a typed ordinal must neither apply
+    // the edit nor silently turn into a different card selection.
+    if (groupsToEdit.length && data && meta && followUp(text, data, null, meta)?.kind === "choose") {
+      chat.setDraft("");
+      return;
+    }
     chat.notify(null);
     setAsk({ status: "idle", warnings: [] });
     const reply = pending && meta && clarificationReply(pending, text, meta);
@@ -979,7 +990,9 @@ export default function AskPage() {
                   </div>
                   {inline && !message && <div ref={clarificationRef}>
                     {pending ? askStatus : <Clarification question={inline} t={t} edit={editQuestion}>
-                      <p className="text-base">{t("chat.clarify")}</p>
+                      {groupsToEdit.length ? <GroupChoices key={inline} choices={groupsToEdit} expanded={expanded} t={t}
+                        choose={(next, reply) => applySelection(next, inline, undefined, { prompt: t("chat.changeGroup"), reply })} />
+                        : <p className="text-base">{t("chat.clarify")}</p>}
                     </Clarification>}
                   </div>}
                   {exploring && !message && !inline && <Welcome t={t} aiOn={aiOn} resume={resume} meta={meta} filters={() => setFiltersOpen(true)}

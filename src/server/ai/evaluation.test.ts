@@ -76,6 +76,15 @@ it("still tests a request to replace a selection when the preceding search pause
   expect(calls).toHaveLength(2);
   expect(calls[1]).not.toHaveProperty("current");
   expect(result.paused).toBe(true);
+  expect(result.pass).toBe(false);
+});
+
+it("requires a selection clarification when only the search is available", async () => {
+  const item = scenarios[8];
+  const result = await measure(item, async (_, body) => (body as { current?: unknown }).current
+    ? { query: fillQueryDefaults({ unverified: [item.text] }), warnings: [{ code: "out_of_scope", params: { reason: "selection" } }] }
+    : { query: fillQueryDefaults({ resultType: "groups" }), warnings: [] }, 6, true);
+  expect(result).toMatchObject({ pass: true, paused: true, limitation: "selection" });
 });
 
 it("checks both participants and the exclusion on a revision, without accepting a generic substitute", async () => {

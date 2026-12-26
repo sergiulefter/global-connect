@@ -12,6 +12,18 @@ const history = new Map([
   ["reguli-teste-174", { from: "2024-01-01" }],
 ]);
 const pauses = new Map([
+  ["reguli-fraze-138", "selection"],
+  ["reguli-fraze-139", "selection"],
+  ["reguli-fraze-144", "selection"],
+  ["reguli-fraze-158", "selection"],
+  ["reguli-teste-15", "missing_context"],
+  ["reguli-teste-16", "missing_context"],
+  ["reguli-teste-78", "missing_context"],
+  ["reguli-teste-117", "missing_context"],
+  ["reguli-teste-120", "missing_context"],
+  ["reguli-teste-127", "missing_context"],
+  ["reguli-teste-180", "missing_context"],
+  ["reguli-teste-202", "missing_context"],
   ["reguli-teste-58", "opponent_fit"],
   ["reguli-teste-59", "opponent_fit"],
   ["reguli-teste-125", "experience_measure"],
@@ -31,7 +43,9 @@ export function scoreClaim(row: Awaited<ReturnType<typeof inspectQuestion>>, ms:
   if (expected) {
     const limitation = parsed.warnings.find(w => w.code === "out_of_scope")?.params.reason;
     let pass = paused && !answer && actual.unverified.includes(row.text) && limitation === expected;
-    if (expected === "pair_fit" || expected === "opponent_fit") {
+    if (expected === "selection" || expected === "missing_context") {
+      pass &&= !parsed.nearest.length;
+    } else if (expected === "pair_fit" || expected === "opponent_fit") {
       const pair = parsed.nearest[0]?.projectFacts;
       const names = expected === "pair_fit" ? ["tal_connect_r", "tal_delia"] : ["tal_albert_nbn", "tal_speak"];
       pass &&= pair?.kind === "relationship" && isDeepStrictEqual([pair.talentId, pair.withTalentId].sort(), names);

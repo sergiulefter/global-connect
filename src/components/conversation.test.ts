@@ -6,7 +6,7 @@ import { loadDataset } from "../server/db/seedFiles";
 import type { Answer } from "../shared/api";
 import { fillQueryDefaults, type QueryInput } from "../shared/query";
 import { replaceMember, sameResults, selectedQuery, snapshot } from "./conversation-state";
-import { followUp, previousRoster } from "./followUp";
+import { followUp, previousRoster, replacementChoices } from "./followUp";
 
 const data = testData({
   talents: [
@@ -70,6 +70,14 @@ describe("Conversation", () => {
     "Replace the second result and keep the rest",
   ])("asks for clarification instead of dropping a constraint in %s", text => {
     expect(followUp(text, groups, duo, meta)?.kind).toBe("clarify");
+  });
+  it("only offers groups that can honor the entire edit, in card order", () => {
+    const choices = replacementChoices("keep the first and replace the second", groups, meta);
+    expect(choices.map(c => c.card.id)).toEqual(groups.opportunities.map(o => o.id));
+    expect(choices.find(c => c.card === duo)?.query).toEqual(replaceMember(groups, duo, "a"));
+    expect(replacementChoices("Replace the second without a campaign", groups, meta)).toEqual([]);
+    expect(replacementChoices("Option 2", groups, meta)).toEqual([]);
+    expect(replacementChoices("Compare the first and the second", groups, meta)).toEqual([]);
   });
   it("resolves the selected result and its member separately in one message", () => {
     const card = groups.opportunities[1];
@@ -154,6 +162,7 @@ describe("Conversation", () => {
     const cmd = followUp(text, answer, pair, labels);
     if (cmd?.kind !== "replace") throw new Error("Missing replacement");
     const next = replaceMember(answer, pair, cmd.id, cmd)!;
+    expect(replacementChoices(text, answer, labels).find(c => c.card === pair)?.query).toEqual(next);
     expect(next.skillIds).toEqual(answer.query.skillIds);
     expect(next.positions).toContainEqual(expect.objectContaining({ and: expect.arrayContaining([
       { not: { field: "skillIds", value: "skl_standup" } },

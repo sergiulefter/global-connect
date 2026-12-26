@@ -31,7 +31,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { bareCampaignBrief, checkScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, podcastTopic, refusal } from "./interpretScope";
+import { amongThem, bareCampaignBrief, broadensFacts, checkScope, followUpScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, podcastTopic, refusal } from "./interpretScope";
 import { countedStatus, guestCredits, memberScope, simpleGroup } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -315,6 +315,8 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       return refused(typeof outOfScope === "string" ? outOfScope : undefined);
     }
     const problem = (message: string) => ctx.issues.push({ code: "custom", message, input: output });
+    // A retry cannot change an explicit mode (sameRequest).
+    if (current && !current.projectFacts && amongThem(text) && (mode === "new" || projectFacts)) return refused("clarify");
     if (current !== undefined && !current.projectFacts && mode === undefined) {
       problem("mode: the message gives a current search; write mode new or refine");
       return z.NEVER;
@@ -446,6 +448,10 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       problems.forEach(problem);
       return z.NEVER;
     }
+    if (previous && today && amongThem(text) && broadensFacts(previous, complete.data, data, today)) {
+      problem("condition: keep all previous requirements. This answer adds people outside the previous list.");
+      return z.NEVER;
+    }
     // What became a direction for the Pitch of an idea is applied.
     const lost = saidAndNotApplied(question, notApplied, complete.data.unverified)
       .filter(phrase => !appliedTopic || plain(phrase).replace(/^(?:despre|about|on) /, "") !== appliedTopic)
@@ -515,6 +521,8 @@ async function interpretCasting(
     if (error instanceof AiError && error.code === "ai_invalid_output") return null;
     throw error;
   });
+  const missing = followUpScope(question, current);
+  if (missing) return refusal(question, missing);
   const count = collaborationCount(question, data);
   if (count) return count;
   const claim = mentions.ids.size === 2 && asksForFit(mentions.rest) ? "pair_fit" : unsupportedClaim(question, current);
