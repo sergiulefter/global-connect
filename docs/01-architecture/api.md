@@ -143,7 +143,9 @@ version of the idea (`ai.md`, revising the idea); a revision is never
 cached.
 The optional `revise.constraints` list contains the requirements retained
 from the displayed version after manual edits. The server validates and
-merges these with the request. Contradictions return `invalid_request`
+merges these with the request. “Another idea” discards the previous
+version's edits, restores the Query's initial ideaConstraints and then
+applies any new directions. Contradictions return `invalid_request`
 before generation. The response includes `pitch` with `title` and `text`,
 `cached` (boolean) and, for revisions, the resulting `constraints` list.
 Each entry records a Platform choice or exclusion, a duration, a creative

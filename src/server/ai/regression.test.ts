@@ -76,6 +76,8 @@ it.each(["ro", "en"] as const)("feeds every actual draft and retained constraint
     return { cached: false, constraints, pitch: { title: "Cut " + calls, text: "Delia and The Motans pose." } };
   }, 9);
   expect(calls).toBe(7);
-  expect(result.drafts.at(-1)?.constraints).toContainEqual(expect.objectContaining({ kind: "duration", amount: 30 }));
+  expect(result.drafts.at(-2)?.constraints).toContainEqual(expect.objectContaining({ kind: "duration", amount: 30 }));
+  expect(result.drafts.at(-2)?.constraints).toContainEqual(expect.objectContaining({ kind: "note", text: result.drafts[1].edit }));
+  expect(result.drafts.at(-1)?.constraints).toEqual([]);
   expect(result.pass).toBe(false);
 });

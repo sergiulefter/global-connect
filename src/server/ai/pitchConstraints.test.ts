@@ -16,7 +16,7 @@ const request = "30 de secunde pe TikTok, fără voce din off";
 const retained = mergeConstraints([], request)!;
 
 it("round-trips constraints between three uncached revisions without leaking them into the first version", async () => {
-  const model = fakeModel(short, single, final, idea);
+  const model = fakeModel(short, single, final, { ...idea, text: idea.text.replace("take turns", "race against each other") });
   const revise = async (idea: typeof short, request: string, constraints?: PitchConstraint[]) => {
     const body = pitchBodySchema.parse({ ...card, revise: { idea, request, constraints } });
     return pitchAnswerSchema.parse(await pitch(body, store, TODAY, model.callModel));

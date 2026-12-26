@@ -1,3 +1,4 @@
+import { asksForAnother } from "../../shared/pitchConstraints";
 import { fixedVideo, videoBrief } from "./pitchVideo";
 import { unavailableSeries } from "./pitchSeries";
 import { evidenceFor } from "../../engine/conditions";
@@ -76,7 +77,8 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
   const historyBrief = sharedWork.length > 0 && query.resultType === "people" &&
     (qualifying.size > 0 || query.collaboration === "worked_before");
   const credits = sharedWork.length ? [`Direct work together and credited roles:\n${sharedWork.join("\n")}`] : [];
-  const direction = historyBrief ? historyDirection(body, performanceBrief) : [];
+  const editing = body.revise && !asksForAnother(body.revise.request);
+  const direction = historyBrief ? historyDirection(body, performanceBrief, today) : [];
   const members = opportunity.members.map(({ id }) => {
     const [head, ...lists] = profile(id);
     const ids = index ? new Set(evidenceFor(id, query, index).credits.map((c) => c.projectId)) : undefined;
@@ -143,7 +145,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
     `Result type: ${resultType}`,
     `Goal of the search: ${w.word("goal", query.goal)}`,
     `Planned project type: ${w.word("projectType", query.projectType) ?? "not given"}`,
-    ...(opportunity.ideaType ? [
+    ...(editing ? ["Revise the existing concept in the requested format. Preserve the cast and respect the allowed platforms."] : opportunity.ideaType ? [
       "NEW CONCEPT ONLY. Use exactly the planned project type and all listed members. Invent an original format. Never place them in an existing show, including on revision.",
     ] : []),
     `Anchor: ${anchor()}`,
@@ -194,7 +196,7 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
         : "Pitch the music video itself. Describe its opening shot and a specific visual reveal. Give each participant a distinct action.",
       "Use the credited roles as inspiration. Title the idea after its specific image. Skip discussion of audiences, genres, chemistry and the creative process.",
     ] : []),
-    ...ideaDirection(opportunity, language, data),
+    ...(editing ? [] : ideaDirection(opportunity, language, data)),
     ...(!opportunity.ideaType && !direction.length ? [
       language === "ro"
         ? "Scrie natural, în trei propoziții scurte. Începe cu formatul și platforma permisă, dacă există. Alege un gest precis pentru fiecare participant. Arată ce se întâmplă la final. Evită jargonul și explicațiile despre calități sau public. Verifică acordurile."

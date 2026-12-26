@@ -90,7 +90,7 @@ it.each(["Fără TikTok.", "No TikTok.", "Don’t mention TikTok.", "Fara TikTok
 it("forbids an excluded service in the text alongside an explicitly allowed one", async () => {
   const bad = { ...IDEA, text: IDEA.text.replace("YouTube", "YouTube și Instagram") };
   const model = fakeModel(bad, IDEA);
-  await pitch({ ...B, revise: { idea: IDEA, request: "Fără TikTok și Instagram." } }, store, TODAY, model.callModel);
+  await pitch({ ...B, revise: { idea: ON_TIKTOK, request: "Fără TikTok și Instagram." } }, store, TODAY, model.callModel);
   expect(model.sent[1].user).toContain("omit Instagram");
 });
 
