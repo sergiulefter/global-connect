@@ -2,6 +2,7 @@ import { runEngine } from "../../engine/engine";
 import { talentMentions, talentReferences } from "./interpretNames";
 import type { ActiveData } from "../../shared/activeData";
 import { NEAREST_MAX, type InterpretResult, type ScopeReason } from "../../shared/api";
+import { platformSchema } from "../../shared/enums";
 import { leaves, queryConditions } from "../../shared/condition";
 import { fillQueryDefaults, findUnknownQueryIds, querySchema, type Query, type QueryInput } from "../../shared/query";
 import { plain } from "./interpretEvidence";
@@ -87,6 +88,24 @@ export function nearestQueries(question: string, reason: ScopeReason | undefined
     ], data, today);
   }
   return [];
+}
+
+// Only two proper names, with no targeting or budget. Keep the original
+// spelling for the warnings and leave qualified briefs to Interpret.
+export function unknownCampaign(question: string, data: ActiveData) {
+  const match = /^(?:cine (?:merge|se potriveste|s ar potrivi) (?:la|pentru) (?:o )?campanie (?:pentru )?(.+?)|who (?:fits|would fit|suits) (?:an? )?(.+?) campaign),? (?:fara|without|excluding) (.+?)$/.exec(words(question));
+  if (!match) return;
+  const brand = match[1] ?? match[2];
+  const excluded = match[3];
+  const names = question.match(/\p{Lu}[\p{L}-]*(?: +\p{Lu}[\p{L}-]*)*/gu) ?? [];
+  const [subject, exclusion] = [brand, excluded].map(name => names.find(n => words(n) === name));
+  if (!subject || !exclusion || brand === excluded || platformSchema.options.some(p => brand.split(" ").includes(p)) ||
+      data.brands.some(b => words(b.name) === brand) || data.projects.some(p => words(p.title) === brand) ||
+      data.audienceSegments.some(a => [a.nameRo, a.nameEn].some(n => words(n) === brand)) ||
+      talentMentions(question, data).ids.size) return;
+  const pause = refusal(question, "campaign_brief");
+  for (const name of [subject, exclusion]) pause.warnings.push({ code: "unknown_name", params: { name } });
+  return pause;
 }
 
 /** A new campaign casting request without brand, audience, platform, budget or other filter asks for one. */

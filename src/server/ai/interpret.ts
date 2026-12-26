@@ -31,7 +31,7 @@ import type { InterpretCache } from "./interpretCache";
 import {
   hasWords, plain, requiredNames, unknownNameProblems, unknownStartProblems,
 } from "./interpretEvidence";
-import { amongThem, bareCampaignBrief, broadensFacts, checkScope, followUpScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, podcastTopic, refusal } from "./interpretScope";
+import { amongThem, bareCampaignBrief, broadensFacts, checkScope, followUpScope, historyIdentityProblems, nearestQueries, normalizeCasting, pausedQuery, podcastTopic, refusal, unknownCampaign } from "./interpretScope";
 import { countedStatus, guestCredits, memberScope, simpleGroup } from "./interpretGroups";
 import { constraintProblems, sameEpisodeLimit, titles } from "./interpretSafeguards";
 import { interpretSystemMessage } from "./interpretPrompt";
@@ -502,6 +502,8 @@ async function interpretCasting(
 ): Promise<InterpretResult> {
   const mentions = talentMentions(question, data);
   if (mentions.ambiguous) return refusal(question, "clarify");
+  const campaignBrief = unknownCampaign(question, data);
+  if (campaignBrief) return campaignBrief;
   const credits = guestCredits(question);
   if (credits) return credits.query ? { query: credits.query, warnings: [] } : refusal(question, "guest_credits", credits.choices);
   const edit = experienceEdit(question, current);

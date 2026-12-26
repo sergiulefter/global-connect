@@ -28,6 +28,9 @@ const pauses = new Map([
   ["reguli-teste-202", "missing_context"],
   ["reguli-teste-58", "opponent_fit"],
   ["reguli-teste-59", "opponent_fit"],
+  ["reguli-teste-96", "campaign_brief"],
+  ["reguli-teste-129", "clarify"],
+  ["reguli-teste-130", "clarify"],
   ["reguli-teste-125", "experience_measure"],
   ["reguli-teste-142", "producer_absence"],
   ["reguli-teste-143", "missing_podcast"],
@@ -46,12 +49,15 @@ export function scoreClaim(row: Awaited<ReturnType<typeof inspectQuestion>>, ms:
   if (expected) {
     const limitation = parsed.warnings.find(w => w.code === "out_of_scope")?.params.reason;
     let pass = paused && !answer && actual.unverified.includes(row.text) && limitation === expected;
-    if (expected === "selection" || expected === "missing_context" || expected === "missing_podcast") {
+    if (expected === "selection" || expected === "missing_context" || expected === "missing_podcast" || expected === "clarify") {
       pass &&= !parsed.nearest.length;
     } else if (expected === "pair_fit" || expected === "opponent_fit") {
       const pair = parsed.nearest[0]?.projectFacts;
       const names = expected === "pair_fit" ? ["tal_connect_r", "tal_delia"] : ["tal_albert_nbn", "tal_speak"];
       pass &&= pair?.kind === "relationship" && isDeepStrictEqual([pair.talentId, pair.withTalentId].sort(), names);
+    } else if (expected === "campaign_brief") {
+      const missing = parsed.warnings.flatMap(w => w.code === "unknown_name" ? [w.params.name] : []);
+      pass &&= !parsed.nearest.length && isDeepStrictEqual(missing, ["Solara Fest", "Sam Nobody"]);
     } else if (expected === "campaign_target") {
       pass &&= actual.budget === 5000 && !parsed.nearest.length &&
         parsed.warnings.some(w => w.code === "unknown_name" && w.params.name === "Brizzo Fizz");
