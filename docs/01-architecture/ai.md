@@ -720,6 +720,8 @@ Type unless the user specifically asks for singers. For “find artists with
 two songs already released”, require singers with at least two finished
 lead or featured song or music video credits. “For X” names the ranking
 Anchor. Require X on a credit only when the question asks for joint work.
+For “who was credited as lead artist on a song?”, use the lead Role
+on the recording regardless of Talent Type. Keep explicit singer filters.
 For factual questions about a producer and a named performer, bind their
 Roles to the same song or music video. An explicit exclusion of joint vocals
 is a separate absence condition. For ranked pairs, use pairHistory. Keep

@@ -37,12 +37,31 @@ function releasedSongs(text: string, fields: QueryInput, data: ActiveData) {
   delete fields.collaboration;
 }
 
+// A producer may be credited as lead. Remove only an implied profile
+// requirement alongside a mandatory recording credit, never inside OR/NOT.
+function leadCredit(text: string, fields: QueryInput) {
+  const c = fields.condition;
+  if (!c || fields.intent !== "facts" || !/^(?:who|cine)\b/.test(text) ||
+      !/\b(?:artist principal|artista principala|lead artist)\b/.test(text) ||
+      /\b(?:singers?|vocalists?|cantaret\w*|interpret[ai]?|vocalist\w*|profil\w*)\b/.test(text)) return;
+  const parts = "and" in c ? c.and : [c];
+  if (!parts.some(part => "history" in part && part.history.roles?.length === 1 &&
+      part.history.roles[0] === "lead" && part.history.types?.every(t => t === "song" || t === "music_video") &&
+      (part.history.min ?? (part.history.max === undefined ? 1 : 0)) > 0)) return;
+  if (fields.talentTypes?.length === 1 && fields.talentTypes[0] === "singer") delete fields.talentTypes;
+  if ("and" in c) {
+    const and = parts.filter(part => !("field" in part && part.field === "talentTypes" && part.value === "singer"));
+    fields.condition = and.length === 1 ? and[0] : { ...c, and };
+  }
+}
+
 // "Artists who sang with X" identifies performers by credits, including
 // Talents whose main occupation is different. "Singers" also asks for the profile.
 export function performanceCriteria(question: string, fields: QueryInput, data: ActiveData) {
   if (fields.resultType && fields.resultType !== "people") return;
   const text = words(question);
   if (fields.intent !== "facts") releasedSongs(text, fields, data);
+  else leadCredit(text, fields);
   if (!fields.condition || /\b(?:featured|featuring|lead|principal|principala|live)\b/.test(text)) return;
   const partner = /\b(?:(?:sang|sung|performed|cantat|interpretat) (?:deja )?(?:a |o )?(?:song|track|piesa|melodie)|sang|sung|cantat) (?:together |impreuna )?(?:with|cu) (.+)/.exec(text);
   if (!partner) return;

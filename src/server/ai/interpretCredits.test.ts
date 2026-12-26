@@ -32,6 +32,29 @@ it("does not turn a broad collaboration or a technical credit into a vocal perfo
     .query.condition).toEqual({ history });
 });
 
+const lead = { history: { types: ["song"], roles: ["lead"], from: "2025-01-01", to: "2025-12-31" } };
+const singer = { field: "talentTypes", value: "singer" };
+
+it.each([
+  ["Cine apare ca artist principal pe o piesă din 2025?", { condition: { and: [lead, singer] } }],
+  ["Who was credited as lead artist on a song in 2025?", { condition: lead, talentTypes: ["singer"] }],
+] as const)("uses the credited Role regardless of profile for %s", (text, fields) => {
+  const { query } = interpretedSchema(data, text).parse({ intent: "facts", ...fields });
+  expect(query.condition).toEqual(lead);
+  expect(query.talentTypes).toEqual([]);
+  const facts = runEngine(query, data, date).facts!;
+  expect(facts.map(f => f.talentId).sort()).toEqual(["tal_david_ciente", "tal_inna", "tal_petre_stefan"]);
+  expect(facts.find(f => f.talentId === "tal_david_ciente")?.credits).toMatchObject([{ projectId: "prj_hai_o_hai", role: "lead" }]);
+});
+
+it("keeps explicit singer requests and independent alternatives", () => {
+  const fields = { intent: "facts", condition: { and: [lead, singer] } };
+  const question = "Who is a singer and was credited as lead artist on a song in 2025?";
+  expect(interpretedSchema(data, question).parse(fields).query.condition).toEqual(fields.condition);
+  const or = { or: [lead, singer] };
+  expect(interpretedSchema(data, "Who was a lead artist or singer?").parse({ ...fields, condition: or }).query.condition).toEqual(or);
+});
+
 it("does not include a film director solely because the question asks who appeared", () => {
   const { query } = interpretedSchema(data, "Who appeared in films?").parse({ intent: "facts", condition: { history: { types: ["film"] } } });
   expect(query.condition).toEqual({ history: { types: ["film"], roles: ["lead", "featured", "guest"] } });
