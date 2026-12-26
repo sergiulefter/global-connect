@@ -9,7 +9,7 @@ import { exactCount, simpleParticipation } from "./interpretCounts";
 import { projectAbsence } from "./interpretAbsence";
 import { isDeepStrictEqual } from "node:util";
 import { gendered, genderSupported } from "./interpretGender";
-import { filmCriteria, filmFactScope } from "./interpretFilm";
+import { filmCastLookup, filmCriteria, filmFactScope } from "./interpretFilm";
 import { misspells, talentMentions, talentReferences } from "./interpretNames";
 import { pairQuestion } from "./interpretPairs";
 import { previousOnly, splitPreference } from "./interpretPreference";
@@ -527,6 +527,8 @@ async function interpretCasting(
   if (count) return count;
   const claim = mentions.ids.size === 2 && asksForFit(mentions.rest) ? "pair_fit" : unsupportedClaim(question, current);
   if (claim) return refusal(question, claim, nearestQueries(question, claim, data, today));
+  const film = !current && filmCastLookup(question);
+  if (film) return { query: fillQueryDefaults({ intent: "facts", condition: film }), warnings: [] };
   if (!read) {
     const writing = asksForWritingCredits(question);
     const query = audioCredits(question, data) ?? (writing ? recordingQuery(question, data, current) : undefined);

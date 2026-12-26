@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import controls from "../../engine/catalogue.cases.json";
 import { runEngine } from "../../engine/engine";
+import type { HistoryFilter } from "../../shared/condition";
 import { fillQueryDefaults } from "../../shared/query";
 import { loadDataset } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
@@ -8,9 +9,26 @@ import { interpret, interpretedSchema } from "./interpret";
 
 const data = loadDataset("data/seed");
 const date = "2026-12-18";
-const film = { types: ["film"], roles: ["lead", "featured", "guest"] };
+const film: Required<Pick<HistoryFilter, "types" | "roles">> = { types: ["film"], roles: ["lead", "featured", "guest"] };
 const tag = { field: "skillIds", value: "skl_film_cast" };
 const ask = (text: string, fields: object) => interpretedSchema(data, text).parse(fields).query;
+
+it.each(["Who acted in films?", "Cine a jucat în filme?"])("recovers cast history after invalid actor Roles for %s", async text => {
+  const invalid = { intent: "facts", condition: { history: { types: ["film"], roles: ["actor"] } } };
+  const model = fakeModel(invalid, invalid);
+  const reply = await interpret(text, data, date, model.callModel);
+  expect(model.sent).toHaveLength(2);
+  expect(reply).toEqual({ query: fillQueryDefaults({ intent: "facts", condition: { history: film } }), warnings: [] });
+  const facts = runEngine(reply.query, data, date).facts!;
+  expect(facts).toHaveLength(42);
+  expect(facts.every(t => t.credits.length && t.credits.every(c => film.roles.includes(c.role)))).toBe(true);
+});
+
+it.each(["Who acted in films in 2024?", "Who acted in films with Smiley?", "Who never acted in films?", "Cine a jucat în filme sau în seriale?"])(
+  "never answers a narrower or compound question with the entire cast list for %s", async text => {
+    const reply = await interpret(text, data, date, fakeModel({ outOfScope: true }).callModel);
+    expect(reply.query.unverified).toEqual([text]);
+  });
 
 const filmControl = controls.find(c => c.number === 97)!;
 

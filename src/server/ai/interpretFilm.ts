@@ -2,10 +2,19 @@ import type { ActiveData } from "../../shared/activeData";
 import { leaves, type Condition, type HistoryFilter } from "../../shared/condition";
 import { filmCastRoles } from "../../shared/enums";
 import type { Query, QueryInput } from "../../shared/query";
+import { words } from "./interpretSeries";
 
 const filmSkill = "skl_film_cast";
 const acting = "skl_acting";
 const cast = (): HistoryFilter => ({ types: ["film"], roles: [...filmCastRoles] });
+
+// Only a complete, unqualified question can be recovered without any
+// model fields. An invented “actor” Role fails validation before filmCriteria.
+export function filmCastLookup(question: string) {
+  if (/^(?:who (?:has )?(?:acted|appeared) in (?:films|movies)|cine a (?:jucat|aparut) in filme)$/.test(words(question))) {
+    return { history: cast() };
+  }
+}
 
 function filmAppearance(text: string) {
   return /\b(?:aparut|apare|apar|jucat|appear(?:ed|s)?|acted|starred) (?:in|intr-un) (?:(?:cel putin|cel mult|at least|at most|exactly|exact|minimum|maximum) )?(?:(?:\d+|un|a|the|one|two|three|four|five|doua|trei|patru|cinci) (?:de )?)?(?:films?|filme(?:le)?|movies?)\b/.test(text);
