@@ -10,6 +10,10 @@ import { words } from "./interpretSeries";
 // the wrong subject, such as a performer's production work instead of a song.
 export function unsupportedClaim(question: string, current?: Query): ScopeReason | undefined {
   const text = words(question);
+  const unspecifiedShow = /\b(?:podcast(?:ul)? (?:necunoscut|nespecificat|nenumit|neidentificat)|(?:unknown|unspecified|unnamed|unidentified) podcast)\b/;
+  if (unspecifiedShow.test(text) && /\b(?:a fost|a aparut|a participat|was|were|has been|did|appeared|appearances|how many times|de cate ori)\b/.test(text)) {
+    return "missing_podcast";
+  }
   const opponent = /\b(?:opponents?|adversari?|adversare|adversara)\b/.test(text);
   if (opponent) {
     if (/\b(?:would|could|should|make good|ar putea|ar fi|s ar potrivi|ca adversari|viitori)\b/.test(text)) return "opponent_fit";

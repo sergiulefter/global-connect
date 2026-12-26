@@ -227,10 +227,11 @@ Return the initial ideaConstraints with the Pitch as editable constraints.
 
 The out_of_scope warning can include a `reason` in params, the Scope
 Reason: `past_projects`, `one_talent`, `clarify`, `missing_episode`,
-`missing_credits`, `selection`, `missing_context`, `pair_history`, `pair_period`, `feasibility`, `capacity`,
+`missing_credits`, `selection`, `missing_context`, `missing_podcast`, `pair_history`, `pair_period`, `feasibility`, `capacity`,
 `price`, `plan`, `popularity`, `chat`, `campaign_brief`, `idea_request`,
 `opponent_fit`, `pair_fit`, `producer_absence`, `live_performance`,
 `experience_measure`, `campaign_target`, `guest_credits`, `collaboration_unit` or `collaborator_count`.
+Use `missing_podcast` for a missing podcast name in an appearance lookup.
 Use `missing_context` when a follow-up has no prior list to reference.
 Use `selection` for an ordinal member change without a selected card.
 Both pause with the question in `unverified` and no `nearest` Queries.

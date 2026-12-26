@@ -632,6 +632,9 @@ call. Never infer the members of a card from the search.
 
 Only the server sets the following reasons.
 
+- `missing_podcast` asks which show the user means for past appearances on
+  an unnamed or unknown podcast. Keep the question editable. Never substitute
+  the Talent's entire episode history. General episode lookups still work.
 - `missing_context` pauses a reference to a previous list (“among them”,
   “dintre ei”) or an isolated “in the same episode” when the search it
   refers to is missing. Do not offer a catalogue-wide alternative.
