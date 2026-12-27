@@ -1,7 +1,6 @@
 import { clamp, mix, tau, type Catalogue, type GlobeAnswer, type Marker, type Point, type Projection } from "./globe-map";
 import { drawTalent, pendingPortrait } from "./globe-portraits";
-import { surface } from "./globe-surface";
-import { network } from "./globe-paths";
+import { drawLayer } from "./globe-layer";
 import { catalogueRadius, overlaps, ranks, rankSelector, type Hit } from "./globe-ranks";
 import { catalogueLabels, type Visible } from "./globe-labels";
 import type { Visibility } from "./globe-visibility";
@@ -22,9 +21,10 @@ export type Frame = {
 export function draw(
   ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility,
   requestPortrait: (marker: Marker, large: boolean) => void,
+  layer = drawLayer,
 ): Hit[] {
-  const { map, dots, answer, activeId, detail, hover, font, emphasis, selector } = frame;
-  const { width, height, zoom, project } = view;
+  const { map, answer, activeId, detail, hover, font, emphasis, selector } = frame;
+  const { width, height, zoom } = view;
   const list = answer?.opportunities ?? [];
   const active = list.find((o) => o.id === activeId);
   ctx.clearRect(0, 0, width, height);
@@ -41,10 +41,8 @@ export function draw(
     if (detail && selector) rankSelector(ctx, map, view, list, active, hits, selector);
     return hits;
   }
-  const points = new Map(map.markers.map((m) => [m.id, project(m)]));
+  const { points, linked } = layer(ctx, view, frame, active);
   visibility.names.follow(points);
-  surface(ctx, view, map, dots, list.length ? mix(1, detail ? 0.32 : 0.62, emphasis) : 1, frame.landing);
-  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail, frame.glow, emphasis);
   // Inside the Globe, a decorative Globe names what it shows, as Explore does.
   const quiet = frame.decorative && zoom < 1.2;
 
@@ -61,9 +59,8 @@ export function draw(
   const named = new Set(emphasis > 0.5 ? frame.named : []);
   for (const m of map.markers) {
     if (ranked.members.has(m.id)) continue;
-    const { x, y, z } = points.get(m.id)!;
+    const { x, y, z, clarity } = points.get(m.id)!;
     const important = m.id === hover || linked.has(m.id) || named.has(m.id);
-    const clarity = view.clarity(z);
     const previous = visibility.get(m.id);
     if (!important && clarity < 0.055 && !previous) continue;
     const size = m.kind === "talent" ? 12 + m.size : m.size;
@@ -120,7 +117,7 @@ export function draw(
   for (const group of [portraits, primary, projects]) {
     if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
     for (const m of group) reserve(m);
-    if (credits) continue;
+    if (credits || (!budget && !group.some((m) => m.focus))) continue;
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
     for (const m of group) {
       if (m === hot || named.has(m.id) || pendingPortrait(m)) continue;

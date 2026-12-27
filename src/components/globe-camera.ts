@@ -1,6 +1,7 @@
 import { clamp, initialCamera, mix, projection, type Marker } from "./globe-map";
 import type { loadPortraits } from "./globe-portraits";
 import { createShell } from "./globe-surface";
+import { createLandingLayer } from "./globe-layer";
 import { draw, type Frame } from "./globe-draw";
 import { createZoom, pinchDistance, wheelDistance } from "./globe-zoom";
 import type { Hit } from "./globe-ranks";
@@ -23,6 +24,7 @@ export function attachCamera(
   canvas: HTMLCanvasElement, read: () => GlobeState, getPortraits: () => ReturnType<typeof loadPortraits> | null,
 ) {
   const ctx = canvas.getContext("2d")!;
+  let rankingLayer: ReturnType<typeof createLandingLayer> | undefined;
   const shell = createShell();
   let continuous = false, firstPaint = true, nextRotation = 0;
   const visibility = createVisibility();
@@ -118,7 +120,10 @@ export function attachCamera(
     ctx.save();
     if (switching) viewport.clip();
     const selector = state.recede ? clamp(1 - recede, 0, 1) : Number(!state.decorative);
-    hits = draw(ctx, view, { ...state, answer, emphasis, selector, font, dots, progress, hover: hover?.marker?.id }, visibility, request);
+    const still = state.landing && answer && !animating && !state.reduced;
+    if (still) rankingLayer ??= createLandingLayer(canvas.ownerDocument.createElement("canvas"));
+    const frame = { ...state, answer, emphasis, selector, font, dots, progress, hover: hover?.marker?.id };
+    hits = draw(ctx, view, frame, visibility, request, still ? rankingLayer : undefined);
     ctx.restore();
     firstPaint = false;
     if (visibility.finish()) update();

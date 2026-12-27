@@ -150,7 +150,7 @@ export function connectionEdges(active?: GlobeEntry) {
 }
 
 export function network(
-  ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, points: Map<string, Point>,
+  ctx: CanvasRenderingContext2D, map: Catalogue, view: Projection, points: Map<string, Point & { clarity: number }>,
   hover: string | undefined, active: GlobeEntry | undefined, detail: boolean,
   /** Project → Talent links lit from outside, as on the landing page. Even empty, the other links stay quiet. */
   glow?: [string, string][],
@@ -171,19 +171,20 @@ export function network(
     for (const [a, b] of map.links) if (hover === a || hover === b) projects.add(a);
   }
   // Draw the brightest branches last. Each fan converges towards its Project.
-  const branches = map.links.map(([a, b]) => {
+  const branches: { from: Point; to: Point; lit: boolean; color: string; strength: number }[] = [];
+  for (const [a, b] of map.links) {
     const from = points.get(a)!;
     const to = points.get(b)!;
     const lit = edges.get(a)?.has(b) || projects.has(a);
     if (lit) { linked.add(a); linked.add(b); }
-    const depth = (view.clarity(from.z) + view.clarity(to.z)) / 2;
+    const depth = (from.clarity + to.clarity) / 2;
     // Inside the Globe, separate in-focus branches from distant crossings.
     const focus = depth * (1 - 0.55 * interior * (1 - depth));
     const intensity = lit ? 1 : detail ? 0.1 : hover || glow ? 0.24 : active ? mix(0.78, selected.has(b) ? 0.92 : 0.48, emphasis) : 0.78;
-    return { from, to, lit, color: map.colors.get(b)!, strength: intensity * (0.12 + 0.88 * focus) };
-  });
+    const strength = intensity * (0.12 + 0.88 * focus);
+    if (lit || strength >= 0.06) branches.push({ from, to, lit, color: map.colors.get(b)!, strength });
+  }
   for (const { from, to, color, strength, lit } of branches.sort((a, b) => a.strength - b.strength)) {
-    if (!lit && strength < 0.06) continue;
     const dx = to.x - from.x, dy = to.y - from.y;
     const bend = 0.12 * (to.z - from.z);
     const x1 = from.x + dx * 0.34 + dy * bend, y1 = from.y + dy * 0.34 - dx * bend;

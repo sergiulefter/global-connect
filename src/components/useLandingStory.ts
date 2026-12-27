@@ -54,6 +54,18 @@ export function useStory() {
   // Track the requested section even when another gesture arrives mid-download.
   const requested = useRef(0);
   const loading = useRef<Promise<Panels> | null>(null);
+  // Once the first screen is idle, prepare the walkthrough chunk so the
+  // first gesture needn't wait for a download. Navigation can still retry.
+  useEffect(() => {
+    if (!window.requestIdleCallback) return;
+    const id = window.requestIdleCallback(() => {
+      if (loading.current) return;
+      const pending = import("./LandingPanels");
+      loading.current = pending;
+      pending.catch(() => { loading.current = null; });
+    });
+    return () => window.cancelIdleCallback(id);
+  }, []);
   const navigate = useCallback((target: number | ((index: number) => number)) => {
     const previous = requested.current;
     const next = typeof target === "number" ? target : target(previous);
