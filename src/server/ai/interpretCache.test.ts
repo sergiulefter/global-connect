@@ -2,7 +2,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSeedFiles } from "../db/seedFiles";
 import { fakeModel } from "./fakeModel";
-import { interpretFromStore } from "./interpret";
+import { fillQueryDefaults } from "../../shared/query";
+import { interpretFromStore, interpretUserMessage } from "./interpret";
 import { InterpretCache } from "./interpretCache";
 import { AiError } from "./modelClient";
 
@@ -64,6 +65,35 @@ describe("Interpret with response caching enabled", () => {
       expect(result.warnings).toEqual([{ code: "out_of_scope", params: { reason: "clarify" } }]);
     }
     expect(model.sent).toHaveLength(2);
+  });
+
+  it("separates a literal question from a follow-up that produces the same prompt", async () => {
+    const current = fillQueryDefaults({ anchorType: "talent", anchorId: "tal_delia" });
+    const text = "Only on TikTok";
+    const { ask, model, cache } = setup({ mode: "refine", platforms: ["tiktok"] }, { platforms: ["tiktok"] });
+    const literal = interpretUserMessage(text, current);
+    const [edit, fresh] = await Promise.all([
+      interpretFromStore(text, async () => store, today, model.callModel, cache, current),
+      ask(literal),
+    ]);
+    expect(model.sent).toHaveLength(2);
+    expect(edit.query.anchorId).toBe("tal_delia");
+    expect(fresh.query.anchorId).toBeNull();
+    expect(await ask(literal)).toEqual(fresh);
+    expect(model.sent).toHaveLength(2);
+  });
+
+  it("keeps identical follow-ups isolated across exclusions and server-only pair rules", async () => {
+    const change = { mode: "refine", excludeTalentIds: ["tal_sickotoy"] };
+    const { model, cache } = setup(change, change, change);
+    const base = fillQueryDefaults({ anchorType: "talent", anchorId: "tal_delia", resultType: "groups" });
+    const searches = [base, { ...base, excludeTalentIds: ["tal_inna"] },
+      { ...base, pairHistory: [{ kind: "performance" as const, mode: "never_worked" as const }] }];
+    const results = await Promise.all(searches.map(current =>
+      interpretFromStore("Fără SICKOTOY", async () => store, today, model.callModel, cache, current)));
+    expect(model.sent).toHaveLength(3);
+    results.forEach(({ query }, i) => expect(query).toEqual({ ...searches[i],
+      excludeTalentIds: [...searches[i].excludeTalentIds, "tal_sickotoy"] }));
   });
 
   it("never keeps a timeout", async () => {

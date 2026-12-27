@@ -1,4 +1,5 @@
 import { asksForFit, collaborationCount, unsupportedClaim } from "./interpretClaims";
+import { addsExclusions, exclusionEdit, fixedParticipant } from "./interpretExclusions";
 import { experienceEdit, experienceProblem } from "./interpretExperience";
 import { audioCredits, recordingQuery } from "./interpretRecording";
 import { asksForWritingCredits } from "../../shared/songwriting";
@@ -240,18 +241,16 @@ export function currentSearchFields(query: Query): Partial<Query> {
 }
 
 /** The user message: the question alone, or after the current search it follows. */
-export function interpretUserMessage(question: string, current?: Query, forModel = false): string {
+export function interpretUserMessage(question: string, current?: Query): string {
   if (!current) return question;
   const fields = currentSearchFields(current);
-  if (forModel) {
-    delete fields.connectionPreference;
-    if (fields.pairHistory) {
-      // Removing server-only filters can otherwise leave an empty search.
-      delete fields.pairHistory;
-      fields.intent = current.intent;
-      fields.resultType = current.resultType;
-      fields.groupSize = current.groupSize;
-    }
+  delete fields.connectionPreference;
+  if (fields.pairHistory) {
+    // Removing server-only filters can otherwise leave an empty search.
+    delete fields.pairHistory;
+    fields.intent = current.intent;
+    fields.resultType = current.resultType;
+    fields.groupSize = current.groupSize;
   }
   return `Current search: ${JSON.stringify(fields)}\nQuestion: ${question}`;
 }
@@ -264,6 +263,7 @@ export function interpretUserMessage(question: string, current?: Query, forModel
  */
 export function interpretedSchema(data: ActiveData, question: string, current?: Query, today?: string) {
   const text = plain(question);
+  const exclusions = exclusionEdit(question, current, data);
   const prepare = (answer: unknown) => {
     const normalized = realityExperience(podcastHistory(answer, data), text);
     return episodeAnswer(normalized, question, data);
@@ -280,6 +280,20 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
     if (output.outOfScope === "idea_request" && current?.resultType === "ideas") {
       const projectType = ideaFormatEdit(text);
       if (projectType && projectType !== current.projectType) output = { mode: "refine", projectType };
+    }
+    if (exclusions && current) {
+      if (exclusions.fixed || output.mode === "new") {
+        return { query: pausedQuery(question), outOfScope: true, reason: "clarify", unknownNames: [], unknownStart: null };
+      }
+      const ids = new Set([...current.excludeTalentIds, ...(output.excludeTalentIds ?? [])]);
+      if ([...exclusions.ids].some(id => !ids.has(id)) ||
+          [...ids].some(id => !exclusions.ids.has(id) && !current.excludeTalentIds.includes(id))) {
+        ctx.issues.push({ code: "custom", input: output,
+          message: `excludeTalentIds: preserve prior exclusions and add ${[...exclusions.ids].join(", ")}` });
+        return z.NEVER;
+      }
+      // A list edit cannot reset a group, replace a position or recast the Anchor.
+      output = { mode: output.mode, excludeTalentIds: [...ids], ...(exclusions.internal && { includeExternal: false }) };
     }
     const {
       outOfScope, excludeGenreIds = [], notApplied = [], projectFacts, genderWord, unknownNames: written = [], unknownStart, mode, ...rest
@@ -332,6 +346,11 @@ export function interpretedSchema(data: ActiveData, question: string, current?: 
       filmFactScope(text, fields, mode === "refine" ? current : undefined);
     }
     const previous = mode === "refine" && !projectFacts ? current : undefined;
+
+    if (previous && fields.excludeTalentIds?.length && addsExclusions(question)) {
+      if (fields.excludeTalentIds.some(id => fixedParticipant(previous, id))) return refused("clarify");
+      fields.excludeTalentIds = [...new Set([...previous.excludeTalentIds, ...fields.excludeTalentIds])];
+    }
 
     // A model guess must never introduce a personal attribute filter. The model
     // shows the word of the question that asks for it, outside any name, or the
@@ -516,7 +535,7 @@ async function interpretCasting(
     sameRequest: sameRequest(question, data),
     // Keep the preference in the cache key and in refinements. The model
     // sees only the fields it can write.
-    user: interpretUserMessage(question, current, true),
+    user: interpretUserMessage(question, current),
     schema: interpretedSchema(data, question, current, today),
   }).catch((error: unknown) => {
     // Two answers that cannot be used mean the question was not understood.
@@ -594,8 +613,8 @@ export async function interpretFromStore(
     const removed = current === undefined ? [] : findUnknownQueryIds(current, data);
     if (removed.length > 0) throw new InterpretRefusal(`current: rule 7: not in Active Data: ${removed.join(", ")}`);
     const system = interpretSystemMessage(data, today);
-    const user = interpretUserMessage(question, current);
-    const answer = await cache.get({ question: user, today, dataVersion, system }, () =>
+    // A literal question can contain the same text as a rendered follow-up.
+    const answer = await cache.get({ question, current, today, dataVersion, system }, () =>
       interpret(question, data, today, call, system, current),
     );
     const now = await read();

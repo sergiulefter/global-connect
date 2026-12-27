@@ -20,14 +20,36 @@ export function namedTalents(name: string, data: ActiveData) {
 export function talentMentions(input: string, data: ActiveData) {
   let text = normalized(input);
   const candidates = new Map<string, Set<string>>();
+  const slips = new Map<string, Set<string>>();
+  const firstNames = new Map<string, Set<string>>();
+  const pairs = [...text.matchAll(/(?<![\p{L}\p{N}])(?=([\p{L}\p{N}]{3,}) ([\p{L}\p{N}]{3,})(?![\p{L}\p{N}]))/gu)];
   for (const t of data.talents) {
     for (const alias of talentNames(t.name)) {
+      const [first, last, more] = alias.split(" ");
+      if (last && !more) {
+        if (text.includes(first)) {
+          const ids = firstNames.get(first) ?? new Set<string>();
+          firstNames.set(first, ids.add(t.id));
+        }
+        // A shorter alias ("Teo") must not hide a complete name ("Teo
+        // Zeciu"). Require one intact word and a single slip in the other.
+        for (const [, a, b] of pairs) {
+          if (!(a === first && b !== last && nearly(b, last, 1) ||
+                b === last && a !== first && nearly(a, first, 1))) continue;
+          const name = a + " " + b;
+          const ids = slips.get(name) ?? new Set<string>();
+          slips.set(name, ids.add(t.id));
+        }
+      }
       for (const name of alias.endsWith("a") ? [alias, alias.slice(0, -1) + "ei"] : [alias]) {
         if (!text.includes(name)) continue;
         const ids = candidates.get(name) ?? new Set<string>();
         candidates.set(name, ids.add(t.id));
       }
     }
+  }
+  for (const [name, ids] of slips) {
+    if (!candidates.has(name)) candidates.set(name, ids);
   }
   const ids = new Set<string>();
   let ambiguous = false;
@@ -38,12 +60,20 @@ export function talentMentions(input: string, data: ActiveData) {
       return " | ";
     });
   }
+  // Only a remaining standalone first name is ambiguous. A complete
+  // stage name such as Andra has already been consumed above.
+  for (const [first, values] of firstNames) {
+    if (values.size < 2) continue;
+    for (const hit of text.matchAll(wordPattern(first))) {
+      const after = text.slice(hit.index + first.length).trimStart();
+      if (/^(?:$|[,.!?&]|(?:si|and|cu|with)\b)/.test(after)) ambiguous = true;
+    }
+  }
   return { ids, ambiguous, rest: text };
 }
 
 /** Whether two words differ by a typing slip: one letter, or two in a long name. Swapped neighbours count once. */
-function nearly(a: string, b: string) {
-  const allowed = Math.min(a.length, b.length) < 4 ? 0 : a.length < 8 ? 1 : 2;
+function nearly(a: string, b: string, allowed = Math.min(a.length, b.length) < 4 ? 0 : a.length < 8 ? 1 : 2) {
   if (Math.abs(a.length - b.length) > allowed) return false;
   const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
   for (let i = 1; i <= a.length; i++) {
