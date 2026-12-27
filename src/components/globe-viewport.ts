@@ -34,7 +34,7 @@ export function createGlobeHeight() {
  * stage at one size and only the frame inside it moves and grows. Resizing
  * the bitmap on every frame would clear it and drop frames.
  */
-export function globeViewport(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, update: () => void) {
+export function globeViewport(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, update: () => void, landing = false) {
   const box = canvas.parentElement!;
   const stage = canvas.closest("main") ?? box;
   const advance = createGlobeHeight();
@@ -56,7 +56,10 @@ export function globeViewport(canvas: HTMLCanvasElement, ctx: CanvasRenderingCon
     target = box.clientHeight;
     ratio = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round((wide ? stage.clientWidth : width) * ratio);
-    const h = Math.round((wide || hero ? stage.clientHeight : target) * ratio);
+    // Landing chapters change height throughout a turn. Crop the stage-sized
+    // bitmap from the top instead of reallocating it each frame.
+    const backingHeight = wide || hero ? stage.clientHeight : landing ? Math.max(stage.clientHeight, target) : target;
+    const h = Math.round(backingHeight * ratio);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

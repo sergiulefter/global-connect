@@ -62,7 +62,7 @@ export const LandingGlobe = memo(function LandingGlobe({ map, answer, activeId, 
   }, [map]);
   return (
     <div className="absolute inset-0">
-      <canvas ref={canvas} aria-hidden inert className="pointer-events-none absolute inset-0 size-full text-xs" />
+      <canvas ref={canvas} aria-hidden inert className="pointer-events-none absolute inset-0 size-full object-cover object-top text-xs" />
     </div>
   );
 });

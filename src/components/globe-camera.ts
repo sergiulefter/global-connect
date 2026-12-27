@@ -34,7 +34,7 @@ export function attachCamera(
   const zooming = createZoom(camera);
   let answer = read().answer, start = 0;
   let width = 0, height = 0, left = 0, top = 0, raf = 0, last = 0, vx = 0, vy = 0, spin = 0;
-  const viewport = globeViewport(canvas, ctx, update);
+  const viewport = globeViewport(canvas, ctx, update, read().landing);
   let hits: Hit[] = [];
   let hover: Hit | undefined;
   let pressed: Hit | undefined;
@@ -76,7 +76,9 @@ export function attachCamera(
     const elapsed = now - last;
     const dt = clamp(elapsed / 1000, 0, 0.05);
     last = now;
-    ({ width, height, x: left, y: top } = viewport.frame(state.hero, state.reduced, dt, recede));
+    const box = viewport.frame(state.hero, state.reduced, dt, recede);
+    const resized = box.width !== width || box.height !== height;
+    ({ width, height, x: left, y: top } = box);
     if (!width || !height) return;
     if (pendingDive) {
       const next = pendingDive;
@@ -120,7 +122,7 @@ export function attachCamera(
     ctx.save();
     if (switching) viewport.clip();
     const selector = state.recede ? clamp(1 - recede, 0, 1) : Number(!state.decorative);
-    const still = state.landing && answer && !animating && !state.reduced;
+    const still = state.landing && answer && !animating && !resized && !state.reduced;
     if (still) rankingLayer ??= createLandingLayer(canvas.ownerDocument.createElement("canvas"));
     const frame = { ...state, answer, emphasis, selector, font, dots, progress, hover: hover?.marker?.id };
     hits = draw(ctx, view, frame, visibility, request, still ? rankingLayer : undefined);

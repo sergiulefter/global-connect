@@ -13,6 +13,7 @@ import {
   afterApproval, answer, DIVE_CARD, DIVE_EXAMPLES, DIVE_QUESTION, EASE, EXAMPLE_CREDITS,
   focus, meta, READ_CARD, span, STAGES, waveCount, waveFrom,
 } from "@/components/landing-story";
+import { useLandingLayout } from "@/components/useLandingLayout";
 import { useStory } from "@/components/useLandingStory";
 
 const Backdrop = memo(StageBackdrop);
@@ -22,6 +23,9 @@ export default function LandingPage() {
   const reduce = useReducedMotion() ?? false;
   const names = useMemo(() => makeNames(meta, lang), [lang]);
   const { index, stage, sections, local, goTo, viewport } = useStory();
+
+  const { copy, stacked } = useLandingLayout();
+  const fade = { duration: reduce ? 0 : 0.28, ease: EASE };
 
   useEffect(() => { document.title = t("landing.pageTitle"); }, [t]);
   const map = useMemo(() => catalogue({
@@ -93,11 +97,12 @@ export default function LandingPage() {
             </div>
 
             {/* The story: what happens, in words, with the piece of the app that shows it. */}
-            <div className="landing-copy relative min-w-0 lg:order-1">
-              <AnimatePresence initial={false} mode="wait">
+            <div ref={copy} className="landing-copy relative min-w-0 lg:order-1">
+              <AnimatePresence initial={false} mode={stacked ? "popLayout" : "wait"}>
                 <motion.div key={stage} className="landing-panel flex flex-col"
-                  initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }}
-                  transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
+                  initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: reduce ? 0 : -12, transition: fade }}
+                  transition={{ ...fade, delay: stacked ? fade.duration : 0 }}>
                   {stage === "hero" || !sections ? <Hero t={t} onExplore={() => goTo(1)} /> : (
                     <sections.StoryPanel stage={stage} local={stage === "ask" ? 1 : local} t={t} names={names} approved={approved} onExample={() => goTo(2)} />
                   )}
