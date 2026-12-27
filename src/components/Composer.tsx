@@ -7,9 +7,10 @@ import { ProgressLine } from "./ProgressLine";
 import type { SearchProgress } from "./search-progress";
 import { SendIcon } from "./SendIcon";
 
-export function Composer({ t, busy, progressKind, recent, onSubmit, active, replying, status, context, text, change }: {
+export function Composer({ t, busy, stop, progressKind, recent, onSubmit, active, replying, status, context, text, change }: {
   t: Translate;
   busy: boolean;
+  stop?: () => void;
   progressKind: SearchProgress | null;
   recent: string[];
   onSubmit: (text: string) => void;
@@ -36,6 +37,7 @@ export function Composer({ t, busy, progressKind, recent, onSubmit, active, repl
       if (e.key !== "Escape" || e.nativeEvent.isComposing) return;
       e.stopPropagation();
       if (open) { setOpen(false); ref.current?.focus(); }
+      else if (stop) stop();
       else ref.current?.blur();
     }}>
       {open && (
@@ -48,7 +50,14 @@ export function Composer({ t, busy, progressKind, recent, onSubmit, active, repl
         </div>
       )}
       {status && <div role="status" className="scrollbar-quiet mb-2 max-h-[32dvh] overflow-y-auto">{status}</div>}
-      <ProgressLine t={t} kind={progressKind} className="px-1 pb-3" />
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <ProgressLine t={t} local={!!stop || !busy} kind={progressKind} className="px-1 pb-3" />
+        </div>
+        {stop && <button type="button" className="mb-1 inline-flex min-h-10 items-center gap-1 rounded-control px-2 text-xs hover:bg-raised" onClick={stop}>
+          <X className="size-4" aria-hidden />{t("ai.stop")}
+        </button>}
+      </div>
       <div className="explore-field p-2">
         {context}
         <div className="flex items-end gap-2 pl-2">
@@ -64,7 +73,7 @@ export function Composer({ t, busy, progressKind, recent, onSubmit, active, repl
             }}
             className="scrollbar-quiet box-content max-h-[3lh] min-h-[1lh] min-w-0 flex-1 field-sizing-content resize-none bg-transparent py-2.5 text-md outline-none placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap placeholder:text-text-subtle"
           />
-          {!!recent.length && <button type="button" aria-expanded={open} aria-label={t("ask.recent")} title={t("ask.recent")}
+          {!busy && !!recent.length && <button type="button" aria-expanded={open} aria-label={t("ask.recent")} title={t("ask.recent")}
             onClick={() => setOpen(!open)} className="grid size-11 shrink-0 place-items-center rounded-full text-text-subtle hover:bg-highlight hover:text-text">
             {open ? <X className="size-4" /> : <History className="size-4" />}
           </button>}

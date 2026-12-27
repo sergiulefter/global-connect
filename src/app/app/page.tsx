@@ -8,8 +8,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRe
 import { Backdrop } from "@/components/Backdrop";
 import { AnchorPreview } from "@/components/AnchorPreview";
 import { Button } from "@/components/Button";
-import type { PitchConstraint } from "@/shared/pitchConstraints";
-import type { PitchState } from "@/components/CardDetail";
+import { usePitches } from "@/components/usePitches";
 import { useConversation } from "@/components/useConversation";
 import { CardFlow } from "@/components/CardFlow";
 import { DetailPane, DetailSteps } from "@/components/DetailPane";
@@ -35,7 +34,6 @@ import { RankedCards } from "@/components/RankedCards";
 import { divisionIndexOf } from "@/components/OpportunityCard";
 import { Panel } from "@/components/Panel";
 import { peopleView } from "@/components/people-view";
-import { canPitch } from "@/shared/opportunity";
 import { IdeaFormats } from "@/components/IdeaFormats";
 import { CapacityNote } from "@/components/CapacityNote";
 import { PositionShortage } from "@/components/Positions";
@@ -49,7 +47,7 @@ import type { MessageKey } from "@/i18n/messages";
 import { makeNames } from "@/i18n/sentences";
 import { defaultQuery, type Answer, type Meta } from "@/shared/api";
 import { fillQueryDefaults, anchorTypeSchema, type AnchorType, type Query } from "@/shared/query";
-import { ApiError, getMeta, getOpportunities, getPitch, interpret } from "@/app/api-client";
+import { ApiError, getMeta, getOpportunities, interpret } from "@/app/api-client";
 import { useApp } from "@/app/providers";
 
 const FiltersPanel = dynamic(() => import("@/components/FiltersPanel").then((m) => m.FiltersPanel));
@@ -92,6 +90,8 @@ export default function AskPage() {
   const [mapOpen, showMap] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const questionId = useRef(0);
+  const interpreting = useRef<AbortController | null>(null);
+  useEffect(() => () => interpreting.current?.abort(), []);
   const reduce = useReducedMotion();
   const isLg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG).matches, () => true);
 
@@ -212,64 +212,11 @@ export default function AskPage() {
   };
 
   /* ---------- detail and Pitch ---------- */
-  const [pitches, setPitches] = useState<Record<string, PitchState>>({});
-  const pitchInFlightRef = useRef<Set<string>>(new Set());
-  const dataQueryKey = data ? JSON.stringify(data.query) : "";
-  const pitchKey = useCallback(
-    (id: string) => `${provider}|${id}|${data?.dataVersion}|${lang}|${dataQueryKey}`,
-    [provider, data?.dataVersion, lang, dataQueryKey],
-  );
-  useEffect(() => {
-    if (!aiOn || !provider || !opened || !data || !canPitch(opened)) return;
-    const k = pitchKey(opened.id);
-    if (pitches[k] || pitchInFlightRef.current.has(k)) return;
-    pitchInFlightRef.current.add(k);
-    getPitch(opened, data.query, data.dataVersion, lang)
-      .then((pitch) => setPitches((p) => ({ ...p, [k]: { status: "ready", versions: [pitch], shown: 0, revising: false, reviseError: null } })))
-      .catch((e) => setPitches((p) => ({ ...p, [k]: { status: "error", code: e instanceof ApiError ? e.code : "internal" } })))
-      .finally(() => {
-        pitchInFlightRef.current.delete(k);
-      });
-  }, [aiOn, provider, opened, data, pitchKey, lang, pitches]);
-  // Revising the idea (ai.md): a new version from the one shown, added after the others.
-  const revisePitch = (request: string, constraints: PitchConstraint[]) => {
-    if (!opened || !data) return;
-    const k = pitchKey(opened.id);
-    const state = pitches[k];
-    if (state?.status !== "ready" || state.revising) return;
-    const update = (change: (s: Extract<PitchState, { status: "ready" }>) => PitchState) =>
-      setPitches((p) => {
-        const s = p[k];
-        return s?.status === "ready" ? { ...p, [k]: change(s) } : p;
-      });
-    update((s) => ({ ...s, revising: true, reviseError: null }));
-    getPitch(opened, data.query, data.dataVersion, lang, { idea: state.versions[state.shown].pitch, constraints, request })
-      .then((pitch) => update((s) => ({ ...s, versions: [...s.versions, pitch], shown: s.versions.length, revising: false })))
-      .catch((e) => update((s) => ({ ...s, revising: false, reviseError: e instanceof ApiError ? e.code : "internal" })));
-  };
-  const showPitchVersion = (index: number) => {
-    if (!opened) return;
-    const k = pitchKey(opened.id);
-    setPitches((p) => {
-      const s = p[k];
-      return s?.status === "ready" ? { ...p, [k]: { ...s, reviseError: null, shown: Math.max(0, Math.min(index, s.versions.length - 1)) } } : p;
-    });
-  };
-  const openDetail = useCallback(
-    (id: string) => {
-      // Only a new opening retries a failed Pitch. Clearing it in the effect would loop on errors.
-      const key = pitchKey(id);
-      setPitches((previous) => {
-        if (previous[key]?.status !== "error") return previous;
-        const next = { ...previous };
-        delete next[key];
-        return next;
-      });
-      setOpenId(id);
-      setHoverId(null);
-    },
-    [pitchKey],
-  );
+  const pitches = usePitches(opened, data);
+  const openDetail = useCallback((id: string) => {
+    setOpenId(id);
+    setHoverId(null);
+  }, []);
   const closeDetail = useCallback(() => setOpenId(null), []);
   // A result past the first ones opens the list, so it is there when the detail closes.
   const { select } = chat;
@@ -300,6 +247,20 @@ export default function AskPage() {
   /* ---------- asking ---------- */
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: "idle", warnings: [] });
+  const stopQuestion = useCallback(() => {
+    if (ask.status !== "busy") return;
+    questionId.current++;
+    interpreting.current?.abort();
+    setAsk(ask.prior ?? { status: "idle", warnings: [] });
+  }, [ask]);
+  useEffect(() => {
+    if (ask.status !== "busy") return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.isComposing && !document.querySelector('[role="dialog"]')) stopQuestion();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [ask, stopQuestion]);
   const progress = ask.status === "busy" ? ask.progress
     : ask.status === "idle" && loading && query && ask.submitted === query && !query.unverified.length
       ? queryProgress(query) : null;
@@ -344,6 +305,7 @@ export default function AskPage() {
     restore?: Turn; clarification?: Turn["clarification"]; note?: string; notApplied?: string[]; warnings?: AskWarning[]; expectedVersion?: number; idea?: boolean;
   } = {}) {
     questionId.current++;
+    interpreting.current?.abort();
     setChecking(false);
     showMap(false);
     setSubmittedText(question);
@@ -367,6 +329,7 @@ export default function AskPage() {
 
   const explore = () => {
     questionId.current++;
+    interpreting.current?.abort();
     setChecking(false);
     setAsk({ status: "idle", warnings: [] });
     setRunError(null);
@@ -407,13 +370,13 @@ export default function AskPage() {
     void verified(() => setQuery(next, question, { note, clarification, expectedVersion: data?.dataVersion, idea: next.resultType === "ideas" }));
   }
 
-  function chooseReply(next: Query, reply: string) {
+  function chooseReply(next: Query, reply: string, source = pending) {
     chat.setDraft("");
     setSeason(null);
-    const reason = pending ? scopeReason(pending) : undefined;
+    const reason = source ? scopeReason(source) : undefined;
     const clarification = reason && { prompt: t(`warnings.${reason}`), reply };
-    const warnings = reason === "campaign_target" ? pending?.warnings.filter(w => w.code === "unknown_name") : [];
-    setQuery(next, pending?.refusedQuestion, { idea: next.resultType === "ideas", clarification, warnings });
+    const warnings = reason === "campaign_target" ? source?.warnings.filter(w => w.code === "unknown_name") : [];
+    setQuery(next, source?.refusedQuestion, { idea: next.resultType === "ideas", clarification, warnings });
   }
 
   const submitQuestion = (text: string) => {
@@ -426,9 +389,10 @@ export default function AskPage() {
     }
     chat.notify(null);
     setAsk({ status: "idle", warnings: [] });
-    const reply = pending && meta && clarificationReply(pending, text, meta);
-    if (reply) return chooseReply(reply, text);
-    const campaign = pending && campaignReply(pending, text);
+    const prior = pending ?? (ask.status === "error" ? ask.prior : undefined);
+    const reply = prior && meta && clarificationReply(prior, text, meta);
+    if (reply) return chooseReply(reply, text, prior);
+    const campaign = prior && campaignReply(prior, text);
     addRecentQuestion(campaign || text);
     const roster = !campaign && data && previousRoster(text, chat.turns);
     if (roster) {
@@ -480,10 +444,13 @@ export default function AskPage() {
     const id = ++questionId.current;
     setOpenId(null);
     setSubmittedText(text);
-    setAsk({ status: "busy", progress: searchProgress(text, query) });
-    interpret(campaign || text, lang, campaign ? undefined : query ?? undefined)
+    const controller = new AbortController();
+    interpreting.current = controller;
+    chat.setDraft(text);
+    setAsk({ status: "busy", progress: searchProgress(text, query), prior });
+    interpret(campaign || text, lang, campaign ? undefined : query ?? undefined, controller.signal)
       .then((r) => {
-        if (id !== questionId.current) return;
+        if (controller.signal.aborted || id !== questionId.current) return;
         if (isRefusal(r)) {
           chat.setDraft("");
           setAsk({ status: "idle", warnings: r.warnings, nearest: r.nearest, refusedQuestion: campaign || text, submitted: r.query });
@@ -492,24 +459,24 @@ export default function AskPage() {
         const project = r.query.anchorType === "project" && meta?.projects.find((p) => p.id === r.query.anchorId);
         const name = project && seasonName(text, project.title);
         setSeason(project && name ? { id: project.id, name } : null);
-        if (campaign && pending?.submitted && r.query.intent === "rank" && r.query.resultType === "people") {
+        if (campaign && prior?.submitted && r.query.intent === "rank" && r.query.resultType === "people") {
           if (!r.query.platforms.length && !r.query.audienceSegmentIds.length && r.query.anchorType !== "segment") {
             chat.setDraft(text);
-            setAsk(pending);
+            setAsk(prior);
             return;
           }
-          const reason = scopeReason(pending)!;
+          const reason = scopeReason(prior)!;
           const warnings = r.warnings.slice();
-          for (const w of pending.warnings) {
+          for (const w of prior.warnings) {
             if (w.code === "unknown_name" && !warnings.some(other => other.params.name === w.params.name)) warnings.push(w);
           }
-          return setQuery({ ...r.query, projectType: "brand_campaign", budget: r.query.budget ?? pending.submitted.budget },
-            pending.refusedQuestion, { warnings, notApplied: r.notApplied, clarification: { prompt: t(`warnings.${reason}`), reply: text } });
+          return setQuery({ ...r.query, projectType: "brand_campaign", budget: r.query.budget ?? prior.submitted.budget },
+            prior.refusedQuestion, { warnings, notApplied: r.notApplied, clarification: { prompt: t(`warnings.${reason}`), reply: text } });
         }
         setQuery(r.query, text, { warnings: r.warnings, notApplied: r.notApplied, idea: r.query.resultType === "ideas" });
       })
       .catch((e) => {
-        if (id === questionId.current) setAsk({ status: "error", code: e instanceof ApiError ? e.code : "internal" });
+        if (!controller.signal.aborted && id === questionId.current) setAsk({ status: "error", prior, retry: text, code: e instanceof ApiError ? e.code : "internal" });
       });
   };
 
@@ -696,15 +663,19 @@ export default function AskPage() {
   }
   const hasAskStatus = ask.status === "error" || (ask.status === "idle" && ask.warnings.length > 0);
   const askStatus = hasAskStatus ? (
-    <AskStatus
-      ask={ask}
-      meta={meta}
-      names={names}
-      t={t}
-      onChooseNearest={chooseReply}
-      onReply={submitQuestion}
-      edit={editQuestion}
-    />
+    <>
+      <AskStatus
+        ask={ask}
+        meta={meta}
+        names={names}
+        t={t}
+        onChooseNearest={chooseReply}
+        onReply={submitQuestion}
+        edit={editQuestion}
+      />
+      {ask.status === "error" && ask.retry && ask.retry === chat.draft.trim() &&
+        <Button size="sm" className="mt-2" onClick={() => submitQuestion(chat.draft.trim())}>{t("results.retry")}</Button>}
+    </>
   ) : null;
 
   const resume = exploring && !query && savedQuery && (
@@ -870,7 +841,8 @@ export default function AskPage() {
   const detailTitle = opened && data && meta && names &&
     <CardDetailTitle o={opened} text={answerText(list, data.query, { meta, names, t }).cards[openedIndex]} answer={data} meta={meta} t={t} names={names} />;
   const detail = opened && data && meta && names &&
-    <CardDetail fixedConcept={fixedConcept} key={pitchKey(opened.id)} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} pitch={pitches[pitchKey(opened.id)]} t={t} names={names} onRevise={revisePitch} onShowVersion={showPitchVersion} />;
+    <CardDetail fixedConcept={fixedConcept} key={pitches.key} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} providerConfirmed={!!provider} pitch={pitches.pitch}
+      t={t} names={names} onRevise={pitches.revise} onShowVersion={pitches.show} stop={pitches.stop} retry={pitches.retry} />;
   // From 1024 px: over the list beside the Globe, beside the list full screen.
   const paneOpen = isLg && (!!detail || !!openedFact);
   const covered = paneOpen && !focusMode;
@@ -900,9 +872,9 @@ export default function AskPage() {
         onLang={setLang}
         aiOn={aiOn}
         onAi={(enabled) => {
-          if (!enabled && ask.status === "busy") {
-            questionId.current++;
-            setAsk({ status: "idle", warnings: [] });
+          if (!enabled) {
+            stopQuestion();
+            pitches.stopAll();
           }
           setAiOn(enabled);
         }}
@@ -1020,7 +992,7 @@ export default function AskPage() {
                   <p className="mb-2 px-1 text-xs text-text-muted">{t("chat.comparing")}</p>}
                 {!context && !busy && !inline && !status && !chat.comparing.length && (list.length > 1 || !!data?.facts?.length) &&
                   <p className="mb-2 px-1 text-xs text-text-subtle">{t(data?.facts ? "chat.factHint" : "chat.hint")}</p>}
-                <Composer t={t} replying={!!inline} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
+                <Composer t={t} stop={ask.status === "busy" ? stopQuestion : undefined} replying={!!inline} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
                   recent={recentQuestions} onSubmit={submitQuestion} context={message || inline ? null : context} status={status} />
               </> : <>{chat.notice && status}{context}</>}
               </div>

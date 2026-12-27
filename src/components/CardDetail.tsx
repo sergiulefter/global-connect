@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PitchConstraint } from "@/shared/pitchConstraints";
-import type { Answer, Meta, Pitch } from "@/shared/api";
+import type { Answer, Meta, Pitch, PitchBody } from "@/shared/api";
 import { PositionEvidence } from "./Positions";
 import type { Condition, GroupCondition } from "@/shared/condition";
 import { PairEvidence } from "./PairHistory";
@@ -26,8 +26,8 @@ import { ScoreMark } from "./ScoreMark";
 
 /** The Pitch of a card: its versions in the order they were written, the one shown, and a revision on its way. */
 export type PitchState =
-  | { status: "loading" }
-  | { status: "ready"; versions: { pitch: Pitch; constraints: PitchConstraint[] }[]; shown: number; revising: boolean; reviseError: string | null }
+  | { status: "loading" | "stopped" }
+  | { status: "ready"; versions: { pitch: Pitch; constraints: PitchConstraint[] }[]; shown: number; revising: boolean; reviseError: string | null; retry?: PitchBody["revise"] }
   | { status: "error"; code: string };
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -238,12 +238,12 @@ export function CardDetail({
   fixedConcept,
   showScore,
   meta,
-  aiOn,
+  aiOn, providerConfirmed,
   pitch,
   t,
   names,
   onRevise,
-  onShowVersion,
+  onShowVersion, stop, retry,
 }: {
   o: Opportunity;
   positions: Condition[];
@@ -252,11 +252,14 @@ export function CardDetail({
   showScore: boolean;
   meta: Meta;
   aiOn: boolean;
+  providerConfirmed: boolean;
   pitch: PitchState | undefined;
   t: Translate;
   names: Names;
   onRevise: (request: string, constraints: PitchConstraint[]) => void;
   onShowVersion: (index: number) => void;
+  stop: () => void;
+  retry: () => void;
 }) {
   const reduce = useReducedMotion();
   const nameOf = (id: string) => o.members.find((m) => m.id === id)?.name ?? names.talent(id);
@@ -296,7 +299,8 @@ export function CardDetail({
         </Block>
       )}
 
-      {aiOn && canPitch(o) && (
+      {aiOn && canPitch(o) && !providerConfirmed && <Notice kind="info">{t("nav.modelError")}</Notice>}
+      {aiOn && canPitch(o) && providerConfirmed && (
         <Block title={t("card.pitch")} id="pitch">
           <div className="mb-3 flex items-center justify-between gap-3">
             <Badge>{t("card.aiLabel")}</Badge>
@@ -319,11 +323,16 @@ export function CardDetail({
             )}
           </div>
           {(!pitch || pitch.status === "loading") && <PitchLoading key={o.id} t={t} />}
+          {pitch?.status === "stopped" && <Notice kind="info">{t("ai.stopped")}</Notice>}
           {pitch?.status === "error" && <Notice kind="error">{t(`errors.${pitch.code}` as "errors.internal")}</Notice>}
           {pitch?.status === "ready" && (
             <PitchDraft key={pitch.shown} t={t} {...pitch.versions[pitch.shown]} newIdea={!!o.ideaType}
               revising={pitch.revising} reviseError={pitch.reviseError} onRevise={onRevise} />
           )}
+          {(!pitch || pitch.status === "loading" || (pitch.status === "ready" && pitch.revising)) &&
+            <Button className="mt-2" size="sm" onClick={stop}>{t("ai.stop")}</Button>}
+          {(pitch?.status === "stopped" || pitch?.status === "error" || (pitch?.status === "ready" && pitch.retry)) &&
+            <Button className="mt-2" size="sm" onClick={retry}>{t("ai.retry")}</Button>}
         </Block>
       )}
 

@@ -19,6 +19,10 @@ purpose: asking never changes data, editing never searches.
      Globe. Fade in “Pregătim propunerile…” / “Preparing proposals…” beside
      the same progress line below the box. Announce the status once.
      With reduced motion keep both indicators still.
+   - Show local preparation separately from extraction. A lost response
+     may still leave pending Proposals. Refresh Pending and History and
+     ask the user to check before resubmitting. Never replay a write
+     automatically. Keep the submitted text on failure.
    - Below it, two example sentences as muted text.
 4. **Tabs:** Pending ({count}) | History.
 
