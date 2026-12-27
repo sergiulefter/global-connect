@@ -174,6 +174,9 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
       if (!response.ok) {
         throw new AiError("ai_unreachable", `The Model Provider answered with status ${response.status}`);
       }
+      if (response.headers.get("content-type")?.toLowerCase().includes("text/html")) {
+        throw new AiError("ai_unreachable", "Expected a model response");
+      }
       body = await response.text();
     } catch (error) {
       if (error instanceof AiError) throw error;
@@ -186,7 +189,7 @@ export function createModelClient(deps: ModelClientDeps & { providers?: Provider
     try {
       return completionSchema.parse(JSON.parse(body)).choices[0].message.content;
     } catch {
-      return "";
+      throw new AiError("ai_unreachable", "Invalid Model Provider response");
     }
   }
 

@@ -25,7 +25,7 @@ import { ApiError, decideProposal, extract, getMeta, getProposals } from "@/app/
 import { useApp } from "@/app/providers";
 
 type Tab = "pending" | "history";
-type ExtractState = { status: "idle" } | { status: "busy" } | { status: "empty" } | { status: "error"; code: string };
+type ExtractState = { status: "idle" } | { status: "busy" } | { status: "empty" } | { status: "error"; code: string; uncertain: boolean };
 const codeOf = (e: unknown) => (e instanceof ApiError ? e.code : "internal");
 const EASE = [0.22, 1, 0.36, 1] as const;
 const LG = "(min-width: 1024px)";
@@ -66,15 +66,22 @@ export default function EditPage() {
   const showToast = (text: string, icon: ToastMessage["icon"]) => setToast({ id: ++toastCount.current, text, icon });
 
   // Names in Proposals and on the Globe come from Meta, which changes with every approval.
+  const revision = useRef(0);
+  const refreshing = useRef(false);
   const load = useCallback(async () => {
+    const version = ++revision.current;
+    refreshing.current = true;
     try {
       const [m, p, h] = await Promise.all([getMeta(), getProposals("pending"), getProposals("decided")]);
+      if (version !== revision.current) return;
       setMeta(m);
       setPending(p);
       setHistory(h);
       setLoadError(null);
     } catch (e) {
-      setLoadError(codeOf(e));
+      if (version === revision.current) setLoadError(codeOf(e));
+    } finally {
+      if (version === revision.current) refreshing.current = false;
     }
   }, []);
   useEffect(() => {
@@ -111,14 +118,22 @@ export default function EditPage() {
     try {
       const made = await extract(value, lang);
       if (made.length === 0) return setExtracting({ status: "empty" });
-      setPending((current) => [...made, ...(current ?? [])]);
+      if (refreshing.current) void load();
+      setPending((current) => [...made, ...(current ?? []).filter(p => !made.some(next => next.id === p.id))]);
       setTab("pending");
       setSelectedId(made[0].id);
-      setText("");
+      setText(current => current.trim() === value ? "" : current);
       setExtracting({ status: "idle" });
       showToast(t("edit.toastSent"), "check");
     } catch (e) {
-      setExtracting({ status: "error", code: codeOf(e) });
+      // A response can disappear after the server stored the Proposals.
+      // Refresh the lists without repeating the write.
+      const uncertain = !(e instanceof ApiError) || e.uncertain;
+      setExtracting({ status: "error", code: codeOf(e), uncertain });
+      if (uncertain) {
+        setTab("pending");
+        void load();
+      }
     }
   };
 
@@ -126,8 +141,9 @@ export default function EditPage() {
     setDeciding((s) => new Set(s).add(p.id));
     try {
       const { proposal } = await decideProposal(p.id, decision, lang);
+      if (refreshing.current) void load();
       setPending((current) => current?.filter((x) => x.id !== p.id) ?? null);
-      setHistory((current) => [proposal, ...(current ?? [])]);
+      setHistory((current) => [proposal, ...(current ?? []).filter(p => p.id !== proposal.id)]);
       showToast(t(decision === "approve" ? "edit.toastApproved" : "edit.toastRejected"), decision === "approve" ? "check" : "x");
       setJustDecided(proposal);
       // The Globe redraws from the new Active Data: an added record appears, a removed one leaves.
@@ -151,6 +167,10 @@ export default function EditPage() {
         <Notice kind={extracting.status === "empty" ? "info" : "error"}>
           {extracting.status === "empty" ? t("edit.noChange") : t(`errors.${extracting.code}` as MessageKey)}
         </Notice>
+        {extracting.status === "error" && extracting.uncertain && <>
+          <p className="mt-2 text-xs text-text-muted">{t("edit.checkPending")}</p>
+          <Button size="sm" className="mt-2" onClick={() => void load()}>{t("edit.refresh")}</Button>
+        </>}
       </div>
     ) : null;
 

@@ -22,7 +22,7 @@ const inWorker = globalThis.navigator?.userAgent === "Cloudflare-Workers";
 /** Scripts close their pool before exiting. Worker sockets belong to a single request. */
 export function openDb(): { db: Db; close: () => Promise<void> } {
   // Release the Worker socket after each query or complete transaction.
-  const pool = new Pool({ connectionString: databaseUrl(), maxUses: inWorker ? 1 : Infinity });
+  const pool = new Pool({ connectionString: databaseUrl(), connectionTimeoutMillis: 5000, maxUses: inWorker ? 1 : Infinity });
   // A connection that waits in the pool can be closed by the database (a
   // restart, an idle timeout). With no listener that error is thrown outside
   // every request. The pool drops the connection itself; the next read opens

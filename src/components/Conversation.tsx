@@ -119,10 +119,11 @@ export function TurnHeading({ turn }: { turn: Turn }) {
 }
 
 export type AskWarning = InterpretAnswer["warnings"][number];
+type Idle = { status: "idle"; warnings: AskWarning[]; nearest?: Query[]; refusedQuestion?: string; submitted?: Query };
 export type AskState =
-  | { status: "idle"; warnings: AskWarning[]; nearest?: Query[]; refusedQuestion?: string; submitted?: Query }
-  | { status: "busy"; progress: SearchProgress }
-  | { status: "error"; code: string };
+  | Idle
+  | { status: "busy"; progress: SearchProgress; prior?: Idle }
+  | { status: "error"; code: string; prior?: Idle; retry?: string };
 
 /** True when Interpret refused or could not start from an unknown name: keep current filters and skip search. */
 export function isRefusal(result: InterpretAnswer): boolean {

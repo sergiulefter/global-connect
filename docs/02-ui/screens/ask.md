@@ -67,6 +67,13 @@ Regions and widths are in `design-system.md`, "Layout".
      Keep progress and the rotating send icon visible during a request.
    - Manual Mode hides the Composer. Selection, comparison, changing a
      group member and Filters work without a model.
+   - Show local preparation separately from generation. During Interpret,
+     Stop or Escape returns the editable draft and previous results. Offer
+     Retry after failure, with the same question and clarification context.
+     A manual filter change or reset supersedes an unfinished question.
+   - Let the user stop waiting for a Pitch or revision and retry in place.
+     Keep the prior version and requested edit on failure. Never retry a
+     failed generation automatically on reopening a card.
 5. **"Filters" side panel:** every other Query field (period, collaboration,
    Talent types, Persona filters and the rest of `query-spec.md`), with
    "Reset" and "Apply".

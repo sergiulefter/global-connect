@@ -239,10 +239,18 @@ describe("the model client: the answer", () => {
     expect(client.sent).toHaveLength(2);
   });
 
-  it("an answer with no choices counts as an invalid answer", async () => {
+  it("still retries invalid model content inside a valid provider response", async () => {
     const client = setup(LOCAL, []);
     expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_invalid_output");
+    expect(client.sent).toHaveLength(2);
   });
+
+  it.each(["<html>Gateway</html>", "broken", '{"choices":[]}', '{"error":"unavailable"}'])(
+    "never retries an unreadable provider response %s as a model correction", async body => {
+      const client = setup(LOCAL, [{ status: 200, body }]);
+      expect(await codeOf(client.callModel(ask("pitch")))).toBe("ai_unreachable");
+      expect(client.sent).toHaveLength(1);
+    });
 });
 
 describe("the model client: when the Model Provider does not answer", () => {

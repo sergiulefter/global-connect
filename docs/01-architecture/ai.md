@@ -513,6 +513,24 @@ on each revision and check recognizable violations alongside the usual
 Pitch validation. A failed revision leaves the previous version intact.
 Revisions are never cached. Keep versions for the current card in memory.
 
+## Waiting and recovery
+
+A gateway HTML page or an unreadable provider envelope is `ai_unreachable`,
+even with HTTP 200. Never use a validation retry for a transport failure.
+Keep the existing single correction for invalid model output inside a valid
+envelope. A user retry is a separate submission to the selected provider.
+
+When the current page reports `preparing`, show local preparation and
+poll the page lease every 2.5 seconds until ready. Hold a submission for
+at most 90 seconds during this wait. Send it once when ready. Stop the
+wait if the lease ends or fails. Keep the existing server preparation
+path for a worker that restarts after the page was ready.
+Bound the browser request, including reading its body, to 90 seconds
+after submission to the API. Keep the provider's configured response
+timeout. Treat HTTP 408, 504 and 524 without an API error as timeouts.
+A stopped browser request may still complete on the server. Discard its
+result without affecting other callers or switching provider.
+
 ## In the interface
 
 - Every AI result is requested only when the AI Switch is on.
