@@ -200,9 +200,10 @@
     overflow-anchor: none;
   }
   .landing-stage[data-measured] .landing-canvas {
-    transition: top 500ms ease-in-out, bottom 500ms ease-in-out, opacity 200ms ease;
+    transition: top 500ms ease-in-out, bottom 500ms ease-in-out, scale 500ms ease-in-out, opacity 200ms ease;
   }
   .landing-stage[data-stage="hero"] { --visual-min: 12rem; }
+  .landing-stage[data-stage="close"] .landing-canvas { scale: 0.94; }
   .landing-stage[data-stage="examples"] { --visual-min: 10rem; }
   .landing-stage[data-stage="examples"] .landing-copy { padding-block: 0.375rem 0.25rem; }
   .landing-stage[data-stage="ask"] { --visual-min: 22rem; }
@@ -261,6 +262,9 @@
   }
   .landing-stage[data-stage="hero"] .landing-canvas { scale: 1.08; }
   .landing-stage[data-stage="examples"] .landing-canvas { translate: 0 3rem; }
+  /* Split the former Anchor space evenly so the Globe pulls back without
+     growing to fill the released header as it moves to the centre. */
+  .landing-stage[data-stage="close"] .landing-canvas { inset-block: 3.5rem; scale: 0.9; }
   .landing-visual { position: sticky; top: 0; height: 100%; max-height: calc(100dvh - 10rem); }
 }
 

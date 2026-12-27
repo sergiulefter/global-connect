@@ -2,7 +2,10 @@ import { landingMeta } from "../server/db/landingMeta";
 import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
 import { pitchOutputSchema } from "../server/ai/pitch";
-import { answer, DIVE_EXAMPLES, EXAMPLE_CREDITS, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
+import {
+  afterApproval, answer, DIVE_EXAMPLES, EXAMPLE_CREDITS, EXAMPLES, focus, landingView,
+  meta, percentWithoutSharedProject, span, unpairedPercent, waveCount,
+} from "./landing-story";
 import { canScrollChapter, stageProgress } from "./useLandingStory";
 
 it("counts each internal pair once across Projects, regardless of billing order", () => {
@@ -73,6 +76,18 @@ it("updates the Engine list once per row without changing its reveal times", () 
     expect(Math.ceil(span(local, 0, 0.5) * 5)).toBe(Math.min(5, Math.ceil(time * 10)));
   }
   expect(values.size).toBe(6);
+});
+
+it("returns to the turning catalogue after approval and restores the updated ranking on the way back", () => {
+  expect(landingView("approve", 0).ranking).toBe(answer);
+  const updated = landingView("approve", 1);
+  expect(updated.ranking).toBe(afterApproval);
+  expect(updated.active).toBe(afterApproval.opportunities[0]);
+  expect(updated.turning).toBe(false);
+  const closing = landingView("close", 0);
+  expect(closing).toEqual(landingView("hero", 1));
+  expect(closing).toMatchObject({ turning: true, ranking: null, active: undefined, dive: null });
+  expect(landingView("close", 1)).toEqual(closing);
 });
 
 it("keeps the typed Proposal, pending, press and approval cues in order", () => {

@@ -67,6 +67,20 @@ export const EXAMPLE_CREDITS: [string, string][] = meta.projects
 export const DIVE_QUESTION = { depth: 2.4, towards: [anchorId] };
 export const DIVE_CARD = { depth: 2, towards: [...new Set(READ_CARD.map(([, talent]) => talent))] };
 
+/** The opening and closing views share the same freely turning catalogue. */
+export function landingView(stage: Stage, local: number) {
+  const approved = stage === "approve" && local >= 0.6;
+  const shown = approved ? afterApproval : answer;
+  const ranked = stage === "engine" || stage === "why" || stage === "approve";
+  const active = stage === "why" || stage === "pitch" ? focus : ranked ? shown.opportunities[0] : undefined;
+  return {
+    approved, active, ranking: ranked ? shown : null,
+    turning: stage === "hero" || stage === "close",
+    detail: stage === "why" || stage === "examples",
+    dive: stage === "examples" ? DIVE_EXAMPLES : stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null,
+  };
+}
+
 /** How many of the question's links light up: the ones around NIBIRU, in view once the camera is inside. */
 const WAVE = Math.min(48, READ_QUESTION.length);
 

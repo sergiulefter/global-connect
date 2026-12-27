@@ -33,6 +33,7 @@ export function attachCamera(
   const camera = initialCamera();
   const zooming = createZoom(camera);
   let answer = read().answer, start = 0;
+  let activeId = read().activeId, fadeStart = 0;
   let width = 0, height = 0, left = 0, top = 0, raf = 0, last = 0, vx = 0, vy = 0, spin = 0;
   const viewport = globeViewport(canvas, ctx, update, read().landing);
   let hits: Hit[] = [];
@@ -108,8 +109,19 @@ export function attachCamera(
     if (spin) turn(dt * spin, 0);
     const view = projection(width, height, camera, state.hero, centre());
     // Behind the conversation the Globe shows the catalogue, or the open detail.
-    const emphasis = state.detail ? 1 : clamp(1 - recede, 0, 1);
-    const shown = emphasis ? state.answer : null;
+    let emphasis = state.detail ? 1 : clamp(1 - recede, 0, 1);
+    // Let ranked portraits return to their catalogue positions as the
+    // landing Globe starts turning. A new selection interrupts the fade.
+    const leaving = state.landing && !state.paused && !state.reduced && !state.answer && answer;
+    if (leaving) {
+      fadeStart ||= now;
+      emphasis = Math.max(0, 1 - (now - fadeStart) / 320);
+      if (emphasis) update();
+    } else {
+      fadeStart = 0;
+      activeId = state.activeId;
+    }
+    const shown = emphasis ? leaving || state.answer : null;
     if (answer !== shown) {
       answer = shown;
       // While the layout changes, the answer fades with it and needs no entrance of its own.
@@ -128,9 +140,9 @@ export function attachCamera(
     ctx.save();
     if (switching) viewport.clip();
     const selector = state.recede ? clamp(1 - recede, 0, 1) : Number(!state.decorative);
-    const still = state.landing && answer && !animating && !resized && !state.reduced;
+    const still = state.landing && answer && !leaving && !animating && !resized && !state.reduced;
     if (still) rankingLayer ??= createLandingLayer(canvas.ownerDocument.createElement("canvas"));
-    const frame = { ...state, answer, emphasis, selector, font, dots, progress, hover: hover?.marker?.id };
+    const frame = { ...state, answer, activeId, emphasis, selector, font, dots, progress, hover: hover?.marker?.id };
     hits = draw(ctx, view, frame, visibility, request, still ? rankingLayer : undefined);
     ctx.restore();
     firstPaint = false;

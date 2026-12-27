@@ -10,8 +10,7 @@ import { catalogue } from "@/components/globe-map";
 import { LandingGlobe } from "@/components/LandingGlobe";
 import { Hero, QuestionPreview, TopBar } from "@/components/LandingHero";
 import {
-  afterApproval, answer, DIVE_CARD, DIVE_EXAMPLES, DIVE_QUESTION, EASE, EXAMPLE_CREDITS,
-  focus, meta, READ_CARD, span, STAGES, waveCount, waveFrom,
+  EASE, EXAMPLE_CREDITS, landingView, meta, READ_CARD, span, STAGES, waveCount, waveFrom,
 } from "@/components/landing-story";
 import { useLandingLayout } from "@/components/useLandingLayout";
 import { useStory } from "@/components/useLandingStory";
@@ -39,15 +38,7 @@ export default function LandingPage() {
     if (stage === "ask") return wave.slice(0, count);
     if (stage === "pitch") return READ_CARD;
   }, [stage, wave, count]);
-  const dive = stage === "examples" ? DIVE_EXAMPLES : stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null;
-
-  // What the Globe shows in each stage.
-  const approved = (stage === "approve" && local >= 0.6) || stage === "close";
-  const shown = approved ? afterApproval : answer;
-  const withAnswer = stage === "engine" || stage === "why" || stage === "pitch" || stage === "approve" || stage === "close";
-  const detail = stage === "why" || stage === "examples";
-  const activeId = stage === "why" || stage === "pitch" ? focus.id : withAnswer ? shown.opportunities[0]?.id ?? null : null;
-  const active = shown.opportunities.find((o) => o.id === activeId);
+  const { approved, active, ranking, turning, detail, dive } = landingView(stage, local);
   // Inside the Globe, highlight the credits behind the example or the current question.
   const net = dive !== null;
   // The question types itself, then the model reads it, then its filters land in the Composer.
@@ -56,22 +47,25 @@ export default function LandingPage() {
   return (
     <MotionConfig reducedMotion="user" transition={reduce ? { duration: 0 } : undefined}>
       <div className="landing-story fixed inset-x-0 top-0 flex h-dvh flex-col text-base">
-        <Backdrop divisionIndex={withAnswer && active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
+        <Backdrop divisionIndex={active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
         <TopBar t={t} lang={lang} setLang={setLang} />
         <main ref={viewport} className="scrollbar-quiet relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="landing-stage" data-stage={stage}>
             {/* The stage: the Globe of the app, the Composer and the model. */}
             <div className="landing-visual relative min-h-0 overflow-clip lg:order-2">
-              {withAnswer && !net && (
-                <div className="absolute inset-x-4 top-0 z-10 flex items-center justify-center gap-2 text-center lg:top-4 lg:flex-col">
-                  <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", answer.anchor!.type)}</div>
-                  <p className="max-w-full truncate text-lg font-semibold lg:text-xl">{answer.anchor!.name}</p>
-                  <span className="mt-1 hidden size-3 rounded-full border border-text bg-stage ring-4 ring-mark lg:block" />
-                </div>
-              )}
+              <AnimatePresence>
+                {ranking?.anchor && (
+                  <motion.div className="absolute inset-x-4 top-0 z-10 flex items-center justify-center gap-2 text-center lg:top-4 lg:flex-col"
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
+                    <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", ranking.anchor.type)}</div>
+                    <p className="max-w-full truncate text-lg font-semibold lg:text-xl">{ranking.anchor.name}</p>
+                    <span className="mt-1 hidden size-3 rounded-full border border-text bg-stage ring-4 ring-mark lg:block" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
               {/* Inside the Globe, a round vignette replaces the square edges of the canvas. */}
               <motion.div
-                className={`landing-canvas absolute inset-x-0 bottom-0 ${withAnswer && !net ? "top-8 lg:top-28" : "top-0"}`}
+                className={`landing-canvas absolute inset-x-0 bottom-0 ${ranking ? "top-8 lg:top-28" : "top-0"}`}
                 style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
                 initial={false}
                 animate={{
@@ -81,8 +75,8 @@ export default function LandingPage() {
                 transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
               >
                 <LandingGlobe map={map}
-                  answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
-                  turning={stage === "hero"} dive={dive} glow={glow} />
+                  answer={ranking} activeId={active?.id ?? null} detail={detail}
+                  turning={turning} dive={dive} glow={glow} />
               </motion.div>
               {stage === "hero" && <QuestionPreview key={lang} t={t} />}
               <AnimatePresence>
