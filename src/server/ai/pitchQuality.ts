@@ -59,6 +59,32 @@ export function agreementProblem(text: string, name: string, gender?: string | n
   }
 }
 
+const adjectiveForms = [
+  { un: "serios", o: "serioasă" }, { un: "amuzant", o: "amuzantă" }, { un: "absurd", o: "absurdă" },
+  { un: "scurt", o: "scurtă" }, { un: "lung", o: "lungă" }, { un: "comic", o: "comică" },
+];
+
+function nounAgreementProblem(text: string) {
+  // Limit agreement checks to unambiguous common nouns. A final vowel
+  // alone cannot establish gender, especially for stage names.
+  const feminine = /\b(un|o) (inregistrare|melodie|piesa|fotografie|scrisoare|poveste|scena|masa|camera|voce|intrebare|replica|imagine|provocare|idee|harta|cutie|usa)\b/g;
+  const masculine = /\b(un|o) (monolog|mesaj|cantec|refren|spectacol|moment|microfon|ritm|bilet|ceas|sunet|obiect|semn|indiciu|scenariu|episod|videoclip)\b/g;
+  for (const [noun, article] of [[masculine, "un"], [feminine, "o"]] as const) {
+    for (const match of text.matchAll(noun)) {
+      if (match[1] !== article) {
+        return `Corectează articolul din „${match[0]}”. Folosește „${article}” și verifică diacriticele.`;
+      }
+      // A masculine form before "de" may be an adverb, as in "o replică absurd de bună".
+      const rest = text.slice(match.index + match[0].length);
+      const adjective = /^ ([a-z]+)\b/.exec(rest);
+      if (!adjective || (article === "o" && rest.startsWith(adjective[0] + " de "))) continue;
+      const other = article === "o" ? "un" : "o";
+      const forms = adjectiveForms.find(pair => plain(pair[other]) === adjective[1]);
+      if (forms) return `Verifică acordul cu „${match[2]}”. Folosește adjectivul „${forms[article]}”.`;
+    }
+  }
+}
+
 export function languageProblems(pitch: Pitch, language: Language) {
   const problems: string[] = [];
   const text = plain(pitch.text);
@@ -66,7 +92,13 @@ export function languageProblems(pitch: Pitch, language: Language) {
   if (label.test(pitch.title) || label.test(pitch.text)) {
     problems.push("Remove copied brief labels and metadata. Write only the title and episode itself.");
   }
-  if (/\b(the|and|with|for|from|din|prin|pentru|intr-un|un|o|si|pe|de|la|in|cu) +\1\b/.test(text)) {
+  // Long repeated lowercase words are usually a generation stutter.
+  // Leave names, short emphatic repeats and punctuated dialogue alone.
+  const repeated = /(?<!\p{L})(\p{Ll}{7,}) +\1(?!\p{L})/u;
+  const doubledWord = repeated.exec(pitch.text) ?? repeated.exec(pitch.title);
+  if (doubledWord) {
+    problems.push(`Write "${doubledWord[1]}" only once in "${doubledWord[0]}".`);
+  } else if (/\b(the|and|with|for|from|din|prin|pentru|intr-un|un|o|si|pe|de|la|in|cu) +\1\b/.test(text)) {
     problems.push("remove the duplicated word and check sentence structure");
   }
   // A generation can stutter inside a word. Match a repeated ending
@@ -91,16 +123,26 @@ export function languageProblems(pitch: Pitch, language: Language) {
   }
   if (/(?:^|[.!?] )Piesă se /.test(pitch.text)) problems.push("Scrie «Piesa se» sau folosește un verb activ.");
   if (/\bii da vina\b/.test(text)) problems.push("Scrie «dă vina pe» urmat de numele celui acuzat.");
-  // Limit agreement checks to unambiguous common nouns. A final vowel
-  // alone cannot establish gender, especially for stage names.
-  const feminine = /\bun (inregistrare|melodie|piesa|fotografie|scrisoare|poveste|scena|masa|camera|voce|intrebare|replica|imagine|provocare|idee|harta|cutie|usa)\b/;
-  const masculine = /\bo (mesaj|cantec|refren|spectacol|moment|microfon|ritm|bilet|ceas|sunet|obiect|semn|indiciu|scenariu|episod|videoclip)\b/;
   for (const field of [pitch.title, pitch.text]) {
     const s = plain(field);
-    const wrong = feminine.exec(s) ?? masculine.exec(s);
-    if (wrong) {
-      const article = wrong[0].startsWith("un ") ? "o" : "un";
-      problems.push(`Corectează articolul din „${wrong[0]}”. Folosește „${article}” și verifică diacriticele.`);
+    const agreement = nounAgreementProblem(s);
+    if (agreement) problems.push(agreement);
+    // Only check a direct object named in the same clause. "Îi întrerup"
+    // on its own can refer to several guests, and "îi aruncă" can be dative.
+    const object = /(?<!\p{L})[îi]i ((?:las[ăa]|surprind|surprinde|[îi]ntrerup|[îi]ntrerupe|[îi]ntreab[ăa]) pe (?:gazde|invitate|fete|concurente))\b/iu.exec(field.normalize("NFC"));
+    if (object) {
+      // The retry sees the brief and the earlier accepted draft, not the
+      // rejected draft. A general replacement can damage a valid dative.
+      problems.push(`Doar în expresia „${object[0]}” scrie „le ${object[1]}”. Păstrează celelalte pronume și aplică modificarea cerută.`);
+    }
+    if (/\bhost-?ii\b/.test(s)) {
+      problems.push("Scrie „gazdele” în loc de „hostii” și păstrează acțiunea în română firească.");
+    }
+    if (/\b(?:inter+upt|intrerupt)i(?:e|i(?:le|lor)?)\b/.test(s)) {
+      problems.push("Scrie „întrerupere” sau „întreruperi” ori folosește verbul „a întrerupe”.");
+    }
+    if (/\b(?:arunca|ofera|trimite|trimit|primeste|primesc) constand in\b/.test(s)) {
+      problems.push("Lipsește obiectul înainte de „constând în”. Rescrie cu un verb direct și spune cine face ce.");
     }
   }
   if ([pitch.title, pitch.text].some((s) =>
