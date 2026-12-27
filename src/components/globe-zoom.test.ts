@@ -17,6 +17,44 @@ function setup() {
 }
 
 describe("Globe zoom", () => {
+  it("turns the landing Globe towards the selected marker and reverses from the current view", () => {
+    const { camera, zoom, tick, settle } = setup();
+    const point = { x: 0.52, y: -0.69, z: -0.06 };
+    zoom.face(point);
+    zoom.travel(Math.log(1.55), 450, 300, 900, 600, false);
+    expect(tick()).toBe(true);
+    expect(camera.zoom).toBeGreaterThan(1);
+    expect(camera.zoom).toBeLessThan(1.55);
+    settle();
+    const view = projection(900, 600, camera, false);
+    expect(view.project(point).x).toBeCloseTo(view.cx);
+    expect(view.project(point).y).toBeCloseTo(view.cy);
+    expect(view.project(point).z).toBeGreaterThan(0);
+
+    zoom.face({ x: 0, y: 0.26, z: 0.67 });
+    zoom.advance(0.35, false);
+    const interrupted = { ...camera };
+    zoom.face();
+    zoom.reset("zoom");
+    expect(camera).toEqual(interrupted);
+    tick();
+    expect(Math.abs(camera.yaw - interrupted.yaw)).toBeLessThan(0.01);
+    settle();
+    expect(camera).toEqual(initialCamera());
+  });
+
+  it("takes the short turn after idle rotation and skips motion when requested", () => {
+    const { camera, zoom } = setup();
+    camera.yaw = 4 * Math.PI - 0.2;
+    zoom.face({ x: 0, y: 0, z: 1 });
+    expect(zoom.advance(0.39, false)).toBe(true);
+    expect(Math.cos(camera.yaw)).toBeCloseTo(Math.cos(0.1), 6);
+    zoom.face({ x: -1, y: 1, z: 0 });
+    expect(zoom.advance(0, true)).toBe(false);
+    expect(camera.yaw).toBeCloseTo(Math.PI / 2);
+    expect(camera.pitch).toBeCloseTo(Math.PI / 4);
+  });
+
   it("returns to 1× on search entry, cancelling pending travel and pan but keeping orientation", () => {
     const { camera, zoom, move, tick, settle } = setup();
     camera.yaw = 0.62;

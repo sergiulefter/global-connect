@@ -156,7 +156,10 @@
 
 @media (width < 1024px) {
   .landing-stage[data-stage="hero"] { grid-template-rows: minmax(12rem, 1fr) max-content; }
-  .landing-stage[data-stage="ask"] { grid-template-rows: minmax(16rem, 1fr) max-content; }
+  .landing-stage[data-stage="examples"] { grid-template-rows: minmax(10rem, 1fr) max-content; }
+  .landing-stage[data-stage="examples"] .landing-copy { padding-block: 0.375rem 0.25rem; }
+  .landing-stage[data-stage="ask"] { grid-template-rows: minmax(22rem, 1fr) max-content; }
+  .landing-stage[data-stage="ask"] .landing-canvas { bottom: 11.5rem; }
   .landing-stage[data-stage="pitch"] { grid-template-rows: minmax(0, 1fr) max-content; }
   .landing-draft button { height: 2rem; }
   .landing-stage[data-stage="pitch"] .landing-copy { padding-block: 0.25rem; }
@@ -191,9 +194,14 @@
   }
   .landing-copy { align-self: center; padding-block: 1.5rem; }
   .landing-panel { margin-inline: 0; }
-  /* Leave room below the Globe for two lines of the example question. */
-  .landing-stage[data-stage="hero"] .landing-canvas { bottom: 6rem; scale: 1.08; }
-  .landing-stage[data-stage="ask"] .landing-canvas { bottom: 6rem; }
+  /* Keep the same bitmap through the first two turns. Slide into the
+     space left by the question instead of resizing the Globe in one frame. */
+  .landing-stage:is([data-stage="hero"], [data-stage="examples"], [data-stage="ask"]) .landing-canvas {
+    bottom: 6rem;
+    transition: translate 780ms ease-in-out, scale 780ms ease-in-out;
+  }
+  .landing-stage[data-stage="hero"] .landing-canvas { scale: 1.08; }
+  .landing-stage[data-stage="examples"] .landing-canvas { translate: 0 3rem; }
   .landing-visual { position: sticky; top: 0; height: 100%; max-height: calc(100dvh - 10.25rem); }
 }
 

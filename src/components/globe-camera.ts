@@ -188,7 +188,7 @@ export function attachCamera(
     const centerX = state.centerX ?? 0.5;
     // Returning from behind the conversation, frame the markers for where the Globe will rest.
     const { width: w, height: h } = receded() ? viewport.beside() : { width, height };
-    const view = projection(w, h, { ...camera, zoom: 1, x: 0, y: 0 }, state.hero, centerX);
+    const view = projection(w, h, { ...camera, ...zooming.direction, zoom: 1, x: 0, y: 0 }, state.hero, centerX);
     const points = state.map.markers.filter((m) => ids.includes(m.id)).map((m) => view.project(m));
     if (!points.length) return zoom(Math.log(depth), undefined, undefined, false);
     const x = points.reduce((sum, p) => sum + p.x, 0) / points.length;
@@ -279,7 +279,7 @@ export function attachCamera(
     visibility.names.resetMeasurements();
     update();
   });
-  return { zoom, diveTo, reset, resetView, update, destroy() {
+  return { zoom, diveTo, face: zooming.face, reset, resetView, update, destroy() {
     controller.abort();
     viewport.destroy();
     cancelAnimationFrame(raf);

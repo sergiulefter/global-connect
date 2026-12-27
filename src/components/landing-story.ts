@@ -55,6 +55,14 @@ export const READ_CARD: [string, string][] = (() => {
   return path.projectIds.flatMap((project, i): [string, string][] => [[project, ids[i]], [project, ids[i + 1]]]);
 })();
 
+// Show a recording, podcast and NIBIRU programme credited to the artist
+// in the second example. Only highlight links present in the snapshot.
+export const DIVE_EXAMPLES = { depth: 1.55, towards: ["tal_alex_velea"] };
+const exampleProjects = ["prj_combinatia", "prj_fain_si_simplu", "prj_nibiru_center_2026_08_30"];
+export const EXAMPLE_CREDITS: [string, string][] = meta.projects
+  .filter((p) => exampleProjects.includes(p.id) && p.talentIds.includes(DIVE_EXAMPLES.towards[0]))
+  .map((p) => [p.id, DIVE_EXAMPLES.towards[0]]);
+
 /** Where the camera goes: towards NIBIRU for the question, towards the people of the path for the Pitch. */
 export const DIVE_QUESTION = { depth: 2.4, towards: [anchorId] };
 export const DIVE_CARD = { depth: 2, towards: [...new Set(READ_CARD.map(([, talent]) => talent))] };

@@ -47,6 +47,8 @@ export const LandingGlobe = memo(function LandingGlobe({ map, answer, activeId, 
   useEffect(() => {
     const instance = camera.current;
     if (!instance) return;
+    const subject = dive?.towards?.length === 1 ? dive.towards[0] : null;
+    instance.face(subject ? state.current.map.markers.find((m) => m.id === subject) : undefined);
     if (dive) instance.diveTo(dive.depth, dive.towards);
     else instance.reset("zoom");
   }, [dive]);

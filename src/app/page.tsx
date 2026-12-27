@@ -9,7 +9,10 @@ import { Backdrop as StageBackdrop } from "@/components/Backdrop";
 import { catalogue } from "@/components/globe-map";
 import { LandingGlobe } from "@/components/LandingGlobe";
 import { Hero, QuestionPreview, TopBar } from "@/components/LandingHero";
-import { afterApproval, answer, DIVE_CARD, DIVE_QUESTION, EASE, focus, meta, READ_CARD, span, STAGES, waveCount, waveFrom } from "@/components/landing-story";
+import {
+  afterApproval, answer, DIVE_CARD, DIVE_EXAMPLES, DIVE_QUESTION, EASE, EXAMPLE_CREDITS,
+  focus, meta, READ_CARD, span, STAGES, waveCount, waveFrom,
+} from "@/components/landing-story";
 import { useStory } from "@/components/useLandingStory";
 
 const Backdrop = memo(StageBackdrop);
@@ -27,18 +30,22 @@ export default function LandingPage() {
   const wave = useMemo(() => waveFrom(map), [map]);
   // Keep the canvas still between link reveals while the Composer types.
   const count = stage === "ask" ? waveCount(local) : 0;
-  const glow = useMemo(() => stage === "ask" ? wave.slice(0, count) : stage === "pitch" ? READ_CARD : undefined,
-    [stage, wave, count]);
+  const glow = useMemo(() => {
+    if (stage === "examples") return EXAMPLE_CREDITS;
+    if (stage === "ask") return wave.slice(0, count);
+    if (stage === "pitch") return READ_CARD;
+  }, [stage, wave, count]);
+  const dive = stage === "examples" ? DIVE_EXAMPLES : stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null;
 
   // What the Globe shows in each stage.
   const approved = (stage === "approve" && local >= 0.6) || stage === "close";
   const shown = approved ? afterApproval : answer;
   const withAnswer = stage === "engine" || stage === "why" || stage === "pitch" || stage === "approve" || stage === "close";
-  const detail = stage === "why";
+  const detail = stage === "why" || stage === "examples";
   const activeId = stage === "why" || stage === "pitch" ? focus.id : withAnswer ? shown.opportunities[0]?.id ?? null : null;
   const active = shown.opportunities.find((o) => o.id === activeId);
-  // While the model works, the camera is inside the Globe: no answer, the real links it reads light up.
-  const net = stage === "ask" || stage === "pitch";
+  // Inside the Globe, highlight the credits behind the example or the current question.
+  const net = dive !== null;
   // The question types itself, then the model reads it, then its filters land in the Composer.
   const typed = stage === "ask" ? span(local, 0.02, 0.32) : 1;
 
@@ -64,15 +71,14 @@ export default function LandingPage() {
                 style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
                 initial={false}
                 animate={{
-                  "--reach": net ? "52%" : "75%",
-                  "--solid": net ? "35%" : "100%",
+                  "--reach": stage === "examples" ? "55%" : net ? "52%" : "75%",
+                  "--solid": stage === "examples" ? "74%" : net ? "35%" : "100%",
                 }}
                 transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
               >
                 <LandingGlobe map={map}
                   answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
-                  turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null}
-                  glow={glow} />
+                  turning={stage === "hero"} dive={dive} glow={glow} />
               </motion.div>
               {stage === "hero" && <QuestionPreview key={lang} t={t} />}
               <AnimatePresence>

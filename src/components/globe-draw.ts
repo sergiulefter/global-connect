@@ -85,6 +85,15 @@ export function draw(
     if (m.kind === "talent" && named.has(m.id) && !hits.some((b) => b.marker?.id !== m.id && overlaps(b, m.box, 0))) hits.push(m.box);
   }
   for (const m of visible) if (named.has(m.id) && m !== hot && !pendingPortrait(m)) labels.place(m, true);
+  // In the landing credit preview, reserve the linked Project names
+  // before unrelated portraits fill the space around each diamond.
+  const credits = frame.landing && detail && !answer;
+  if (credits) {
+    for (const m of visible) {
+      if (m.kind !== "project" || !linked.has(m.id) || hits.some((b) => overlaps(b, m.box, 0))) continue;
+      labels.place(m);
+    }
+  }
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;
     const gap = kept || m.focus ? 0 : 3;
@@ -111,6 +120,7 @@ export function draw(
   for (const group of [portraits, primary, projects]) {
     if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
     for (const m of group) reserve(m);
+    if (credits) continue;
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
     for (const m of group) {
       if (m === hot || named.has(m.id) || pendingPortrait(m)) continue;
@@ -123,7 +133,7 @@ export function draw(
   // Paint exiting markers below the names and portraits taking their place.
   const paint = (m: Visible) => {
     const { x, y, r, color, kind, clarity } = m;
-    const base = hover || frame.glow?.length ? 0.48 : frame.named?.length ? mix(1, 0.48, emphasis) : 1;
+    const base = credits ? 0.25 : hover || frame.glow?.length ? 0.48 : frame.named?.length ? mix(1, 0.48, emphasis) : 1;
     const strength = list.length ? mix(base, detail ? 0.13 : 0.46, emphasis) : base;
     ctx.globalAlpha = m.alpha * (m.focus ? 1 : strength * clamp(clarity * 1.2, 0.14, 1));
     if (kind === "talent") drawTalent(ctx, m, x, y, r, map);

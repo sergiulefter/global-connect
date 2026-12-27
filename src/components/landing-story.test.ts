@@ -2,7 +2,7 @@ import { landingMeta } from "../server/db/landingMeta";
 import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
 import { pitchOutputSchema } from "../server/ai/pitch";
-import { answer, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
+import { answer, DIVE_EXAMPLES, EXAMPLE_CREDITS, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
 import { canScrollChapter, stageProgress } from "./useLandingStory";
 
 it("counts each internal pair once across Projects, regardless of billing order", () => {
@@ -16,6 +16,17 @@ it("counts each internal pair once across Projects, regardless of billing order"
   expect(percentWithoutSharedProject({ talents: [...talents, external], projects })).toBe(67);
   expect(percentWithoutSharedProject({ talents: [talents[0]], projects })).toBe(0);
   expect(unpairedPercent).toBe(83);
+});
+
+it("shows three real credits for the artist named on the Examples screen", () => {
+  const [id] = DIVE_EXAMPLES.towards;
+  const artist = meta.talents.find((t) => t.id === id)!;
+  for (const lang of LANGS) expect(MESSAGES[lang]["landing.examples.projects.question"]).toContain(artist.name);
+  expect(new Set(EXAMPLE_CREDITS.map(([project]) => project)).size).toBe(3);
+  for (const [project, talent] of EXAMPLE_CREDITS) {
+    expect(talent).toBe(id);
+    expect(meta.projects.find((p) => p.id === project && !p.brandId)?.talentIds).toContain(id);
+  }
 });
 
 it("connects the top result to NIBIRU through Andra and Smiley’s duet", () => {
