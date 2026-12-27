@@ -105,6 +105,9 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       `  platforms: ${platforms(data.projectPlatforms.filter((l) => l.projectId === id))}`,
     ].join("\n");
   };
+  const singleGuest = query.anchorType === "project" && opportunity.members.length === 1 &&
+    query.roles.length === 1 && query.roles[0] === "guest" &&
+    data.projects.some(project => project.id === query.anchorId && project.type === "video_series");
   const mayName = ideaPlatformNames(body, data);
   const roleWords = (roles: readonly string[]) => w.listed(roles.map((role) => w.word("role", role)));
   // A group for a Project Anchor has Fits Roles per member: one who cannot play an Open Role is said so.
@@ -201,6 +204,11 @@ export function pitchFacts(body: PitchBody, data: ActiveData, today: string, blo
       language === "ro"
         ? "Scrie natural, în trei propoziții scurte. Începe cu formatul și platforma permisă, dacă există. Alege un gest precis pentru fiecare participant. Arată ce se întâmplă la final. Evită jargonul și explicațiile despre calități sau public. Verifică acordurile."
         : "Use three short sentences. Open with the format and one allowed platform if available. Give each participant a concrete action. Show the ending. Skip jargon, skill lists and audience claims.",
+    ] : []),
+    ...(singleGuest ? [
+      language === "ro"
+        ? "O singură persoană vine în emisiune. Spune pe nume cine face fiecare gest. Când gazdele reacționează, folosește din nou numele de scenă dacă pronumele ar fi ambiguu."
+        : "Use the stage name or 'the guest' for the single guest. Avoid gendered pronouns and possessives. Show what the guest does and how the hosts react.",
     ] : []),
     ...(opportunity.ideaType && query.additionalTalentIds.length ? [
       "The team selected exactly these participants. In three short sentences, name each participant and give them a distinct action. Use stage names without parenthetical aliases. Let one person's action trigger the next. Describe only what happens. No extra cast. Omit commentary about audience, potential reach, style and skills. Introduce the platform with the format at the start.",
