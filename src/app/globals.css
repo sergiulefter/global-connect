@@ -122,15 +122,51 @@
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
 
-.landing-story > header, .landing-nav, .landing-stage {
+.landing-story > header, .landing-stage {
   width: min(100%, 100rem);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
 .landing-nav {
+  position: relative;
   flex: none;
   padding-block: 0.25rem;
+  & li button { width: clamp(1.5rem, 8vw, 2.25rem); height: 2.75rem; }
+  & [aria-current] .landing-marker { clip-path: inset(0 round 0.1875rem); }
+}
+
+.landing-marker {
+  width: 1.125rem;
+  height: 0.375rem;
+  clip-path: inset(0 0.375rem round 0.1875rem);
+  transition: clip-path 200ms ease, background-color 200ms ease;
+}
+
+.landing-label { bottom: 100%; }
+
+@media (hover: hover) {
+  .landing-nav button:hover .landing-label { opacity: 1; }
+}
+
+@media (width >= 1024px) and (height >= 520px) {
+  .landing-nav {
+    position: absolute;
+    top: 50%;
+    right: max((100% - 100rem) / 2, (var(--gutter) - 2.75rem) / 2);
+    translate: 0 -50%;
+    &, & ol { flex-direction: column; }
+    & svg { rotate: 90deg; }
+    & li button { width: 2.75rem; height: 2.25rem; }
+  }
+  .landing-marker { rotate: 90deg; }
+  .landing-label { bottom: auto; right: 100%; }
+  /* Balance the header and keep the Globe centred in the viewport. */
+  .landing-story > main { margin-bottom: 5rem; }
+}
+
+@media (width >= 1024px) and (520px <= height < 780px) {
+  .landing-story > main { margin-bottom: 3.5rem; }
 }
 
 /* Keep navigation reachable while a tall chapter scrolls. */
@@ -197,7 +233,6 @@
 }
 
 @media (width >= 1024px) {
-  .landing-nav { padding-block: 1rem 1.5rem; }
   .landing-stage {
     grid-template-columns: minmax(25rem, 45%) minmax(0, 1fr);
     grid-template-rows: minmax(100%, max-content);
@@ -215,14 +250,13 @@
   }
   .landing-stage[data-stage="hero"] .landing-canvas { scale: 1.08; }
   .landing-stage[data-stage="examples"] .landing-canvas { translate: 0 3rem; }
-  .landing-visual { position: sticky; top: 0; height: 100%; max-height: calc(100dvh - 10.25rem); }
+  .landing-visual { position: sticky; top: 0; height: 100%; max-height: calc(100dvh - 10rem); }
 }
 
 @media (width >= 1024px) and (height < 780px) {
   .landing-story > header > div { height: 3.5rem; }
-  .landing-nav { padding-block: 0.5rem; }
   .landing-copy { padding-block: 0.75rem; }
-  .landing-visual { max-height: calc(100dvh - 7.25rem); }
+  .landing-visual { max-height: calc(100dvh - 7rem); }
   .landing-examples dl { margin-top: 1rem; }
   .landing-examples dl > div { padding-block: 0.75rem; }
   .landing-panel > .landing-step h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }

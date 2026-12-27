@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { memo, useEffect, useMemo } from "react";
 import { useApp, type Translate } from "@/app/providers";
 import { makeNames } from "@/i18n/sentences";
@@ -120,23 +120,23 @@ export default function LandingPage() {
 const SectionRail = memo(function SectionRail({ t, index, goTo }: {
   t: Translate; index: number; goTo: (index: number) => void;
 }) {
-  const button = "focus-ring grid size-11 shrink-0 place-items-center rounded-full border border-line-strong hover:bg-mark disabled:cursor-default disabled:opacity-30";
+  const button = "focus-ring grid size-11 shrink-0 place-items-center rounded-full text-text-subtle transition-colors enabled:hover:bg-mark enabled:hover:text-text disabled:cursor-default disabled:opacity-30";
   return (
-    <nav aria-label={t("landing.sections")} className="landing-nav relative flex items-center justify-between gap-2 xl:gap-6">
+    <nav aria-label={t("landing.sections")} className="landing-nav flex items-center justify-center">
       <button type="button" className={button} disabled={index === 0} onClick={() => goTo(index - 1)}
         aria-label={t("landing.previous")}>
-        <ArrowLeft aria-hidden className="size-5" />
+        <ChevronLeft aria-hidden className="size-5" />
       </button>
-      <ol className="grid flex-1 grid-cols-8">
+      <ol className="flex">
         {STAGES.map((s, i) => (
           <li key={s}>
             <button type="button" onClick={() => goTo(i)} aria-current={i === index ? "step" : undefined}
               aria-label={t(`landing.section.${s}`)}
-              className="focus-ring group flex h-11 w-full flex-col justify-center gap-2 px-0.5 text-xs lg:px-1">
-              <span className={`h-0.5 w-full rounded-full transition-colors group-hover:bg-text ${
-                i === index ? "bg-text" : i < index ? "bg-text-subtle" : "bg-line-strong"
+              className="focus-ring group relative grid place-items-center rounded-control">
+              <span aria-hidden className={`landing-marker group-hover:bg-text ${
+                i === index ? "bg-text" : i < index ? "bg-text-subtle" : "bg-text-subtle/50"
               }`} />
-              <span className={`hidden self-start whitespace-nowrap group-hover:text-text lg:block ${i === index ? "font-medium text-text" : "text-text-subtle"}`}>
+              <span aria-hidden className="landing-label pointer-events-none absolute whitespace-nowrap rounded-control bg-panel px-3 py-1 text-xs text-text opacity-0 transition-opacity group-focus-visible:opacity-100">
                 {t(`landing.section.${s}`)}
               </span>
             </button>
@@ -145,7 +145,7 @@ const SectionRail = memo(function SectionRail({ t, index, goTo }: {
       </ol>
       <button type="button" className={button} disabled={index === STAGES.length - 1} onClick={() => goTo(index + 1)}
         aria-label={t("landing.next")}>
-        <ArrowRight aria-hidden className="size-5" />
+        <ChevronRight aria-hidden className="size-5" />
       </button>
       <span className="sr-only" aria-live="polite">{t(`landing.section.${STAGES[index]}`)}</span>
     </nav>
