@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
 import { pitchOutputSchema } from "../server/ai/pitch";
 import { answer, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
-import { stageProgress } from "./useLandingStory";
+import { canScrollChapter, stageProgress } from "./useLandingStory";
 
 it("counts each internal pair once across Projects, regardless of billing order", () => {
   const talents = meta.talents.filter((t) => !t.isExternal).slice(0, 3);
@@ -120,4 +120,27 @@ it.each(LANGS)("keeps %s landing data note free of fictional brands, budgets, de
   const note = MESSAGES[lang]["landing.close.data"];
   expect(note).not.toMatch(/fictiv|fictional|buget|budget|demonstrat|scor|score/i);
   expect(note).toMatch(/public/i);
+});
+
+it("keeps the dates in the presentation aligned with the example Query", () => {
+  const year = answer.query.periodStart!.slice(0, 4);
+  expect(answer.query.periodEnd?.startsWith(year)).toBe(true);
+  for (const lang of LANGS) {
+    for (const key of ["landing.ask.question", "landing.approve.typed", "landing.approve.unavailable"] as const) {
+      expect(MESSAGES[lang][key]).toContain(year);
+    }
+  }
+});
+
+it("allows a chapter to scroll before switching sections at either edge", () => {
+  const box = { clientHeight: 420, scrollHeight: 620, scrollTop: 0 };
+  expect(canScrollChapter(box, 1)).toBe(true);
+  expect(canScrollChapter(box, -1)).toBe(false);
+  box.scrollTop = 90;
+  expect(canScrollChapter(box, 1)).toBe(true);
+  expect(canScrollChapter(box, -1)).toBe(true);
+  box.scrollTop = 199.75;
+  expect(canScrollChapter(box, 1)).toBe(false);
+  expect(canScrollChapter(box, -1)).toBe(true);
+  expect(canScrollChapter({ ...box, scrollTop: 0, scrollHeight: 420 }, 1)).toBe(false);
 });

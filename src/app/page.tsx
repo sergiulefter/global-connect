@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { memo, useEffect, useMemo } from "react";
 import { useApp, type Translate } from "@/app/providers";
 import { makeNames } from "@/i18n/sentences";
@@ -17,7 +18,7 @@ export default function LandingPage() {
   const { t, lang, setLang } = useApp();
   const reduce = useReducedMotion() ?? false;
   const names = useMemo(() => makeNames(meta, lang), [lang]);
-  const { index, stage, sections, local, goTo } = useStory();
+  const { index, stage, sections, local, goTo, viewport } = useStory();
 
   useEffect(() => { document.title = t("landing.pageTitle"); }, [t]);
   const map = useMemo(() => catalogue({
@@ -42,100 +43,100 @@ export default function LandingPage() {
   const typed = stage === "ask" ? span(local, 0.02, 0.32) : 1;
 
   return (
-    <div className="landing-story contents text-base">
-      <Backdrop divisionIndex={withAnswer && active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
-      <TopBar t={t} lang={lang} setLang={setLang} />
-      <SectionRail t={t} index={index} goTo={goTo} quiet={net} />
-      <main className="fixed inset-0 h-svh overflow-hidden">
-        <div className={`grid h-full pt-14 lg:grid-cols-[minmax(460px,44%)_1fr] lg:grid-rows-1 ${
-          stage === "pitch" ? "max-lg:landing-pitch"
-            : stage === "hero" || stage === "ask" ? "grid-rows-[44%_1fr]" : "grid-rows-[clamp(120px,calc(100%_-_416px),44%)_1fr]"
-        }`}>
-          {/* The stage: the Globe of the app, the Composer and the model. */}
-          <div className="landing-visual relative min-h-0 lg:order-2">
-            {withAnswer && !net && (
-              <div className="absolute inset-x-6 top-4 z-10 flex flex-col items-center text-center lg:top-8">
-                <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", answer.anchor!.type)}</div>
-                <h2 className="mt-2 max-w-full truncate text-lg font-semibold lg:text-xl">{answer.anchor!.name}</h2>
-                <span className="mt-3 size-3 rounded-full border border-text bg-stage ring-4 ring-mark" />
-              </div>
-            )}
-            {/* Inside the Globe, a round vignette replaces the square edges of the canvas. */}
-            <motion.div
-              className={`absolute inset-x-0 bottom-4 lg:top-28 lg:bottom-28 ${withAnswer && !net ? "top-20" : "top-0"}`}
-              style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
-              initial={false}
-              animate={{
-                scale: stage === "hero" || stage === "close" ? 1.06 : 1,
-                "--reach": net ? "52%" : "75%",
-                "--solid": net ? "35%" : "100%",
-              }}
-              transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
-            >
-              <LandingGlobe map={map}
-                answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
-                turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null}
-                glow={glow} />
-            </motion.div>
-            {stage === "hero" && <QuestionPreview key={lang} t={t} />}
-            <AnimatePresence>
-              {sections && stage === "ask" && (
-                <motion.div className="absolute inset-x-4 bottom-3 z-20 flex justify-center lg:bottom-10"
-                  initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
-                  transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}>
-                  <sections.ComposerReplay t={t} names={names} typed={typed} chips={span(local, 0.84, 0.97)} />
-                </motion.div>
+    <MotionConfig reducedMotion="user" transition={reduce ? { duration: 0 } : undefined}>
+      <div className="landing-story fixed inset-x-0 top-0 flex h-dvh flex-col text-base">
+        <Backdrop divisionIndex={withAnswer && active ? meta.divisions.findIndex((d) => d.id === active.members[0].divisionId) : null} globe />
+        <TopBar t={t} lang={lang} setLang={setLang} />
+        <main ref={viewport} className="scrollbar-quiet relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="landing-stage" data-stage={stage}>
+            {/* The stage: the Globe of the app, the Composer and the model. */}
+            <div className="landing-visual relative min-h-0 overflow-clip lg:order-2">
+              {withAnswer && !net && (
+                <div className="absolute inset-x-4 top-0 z-10 flex items-center justify-center gap-2 text-center lg:top-4 lg:flex-col">
+                  <div className="globe-caption text-text-muted">{names.enumLabel("anchorType", answer.anchor!.type)}</div>
+                  <p className="max-w-full truncate text-lg font-semibold lg:text-xl">{answer.anchor!.name}</p>
+                  <span className="mt-1 hidden size-3 rounded-full border border-text bg-stage ring-4 ring-mark lg:block" />
+                </div>
               )}
-            </AnimatePresence>
-          </div>
-
-          {/* The story: what happens, in words, with the piece of the app that shows it. */}
-          <div className={`relative min-h-0 px-4 pt-4 lg:order-1 lg:px-10 lg:pt-12 lg:[@media(max-height:800px)]:pt-4 ${stage === "pitch" ? "max-lg:pb-4" : ""}`}>
-            <AnimatePresence initial={false} mode="wait">
-              <motion.div key={stage} className="landing-panel flex h-full flex-col"
-                initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }}
-                transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
-                {stage === "hero" || !sections ? <Hero t={t} /> : (
-                  <sections.StoryPanel stage={stage} local={stage === "ask" ? 1 : local} t={t} names={names} approved={approved} />
-                )}
+              {/* Inside the Globe, a round vignette replaces the square edges of the canvas. */}
+              <motion.div
+                className={`landing-canvas absolute inset-x-0 bottom-0 ${withAnswer && !net ? "top-8 lg:top-28" : "top-0"}`}
+                style={{ maskImage: "radial-gradient(ellipse var(--reach) var(--reach) at 50% 51%, #000 var(--solid), transparent 100%)" }}
+                initial={false}
+                animate={{
+                  "--reach": net ? "52%" : "75%",
+                  "--solid": net ? "35%" : "100%",
+                }}
+                transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
+              >
+                <LandingGlobe map={map}
+                  answer={withAnswer && !net ? shown : null} activeId={activeId} detail={detail}
+                  turning={!withAnswer} dive={stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null}
+                  glow={glow} />
               </motion.div>
-            </AnimatePresence>
+              {stage === "hero" && <QuestionPreview key={lang} t={t} />}
+              <AnimatePresence>
+                {sections && stage === "ask" && (
+                  <motion.div className="absolute inset-x-0 bottom-1 z-20 flex justify-center lg:bottom-8"
+                    initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
+                    transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}>
+                    <sections.ComposerReplay t={t} names={names} typed={typed} chips={span(local, 0.84, 0.97)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* The story: what happens, in words, with the piece of the app that shows it. */}
+            <div className="landing-copy relative min-w-0 lg:order-1">
+              <AnimatePresence initial={false} mode="wait">
+                <motion.div key={stage} className="landing-panel flex flex-col"
+                  initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -12 }}
+                  transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}>
+                  {stage === "hero" || !sections ? <Hero t={t} onExplore={() => goTo(1)} /> : (
+                    <sections.StoryPanel stage={stage} local={stage === "ask" ? 1 : local} t={t} names={names} approved={approved} onExample={() => goTo(2)} />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
-      </main>
-    </div>
+        </main>
+        <SectionRail t={t} index={index} goTo={goTo} />
+      </div>
+    </MotionConfig>
   );
 }
 
-/** Where the story is: one tick per section, the current one longer and named. Quiet: the name only on hover, so it never covers the model's network. */
-const SectionRail = memo(function SectionRail({ t, index, goTo, quiet }: { t: Translate; index: number; goTo: (index: number) => void; quiet: boolean }) {
-  const reduce = useReducedMotion() ?? false;
+const SectionRail = memo(function SectionRail({ t, index, goTo }: {
+  t: Translate; index: number; goTo: (index: number) => void;
+}) {
+  const button = "focus-ring grid size-11 shrink-0 place-items-center rounded-full border border-line-strong hover:bg-mark disabled:cursor-default disabled:opacity-30";
   return (
-    <nav aria-label={t("landing.sections")} className="fixed top-1/2 right-1 z-40 -translate-y-1/2 lg:right-6">
-      <ol className="flex flex-col items-end">
-        {STAGES.map((s, i) => {
-          const on = i === index;
-          return (
-            <li key={s}>
-              <button type="button" onClick={() => goTo(i)} aria-current={on ? "step" : undefined} aria-label={t(`landing.section.${s}`)}
-                className="focus-ring group flex h-7 items-center justify-end gap-3 rounded-control pl-2">
-                <span className={`hidden text-xs whitespace-nowrap transition-[opacity,transform] duration-200 ease-out lg:inline ${
-                  on && !quiet ? "translate-x-0 text-text opacity-100" : on ? "translate-x-0 text-text opacity-0 group-hover:opacity-100" : "translate-x-1 text-text-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
-                }`}>
-                  <span className="tabular mr-2 text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
-                  {t(`landing.section.${s}`)}
-                </span>
-                <motion.span
-                  className="block h-0.5 origin-right rounded-full max-lg:scale-x-30"
-                  initial={false}
-                  animate={{ width: on ? 28 : 12, backgroundColor: on ? "var(--color-text)" : i < index ? "var(--color-text-muted)" : "var(--color-line-strong)" }}
-                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 32, mass: 0.9 }}
-                />
-              </button>
-            </li>
-          );
-        })}
+    <nav aria-label={t("landing.sections")} className="landing-nav relative flex items-center justify-between gap-2 xl:gap-6">
+      <button type="button" className={button} disabled={index === 0} onClick={() => goTo(index - 1)}
+        aria-label={t("landing.previous")}>
+        <ArrowLeft aria-hidden className="size-5" />
+      </button>
+      <ol className="grid flex-1 grid-cols-8">
+        {STAGES.map((s, i) => (
+          <li key={s}>
+            <button type="button" onClick={() => goTo(i)} aria-current={i === index ? "step" : undefined}
+              aria-label={t(`landing.section.${s}`)}
+              className="focus-ring group flex h-11 w-full flex-col justify-center gap-2 px-0.5 text-xs lg:px-1">
+              <span className={`h-0.5 w-full rounded-full transition-colors group-hover:bg-text ${
+                i === index ? "bg-text" : i < index ? "bg-text-subtle" : "bg-line-strong"
+              }`} />
+              <span className={`hidden self-start whitespace-nowrap group-hover:text-text lg:block ${i === index ? "font-medium text-text" : "text-text-subtle"}`}>
+                {t(`landing.section.${s}`)}
+              </span>
+            </button>
+          </li>
+        ))}
       </ol>
+      <button type="button" className={button} disabled={index === STAGES.length - 1} onClick={() => goTo(index + 1)}
+        aria-label={t("landing.next")}>
+        <ArrowRight aria-hidden className="size-5" />
+      </button>
+      <span className="sr-only" aria-live="polite">{t(`landing.section.${STAGES[index]}`)}</span>
     </nav>
   );
 });
