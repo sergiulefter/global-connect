@@ -85,7 +85,13 @@ export function attachCamera(
       pendingDive = null;
       diveTo(next.depth, next.ids, { force: next.force });
     }
+    const previousZoom = camera.zoom;
     animating = zooming.advance(animating ? Math.min(0.1, elapsed / 1000) : 1 / 60, state.reduced);
+    if (state.landing && previousZoom !== camera.zoom) {
+      // Follow the actual lens, even on a mid-turn reversal or a slow frame.
+      if (camera.zoom === 1) canvas.style.removeProperty("--landing-edge");
+      else canvas.style.setProperty("--landing-edge", Math.min(1, (camera.zoom - 1) / 0.18).toString());
+    }
     if (animating) update();
     if (!animating && !state.reduced && !pointers.size && Math.abs(vx) + Math.abs(vy) > 0.01) {
       turn(vx * dt, vy * dt);

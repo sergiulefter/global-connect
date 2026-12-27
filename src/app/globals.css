@@ -248,6 +248,17 @@
   .landing-stage:is([data-stage="hero"], [data-stage="examples"], [data-stage="ask"]) .landing-canvas {
     bottom: 6rem;
   }
+  /* The vignette can open before the camera has pulled back. Fade the
+     bitmap inside the clip, including the 4% overhang of the scaled hero.
+     With no zoom variable the mask resolves to none. */
+  .landing-canvas canvas {
+    --edge: calc(13% * var(--landing-edge));
+    --fade: transparent calc(var(--edge) - 9%), black var(--edge),
+      black calc(100% - var(--edge)), transparent calc(109% - var(--edge));
+    mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+  }
   .landing-stage[data-stage="hero"] .landing-canvas { scale: 1.08; }
   .landing-stage[data-stage="examples"] .landing-canvas { translate: 0 3rem; }
   .landing-visual { position: sticky; top: 0; height: 100%; max-height: calc(100dvh - 10rem); }
