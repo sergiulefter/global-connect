@@ -21,25 +21,31 @@ export function RankedCards({ data, labels, display, open, current }: {
   const text = answerText(list, data.query, labels);
   return <>
     {text.shared.map((line) => <p key={line} className="answer-text mt-1 text-xs text-text-muted">{line}</p>)}
-    <motion.ol className="answer-grid mt-4" initial={reduce ? false : "hidden"} animate="shown"
+    {/* Keep the last Opportunity active across the gaps between grid cells. */}
+    <motion.ol onPointerLeave={() => current?.hover(null)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) current?.hover(null);
+      }}
+      className="answer-grid mt-4" initial={reduce ? false : "hidden"} animate="shown"
       variants={{ shown: { transition: { staggerChildren: reduce ? 0 : 0.04, delayChildren: reduce ? 0 : 0.12 } } }}>
       {visible.map((o, i) => (
         <motion.li key={o.id} id={current ? "result-" + i : undefined}
+          onPointerEnter={() => current?.hover(o.id)}
+          onFocus={() => current?.hover(o.id)}
           variants={{
             hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 8 },
             shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
           }}>
-          <div data-flow={o.id}>
-          <OpportunityRow
-            {...labels}
-            o={o}
-            {...text.cards[i]}
-            active={current?.active === o.id}
-            pinned={current?.pinned === o.id}
-            onHover={current?.hover ?? (() => {})}
-            onOpen={open}
-          />
-          {current?.actions(o)}
+          <div data-flow={o.id} className="h-full">
+            <OpportunityRow
+              {...labels}
+              o={o}
+              {...text.cards[i]}
+              active={current?.active === o.id}
+              pinned={current?.pinned === o.id}
+              actions={current?.actions(o)}
+              onOpen={open}
+            />
           </div>
         </motion.li>
       ))}

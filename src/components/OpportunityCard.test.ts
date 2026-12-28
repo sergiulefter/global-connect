@@ -43,7 +43,6 @@ describe("OpportunityCard (Point 3)", () => {
           names,
           active: false,
           pinned: false,
-          onHover: () => {},
           onOpen: () => {},
         }),
       );
@@ -82,7 +81,6 @@ describe("OpportunityCard (Point 3)", () => {
         names,
         active: false,
         pinned: false,
-        onHover: () => {},
         onOpen: () => {},
       }),
     );
