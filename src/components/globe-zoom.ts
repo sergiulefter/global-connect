@@ -1,3 +1,4 @@
+import { returnGlobeHome } from "./globe-rotation";
 import { clamp, initialCamera, mix, projection, type Camera, type Point } from "./globe-map";
 
 // Input is logarithmic so reversing a gesture undoes its change at any depth.
@@ -13,6 +14,24 @@ export function wheelDistance(delta: number, mode: number, pinch: boolean) {
 
 export function createZoom(camera: Camera) {
   const target = { x: 0, y: 0, zoom: 1 };
+
+  type ReturnMode = "idle" | "manual";
+  let returning: { mode: ReturnMode; step: ReturnType<typeof returnGlobeHome> } | null = null;
+
+  function returnHome(mode: ReturnMode) {
+    // Pressing Reset during an idle return keeps the current easing curve.
+    returning ??= { mode, step: returnGlobeHome(camera, initialCamera()) };
+    if (mode === "manual") returning.mode = mode;
+  }
+
+  function interrupt() {
+    if (!returning) return;
+    returning = null;
+    // A new gesture starts at the displayed depth, even halfway through Reset.
+    target.x = camera.x;
+    target.y = camera.y;
+    target.zoom = camera.zoom;
+  }
 
   // The landing story turns to face a marker as it moves closer. Capture
   // the current pose so reversing a step mid-transition never jumps.
@@ -31,6 +50,7 @@ export function createZoom(camera: Camera) {
   }
 
   function reset(scope: "all" | "zoom") {
+    returning = null;
     const start = initialCamera();
     // On entry to search, ease back from the current depth without turning.
     if (scope === "all") {
@@ -51,6 +71,7 @@ export function createZoom(camera: Camera) {
   }
 
   function travel(distance: number, x: number, y: number, width: number, height: number, hero: boolean, centerX = 0.5) {
+    interrupt();
     const depth = Math.max(0, Math.log(target.zoom) + distance);
     const view = projection(width, height, { ...camera, ...target }, hero, centerX);
     const next = depth < 1e-8 ? 1 : Math.exp(depth);
@@ -59,6 +80,11 @@ export function createZoom(camera: Camera) {
   }
 
   function advance(dt: number, reduced: boolean) {
+    if (returning) {
+      if (!reduced && returning.step(Math.min(dt, 0.05))) return true;
+      reset("all");
+      return false;
+    }
     if (shot) {
       shot.elapsed += dt;
       const t = reduced ? 1 : Math.min(1, shot.elapsed / 0.78);
@@ -91,7 +117,8 @@ export function createZoom(camera: Camera) {
   }
 
   return {
-    travel, pan, advance, reset, target, face,
+    travel, pan, advance, reset, target, face, returnHome, interrupt,
+    get returning() { return returning?.mode; },
     get direction() { return shot ? { yaw: shot.yaw, pitch: shot.pitch } : undefined; },
   };
 }

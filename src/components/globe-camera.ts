@@ -1,3 +1,4 @@
+import { createRotationPause, rotateGlobe } from "./globe-rotation";
 import { clamp, initialCamera, mix, projection, type Marker } from "./globe-map";
 import type { loadPortraits } from "./globe-portraits";
 import { createShell } from "./globe-surface";
@@ -32,6 +33,7 @@ export function attachCamera(
   const font = `500 ${style.fontSize} ${style.fontFamily}`;
   const camera = initialCamera();
   const zooming = createZoom(camera);
+  const rotationPause = createRotationPause(update);
   let answer = read().answer, start = 0;
   let activeId = read().activeId, fadeStart = 0;
   let width = 0, height = 0, left = 0, top = 0, raf = 0, last = 0, vx = 0, vy = 0, spin = 0;
@@ -39,7 +41,7 @@ export function attachCamera(
   let hits: Hit[] = [];
   let hover: Hit | undefined;
   let pressed: Hit | undefined;
-  let animating = false, dragged = false, touched = false, downX = 0, downY = 0;
+  let animating = false, dragged = false, downX = 0, downY = 0;
   let pendingDive: { depth: number; ids: string[]; force: boolean } | null = null;
   const pointers = new Map<number, PointerEvent>();
   const controller = new AbortController();
@@ -52,8 +54,7 @@ export function attachCamera(
     if (!raf) raf = requestAnimationFrame(paint);
   }
   function turn(dx: number, dy: number) {
-    camera.yaw += dx;
-    camera.pitch = clamp(camera.pitch - dy, -Math.PI / 2, Math.PI / 2);
+    rotateGlobe(camera, dx, dy);
     update();
   }
   function paint(now: number) {
@@ -65,8 +66,9 @@ export function attachCamera(
     // Carry fractional frames forward without catching up after a pause.
     const recede = receded();
     const switching = recede > 0 && recede < 1;
+    const atRest = camera.zoom === 1 && (!animating || zooming.returning === "idle");
     const turning = !state.reduced && !state.paused && !pointers.size && Math.abs(vx) + Math.abs(vy) <= 0.01 &&
-      ((camera.zoom === 1 && !animating) || recede > 0) && (state.decorative || (!!state.turning && !touched));
+      (atRest || recede > 0) && (state.decorative || (state.turning && !rotationPause.pending));
     const autoRotate = turning && !animating && !switching && spin === TURN_SPEED;
     if ((state.landing && !state.paused && !state.reduced) || autoRotate) {
       if (now + 0.5 < nextRotation) return update();
@@ -86,6 +88,11 @@ export function attachCamera(
       pendingDive = null;
       diveTo(next.depth, next.ids, { force: next.force });
     }
+    // A requested Reset also works on a still result or while zoomed in.
+    // The automatic return only runs while the idle orbit is allowed.
+    if (zooming.returning === "idle" && (!turning || state.decorative)) zooming.interrupt();
+    if (turning && camera.rotation && !state.decorative && !animating) zooming.returnHome("idle");
+    const restoring = !!zooming.returning;
     const previousZoom = camera.zoom;
     animating = zooming.advance(animating ? Math.min(0.1, elapsed / 1000) : 1 / 60, state.reduced);
     if (state.landing && previousZoom !== camera.zoom) {
@@ -99,14 +106,20 @@ export function attachCamera(
       vx *= Math.exp(-7 * dt);
       vy *= Math.exp(-7 * dt);
     }
+    if (restoring && !animating) update();
     // Ease the rotation in and to rest. A press, pause or reduced motion stops it at once.
-    if (state.reduced || state.paused || pointers.size) spin = 0;
+    if (restoring || state.reduced || state.paused || pointers.size) spin = 0;
     else {
       const speed = turning ? TURN_SPEED : 0;
       spin += (speed - spin) * (1 - Math.exp(-6 * dt));
       if (Math.abs(spin - speed) < TURN_SPEED / 50) spin = speed;
     }
-    if (spin) turn(dt * spin, 0);
+    if (spin) {
+      // The decorative background can turn while preserving a manual tilt.
+      if (camera.rotation) rotateGlobe(camera, dt * spin, 0);
+      else camera.yaw += dt * spin;
+      update();
+    }
     const view = projection(width, height, camera, state.hero, centre());
     // Behind the conversation the Globe shows the catalogue, or the open detail.
     let emphasis = state.detail ? 1 : clamp(1 - recede, 0, 1);
@@ -168,7 +181,7 @@ export function attachCamera(
   function reset(scope: "all" | "zoom" = "all") {
     zooming.reset(scope);
     if (scope === "all") {
-      touched = false;
+      rotationPause.clear();
       pendingDive = null;
     }
     vx = vy = 0;
@@ -176,7 +189,12 @@ export function attachCamera(
     update();
   }
   function resetView() {
-    reset();
+    rotationPause.clear();
+    pendingDive = null;
+    vx = vy = spin = 0;
+    zooming.returnHome("manual");
+    preview();
+    update();
     read().onResetView?.();
   }
   function pan(dx: number, dy: number) {
@@ -188,7 +206,7 @@ export function attachCamera(
   }
   function zoom(distance: number, x = width * centre(), y = height / 2, fromUser = true) {
     if (fromUser) {
-      touched = true;
+      if (!pointers.size) rotationPause.restart();
       pendingDive = null;
     }
     preview();
@@ -231,7 +249,9 @@ export function attachCamera(
   canvas.addEventListener("pointerleave", () => preview(), options);
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
-    touched = true;
+    rotationPause.clear();
+    zooming.interrupt();
+    spin = 0;
     pendingDive = null;
     // Blurring the Composer resizes the Globe before the pointer comes up.
     if (read().hero) pressed = pick(e);
@@ -263,10 +283,14 @@ export function attachCamera(
     vy = clamp(dy / dt, -4, 4);
     turn(dx, dy);
   }, options);
-  canvas.addEventListener("pointercancel", (e) => { pointers.delete(e.pointerId); vx = vy = 0; }, options);
+  function releasePointer(id: number) {
+    const old = pointers.get(id);
+    if (pointers.delete(id) && !pointers.size) rotationPause.restart();
+    return old;
+  }
+  canvas.addEventListener("pointercancel", (e) => { releasePointer(e.pointerId); vx = vy = 0; }, options);
   canvas.addEventListener("pointerup", (e) => {
-    const old = pointers.get(e.pointerId);
-    pointers.delete(e.pointerId);
+    const old = releasePointer(e.pointerId);
     if (!old) return;
     if (e.timeStamp - old.timeStamp > 80) vx = vy = 0;
     canvas.style.cursor = "grab";
@@ -289,7 +313,9 @@ export function attachCamera(
   }, options);
   canvas.addEventListener("keydown", (e) => {
     if (!e.key.startsWith("Arrow")) return;
-    touched = true;
+    rotationPause.restart();
+    zooming.interrupt();
+    vx = vy = spin = 0;
     pendingDive = null;
     e.preventDefault();
     e.stopPropagation();
@@ -306,6 +332,7 @@ export function attachCamera(
   });
   return { zoom, diveTo, face: zooming.face, reset, resetView, update, destroy() {
     controller.abort();
+    rotationPause.clear();
     viewport.destroy();
     cancelAnimationFrame(raf);
   } };
