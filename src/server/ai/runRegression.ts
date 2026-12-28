@@ -8,7 +8,7 @@ import { openDb } from "../db/client";
 import { readStore, type StoreContent } from "../db/readStore";
 import { seedDifferences } from "../db/seedParity";
 import { today } from "../today";
-import { measure, responseError, summarize, type Measurement, type RequestApp } from "./evaluation";
+import { measure, summarize, type Measurement } from "./evaluation";
 import { evaluationCases } from "./evaluationCases";
 import { briefs } from "./evaluationBriefs";
 import { measureBrief, selectBriefs } from "./measureBrief";
@@ -19,6 +19,7 @@ import { claimChecks, scoreClaim } from "./regressionClaims";
 import { episodeChecks, scoreEpisode } from "./regressionEpisodes";
 import { archive, inspectQuestion } from "./regressionArchive";
 import { checkProbe, conversation, probes, revisionChain } from "./regressionFlows";
+import { regressionQueue } from "./regressionQueue";
 import { localRegression } from "./regressionLocal";
 
 const { values } = parseArgs({ options: { live: { type: "boolean" }, report: { type: "string" } } });
@@ -44,31 +45,25 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
   console.log(start);
   let rows: Measurement[] = [];
   let failed = 0, review = 0, count = 0;
-  let trace: unknown[] = [];
-  const request: RequestApp = async (path, body) => {
+  const { check, inspect, flush } = regressionQueue(live, (path, body) => {
     if (today() !== date) throw Error("Date changed");
-    const result = await local(path, body);
-    if (live) trace.push({ path, body, result });
-    return result;
-  };
-  async function check(id: string, job: () => Promise<Measurement>) {
-    trace = [];
-    const begin = performance.now();
-    let row: Measurement;
-    try {
-      row = await job();
-    } catch (error) {
-      row = { id, kind: "probe", ms: Math.round(performance.now() - begin), pass: false, error: responseError(error) };
+    return local(path, body);
+  }, entry => {
+    write(entry);
+    count++;
+    if ("row" in entry) {
+      rows.push(entry.row);
+      if (!entry.row.pass) failed++;
+    } else {
+      if (live) review++;
+      if ("error" in entry) failed++;
     }
-    write({ row, ...(live && { trace }) });
-    rows.push(row);
-    if (!row.pass) failed++;
-    if (++count % 25 === 0) {
-      await verify();
-      console.log({ count, failed, review });
-    }
-  }
+  }, async () => {
+    await verify();
+    console.log({ count, failed, review });
+  });
   async function section(name: string) {
+    await flush();
     await verify();
     if (start.revision !== revision() || today() !== date) throw Error("Revision or date changed");
     const report = { name, ...summarize(rows) };
@@ -80,24 +75,24 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
     for (const variant of ["ro", "plain", "en"] as const) {
       for (const item of evaluationCases(meta, variant, suite)) {
         if (!live && ["pause", "revision"].includes(item.kind)) continue;
-        await check(item.id, () => measure(item, request, version, live, { data, date }));
+        check(item.id, request => measure(item, request, version, live, { data, date }), item.kind === "revision");
       }
       await section(suite + "-" + variant);
     }
   }
   for (const item of l6Cases) {
-    if (live || item.kind !== "pause") await check(item.id, () => measureL6(item, request, context));
+    if (live || item.kind !== "pause") check(item.id, request => measureL6(item, request, context), true);
   }
   await section("l6");
   // Keep the new control families out of the tuning run.
   for (const b of briefs.filter(selectBriefs("diagnostic", undefined, live))) {
-    await check(b.id, () => measureBrief(b, request, context));
+    check(b.id, request => measureBrief(b, request, context), b.topic === "creative");
   }
   await section("diagnostic-briefs");
   if (live) {
     for (const [i, texts] of probes.entries()) {
       const id = "probe-" + (i + 1);
-      await check(id, async () => {
+      check(id, async (request, trace) => {
         const begin = performance.now();
         const flow = await conversation(texts, meta, request);
         trace.push(flow.transcript);
@@ -106,39 +101,25 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
     }
     for (const lang of ["ro", "en"] as const) {
       const id = "chain-" + lang;
-      await check(id, async () => {
+      check(id, async (request, trace) => {
         const begin = performance.now();
         const result = await revisionChain(lang, request, version);
         trace.push(result);
         return { id, kind: "revision", pass: result.pass, revisionCheck: result.pass, ms: Math.round(performance.now() - begin) };
-      });
+      }, true);
     }
     await section("probes-and-revisions");
   }
 
   // Historical predictions can be wrong. Keep them out of the pass rate.
-  async function inspect(id: string, job: () => Promise<unknown>) {
-    trace = [];
-    try {
-      write({ id, review: live, comparison: await job() });
-    } catch (error) {
-      write({ id, error: responseError(error) });
-      failed++;
-    }
-    if (live) review++;
-    if (++count % 25 === 0) {
-      await verify();
-      console.log({ count, failed, review });
-    }
-  }
   if (live) for (const [i, texts] of handoff.demos.entries()) {
-    await inspect("demo-" + (i + 1), async () => (await conversation(texts, meta, request)).transcript);
+    inspect("demo-" + (i + 1), async request => (await conversation(texts, meta, request)).transcript);
   }
   for (const item of handoff.items) {
     const score = episodeChecks.has(item.id) ? scoreEpisode : claimChecks.has(item.id) ? scoreClaim
       : filterChecks.has(item.id) ? scoreFilter : undefined;
     if (live && score) {
-      await check(item.id, async () => {
+      check(item.id, async (request, trace) => {
         const begin = performance.now();
         const comparison = await inspectQuestion(item, request, version);
         trace.push({ comparison });
@@ -147,7 +128,7 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
       });
       continue;
     }
-    await inspect(item.id, async () => {
+    inspect(item.id, async request => {
       if (live) return inspectQuestion(item, request, version);
       if (item.reference.unverified.length) return { historicalPause: true };
       const answer = answerSchema.parse(await request("/api/opportunities", { query: item.reference }));
@@ -156,6 +137,7 @@ async function run(store: StoreContent, write: (row: unknown) => void, verify: (
     });
   }
   if (live) await section("reviewed-archive");
+  else await flush();
   await verify();
   if (start.revision !== revision() || today() !== date) throw Error("Revision or date changed");
   const end = { complete: true, count, failed, review, archive: handoff.items.length };
