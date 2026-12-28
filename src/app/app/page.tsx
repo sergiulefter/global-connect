@@ -846,7 +846,8 @@ export default function AskPage() {
   const detailTitle = opened && data && meta && names &&
     <CardDetailTitle o={opened} text={answerText(list, data.query, { meta, names, t }).cards[openedIndex]} answer={data} meta={meta} t={t} names={names} />;
   const detail = opened && data && meta && names &&
-    <CardDetail fixedConcept={fixedConcept} key={pitches.key} o={opened} positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} providerConfirmed={!!provider} pitch={pitches.pitch}
+    <CardDetail fixedConcept={fixedConcept} key={pitches.key} o={opened} neighbour={prevOpp ?? nextOpp}
+      positions={data.query.positions} rules={data.query.groupConditions} showScore={view !== "filtered"} meta={meta} aiOn={aiOn} providerConfirmed={!!provider} pitch={pitches.pitch}
       t={t} names={names} onRevise={pitches.revise} onShowVersion={pitches.show} stop={pitches.stop} retry={pitches.retry} />;
   // From 1024 px: over the list beside the Globe, beside the list full screen.
   const paneOpen = isLg && (!!detail || !!openedFact);

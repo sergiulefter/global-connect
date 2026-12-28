@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { opportunityName } from "@/i18n/cardText";
+import { projectAudienceNote, rankingSummary } from "@/i18n/ranking";
 import { reasonSentence, riskSentence } from "@/i18n/sentences";
 import type { Opportunity } from "@/shared/opportunity";
 import { Badge } from "./Badge";
@@ -45,6 +46,8 @@ export function Comparison({ cards, close, compact, names, t }: Props) {
   const waiting = cards.length === 1;
   const complete = cards.length === 2;
   const title = t("chat.compareTitle");
+  const sharedWarning = complete && cards[0].capacityWarning === cards[1].capacityWarning
+    ? cards[0].capacityWarning : undefined;
 
   useLayoutEffect(() => {
     if (complete) content.current?.scrollIntoView({ block: "start" });
@@ -66,14 +69,30 @@ export function Comparison({ cards, close, compact, names, t }: Props) {
         <span className="sr-only">{opportunityName(cards[0], names)}</span>
         {t("chat.comparing")}
       </div>}
+      {complete && <div className="col-span-2 grid gap-1 text-pretty tabular">
+        <h4 className="font-semibold">{t("card.comparisonTitle")}</h4>
+        <p className="text-text-muted">{rankingSummary(cards[0], cards[1], names)}</p>
+      </div>}
+      {sharedWarning && <p className="col-span-2 text-pretty text-text-muted">
+        {sharedWarning === "unknown" && cards[0].project ? t("card.bothUnconfirmed") : t(`capacity.${sharedWarning}`)}
+      </p>}
+      {cards.map(o => {
+        const note = projectAudienceNote(o, names);
+        const warning = !sharedWarning && o.capacityWarning;
+        if (!note && !warning) return null;
+        return <p key={o.id} className="col-span-2 text-pretty text-text-muted">
+          <span className="font-medium text-text">{opportunityName(o, names)}</span>{" · "}
+          {note} {warning && t(`capacity.${warning}`)}
+        </p>;
+      })}
       {cards[0].reasons.map(({component}) => {
         const rows = cards.map((o) => o.reasons.find((r) => r.component === component));
-        if (!rows.some((r) => r?.applicable)) return null;
+        if (!rows.some((r) => r?.applicable) && rows[0]?.points === rows.at(-1)?.points) return null;
         return <div key={component} className="contents">
           <h4 className="col-span-2 border-t border-line pt-3 font-semibold">{t(`reason.${component}.label`)}</h4>
           {rows.map((r,i) => <div key={cards[i].id} className={`grid content-start gap-1 text-text-muted ${waiting ? "col-span-2" : ""}`}>
-            {r?.applicable ? <><span className="font-semibold text-text tabular">{r.points} / {r.maxPoints}</span>
-              {reasonSentence(r, cards[i], names)}</> : t("reason.notApplicable")}
+            {r && <><span className="font-semibold text-text tabular">{r.points} / {r.maxPoints}</span>
+              {r.applicable ? reasonSentence(r, cards[i], names) : t("card.neutralPoints")}</>}
           </div>)}
         </div>;
       })}

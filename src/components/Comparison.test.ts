@@ -37,6 +37,7 @@ describe.each(["ro", "en"] as const)("Comparison in %s", (lang) => {
     expect(preview).toContain(t("chat.compareCount", { n: 1 }));
     expect(preview).toContain(t("chat.comparing"));
     expect(preview).toContain(name(first));
+    expect(preview).not.toContain(t("card.comparisonTitle"));
     expect(preview).toContain('role="region"');
     expect(preview).not.toContain('role="dialog"');
     expect(preview).not.toContain('aria-modal="true"');
@@ -57,5 +58,6 @@ describe.each(["ro", "en"] as const)("Comparison in %s", (lang) => {
     expect(compared).toContain(name(second));
     expect(compared.indexOf(name(first))).toBeLessThan(compared.indexOf(name(second)));
     expect(compared).toContain(t("reason.connection.label"));
+    expect(compared).toContain(t("card.comparisonTitle"));
   });
 });
