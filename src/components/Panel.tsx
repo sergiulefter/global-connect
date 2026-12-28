@@ -2,16 +2,20 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEventHandler, type ReactNode } from "react";
 
 export const SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
 
-/** Side panel from the right over a scrim; full-screen sheet below 768 px. Closes on Escape. */
+/** Right panel. Modal panels use a scrim, take focus and close on Escape. */
 export function Panel({
   open,
   onClose,
   title,
   closeLabel,
+  label,
+  modal = true,
+  belowHeader = false,
+  onKeyDown,
   children,
   footer,
   lit = false,
@@ -20,6 +24,10 @@ export function Panel({
   onClose: () => void;
   title: ReactNode;
   closeLabel: string;
+  label?: string;
+  modal?: boolean;
+  belowHeader?: boolean;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
   children: ReactNode;
   footer?: ReactNode;
   lit?: boolean;
@@ -28,7 +36,7 @@ export function Panel({
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !modal) return;
     const previous = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -39,24 +47,26 @@ export function Panel({
       window.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, modal, onClose]);
 
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-40">
-          <motion.div
+        <div className={modal ? "fixed inset-0 z-40" : "pointer-events-none fixed inset-0 z-20"}>
+          {modal && <motion.div
             className="absolute inset-0 bg-scrim"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.24 }}
-          />
+          />}
           <motion.aside
-            role="dialog"
-            aria-modal="true"
-            className={`glass-strong absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden md:inset-y-2 md:right-2 md:max-w-[var(--panel-max)] md:rounded-panel ${lit ? "glow-corner" : ""}`}
+            role={modal ? "dialog" : "region"}
+            aria-label={label}
+            onKeyDown={onKeyDown}
+            aria-modal={modal || undefined}
+            className={`glass-strong pointer-events-auto absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden md:inset-y-2 md:right-2 md:max-w-[var(--panel-max)] md:rounded-panel ${belowHeader ? "lg:top-16" : ""} ${lit ? "glow-corner" : ""}`}
             initial={reduce ? false : { x: "100%" }}
             animate={{ x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: "100%" }}

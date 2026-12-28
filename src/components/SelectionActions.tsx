@@ -4,14 +4,12 @@ import { displayedMembers } from "@/components/displayedMembers";
 import { useState } from "react";
 import { Check, Columns2, LockKeyhole, RefreshCw, X } from "lucide-react";
 import { opportunityName } from "@/i18n/cardText";
-import { reasonSentence, riskSentence } from "@/i18n/sentences";
 import type { Answer } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
 import type { Query } from "@/shared/query";
 import type { Labels } from "./condition-labels";
 import { canReplace, replaceMember, selectedQuery } from "./conversation-state";
 import { Button } from "./Button";
-import { Panel } from "./Panel";
 
 type Props = Pick<Labels,"t" | "names"> & {
   data: Answer; selected: Opportunity | null; picked: string[];
@@ -94,39 +92,8 @@ export function CardActions({ o, t, selected, comparing, select, compare, canCom
     {canCompare && <button type="button" aria-pressed={checked} disabled={disabled}
       className="flex min-h-11 items-center gap-1.5 rounded-control px-2 hover:bg-raised hover:text-text aria-pressed:bg-raised aria-pressed:text-text lg:min-h-8"
       onClick={() => compare(checked ? [] : [...comparing, o.id])}>
-      <Columns2 className="size-3.5" aria-hidden />{t(checked ? "chat.comparing" : "chat.compare")}
+      {checked ? <Check className="size-3.5" aria-hidden /> : <Columns2 className="size-3.5" aria-hidden />}
+      {t(checked ? "chat.inComparison" : "chat.compare")}
     </button>}
   </div>;
-}
-
-export function Comparison({ cards, close, names, t }: Pick<Labels,"names" | "t"> & {
-  cards: Opportunity[]; close: () => void;
-}) {
-  return <Panel open onClose={close} title={<h2 className="text-lg font-semibold">{t("chat.compare")}</h2>} closeLabel={t("card.close")}>
-    <div className="grid grid-cols-2 gap-3 text-xs [overflow-wrap:anywhere]">
-      {cards.map((o) => <div key={o.id} className="sticky top-0 z-10 bg-panel py-2"><h3 className="text-base font-medium">{opportunityName(o, names)}</h3>
-        <p className="mt-1 text-xl tabular">{o.score}</p></div>)}
-      {cards[0].reasons.map(({component}) => {
-        const rows = cards.map((o) => o.reasons.find((r) => r.component === component));
-        if (!rows.some((r) => r?.applicable)) return null;
-        return <div key={component} className="contents">
-          <h4 className="col-span-2 border-t border-line pt-3 font-semibold">{t(`reason.${component}.label`)}</h4>
-          {rows.map((r,i) => <div key={cards[i].id} className="grid content-start gap-1 text-text-muted">
-            {r?.applicable ? <><span className="font-semibold text-text tabular">{r.points} / {r.maxPoints}</span>
-              {reasonSentence(r, cards[i], names)}</> : t("reason.notApplicable")}
-          </div>)}
-        </div>;
-      })}
-      {cards.map((o) => <div key={o.id} className="grid content-start gap-3 border-t border-line py-3">
-        {o.connectionPaths.map((path, i) => <div key={i}>
-          <p className="font-medium">{names.list([names.talent(path.fromId), names.talent(path.toId)])}</p>
-          {path.viaTalentId && <p>{t("credits.via", { name: names.talent(path.viaTalentId) })}</p>}
-          {path.projectIds.length ? path.projectIds.map((id) => <p key={id} className="mt-1 text-text-muted">{names.project(id)}</p>)
-            : <p className="text-text-muted">{t("card.pathNone")}</p>}
-        </div>)}
-        {o.risks.map((risk,i) => <p key={i}>{riskSentence(risk, names)}</p>)}
-        <p>{t("card.unknownCount",{ n: o.unknowns.length })}</p>
-      </div>)}
-    </div>
-  </Panel>;
 }
