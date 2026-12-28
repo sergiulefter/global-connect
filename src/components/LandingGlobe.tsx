@@ -47,6 +47,8 @@ export const LandingGlobe = memo(function LandingGlobe({ map, answer, activeId, 
   useEffect(() => {
     const instance = camera.current;
     if (!instance) return;
+    const subject = dive?.towards?.length === 1 ? dive.towards[0] : null;
+    instance.face(subject ? state.current.map.markers.find((m) => m.id === subject) : undefined);
     if (dive) instance.diveTo(dive.depth, dive.towards);
     else instance.reset("zoom");
   }, [dive]);
@@ -60,7 +62,7 @@ export const LandingGlobe = memo(function LandingGlobe({ map, answer, activeId, 
   }, [map]);
   return (
     <div className="absolute inset-0">
-      <canvas ref={canvas} aria-hidden inert className="pointer-events-none absolute inset-0 size-full text-xs" />
+      <canvas ref={canvas} aria-hidden inert className="pointer-events-none absolute inset-0 size-full object-cover object-top text-xs" />
     </div>
   );
 });

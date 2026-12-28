@@ -1,7 +1,6 @@
 import { clamp, mix, tau, type Catalogue, type GlobeAnswer, type Marker, type Point, type Projection } from "./globe-map";
 import { drawTalent, pendingPortrait } from "./globe-portraits";
-import { surface } from "./globe-surface";
-import { network } from "./globe-paths";
+import { drawLayer } from "./globe-layer";
 import { catalogueRadius, overlaps, ranks, rankSelector, type Hit } from "./globe-ranks";
 import { catalogueLabels, type Visible } from "./globe-labels";
 import type { Visibility } from "./globe-visibility";
@@ -22,9 +21,10 @@ export type Frame = {
 export function draw(
   ctx: CanvasRenderingContext2D, view: Projection, frame: Frame, visibility: Visibility,
   requestPortrait: (marker: Marker, large: boolean) => void,
+  layer = drawLayer,
 ): Hit[] {
-  const { map, dots, answer, activeId, detail, hover, font, emphasis, selector } = frame;
-  const { width, height, zoom, project } = view;
+  const { map, answer, activeId, detail, hover, font, emphasis, selector } = frame;
+  const { width, height, zoom } = view;
   const list = answer?.opportunities ?? [];
   const active = list.find((o) => o.id === activeId);
   ctx.clearRect(0, 0, width, height);
@@ -41,10 +41,8 @@ export function draw(
     if (detail && selector) rankSelector(ctx, map, view, list, active, hits, selector);
     return hits;
   }
-  const points = new Map(map.markers.map((m) => [m.id, project(m)]));
+  const { points, linked } = layer(ctx, view, frame, active);
   visibility.names.follow(points);
-  surface(ctx, view, map, dots, list.length ? mix(1, detail ? 0.32 : 0.62, emphasis) : 1, frame.landing);
-  const linked = network(ctx, map, view, points, detail ? undefined : hover, active, detail, frame.glow, emphasis);
   // Inside the Globe, a decorative Globe names what it shows, as Explore does.
   const quiet = frame.decorative && zoom < 1.2;
 
@@ -61,9 +59,8 @@ export function draw(
   const named = new Set(emphasis > 0.5 ? frame.named : []);
   for (const m of map.markers) {
     if (ranked.members.has(m.id)) continue;
-    const { x, y, z } = points.get(m.id)!;
+    const { x, y, z, clarity } = points.get(m.id)!;
     const important = m.id === hover || linked.has(m.id) || named.has(m.id);
-    const clarity = view.clarity(z);
     const previous = visibility.get(m.id);
     if (!important && clarity < 0.055 && !previous) continue;
     const size = m.kind === "talent" ? 12 + m.size : m.size;
@@ -85,6 +82,15 @@ export function draw(
     if (m.kind === "talent" && named.has(m.id) && !hits.some((b) => b.marker?.id !== m.id && overlaps(b, m.box, 0))) hits.push(m.box);
   }
   for (const m of visible) if (named.has(m.id) && m !== hot && !pendingPortrait(m)) labels.place(m, true);
+  // In the landing credit preview, reserve the linked Project names
+  // before unrelated portraits fill the space around each diamond.
+  const credits = frame.landing && detail && !answer;
+  if (credits) {
+    for (const m of visible) {
+      if (m.kind !== "project" || !linked.has(m.id) || hits.some((b) => overlaps(b, m.box, 0))) continue;
+      labels.place(m);
+    }
+  }
   const reserve = (m: Visible) => {
     const kept = visibility.get(m.id)?.shown;
     const gap = kept || m.focus ? 0 : 3;
@@ -111,6 +117,7 @@ export function draw(
   for (const group of [portraits, primary, projects]) {
     if (group === projects) budget = zoom >= 1.2 ? Math.min(budget, 4) : 0;
     for (const m of group) reserve(m);
+    if (credits || (!budget && !group.some((m) => m.focus))) continue;
     group.sort((a, b) => Number(!!labels.retained(b)) - Number(!!labels.retained(a)));
     for (const m of group) {
       if (m === hot || named.has(m.id) || pendingPortrait(m)) continue;
@@ -123,7 +130,7 @@ export function draw(
   // Paint exiting markers below the names and portraits taking their place.
   const paint = (m: Visible) => {
     const { x, y, r, color, kind, clarity } = m;
-    const base = hover || frame.glow?.length ? 0.48 : frame.named?.length ? mix(1, 0.48, emphasis) : 1;
+    const base = credits ? 0.25 : hover || frame.glow?.length ? 0.48 : frame.named?.length ? mix(1, 0.48, emphasis) : 1;
     const strength = list.length ? mix(base, detail ? 0.13 : 0.46, emphasis) : base;
     ctx.globalAlpha = m.alpha * (m.focus ? 1 : strength * clamp(clarity * 1.2, 0.14, 1));
     if (kind === "talent") drawTalent(ctx, m, x, y, r, map);

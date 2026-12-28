@@ -161,7 +161,7 @@ export function projection(width: number, height: number, camera: Camera, hero: 
   // Beyond the furthest Brand, even the most distant links leave the focal range.
   const visibility = focus < -1 ? clarity(-1) : 1;
   const pastGlobe = focus < -orbitRadius && clarity(-orbitRadius) < 0.055;
-  return { project, projectInto, clarity, perspective, lens, width, height, radius, cx, cy: cyScreen, zoom, interior, visibility, pastGlobe };
+  return { project, projectInto, clarity, perspective, lens, width, height, radius, yaw, pitch, cx, cy: cyScreen, zoom, interior, visibility, pastGlobe };
 }
 export type Projection = ReturnType<typeof projection>;
 

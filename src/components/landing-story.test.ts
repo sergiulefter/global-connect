@@ -2,8 +2,11 @@ import { landingMeta } from "../server/db/landingMeta";
 import { expect, it } from "vitest";
 import { LANGS, MESSAGES } from "../i18n/messages";
 import { pitchOutputSchema } from "../server/ai/pitch";
-import { answer, EXAMPLES, focus, meta, percentWithoutSharedProject, span, unpairedPercent, waveCount } from "./landing-story";
-import { stageProgress } from "./useLandingStory";
+import {
+  afterApproval, answer, DIVE_EXAMPLES, EXAMPLE_CREDITS, EXAMPLES, focus, landingView,
+  meta, percentWithoutSharedProject, span, unpairedPercent, waveCount,
+} from "./landing-story";
+import { canScrollChapter, stageProgress } from "./useLandingStory";
 
 it("counts each internal pair once across Projects, regardless of billing order", () => {
   const talents = meta.talents.filter((t) => !t.isExternal).slice(0, 3);
@@ -16,6 +19,17 @@ it("counts each internal pair once across Projects, regardless of billing order"
   expect(percentWithoutSharedProject({ talents: [...talents, external], projects })).toBe(67);
   expect(percentWithoutSharedProject({ talents: [talents[0]], projects })).toBe(0);
   expect(unpairedPercent).toBe(83);
+});
+
+it("shows three real credits for the artist named on the Examples screen", () => {
+  const [id] = DIVE_EXAMPLES.towards;
+  const artist = meta.talents.find((t) => t.id === id)!;
+  for (const lang of LANGS) expect(MESSAGES[lang]["landing.examples.projects.question"]).toContain(artist.name);
+  expect(new Set(EXAMPLE_CREDITS.map(([project]) => project)).size).toBe(3);
+  for (const [project, talent] of EXAMPLE_CREDITS) {
+    expect(talent).toBe(id);
+    expect(meta.projects.find((p) => p.id === project && !p.brandId)?.talentIds).toContain(id);
+  }
 });
 
 it("connects the top result to NIBIRU through Andra and Smiley’s duet", () => {
@@ -62,6 +76,18 @@ it("updates the Engine list once per row without changing its reveal times", () 
     expect(Math.ceil(span(local, 0, 0.5) * 5)).toBe(Math.min(5, Math.ceil(time * 10)));
   }
   expect(values.size).toBe(6);
+});
+
+it("returns to the turning catalogue after approval and restores the updated ranking on the way back", () => {
+  expect(landingView("approve", 0).ranking).toBe(answer);
+  const updated = landingView("approve", 1);
+  expect(updated.ranking).toBe(afterApproval);
+  expect(updated.active).toBe(afterApproval.opportunities[0]);
+  expect(updated.turning).toBe(false);
+  const closing = landingView("close", 0);
+  expect(closing).toEqual(landingView("hero", 1));
+  expect(closing).toMatchObject({ turning: true, ranking: null, active: undefined, dive: null });
+  expect(landingView("close", 1)).toEqual(closing);
 });
 
 it("keeps the typed Proposal, pending, press and approval cues in order", () => {
@@ -120,4 +146,27 @@ it.each(LANGS)("keeps %s landing data note free of fictional brands, budgets, de
   const note = MESSAGES[lang]["landing.close.data"];
   expect(note).not.toMatch(/fictiv|fictional|buget|budget|demonstrat|scor|score/i);
   expect(note).toMatch(/public/i);
+});
+
+it("keeps the dates in the presentation aligned with the example Query", () => {
+  const year = answer.query.periodStart!.slice(0, 4);
+  expect(answer.query.periodEnd?.startsWith(year)).toBe(true);
+  for (const lang of LANGS) {
+    for (const key of ["landing.ask.question", "landing.approve.typed", "landing.approve.unavailable"] as const) {
+      expect(MESSAGES[lang][key]).toContain(year);
+    }
+  }
+});
+
+it("allows a chapter to scroll before switching sections at either edge", () => {
+  const box = { clientHeight: 420, scrollHeight: 620, scrollTop: 0 };
+  expect(canScrollChapter(box, 1)).toBe(true);
+  expect(canScrollChapter(box, -1)).toBe(false);
+  box.scrollTop = 90;
+  expect(canScrollChapter(box, 1)).toBe(true);
+  expect(canScrollChapter(box, -1)).toBe(true);
+  box.scrollTop = 199.75;
+  expect(canScrollChapter(box, 1)).toBe(false);
+  expect(canScrollChapter(box, -1)).toBe(true);
+  expect(canScrollChapter({ ...box, scrollTop: 0, scrollHeight: 420 }, 1)).toBe(false);
 });

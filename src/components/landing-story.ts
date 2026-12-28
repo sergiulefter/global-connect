@@ -55,9 +55,31 @@ export const READ_CARD: [string, string][] = (() => {
   return path.projectIds.flatMap((project, i): [string, string][] => [[project, ids[i]], [project, ids[i + 1]]]);
 })();
 
+// Show a recording, podcast and NIBIRU programme credited to the artist
+// in the second example. Only highlight links present in the snapshot.
+export const DIVE_EXAMPLES = { depth: 1.55, towards: ["tal_alex_velea"] };
+const exampleProjects = ["prj_combinatia", "prj_fain_si_simplu", "prj_nibiru_center_2026_08_30"];
+export const EXAMPLE_CREDITS: [string, string][] = meta.projects
+  .filter((p) => exampleProjects.includes(p.id) && p.talentIds.includes(DIVE_EXAMPLES.towards[0]))
+  .map((p) => [p.id, DIVE_EXAMPLES.towards[0]]);
+
 /** Where the camera goes: towards NIBIRU for the question, towards the people of the path for the Pitch. */
 export const DIVE_QUESTION = { depth: 2.4, towards: [anchorId] };
 export const DIVE_CARD = { depth: 2, towards: [...new Set(READ_CARD.map(([, talent]) => talent))] };
+
+/** The opening and closing views share the same freely turning catalogue. */
+export function landingView(stage: Stage, local: number) {
+  const approved = stage === "approve" && local >= 0.6;
+  const shown = approved ? afterApproval : answer;
+  const ranked = stage === "engine" || stage === "why" || stage === "approve";
+  const active = stage === "why" || stage === "pitch" ? focus : ranked ? shown.opportunities[0] : undefined;
+  return {
+    approved, active, ranking: ranked ? shown : null,
+    turning: stage === "hero" || stage === "close",
+    detail: stage === "why" || stage === "examples",
+    dive: stage === "examples" ? DIVE_EXAMPLES : stage === "ask" ? DIVE_QUESTION : stage === "pitch" ? DIVE_CARD : null,
+  };
+}
 
 /** How many of the question's links light up: the ones around NIBIRU, in view once the camera is inside. */
 const WAVE = Math.min(48, READ_QUESTION.length);

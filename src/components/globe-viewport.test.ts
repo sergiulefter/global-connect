@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { initialCamera, projection } from "./globe-map";
-import { createGlobeHeight } from "./globe-viewport";
+import { createGlobeHeight, globeViewport } from "./globe-viewport";
 
 describe("Explore Globe above the Composer", () => {
   it("moves and shrinks together without overshooting in either direction", () => {
@@ -35,4 +35,36 @@ describe("Explore Globe above the Composer", () => {
     expect(advance(750, 0, true)).toBe(750);
     expect(advance(750, 1 / 60, false)).toBe(750);
   });
+});
+
+it("keeps the mobile landing bitmap steady while the visible chapter shrinks, hides and grows", () => {
+  const box = { clientWidth: 350, clientHeight: 357 };
+  const main = { clientWidth: 390, clientHeight: 736 };
+  const canvas = {
+    parentElement: box, closest: () => main, style: { removeProperty() {} }, width: 0, height: 0,
+  } as unknown as HTMLCanvasElement;
+  const ctx = { setTransform: vi.fn() } as unknown as CanvasRenderingContext2D;
+  let resize = () => {};
+  vi.stubGlobal("window", { devicePixelRatio: 2 });
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(notify: () => void) { resize = notify; }
+    observe() {}
+    disconnect() {}
+  });
+  try {
+    const viewport = globeViewport(canvas, ctx, () => {}, true);
+    for (const height of [357, 413, 330, 375, 0, 315]) {
+      box.clientHeight = height;
+      resize();
+      expect(viewport.frame(false, false, 1 / 60).height).toBe(height);
+      expect(canvas.height).toBe(1472);
+    }
+    main.clientHeight = 600;
+    resize();
+    expect(viewport.frame(false, false, 1 / 60).height).toBe(315);
+    expect(canvas.height).toBe(1200);
+    viewport.destroy();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

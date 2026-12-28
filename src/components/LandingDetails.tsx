@@ -22,13 +22,13 @@ function LandingRow({ o, list, rank, t, names, marked, compact }: { compact?: bo
     <div className={`grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 rounded-panel px-3 ${compact ? "py-0.5 lg:py-1" : "py-2.5"} transition-colors duration-300 ${marked ? "bg-mark" : ""}`}>
       <span className="tabular text-xs text-text-subtle">{String(rank).padStart(2, "0")}</span>
       <div className="min-w-0">
-        <div className="flex min-w-0 items-baseline gap-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span className="size-2 shrink-0 self-center rounded-full" style={{ background: divisionVar(divisionIndexOf(meta, member.divisionId)) }} />
-          <span className="truncate text-base font-semibold">{member.name.split(" (")[0]}</span>
+          <span className="text-base font-semibold">{member.name.split(" (")[0]}</span>
           <span className={`shrink-0 text-xs text-text-muted ${compact ? "max-lg:hidden" : ""}`}>{names.enumLabel("talentType", member.type)}</span>
           {member.isExternal && <Badge>{t("card.external")}</Badge>}
         </div>
-        {edge && <p className="mt-0.5 truncate text-xs text-text-muted">{reasonSentence(edge.reason, o, names)}</p>}
+        {edge && <p className="mt-0.5 text-xs text-pretty text-text-muted">{reasonSentence(edge.reason, o, names)}</p>}
       </div>
       <ScoreMark score={o.score} />
     </div>
@@ -36,12 +36,15 @@ function LandingRow({ o, list, rank, t, names, marked, compact }: { compact?: bo
 }
 
 export const ResultRows = memo(function ResultRows({ list, count, t, names, compact, markedId }: { list: Opportunity[]; count: number; t: Translate; names: Names; compact?: boolean; markedId?: string }) {
+  const reduce = useReducedMotion();
   return (
-    <div inert className={`glass min-h-0 shrink-0 overflow-hidden rounded-panel p-1 ${compact ? "" : "mt-3 lg:mt-8"}`}>
+    <div className={`glass min-h-0 shrink-0 overflow-hidden rounded-panel p-1 ${compact ? "" : "mt-3 lg:mt-8"}`}>
+      {/* Keep the Globe and heading still as the five ranked rows appear. */}
       <AnimatePresence initial={false}>
-        {list.slice(0, count).map((o, i) => (
-          <motion.div key={o.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.36, ease: EASE }} className={`${i > 0 ? "border-t border-line" : ""} ${i >= 3 ? "max-lg:hidden" : ""}`}>
+        {list.slice(0, compact ? count : list.length).map((o, i) => (
+          <motion.div key={o.id} layout={compact && !reduce} aria-hidden={i >= count} initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={i < count ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: reduce ? 0 : 0.36, ease: EASE }} className={`${i > 0 ? "border-t border-line" : ""} ${i >= 3 ? "max-lg:hidden" : ""}`}>
             <LandingRow compact={compact} o={o} list={list} rank={i + 1} t={t} names={names} marked={o.members.some((m) => m.id === markedId)} />
           </motion.div>
         ))}
@@ -56,7 +59,7 @@ export function WhyPanel({ local, t, names }: { local: number; t: Translate; nam
   const rank = answer.opportunities.indexOf(focus) + 1;
   const strongest = focus.reasons.filter((r) => r.applicable).sort((a, b) => b.points - a.points).slice(0, 3);
   return (
-    <div inert className="glass-strong glow-corner mt-3 min-h-0 rounded-panel p-3 lg:p-4 lg:[@media(min-height:820px)]:mt-8"
+    <div className="glass-strong glow-corner mt-3 min-h-0 rounded-panel p-3 lg:p-4 lg:[@media(min-height:820px)]:mt-8"
       style={{ ["--active-division" as string]: divisionVar(divisionIndexOf(meta, member.divisionId)) }}>
       <div className="hidden items-start justify-between gap-4 lg:flex">
         <div className="min-w-0">
@@ -94,9 +97,9 @@ export function PitchCard({ local, t }: { local: number; t: Translate }) {
   const ready = local === 1;
   const pitch = { title: t("landing.pitch.name"), text: t("landing.pitch.text") };
   return (
-    <section className="glass-strong mt-3 shrink-0 rounded-panel p-3 lg:mt-8 lg:p-5 [&_input]:text-ellipsis">
+    <section className="landing-draft glass-strong mt-3 shrink-0 rounded-panel p-3 lg:mt-8 lg:p-5 [&_input]:text-ellipsis">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="truncate text-xs font-medium text-text-muted">
+        <h3 className="text-xs font-medium text-text-muted">
           {t("card.pitch")} · {focus.members[0].name} · {answer.anchor!.name}
         </h3>
         <Badge>{t("card.aiLabel")}</Badge>
@@ -120,33 +123,33 @@ export function ApprovePanel({ local, t, names, approved }: { local: number; t: 
   const proposal = local >= 0.3;
   const pressing = local >= 0.5 && !approved;
   return (
-    <div inert className="mt-2 flex min-h-0 flex-col gap-2 lg:mt-8 lg:gap-4">
-      <div className="rounded-panel border border-line bg-raised px-3 py-2 text-base lg:p-4">
-        {typed}
-        {typed.length < sentence.length && <span aria-hidden className="ml-0.5 inline-block h-5 w-px translate-y-1 animate-pulse bg-text" />}
+    <div className="mt-3 flex min-h-0 flex-col gap-2 lg:mt-8 lg:gap-4">
+      <div className="grid rounded-panel border border-line bg-raised px-3 py-2 text-base lg:p-4">
+        <span aria-hidden className="invisible col-start-1 row-start-1">{sentence}</span>
+        <span className="col-start-1 row-start-1">
+          {typed}
+          {typed.length < sentence.length && <span aria-hidden className="ml-0.5 inline-block h-5 w-px translate-y-1 animate-pulse bg-text" />}
+        </span>
       </div>
-      <AnimatePresence>
-        {proposal && (
-          <motion.div initial={reduce ? false : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}
-            className="glass-strong flex items-center gap-3 rounded-panel px-3 py-2 lg:p-4">
-            <div className="min-w-0 flex-1">
-              <div className="text-xs text-text-subtle">{name} · {t("landing.approve.field")}</div>
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs lg:text-base">
-                <span className="hidden text-text-muted line-through decoration-text-subtle lg:inline">{t("landing.approve.available")}</span>
-                <ArrowRight aria-hidden className="hidden size-3.5 self-center text-text-subtle lg:block" />
-                <span className="font-medium">{t("landing.approve.unavailable")}</span>
-              </div>
-            </div>
-            {approved
-              ? <Badge><span className="inline-flex items-center gap-1"><Check className="size-3" aria-hidden />{t("landing.approve.approved")}</span></Badge>
-              : (
-                <span className={`inline-flex h-9 shrink-0 items-center rounded-control bg-text px-4 text-xs font-medium text-text-on-light transition-transform duration-150 ${pressing ? "scale-95" : ""}`}>
-                  {t("landing.approve.button")}
-                </span>
-              )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <motion.div initial={false} aria-hidden={!proposal} animate={{ opacity: proposal ? 1 : 0, y: proposal ? 0 : -12 }}
+        transition={{ duration: reduce ? 0 : 0.28, ease: EASE }}
+        className="glass-strong flex min-h-16 items-center gap-3 rounded-panel px-3 py-2 lg:p-4">
+        <div className="min-w-0 flex-1">
+          <div className="text-xs text-text-subtle">{name} · {t("landing.approve.field")}</div>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs lg:text-base">
+            <span className="hidden text-text-muted line-through decoration-text-subtle lg:inline">{t("landing.approve.available")}</span>
+            <ArrowRight aria-hidden className="hidden size-3.5 self-center text-text-subtle lg:block" />
+            <span className="font-medium">{t("landing.approve.unavailable")}</span>
+          </div>
+        </div>
+        {approved
+          ? <Badge><span className="inline-flex items-center gap-1"><Check className="size-3" aria-hidden />{t("landing.approve.approved")}</span></Badge>
+          : (
+            <span className={`inline-flex h-9 shrink-0 items-center rounded-control bg-text px-4 text-xs font-medium text-text-on-light transition-transform duration-150 ${pressing ? "scale-95" : ""}`}>
+              {t("landing.approve.button")}
+            </span>
+          )}
+      </motion.div>
       <ResultRows list={(approved ? afterApproval : answer).opportunities} count={3} t={t} names={names}
         compact markedId={proposal && !approved ? snapshot.unavailableId : undefined} />
     </div>

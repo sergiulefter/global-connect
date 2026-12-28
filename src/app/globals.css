@@ -117,32 +117,166 @@
   --text-2xl: 48px;
   --text-2xl--line-height: 49px;
   --globe-caption: 12px;
-  --globe-display: clamp(48px, 4.35vw, 70px);
+  --gutter: clamp(1rem, 5vw, 4rem);
+  --globe-display: clamp(48px, 4.65vw, 70px);
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
 
-/* Give the Pitch its full height before allocating space to the Globe. */
-@utility landing-pitch {
-  grid-template-rows: minmax(0, 1fr) max-content;
+.landing-story > header, .landing-stage {
+  width: min(100%, 100rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
 
-  & section button { height: 2rem; }
-  & section input { height: 2.25rem; }
+.landing-nav {
+  position: relative;
+  flex: none;
+  padding-block: 0.25rem;
+  & li button { width: clamp(1.5rem, 8vw, 2.25rem); height: 2.75rem; }
+  & [aria-current] .landing-marker { clip-path: inset(0 round 0.1875rem); }
+}
 
-  @media (height < 768px) {
-    grid-template-rows: 0 1fr;
-    & .landing-visual { visibility: hidden; }
-    & .landing-panel { justify-content: center; }
-    & .landing-panel > div:first-child {
-      display: flex;
-      align-items: baseline;
-      gap: 0.75rem;
-      & h2 { margin: 0; }
-      & p { display: none; }
-    }
+.landing-marker {
+  width: 1.125rem;
+  height: 0.375rem;
+  clip-path: inset(0 0.375rem round 0.1875rem);
+  transition: clip-path 200ms ease, background-color 200ms ease;
+}
+
+.landing-label { bottom: 100%; }
+
+@media (hover: hover) {
+  .landing-nav button:hover .landing-label { opacity: 1; }
+}
+
+@media (width >= 1024px) and (height >= 520px) {
+  .landing-nav {
+    position: absolute;
+    top: 50%;
+    right: max((100% - 100rem) / 2, (var(--gutter) - 2.75rem) / 2);
+    translate: 0 -50%;
+    &, & ol { flex-direction: column; }
+    & svg { rotate: 90deg; }
+    & li button { width: 2.75rem; height: 2.25rem; }
   }
+  .landing-marker { rotate: 90deg; }
+  .landing-label { bottom: auto; right: 100%; }
+  /* Balance the header and keep the Globe centred in the viewport. */
+  .landing-story > main { margin-bottom: 5rem; }
+}
 
-  @media (height < 620px) {
-    & section form, & section button:last-child { display: none; }
+@media (width >= 1024px) and (520px <= height < 780px) {
+  .landing-story > main { margin-bottom: 3.5rem; }
+}
+
+/* Keep navigation reachable while a tall chapter scrolls. */
+.landing-stage {
+  display: grid;
+  height: 100%;
+  --visual-min: 8rem;
+  grid-template-rows: minmax(var(--visual-min), 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.landing-copy {
+  padding-block: 1rem 0.75rem;
+}
+
+.landing-panel {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.landing-stage[data-stage="hero"] .landing-canvas {
+  bottom: 3.5rem;
+}
+
+@media (width < 1024px) {
+  /* Let the incoming panel and its Composer reserve their space together.
+     Keep the intrinsic grid as the first paint and reduced-motion layout. */
+  .landing-stage[data-measured] {
+    grid-template-rows: max(var(--visual-min), 100% - var(--copy-height)) max-content;
+    transition: grid-template-rows 500ms ease-in-out;
+    overflow-anchor: none;
   }
+  .landing-stage[data-measured] .landing-canvas {
+    transition: top 500ms ease-in-out, bottom 500ms ease-in-out, scale 500ms ease-in-out, opacity 200ms ease;
+  }
+  .landing-stage[data-stage="hero"] { --visual-min: 12rem; }
+  .landing-stage[data-stage="close"] .landing-canvas { scale: 0.94; }
+  .landing-stage[data-stage="examples"] { --visual-min: 10rem; }
+  .landing-stage[data-stage="examples"] .landing-copy { padding-block: 0.375rem 0.25rem; }
+  .landing-stage[data-stage="ask"] { --visual-min: 22rem; }
+  .landing-stage[data-stage="ask"] .landing-canvas { bottom: 11.5rem; }
+  .landing-stage[data-stage="pitch"] { --visual-min: 0rem; }
+  .landing-draft button { height: 2rem; }
+  .landing-stage[data-stage="pitch"] .landing-copy { padding-block: 0.25rem; }
+  .landing-draft { margin-top: 0.5rem; }
+  .landing-draft > div:first-child { margin-bottom: 0.5rem; }
+  .landing-stage[data-stage="pitch"] .landing-visual { container-type: size; }
+  .landing-draft input { height: 2.25rem; }
+  @container (height < 7rem) {
+    .landing-stage[data-stage="pitch"] .landing-canvas { opacity: 0; }
+  }
+  .landing-step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    align-items: baseline;
+    & h2 { margin: 0; }
+    & p { grid-column: 1 / -1; }
+  }
+}
+
+@media (width < 1024px) and (height < 620px) {
+  .landing-copy { padding-block: 0.5rem; }
+  .landing-stage[data-stage="hero"] { --visual-min: 10rem; }
+}
+
+@media (width >= 1024px) {
+  .landing-stage {
+    grid-template-columns: minmax(25rem, 45%) minmax(0, 1fr);
+    grid-template-rows: minmax(100%, max-content);
+    column-gap: 2rem;
+  }
+  .landing-copy { align-self: center; padding-block: 1.5rem; }
+  .landing-panel { margin-inline: 0; }
+  /* Move between the Composer below the Globe and the Anchor above it
+     on the same timeline as the camera turn. */
+  .landing-canvas {
+    transition: translate 780ms ease-in-out, scale 780ms ease-in-out, top 780ms ease-in-out, bottom 780ms ease-in-out;
+  }
+  .landing-stage:is([data-stage="hero"], [data-stage="examples"], [data-stage="ask"]) .landing-canvas {
+    bottom: 6rem;
+  }
+  /* The vignette can open before the camera has pulled back. Fade the
+     bitmap inside the clip, including the 4% overhang of the scaled hero.
+     With no zoom variable the mask resolves to none. */
+  .landing-canvas canvas {
+    --edge: calc(13% * var(--landing-edge));
+    --fade: transparent calc(var(--edge) - 9%), black var(--edge),
+      black calc(100% - var(--edge)), transparent calc(109% - var(--edge));
+    mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+  }
+  .landing-stage[data-stage="hero"] .landing-canvas { scale: 1.08; }
+  .landing-stage[data-stage="examples"] .landing-canvas { translate: 0 3rem; }
+  /* Split the former Anchor space evenly so the Globe pulls back without
+     growing to fill the released header as it moves to the centre. */
+  .landing-stage[data-stage="close"] .landing-canvas { inset-block: 3.5rem; scale: 0.9; }
+  .landing-visual { position: sticky; top: 0; height: 100%; max-height: calc(100dvh - 10rem); }
+}
+
+@media (width >= 1024px) and (height < 780px) {
+  .landing-story > header > div { height: 3.5rem; }
+  .landing-copy { padding-block: 0.75rem; }
+  .landing-visual { max-height: calc(100dvh - 7rem); }
+  .landing-examples dl { margin-top: 1rem; }
+  .landing-examples dl > div { padding-block: 0.75rem; }
+  .landing-panel > .landing-step h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
+  .landing-panel > .landing-step + div, .landing-draft { margin-top: 0.75rem; }
+  .landing-draft { padding: 0.75rem; }
 }
 
 @media (width >= 1280px) {

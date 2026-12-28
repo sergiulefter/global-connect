@@ -1,4 +1,4 @@
-import { clamp, initialCamera, projection, type Camera } from "./globe-map";
+import { clamp, initialCamera, mix, projection, type Camera, type Point } from "./globe-map";
 
 // Input is logarithmic so reversing a gesture undoes its change at any depth.
 export const zoomStep = 0.3;
@@ -14,10 +14,29 @@ export function wheelDistance(delta: number, mode: number, pinch: boolean) {
 export function createZoom(camera: Camera) {
   const target = { x: 0, y: 0, zoom: 1 };
 
+  // The landing story turns to face a marker as it moves closer. Capture
+  // the current pose so reversing a step mid-transition never jumps.
+  let shot: { from: Camera; yaw: number; pitch: number; elapsed: number } | null = null;
+  function face(point?: Point) {
+    const start = initialCamera();
+    const yaw = point ? -Math.atan2(point.x, point.z) : start.yaw;
+    const pitch = point ? Math.atan2(point.y, Math.hypot(point.x, point.z)) : start.pitch;
+    const delta = yaw - camera.yaw;
+    const shortest = Math.atan2(Math.sin(delta), Math.cos(delta));
+    if (!point && Math.abs(shortest) < 0.001 && Math.abs(camera.pitch - pitch) < 0.001) {
+      shot = null;
+      return;
+    }
+    shot = { from: { ...camera, yaw: yaw - shortest }, yaw, pitch, elapsed: 0 };
+  }
+
   function reset(scope: "all" | "zoom") {
     const start = initialCamera();
     // On entry to search, ease back from the current depth without turning.
-    if (scope === "all") Object.assign(camera, start);
+    if (scope === "all") {
+      shot = null;
+      Object.assign(camera, start);
+    }
     target.x = start.x;
     target.y = start.y;
     target.zoom = start.zoom;
@@ -40,6 +59,18 @@ export function createZoom(camera: Camera) {
   }
 
   function advance(dt: number, reduced: boolean) {
+    if (shot) {
+      shot.elapsed += dt;
+      const t = reduced ? 1 : Math.min(1, shot.elapsed / 0.78);
+      const progress = t * t * (3 - 2 * t);
+      camera.yaw = mix(shot.from.yaw, shot.yaw, progress);
+      camera.pitch = mix(shot.from.pitch, shot.pitch, progress);
+      for (const axis of ["zoom", "x", "y"] as const) camera[axis] = mix(shot.from[axis], target[axis], progress);
+      if (t < 1) return true;
+      Object.assign(camera, target, { yaw: shot.yaw, pitch: shot.pitch });
+      shot = null;
+      return false;
+    }
     if (reduced) {
       Object.assign(camera, target);
       return false;
@@ -59,5 +90,8 @@ export function createZoom(camera: Camera) {
     return camera.zoom !== target.zoom || camera.x !== target.x || camera.y !== target.y;
   }
 
-  return { travel, pan, advance, reset, target };
+  return {
+    travel, pan, advance, reset, target, face,
+    get direction() { return shot ? { yaw: shot.yaw, pitch: shot.pitch } : undefined; },
+  };
 }
