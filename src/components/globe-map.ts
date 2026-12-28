@@ -1,3 +1,4 @@
+import { orientation, type Rotation } from "./globe-rotation";
 import type { Portrait } from "./globe-portraits";
 import type { Answer, Meta } from "@/shared/api";
 import type { Opportunity } from "@/shared/opportunity";
@@ -115,14 +116,12 @@ export function shell({ rows = 100, columns = 196, waveHeight = 0.075 } = {}) {
 
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-export const initialCamera = () => ({ yaw: -0.14, pitch: -0.32, zoom: 1, x: 0, y: 0 });
+export const initialCamera = () => ({ yaw: -0.14, pitch: -0.32, rotation: null as Rotation | null, zoom: 1, x: 0, y: 0 });
 export type Camera = ReturnType<typeof initialCamera>;
-
-const roll = -0.34;
 
 export function projection(width: number, height: number, camera: Camera, hero: boolean, centerX = 0.5) {
   const { yaw, pitch, zoom } = camera;
-  const [sy, cy, sp, cp, sr, cr] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
+  const axes = orientation(camera);
   const unit = Math.max(1, hero ? Math.min(width * 0.52, height * 0.46) : Math.min(width * 0.34, height * 0.424));
   const radius = unit * zoom;
   const cx = width * centerX + camera.x * unit;
@@ -142,14 +141,11 @@ export function projection(width: number, height: number, camera: Camera, hero: 
   // Shell dots reuse a scratch point and skip perspective on the far side.
   // Catalogue markers on that side must still be projected for ranked results.
   function projectInto(p: Point, out: Point, frontOnly: boolean) {
-    const z = p.z * cy - p.x * sy;
-    const depth = p.y * sp + z * cp;
+    const depth = p.x * axes.x.z + p.y * axes.y.z + p.z * axes.z.z;
     if (frontOnly && depth < lens) return false;
-    const x = p.x * cy + p.z * sy;
-    const y = p.y * cp - z * sp;
     const scale = radius * perspective(depth);
-    out.x = cx + (x * cr - y * sr) * scale;
-    out.y = cyScreen + (y * cr + x * sr) * scale;
+    out.x = cx + (p.x * axes.x.x + p.y * axes.y.x + p.z * axes.z.x) * scale;
+    out.y = cyScreen + (p.x * axes.x.y + p.y * axes.y.y + p.z * axes.z.y) * scale;
     out.z = depth;
     return true;
   }
