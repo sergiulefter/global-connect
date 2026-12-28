@@ -17,7 +17,8 @@ import { followUp, previousRoster, replacementChoices } from "@/components/follo
 import { previewCount, readConversation, replaceMember, sameQuery, sameResults, selectedQuery, snapshot, type Turn } from "@/components/conversation-state";
 import { campaignReply, clarificationReply, scopeReason } from "@/components/clarification";
 import { AskStatus, Clarification, GroupChoices, ReplyOption, isRefusal, PriorTurns, Question, Replies, TurnHeading, Welcome, type AskState, type AskWarning } from "@/components/Conversation";
-import { CardActions, Comparison, SelectionActions } from "@/components/SelectionActions";
+import { Comparison, ComparisonStrip } from "@/components/Comparison";
+import { CardActions, SelectionActions } from "@/components/SelectionActions";
 import { Composer } from "@/components/Composer";
 import { queryProgress, searchProgress } from "@/components/search-progress";
 import { seasonName } from "@/components/globe-map";
@@ -192,7 +193,7 @@ export default function AskPage() {
     }
   } };
 
-  /* ---------- active Opportunity: hovered, else pinned, else the first ---------- */
+  /* ---------- active Opportunity ---------- */
   const listPanelRef = useRef<HTMLElement>(null);
   const openedFact = typeof openId === "string" ? data?.facts?.find((fact) => fact.talentId === openId) ?? null : null;
   const openedIndex = typeof openId === "string" ? list.findIndex((o) => o.id === openId)
@@ -201,8 +202,10 @@ export default function AskPage() {
   const prevOpp = openedIndex > 0 ? list[openedIndex - 1] : null;
   const nextOpp = openedIndex >= 0 && openedIndex < list.length - 1 ? list[openedIndex + 1] : null;
   const pinned = list.find((o) => o.id === pinnedId) ?? null;
-  // While the detail is open, the Globe shows that Opportunity whatever the pointer hovers.
-  const active = opened ?? list.find((o) => o.id === hoverId) ?? pinned ?? (view === "filtered" ? null : list[0] ?? null);
+  const comparison = chat.comparing.flatMap((id) => list.filter((o) => o.id === id));
+  // Return to the comparison pick after hover without changing the selection for follow-ups.
+  const active = opened ?? list.find((o) => o.id === hoverId) ?? comparison[0] ?? pinned
+    ?? (view === "filtered" ? null : list[0] ?? null);
   const activeDivision = active && meta ? divisionIndexOf(meta, active.members[0].divisionId) : null;
   const pin = (id: string) => {
     chat.notify(null);
@@ -224,14 +227,19 @@ export default function AskPage() {
     if (index >= previewCount && !expanded) select({ expanded: true, page: 0 });
     openDetail(list[index].id);
   }, [expanded, list, openDetail, select]);
-  // Keyboard navigation while detail is open: Escape closes on desktop, Left/Right step between Opportunities.
+  const { compare } = chat;
+  const closeComparison = useCallback(() => compare([]), [compare]);
+  const compactComparison = !isLg || focusMode;
+
+  // Escape closes the detail first so a pending comparison survives inspecting a result.
   useEffect(() => {
-    if (!opened && !openedFact) return;
+    if (!opened && !openedFact && comparison.length !== 1) return;
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "Escape" && isLg && !document.querySelector("[role=dialog]")) {
-        setOpenId(null);
+      if (e.defaultPrevented || e.isComposing || document.querySelector('[role="dialog"],dialog[open]')) return;
+      if (e.target instanceof Element && e.target.closest("input,textarea,select,[contenteditable]")) return;
+      if (e.key === "Escape") {
+        if (isLg && (opened || openedFact)) closeDetail();
+        else if (comparison.length === 1) closeComparison();
       } else if (e.key === "ArrowLeft" && prevOpp) {
         e.preventDefault();
         stepTo(openedIndex - 1);
@@ -242,7 +250,7 @@ export default function AskPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [opened, openedFact, openedIndex, isLg, prevOpp, nextOpp, stepTo]);
+  }, [opened, openedFact, openedIndex, isLg, prevOpp, nextOpp, stepTo, closeDetail, comparison.length, closeComparison]);
 
   /* ---------- asking ---------- */
   const [season, setSeason] = useState<{ id: string; name: string } | null>(null);
@@ -268,9 +276,6 @@ export default function AskPage() {
   const busy = checking || ask.status === "busy" || loading;
   const picked = chat.current?.picked ?? [];
   const page = expanded ? chat.current?.page ?? 0 : 0;
-  const { compare } = chat;
-  const closeComparison = useCallback(() => compare([]), [compare]);
-  const comparison = chat.comparing.flatMap((id) => list.filter((o) => o.id === id));
   const [submittedText, setSubmittedText] = useState("");
   const message = ask.status === "busy" || loading ? submittedText : "";
   const history = data && !message ? chat.turns.slice(0, -1) : chat.turns;
@@ -946,6 +951,8 @@ export default function AskPage() {
                 <Plus className="size-4" aria-hidden /><span className="hidden md:inline">{t("chat.new")}</span>
               </Button>}
           </div>
+          {compactComparison && comparison.length === 1 && names && (!mapOpen || isLg) &&
+            <ComparisonStrip first={comparison[0]} names={names} t={t} close={closeComparison} />}
           <div className={`relative min-h-0 flex-1 overflow-hidden ${mapOpen && !isLg ? "hidden" : ""}`}>
             <CardFlow scroller={listPanelRef} layout={`${focusMode}${columns}`} anchorId={opened?.id ?? openedFact?.talentId} instant={!!reduce}>
               <section ref={listPanelRef} aria-label={t("results.label")} aria-busy={loading} inert={covered} data-columns={columns}
@@ -988,9 +995,7 @@ export default function AskPage() {
             <div className="relative z-10 shrink-0 border-t border-line p-3 md:p-4">
               <div className="mx-auto max-w-[45rem]">
               {aiOn ? <>
-                {!busy && !inline && !status && chat.comparing.length === 1 &&
-                  <p className="mb-2 px-1 text-xs text-text-muted">{t("chat.comparing")}</p>}
-                {!context && !busy && !inline && !status && !chat.comparing.length && (list.length > 1 || !!data?.facts?.length) &&
+                {!context && !busy && !inline && !status && (list.length > 1 || !!data?.facts?.length) &&
                   <p className="mb-2 px-1 text-xs text-text-subtle">{t(data?.facts ? "chat.factHint" : "chat.hint")}</p>}
                 <Composer t={t} stop={ask.status === "busy" ? stopQuestion : undefined} replying={!!inline} busy={busy} active={!!data || !!message} text={message ? "" : chat.draft} change={chat.setDraft} progressKind={progress}
                   recent={recentQuestions} onSubmit={submitQuestion} context={message || inline ? null : context} status={status} />
@@ -999,7 +1004,8 @@ export default function AskPage() {
             </div>}
         </motion.section>
       </main>
-      {comparison.length === 2 && names && <Comparison cards={comparison} close={closeComparison} names={names} t={t} />}
+      {names && <Comparison cards={comparison} compact={compactComparison}
+        close={closeComparison} names={names} t={t} />}
 
       {!isLg && detail && (
         <Panel open onClose={closeDetail} closeLabel={t("card.close")} lit
