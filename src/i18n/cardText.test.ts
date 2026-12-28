@@ -67,7 +67,7 @@ describe.each(["ro", "en"] as const)("text of an answer in %s", (lang) => {
         [...text.cards[i].met, why, risk, fitsLine(o, names), placementLine(o, names)].forEach(check);
         if (o.project) expect(opportunityName(o, names).length).toBeLessThanOrEqual(SHORT_TITLE_MAX);
         const html = renderToStaticMarkup(createElement(OpportunityRow, {
-          o, ...text.cards[i], meta, t, names, active: false, pinned: false, onHover() {}, onOpen() {},
+          o, ...text.cards[i], meta, t, names, active: false, pinned: false, onOpen() {},
         }));
         expect(longTitles.find((title) => html.includes(title))).toBeUndefined();
       });

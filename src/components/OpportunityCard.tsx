@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { TrendingDown, TrendingUp, TriangleAlert } from "lucide-react";
 import { ResultRow } from "./ResultRow";
 import type { Meta } from "@/shared/api";
@@ -96,18 +97,18 @@ interface CardProps extends CardText {
   names: Names;
   active: boolean;
   pinned: boolean;
-  onHover: (id: string | null) => void;
+  actions?: ReactNode;
   onOpen: (id: string) => void;
 }
 
 /** Uniform Opportunity Card: who, why this one, what to check. One line each, from cardText.ts. No rank or score. */
-export function OpportunityRow({ o, meta, t, names, active, pinned, fits, met, why, check, onHover, onOpen }: CardProps) {
+export function OpportunityRow({ o, meta, t, names, active, pinned, fits, met, why, check, actions, onOpen }: CardProps) {
   return (
     <ResultRow
       active={active}
       pinned={pinned}
       label={t("ask.aboutAnchor", { name: opportunityName(o, names) })}
-      onHover={(over) => onHover(over ? o.id : null)}
+      actions={actions}
       onOpen={() => onOpen(o.id)}
     >
       <Who o={o} fits={fits} meta={meta} t={t} names={names} />
