@@ -12,6 +12,7 @@ import { GroupEvidence } from "./GroupEvidence";
 import { canPitch, type Opportunity } from "@/shared/opportunity";
 import type { Translate } from "@/app/providers";
 import { memberWords, roleLines, type CardText } from "@/i18n/cardText";
+import { projectAudienceNote, rankingSummary } from "@/i18n/ranking";
 import { formatReach } from "@/i18n/format";
 import { reasonSentence, riskSentence, unknownSentence, type Names } from "@/i18n/sentences";
 import { FormatEvidence } from "./IdeaFormats";
@@ -233,6 +234,7 @@ export function CardDetailTitle({ o, text, answer, meta, t, names }: { o: Opport
 
 export function CardDetail({
   o,
+  neighbour,
   positions,
   rules,
   fixedConcept,
@@ -246,6 +248,7 @@ export function CardDetail({
   onShowVersion, stop, retry,
 }: {
   o: Opportunity;
+  neighbour: Opportunity | null;
   positions: Condition[];
   rules: GroupCondition[];
   fixedConcept?: boolean;
@@ -273,7 +276,8 @@ export function CardDetail({
   // Per member when the members of a group for a Project do not fit the same Roles.
   const perMemberFits = differingFits(o);
   const scored = o.reasons.filter((r) => r.applicable);
-  const unscored = o.reasons.filter((r) => !r.applicable);
+  const neutral = o.reasons.filter((r) => !r.applicable);
+  const audienceNote = projectAudienceNote(o, names);
   const delays = routeDelays(o.connectionPaths);
 
   return (
@@ -288,6 +292,14 @@ export function CardDetail({
           </span>
         </div>
       )}
+
+      {showScore && (neighbour || audienceNote) && <div className="-mt-2 mb-5 grid gap-1.5 text-xs text-pretty text-text-muted tabular [overflow-wrap:anywhere]">
+        {neighbour && <>
+          <h3 className="font-medium text-text">{t("card.orderTitle")}</h3>
+          <p>{rankingSummary(o, neighbour, names)}</p>
+        </>}
+        {audienceNote && <p>{audienceNote}</p>}
+      </div>}
 
       {o.connectionPaths.length > 0 && (
         <Block title={t("card.connected")}>
@@ -373,8 +385,11 @@ export function CardDetail({
               </div>
             </li>
           ))}
-          {unscored.length > 0 && <li className="text-xs text-text-subtle">
-            {t("card.notScored", { labels: names.list(unscored.map((r) => t(`reason.${r.component}.label`).toLowerCase())) })}
+          {neutral.length > 0 && <li className="text-xs text-text-subtle">
+            {t("card.notScored", {
+              labels: names.list(neutral.map((r) => t(`reason.${r.component}.label`).toLowerCase())),
+              points: neutral.reduce((sum, r) => sum + r.points, 0),
+            })}
           </li>}
         </ul>
       </Block>}

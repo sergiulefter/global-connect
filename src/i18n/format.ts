@@ -26,11 +26,12 @@ export function formatMoney(value: number, lang: Lang): string {
 
 // Reach is shortened: 850K, 1.2M. Intl's compact notation is not used
 // because in Romanian it gives "1,2 mil.", not the short form the docs ask for.
-export function formatReach(value: number, lang: Lang): string {
+export function formatReach(value: number, lang: Lang, precision?: number): string {
   const short = (n: number) =>
-    new Intl.NumberFormat(lang, { maximumFractionDigits: n >= 100 ? 0 : 1 }).format(n);
+    new Intl.NumberFormat(lang, { maximumFractionDigits: precision ?? (n >= 100 ? 0 : 1) }).format(n);
   if (value < 1_000) return formatNumber(value, lang);
-  const thousands = Math.round(value / 100) / 10;
+  const scale = 10 ** (precision ?? 1);
+  const thousands = Math.round(value / (1000 / scale)) / scale;
   if (thousands < 1_000) return `${short(thousands)}K`;
-  return `${short(Math.round(value / 100_000) / 10)}M`;
+  return `${short(Math.round(value / (1_000_000 / scale)) / scale)}M`;
 }
